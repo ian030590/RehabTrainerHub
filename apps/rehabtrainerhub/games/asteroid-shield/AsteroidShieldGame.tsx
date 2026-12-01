@@ -135,7 +135,6 @@ const assetUrls = {
     energy: new URL('./textures/energy-rock.png', import.meta.url).href,
 } as const;
 const speedLevelStep = 15;
-const defaultDurationSeconds = 60;
 const defaultHp = 10;
 const defaultShieldSizePercent = 135;
 const difficulties: readonly DifficultyDefinition[] = [

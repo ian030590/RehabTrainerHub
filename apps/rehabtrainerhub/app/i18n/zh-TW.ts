@@ -66,7 +66,6 @@ export const zhTW = {
       cancel: '取消',
     },
     navigation: {
-      brandSubtitle: '居家訓練網',
       navigationLabel: '居家訓練網 Rehab Trainer Hub 導覽',
       navigationItems: ['訓練大廳', '練習活動', '活動地圖', '衛教資訊', '進度追蹤'],
       accountMenu: '帳戶選單',
@@ -132,8 +131,6 @@ export const zhTW = {
       pageNumber: '第 {page} 頁',
       moduleRange: '，顯示第 {start}-{end} 個',
       viewResults: '查看 {count} 個活動',
-      visualLabel: '訓練圖片預留位置',
-      visualComingSoon: '圖片即將推出',
       start: '開始訓練',
       noResultsTitle: '找不到符合條件的活動',
       noResultsAction: '清除篩選條件',

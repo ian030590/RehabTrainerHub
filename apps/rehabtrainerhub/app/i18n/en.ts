@@ -66,7 +66,6 @@ export const en = {
       cancel: 'Cancel',
     },
     navigation: {
-      brandSubtitle: 'Home practice hub',
       navigationLabel: 'Rehab Trainer Hub navigation',
       navigationItems: ['Training Lobby', 'Activities', 'Activity map', 'Education', 'Progress'],
       accountMenu: 'Account menu',
@@ -132,8 +131,6 @@ export const en = {
       pageNumber: 'Page {page}',
       moduleRange: ', showing {start}-{end}',
       viewResults: 'View {count} activities',
-      visualLabel: 'Training image placeholder',
-      visualComingSoon: 'Image coming soon',
       start: 'Start training',
       noResultsTitle: 'No matching activities',
       noResultsAction: 'Clear filters',

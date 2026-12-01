@@ -2566,17 +2566,6 @@ html:has(dialog.package-game-overlay[open]) {
   background: var(--primary-soft);
 }
 
-.admin-button-danger {
-  border-color: color-mix(in srgb, var(--error) 48%, var(--border));
-  color: var(--error);
-  background: color-mix(in srgb, var(--error) 7%, var(--surface));
-}
-
-.admin-button-danger:hover:not(:disabled) {
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 13%, var(--surface));
-}
-
 .admin-button:disabled,
 .admin-icon-button:disabled {
   opacity: 0.55;
@@ -2600,16 +2589,6 @@ html:has(dialog.package-game-overlay[open]) {
   border-color: var(--primary);
 }
 
-.admin-text-button {
-  padding: 4px 0;
-  border: 0;
-  color: var(--primary);
-  background: transparent;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .admin-alert {
   padding: 12px 15px;
   margin: 0 0 18px;
@@ -2622,12 +2601,6 @@ html:has(dialog.package-game-overlay[open]) {
   border-color: color-mix(in srgb, var(--error) 38%, var(--border));
   color: var(--error);
   background: color-mix(in srgb, var(--error) 7%, var(--surface));
-}
-
-.admin-alert-success {
-  border-color: color-mix(in srgb, var(--success) 38%, var(--border));
-  color: var(--success);
-  background: var(--success-soft);
 }
 
 .admin-alert-warning {
@@ -2843,10 +2816,6 @@ html:has(dialog.package-game-overlay[open]) {
   color: var(--heading);
   font-size: var(--type-label);
   font-weight: 800;
-}
-
-.admin-field-wide {
-  grid-column: 1 / -1;
 }
 
 .admin-field input,
@@ -3359,10 +3328,6 @@ html:has(dialog.package-game-overlay[open]) {
   }
 
   .admin-filter-actions {
-    grid-column: auto;
-  }
-
-  .admin-field-wide {
     grid-column: auto;
   }
 }

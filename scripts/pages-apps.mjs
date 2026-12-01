@@ -5,10 +5,6 @@ import { fileURLToPath } from 'node:url';
 export const defaultRepoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const pagesAppRoles = ['hub', 'gamehost'];
 
-export function IsAuthPagesApp(app) {
-  return app?.role === 'hub';
-}
-
 export function DiscoverPagesApps(repoRoot = defaultRepoRoot) {
   const appsRoot = join(repoRoot, 'apps');
   const apps = readdirSync(appsRoot, { withFileTypes: true })

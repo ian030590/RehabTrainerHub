@@ -783,13 +783,6 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
         </div>)}
     </div>);
 }
-function ToTitleDifficulty(value: unknown): Difficulty {
-    if (value === 'hard' || value === 'advanced')
-        return 'Advanced';
-    if (value === 'medium' || value === 'intermediate')
-        return 'Intermediate';
-    return 'Beginner';
-}
 function CloneUsableStrokes(strokes: Point[][]): Point[][] {
     return strokes
         .filter((stroke) => stroke.length >= 2)
@@ -1441,9 +1434,6 @@ function RadialCoefficientOfVariation(points: Point[], box: ReturnType<typeof Ge
 }
 function FormatGameDuration(duration: GameDurationSeconds, t: TFunction): string {
     return duration === null ? t('drawing.config.infiniteMode') : t('training.secondsShort', { value: duration });
-}
-function FormatSeconds(value: number, t: TFunction): string {
-    return t('training.secondsShort', { value });
 }
 function GetShapeLabel(shape: ShapeId, t: TFunction): string {
     return t(shapeLabelKeys[shape]);

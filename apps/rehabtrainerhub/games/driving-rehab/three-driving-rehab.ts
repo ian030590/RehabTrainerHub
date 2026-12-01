@@ -310,7 +310,6 @@ class ThreeDrivingRehabPlugin implements JsPsychPlugin<Info> {
   private buildingCollisionBoxes: CollisionBox2D[] = [];
 
   private readonly defaultRoadWidth = 10.95;
-  private readonly defaultLaneWidth = 3.2;
   private readonly vehicleHalfWidth = 1.0;
   private readonly vehicleHalfLength = 2.25;
   private readonly wheelBase = 2.72;
@@ -3065,27 +3064,6 @@ class ThreeDrivingRehabPlugin implements JsPsychPlugin<Info> {
     const hazardBox = this.getHazardCollisionBox(hazard);
     const passDistance = vehicleBox.halfLength + hazardBox.halfLength + 1.2;
     return this.progress - hazard.currentDistance > passDistance;
-  }
-
-  private hasDodgedWrongWayDriver(hazard: ActiveHazard): boolean {
-    const vehicleBox = this.getVehicleCollisionBox();
-    const hazardBox = this.getHazardCollisionBox(hazard);
-    const routeGap = hazard.currentDistance - this.progress;
-    const contactWindow = vehicleBox.halfLength + hazardBox.halfLength + 0.8;
-    if (routeGap > contactWindow) return false;
-
-    const vehicleLateral = this.getCurrentVehicleLaneLateral();
-    const lateralClearance = Math.abs(vehicleLateral - hazard.currentLateral);
-    const requiredClearance = vehicleBox.halfWidth + hazardBox.halfWidth + 0.9;
-    return lateralClearance >= requiredClearance;
-  }
-
-  private hasWrongWayDriverOverrun(hazard: ActiveHazard): boolean {
-    const vehicleBox = this.getVehicleCollisionBox();
-    const hazardBox = this.getHazardCollisionBox(hazard);
-    const routeGap = hazard.currentDistance - this.progress;
-    const overrunDistance = vehicleBox.halfLength + hazardBox.halfLength + 0.8;
-    return routeGap < -overrunDistance;
   }
 
   private getVehicleCollisionBox(): CollisionBox2D {

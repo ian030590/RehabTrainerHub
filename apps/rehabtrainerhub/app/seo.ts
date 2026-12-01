@@ -6,9 +6,6 @@ import { siteUrls } from './siteUrls';
 export const siteDescription =
   '居家訓練網（Rehab Trainer Hub，trainerhub.cc）提供居家練習遊戲、衛教資訊與當次紀錄；不提供個別評估、診斷或治療。';
 
-export const gamePlatformDescription =
-  '居家訓練網提供內建與經審核的開發者居家練習遊戲；可在平台遊玩，也能將每個遊戲以 PWA 單獨安裝，並了解 HTML／ZIP 投稿與隔離執行機制。';
-
 export const seoImage = {
   url: '/icons/pwa-512.png',
   width: 512,
