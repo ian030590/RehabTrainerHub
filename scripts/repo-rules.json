@@ -843,6 +843,16 @@
     ]
   },
   {
+    "id": "AG-PUBLISH-04",
+    "summary": "官方總目錄只供顯示。Hub 比對 current ETag，不符時回讀來源。撤回 release 後執行 --rebuild-catalog，啟動與工作階段立即拒絕撤回版本。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"apps/rehabtrainerhub/functions/api/game-catalog.test.mjs","name":"aggregate listing fallbacks preserve source results"},
+      {"file":"apps/rehabtrainerhub/functions/api/game-catalog.test.mjs","name":"withdrawal refuses official session and versioned launcher while catalog remains cached"},
+      {"file":"scripts/publish-official-game.test.mjs","name":"catalog rebuild verifies stored bytes, skips races and supports read-only dry runs"}
+    ]
+  },
+  {
     "id": "AG-REC-01",
     "summary": "官方遊戲須在 `recommendation/gameFeatures.json` 以可觀察的任務需求與功能佐證分類，重新產出 index 並通過 gate。",
     "enforcement": "ci",

@@ -133,6 +133,7 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-PUBLISH-01] 官方發布前須驗證並取得精確 version／contentSha256 核准。未核准只跑 dry run。同一遊戲發布與回退不得並行；自動模式由擁有者執行正式發布。
 - [AG-PUBLISH-02] 先部署相容 runner，再發布。首次登記 R2 遊戲時，須發布並切 current 後才推 registry。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。
 - [AG-PUBLISH-03] Publisher 讀各遊戲 dist，版本取 package.json，逐檔回讀雜湊再切 current。同版不可覆寫。回退核對核准歷史，首次來源限已追蹤收據。
+- [AG-PUBLISH-04] 官方總目錄只供顯示。Hub 比對 current ETag，不符時回讀來源。撤回 release 後執行 --rebuild-catalog，啟動與工作階段立即拒絕撤回版本。
 
 ## 推薦流程
 
@@ -174,6 +175,7 @@ npm run recommendation:build
 node scripts/deploy-cloudflare-workers.mjs --dry-run
 node scripts/publish-official-game.mjs <gameId> --dry-run
 node scripts/publish-official-game.mjs <gameId> --activate-version <version>
+node scripts/publish-official-game.mjs --rebuild-catalog --dry-run
 ```
 
 本機驗收命令與限制見 [規則登記](scripts/repo-rules.json)。R2 Brave 常用 `--mobile`、`--tablet`、`--signed-in --english`、

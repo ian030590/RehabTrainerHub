@@ -74,3 +74,11 @@ test('stable official entry resolves current without caching and fails closed wh
   assert.equal((await request(`/games/${gameId}/`, 'POST')).status, 405);
   for (const path of ['/games/%2e%2e%2f/', `/games/${gameId}/current/package/index.html`]) assert.equal((await request(path)).status, 404);
 });
+
+test('runner never serves the aggregate catalog', async () => {
+  const fixture = Fixture();
+  fixture.objects.set('official-catalog/v1.json', { private: true });
+  const response = await HandleRequest({ request: new Request('https://runner.example/official-catalog/v1.json'),
+    env: { GAME_RELEASE_BUCKET: fixture.bucket }, next: () => new Response(null, { status: 404 }) });
+  assert.equal(response.status, 404);
+});

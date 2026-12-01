@@ -548,3 +548,7 @@ Hub 的相容 PWA 連結指向 runner `/games/{gameId}/`，由不可快取 302 �
 | motor-cortex-rehab | `2.0.1` | `fc24505f72d10baa68db2cb20d833e5e2ca6a77c1eac51ad44831193fa58dc5a` | `2.0.0` | [正式收據](releases/motor-cortex-rehab-2.0.1.json) |
 
 此次沒有建立正式訓練紀錄；瀏覽器保存流程使用本機測試 SQLite。相機測試採 MediaPipe 圖片串流 fixture，未驗真人實體相機或 Safari／iOS。Hub source 隨 `cd490d0` 推送後，Cloudflare Pages workflow `38038973527` 以成功結果部署；四款正式 Hub 大廳流程均使用已部署 Hub 搭配正式 R2 runner 驗收通過。
+
+### 官方總目錄
+
+發布或回退完成後，發布工具會重建 R2 的 `official-catalog/v1.json`。Hub 只對登記遊戲使用總目錄，逐一比對 current 物件的 ETag，資料過期時回讀來源。啟動與工作階段仍直接驗證版本。撤回 release 後，或發布工具提示總目錄重建失敗時，執行 `node scripts/publish-official-game.mjs --rebuild-catalog`。加上 `--dry-run` 可唯讀檢查遊戲數、位元組數與 SHA-256。既有邊緣快取最多保留 60 秒。

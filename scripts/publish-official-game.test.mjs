@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { spawnSync } from 'node:child_process';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 function Fixture() {
@@ -30,7 +31,7 @@ test('publisher verifies assets then manifest before activating current, and ret
   const fixture = Fixture();
   await PublishRelease(fixture.manifest, fixture.files, fixture.request);
   assert.deepEqual(fixture.writes, ['releases/drawing-defense/2.0.2/files/index.html',
-    'releases/drawing-defense/2.0.2/release.json', fixture.pointer]);
+    'releases/drawing-defense/2.0.2/release.json', fixture.pointer, 'official-catalog/v1.json']);
   const catalog = JSON.parse(fixture.objects.get(fixture.pointer));
   assert.equal(catalog.currentVersion, '2.0.2');
   assert.deepEqual(Object.keys(catalog.releases), ['2.0.1', '2.0.2']);
@@ -73,4 +74,75 @@ test('bootstrap accepts receipt digests only after verifying the stored manifest
   assert.equal(fixture.objects.has(fixture.pointer), false);
   await ActivateOfficialGameVersion(fixture.request, 'drawing-defense', '2.0.1', { trustedHistory: fixture.catalog.releases });
   assert.equal(JSON.parse(fixture.objects.get(fixture.pointer)).currentVersion, '2.0.1');
+});
+
+test('catalog rebuild verifies stored bytes, skips races and supports read-only dry runs', async () => {
+  const { RebuildOfficialCatalog } = await import('./publish-official-game.mjs');
+  const fixture = Fixture();
+  const key = 'official-catalog/v1.json';
+  const dry = await RebuildOfficialCatalog(fixture.request, { dryRun: true });
+  assert.equal(dry.count, 1);
+  assert.deepEqual(fixture.writes, []);
+  assert.deepEqual(await RebuildOfficialCatalog(fixture.request), dry);
+  const bytes = fixture.objects.get(key);
+  assert.equal(dry.bytes, bytes.length);
+  assert.equal(dry.sha256, digest(bytes));
+  let reads = 0;
+  const raced = await RebuildOfficialCatalog(async (path, options) => {
+    if (path === fixture.pointer && ++reads === 2) return Buffer.from('changed');
+    return fixture.request(path, options);
+  });
+  assert.equal(raced.count, 0);
+  await assert.rejects(RebuildOfficialCatalog(async (path, options) => path === key && !options
+    ? Buffer.from('corrupt') : fixture.request(path, options)), /verification/i);
+});
+
+test('verified activation survives aggregate failure and reports recovery', async t => {
+  const { PublishRelease } = await import('./publish-official-game.mjs');
+  const fixture = Fixture();
+  const events = [];
+  const warn = t.mock.method(console, 'warn', () => {});
+  const result = await PublishRelease(fixture.manifest, fixture.files, async (key, options) => {
+    events.push([key, options?.method ?? 'GET']);
+    if (key === 'official-catalog/v1.json') throw Error('offline');
+    return fixture.request(key, options);
+  });
+  const put = events.findIndex(([key, method]) => key === fixture.pointer && method === 'PUT');
+  assert.deepEqual(events[put + 1], [fixture.pointer, 'GET']);
+  assert.ok(events.findIndex(([key]) => key === 'official-catalog/v1.json') > put + 1);
+  assert.equal(result.currentVersion, fixture.manifest.version);
+  assert.match(warn.mock.calls[0].arguments[0], /node scripts\/publish-official-game.mjs --rebuild-catalog/);
+});
+
+test('rebuild-only CLI exits nonzero on failure and dry-run prints a digest', () => {
+  for (const status of [404, 503]) {
+    const fake = `globalThis.fetch = async (_, options) => new Response(null, { status: options.method ? 500 : ${status} });`;
+    const result = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(fake),
+      'scripts/publish-official-game.mjs', '--rebuild-catalog', '--dry-run'], { encoding: 'utf8',
+      env: { ...process.env, CLOUDFLARE_API_TOKEN: 'fixture', CLOUDFLARE_ACCOUNT_ID: 'fixture' } });
+    assert.equal(result.status, status === 404 ? 0 : 1, result.stderr);
+    if (status === 404) {
+      const body = '{"schemaVersion":1,"games":{}}';
+      assert.deepEqual(JSON.parse(result.stdout), { count: 0, bytes: body.length, sha256: digest(body) });
+    } else assert.match(result.stderr, /R2 GET failed/);
+  }
+});
+
+test('a malformed built legacy entry prevents any catalog PUT and leaves source listing available', async t => {
+  const { RebuildOfficialCatalog } = await import('./publish-official-game.mjs');
+  const { default: legacy } = await import('../apps/rehabtrainerhub/games/drawing-defense/public/game.json', { with: { type: 'json' } });
+  const { onRequestGet } = await import('../apps/rehabtrainerhub/functions/api/games.js');
+  const fixture = Fixture();
+  legacy.copy.en.extra = 'unexpected';
+  t.after(() => { delete legacy.copy.en.extra; });
+  await assert.rejects(RebuildOfficialCatalog(fixture.request), /Invalid catalog entry/);
+  assert.deepEqual(fixture.writes, []);
+  const response = await onRequestGet({ request: new Request('https://trainerhub.cc/api/games'), env: {
+    GAME_RELEASE_BUCKET: { async get(key) {
+      const bytes = await fixture.request(key);
+      return bytes && { size: bytes.length, text: () => bytes.toString('utf8') };
+    }, list: () => ({ objects: [{ key: fixture.pointer }], truncated: false }) },
+    REHAB_DB: { prepare: () => ({ all: () => ({ results: [] }) }) },
+  } });
+  assert.deepEqual((await response.json()).games.map(game => game.id), ['drawing-defense']);
 });

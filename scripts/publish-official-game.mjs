@@ -7,6 +7,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { ContentTypeForPath, IsValidVersion, NormalizePackagePath, PackageKey, ReleaseKey, ValidateRelease } from '../apps/usergamerunner/functions/_lib/release.js';
 import { OfficialGameCatalogKey, ValidateOfficialGameCatalog } from '../apps/usergamerunner/functions/_lib/officialCatalog.js';
 import { maxGameCatalogBytes, ParseGameCatalogMetadata } from '../apps/rehabtrainerhub/games/gameCatalogMetadata.js';
+import registry from '../packages/ui/src/officialGameReleases.json' with { type: 'json' };
+import { officialCatalogKey, ParseOfficialCatalog, ReadOfficialCatalogEntry } from '../apps/rehabtrainerhub/functions/_lib/gameCatalog.js';
 import { GetCloudflareCredentials } from './cloudflare-credentials.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -31,7 +33,6 @@ export function ValidatePackageResources(files) {
 }
 
 export async function BuildOfficialGameRelease(gameId) {
-  const registry = JSON.parse(await readFile(resolve(root, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
   if (!Object.hasOwn(registry, gameId)) throw new Error('Unknown migrated official game.');
   const registered = registry[gameId];
   const { version, rehabTrainer } = JSON.parse(await readFile(resolve(root, 'apps/rehabtrainerhub/games', gameId, 'package.json'), 'utf8'));
@@ -70,6 +71,41 @@ async function CreateR2Request() {
   };
 }
 
+export async function RebuildOfficialCatalog(request, { dryRun = false } = {}) {
+  const games = {};
+  const ids = Object.keys(registry);
+  async function ReadRow(gameId) {
+    const key = OfficialGameCatalogKey(gameId);
+    const before = await request(key);
+    if (!before) return;
+    const bucket = { async get(path) {
+      const bytes = path === key ? before : await request(path);
+      return bytes && { size: bytes.length, text: () => bytes.toString('utf8'),
+        arrayBuffer: () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) };
+    } };
+    const entry = await ReadOfficialCatalogEntry(bucket, gameId);
+    const after = await request(key);
+    if (entry && after?.equals(before)) return { currentEtag: createHash('md5').update(before).digest('hex'), entry };
+  }
+  for (let start = 0; start < ids.length; start += 4) {
+    const batch = ids.slice(start, start + 4);
+    const rows = await Promise.all(batch.map(ReadRow));
+    batch.forEach((id, index) => { if (rows[index]) games[id] = rows[index]; });
+  }
+  const body = JSON.stringify({ schemaVersion: 1, games });
+  const count = ParseOfficialCatalog(body).size;
+  if (count !== Object.keys(games).length) throw Error('Invalid catalog entry.');
+  if (!dryRun) {
+    await request(officialCatalogKey, { method: 'PUT', body,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    const stored = await request(officialCatalogKey);
+    if (!stored?.equals(Buffer.from(body))) throw Error('Official catalog verification failed.');
+  }
+  const summary = { count, bytes: Buffer.byteLength(body), sha256: sha256(body) };
+  console.log(JSON.stringify(summary));
+  return summary;
+}
+
 async function VerifyStoredRelease(request, gameId, version, digest) {
   const bytes = await request(ReleaseKey(gameId, version));
   if (!bytes) throw new Error('Official release is unavailable.');
@@ -104,6 +140,10 @@ export async function ActivateOfficialGameVersion(request, gameId, version, { tr
   const readback = await request(key);
   if (!readback || !isDeepStrictEqual(ValidateOfficialGameCatalog(JSON.parse(readback.toString('utf8')), gameId), next)) {
     throw new Error('R2 current version verification failed.');
+  }
+  try { await RebuildOfficialCatalog(request); }
+  catch (error) {
+    console.warn('Version activated. Catalog rebuild failed. Run node scripts/publish-official-game.mjs --rebuild-catalog', error);
   }
   return next;
 }
@@ -148,7 +188,6 @@ async function ReadReceiptHistory(gameId) {
 }
 
 export async function PublishOfficialGame(gameId, { dryRun = false, activateVersion } = {}) {
-  const registry = JSON.parse(await readFile(resolve(root, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
   if (!Object.hasOwn(registry, gameId)) throw new Error('Unknown migrated official game.');
   if (activateVersion) {
     if (dryRun) throw new Error('Activation requires R2 verification; omit --dry-run.');
@@ -171,6 +210,8 @@ export async function PublishOfficialGame(gameId, { dryRun = false, activateVers
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const activationIndex = process.argv.indexOf('--activate-version');
   if (activationIndex >= 0 && !process.argv[activationIndex + 1]) throw new Error('--activate-version requires a version.');
-  await PublishOfficialGame(process.argv[2] || 'drawing-defense', { dryRun: process.argv.includes('--dry-run'),
+  if (process.argv[2] === '--rebuild-catalog') {
+    await RebuildOfficialCatalog(await CreateR2Request(), { dryRun: process.argv.includes('--dry-run') });
+  } else await PublishOfficialGame(process.argv[2] || 'drawing-defense', { dryRun: process.argv.includes('--dry-run'),
     activateVersion: activationIndex >= 0 ? process.argv[activationIndex + 1] : undefined });
 }

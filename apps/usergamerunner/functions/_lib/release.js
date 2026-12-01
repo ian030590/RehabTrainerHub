@@ -8,7 +8,7 @@ const gameIdPattern = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const fileSegmentPattern = /^[0-9A-Za-z._-]+$/;
 const sha256Pattern = /^[0-9a-f]{64}$/;
-const allowedCapabilities = new Set([
+export const releaseCapabilities = Object.freeze([
   'audio',
   'fullscreen',
   'gamepad',
@@ -139,6 +139,25 @@ export function ParseGameRoute(pathname) {
   return { kind: 'package', basePath, gameId, version, path };
 }
 
+export function ValidateReleaseCapabilities(capabilities, gameId, presentation) {
+  if (capabilities !== undefined
+    && (!Array.isArray(capabilities)
+      || capabilities.length > releaseCapabilities.length
+      || new Set(capabilities).size !== capabilities.length
+      || capabilities.some((capability) => typeof capability !== 'string'
+        || !releaseCapabilities.includes(capability)))) {
+    Fail('capabilities is invalid.');
+  }
+
+  if (capabilities?.includes('eye-tracking') && gameId !== 'oculomotor-training') Fail('Eye tracking is restricted to the official eye game.');
+  if (capabilities?.includes('settings-storage') && presentation !== 'game') Fail('Settings storage is restricted to official games.');
+  if (capabilities?.includes('result-files') && (gameId !== 'ufov' || presentation !== 'game')) Fail('Result files are restricted to the official UFOV game.');
+  if (['pose-tracking', 'microphone-level'].some(capability => capabilities?.includes(capability))
+    && (gameId !== 'every-ball-response' || presentation !== 'game')) Fail('Pose and microphone input are restricted to the official Every Ball game.');
+  if (capabilities?.includes('tongue-tracking') && (gameId !== 'tongue-catch' || presentation !== 'game')) Fail('Tongue input is restricted to the official tongue game.');
+  if (capabilities?.includes('head-tracking') && (gameId !== 'seagull-flight' || presentation !== 'game')) Fail('Head input is restricted to the official seagull game.');
+}
+
 export function ValidateRelease(value, expectedGameId, expectedVersion) {
   AssertPlainRecord(value, 'release');
   if (value.schemaVersion !== releaseSchemaVersion) {
@@ -172,23 +191,8 @@ export function ValidateRelease(value, expectedGameId, expectedVersion) {
     && (typeof value.approvedAt !== 'string' || !Number.isFinite(Date.parse(value.approvedAt)))) {
     Fail('approvedAt is invalid.');
   }
-  if (value.capabilities !== undefined
-    && (!Array.isArray(value.capabilities)
-      || value.capabilities.length > allowedCapabilities.size
-      || new Set(value.capabilities).size !== value.capabilities.length
-      || value.capabilities.some((capability) => typeof capability !== 'string'
-        || !allowedCapabilities.has(capability)))) {
-    Fail('capabilities is invalid.');
-  }
-
+  ValidateReleaseCapabilities(value.capabilities, value.gameId, value.presentation);
   const entry = NormalizePackagePath(value.entry);
-  if (value.capabilities?.includes('eye-tracking') && value.gameId !== 'oculomotor-training') Fail('Eye tracking is restricted to the official eye game.');
-  if (value.capabilities?.includes('settings-storage') && value.presentation !== 'game') Fail('Settings storage is restricted to official games.');
-  if (value.capabilities?.includes('result-files') && (value.gameId !== 'ufov' || value.presentation !== 'game')) Fail('Result files are restricted to the official UFOV game.');
-  if (['pose-tracking', 'microphone-level'].some(capability => value.capabilities?.includes(capability))
-    && (value.gameId !== 'every-ball-response' || value.presentation !== 'game')) Fail('Pose and microphone input are restricted to the official Every Ball game.');
-  if (value.capabilities?.includes('tongue-tracking') && (value.gameId !== 'tongue-catch' || value.presentation !== 'game')) Fail('Tongue input is restricted to the official tongue game.');
-  if (value.capabilities?.includes('head-tracking') && (value.gameId !== 'seagull-flight' || value.presentation !== 'game')) Fail('Head input is restricted to the official seagull game.');
   if (!entry || !/\.html?$/i.test(entry)) {
     Fail('entry must name an HTML file in the release.');
   }

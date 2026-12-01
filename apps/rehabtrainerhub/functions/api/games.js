@@ -6,8 +6,8 @@ import {
   RequireDatabase,
 } from '../_lib/auth.js';
 import { officialGameReleases } from '../_lib/officialGames.js';
-import { ReadReleasedGameCatalog } from '../_lib/gameCatalog.js';
-import { ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
+import { ReadOfficialCatalogEntry, ReadOfficialCatalogIndex } from '../_lib/gameCatalog.js';
+import { OfficialGameCatalogKey } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
 import { EncodePackagePath } from '../../../usergamerunner/functions/_lib/release.js';
 
 const defaultGameRunnerOrigin = 'https://trainerhubgames.rainbowh9490.workers.dev';
@@ -71,22 +71,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
         LIMIT 500
       `)
       .all();
-    const officialGames = Promise.allSettled(Object.keys(officialGameReleases).map(async gameId => {
-      const release = await ReadOfficialGameRelease(env.GAME_RELEASE_BUCKET, gameId);
-      if (!release) return null;
-      const catalog = await ReadReleasedGameCatalog(env.GAME_RELEASE_BUCKET, release);
-      if (!catalog) return null;
-      const { metadata, preview } = catalog;
-      const releasePath = `/games/${encodeURIComponent(gameId)}/${encodeURIComponent(release.version)}/`;
-      return { id: gameId, slug: gameId, title: metadata.copy['zh-TW'].title,
-        summary: metadata.copy['zh-TW'].description, trainer: metadata.trainer, category: metadata.category,
-        developerName: metadata.author, updatedAt: release.approvedAt, copy: metadata.copy,
-        ...(preview ? { previewUrl: `${runnerOrigin}${releasePath}package/${EncodePackagePath(preview)}` } : {}),
-        release: { id: `${gameId}@${release.version}`, version: release.version, contentSha256: release.contentSha256,
-          capabilities: release.capabilities, approvedAt: release.approvedAt, presentation: release.presentation,
-          launchUrl: `${runnerOrigin}${releasePath}`, installUrl: `${runnerOrigin}/games/${encodeURIComponent(gameId)}/` },
-      };
-    }));
+    const officialGames = ReadOfficialGames(env.GAME_RELEASE_BUCKET, runnerOrigin);
     const [result, currentGames] = await Promise.all([publishedGames, officialGames]);
     const games = (result.results || []).filter(row => !Object.hasOwn(officialGameReleases, row.slug)).map((row) => {
       const releasePath = `/games/${encodeURIComponent(row.slug)}/${encodeURIComponent(row.version)}/`;
@@ -126,6 +111,29 @@ export async function onRequestGet({ request, env, waitUntil }) {
     console.error('Unable to load the published game catalog.', error);
     return ErrorResponse(request, env, 'Unable to load games.', 500);
   }
+}
+
+async function ReadOfficialGames(bucket, runnerOrigin) {
+  const index = bucket?.list ? await ReadOfficialCatalogIndex(bucket) : null;
+  return Promise.allSettled(Object.keys(officialGameReleases).map(async gameId => {
+    const key = OfficialGameCatalogKey(gameId);
+    if (index && !index.etags.has(key)) return null;
+    const cached = index?.games.get(gameId);
+    const release = cached && cached.currentEtag === index.etags.get(key) ? cached.entry
+      : await ReadOfficialCatalogEntry(bucket, gameId);
+    if (!release) return null;
+    const { metadata } = release;
+    const { preview } = metadata;
+    const releasePath = `/games/${encodeURIComponent(gameId)}/${encodeURIComponent(release.version)}/`;
+    return { id: gameId, slug: gameId, title: metadata.copy['zh-TW'].title,
+      summary: metadata.copy['zh-TW'].description, trainer: metadata.trainer, category: metadata.category,
+      developerName: metadata.author, updatedAt: release.approvedAt ?? undefined, copy: metadata.copy,
+      ...(preview ? { previewUrl: `${runnerOrigin}${releasePath}package/${EncodePackagePath(preview)}` } : {}),
+      release: { id: `${gameId}@${release.version}`, version: release.version, contentSha256: release.contentSha256,
+        capabilities: release.capabilities, approvedAt: release.approvedAt ?? undefined, presentation: release.presentation,
+        launchUrl: `${runnerOrigin}${releasePath}`, installUrl: `${runnerOrigin}/games/${encodeURIComponent(gameId)}/` },
+    };
+  }));
 }
 
 function CatalogResponse(request, env, games, maxAge) {

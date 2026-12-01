@@ -333,12 +333,16 @@ test('catalog cache fails open and excludes partial results and errors', async t
 });
 
 test('withdrawal refuses official session and versioned launcher while catalog remains cached', async t => {
-  const { get, objects, env } = CachedFixture(t);
+  const { get, objects, env, entries } = CachedFixture(t);
+  const fixture = AggregateFixture(['drawing-defense']);
+  objects.set(aggregateKey, fixture.objects.get(aggregateKey));
+  env.GAME_RELEASE_BUCKET.list = () => ({ objects: fixture.listed, truncated: false });
   const listed = await (await get()).json();
   const game = listed.games.find(value => value.id === 'drawing-defense');
   env.ANONYMOUS_RECORDS_ENABLED = '1';
   env.AUTH_SESSION_SECRET = 'local-catalog-session-test-secret';
-  env.REHAB_DB.prepare = () => ({ bind() { return this; }, run() {}, first() { return { count: 1 }; } });
+  const prepare = env.REHAB_DB.prepare;
+  env.REHAB_DB.prepare = sql => ({ ...prepare(sql), bind() { return this; }, run() {}, first() { return { count: 1 }; } });
   const session = () => onRequestPost({ env, request: new Request('https://trainerhub.cc/api/official-game-sessions', {
     method: 'POST', body: JSON.stringify({ gameId: game.id, version: game.release.version, subjectId: crypto.randomUUID() }),
   }) });
@@ -346,7 +350,162 @@ test('withdrawal refuses official session and versioned launcher while catalog r
   assert.equal((await session()).status, 201);
   assert.equal((await launcher()).status, 200);
   objects.delete('releases/drawing-defense/2.0.3/release.json');
+  entries.clear();
   assert.deepEqual(await (await get()).json(), listed);
   assert.deepEqual(await (await session()).json(), { error: 'Game release unavailable.' });
   assert.equal((await launcher()).status, 404);
 });
+
+const aggregateKey = 'official-catalog/v1.json';
+function AggregateFixture(ids) {
+  const fixture = Fixture();
+  const games = {};
+  const listed = [];
+  for (const gameId of ids) {
+    const { objects, manifest, metadata } = Fixture(gameId);
+    for (const [key, bytes] of objects) fixture.objects.set(key, bytes);
+    const key = `official-games/${gameId}/current.json`;
+    const etag = createHash('md5').update(objects.get(key)).digest('hex');
+    listed.push({ key, etag });
+    const { version, contentSha256, approvedAt, presentation, capabilities } = manifest;
+    const { author, trainer, category, preview, copy } = metadata;
+    games[gameId] = { currentEtag: etag, entry: { version, contentSha256, approvedAt, presentation,
+      capabilities, metadata: { author, trainer, category, preview, copy } } };
+  }
+  fixture.objects.set(aggregateKey, Buffer.from(JSON.stringify({ schemaVersion: 1, games })));
+  return { ...fixture, games, listed };
+}
+
+test('registered catalog matches source response bytes with one get and one list', async t => {
+  const fixture = AggregateFixture([...Object.keys(officialGameReleases), 'unregistered']);
+  const bucket = fixture.env.GAME_RELEASE_BUCKET;
+  const response = async () => (await onRequestGet({ env: fixture.env, request: new Request('https://trainerhub.cc/api/games') })).text();
+  const expected = await response();
+  assert.equal(JSON.parse(expected).games.length, Object.keys(officialGameReleases).length + 1);
+  bucket.list = t.mock.fn(() => ({ objects: fixture.listed, truncated: false }));
+  const get = t.mock.method(bucket, 'get');
+  assert.equal(await response(), expected);
+  assert.deepEqual(get.mock.calls.map(call => call.arguments[0]), [aggregateKey]);
+  assert.deepEqual(bucket.list.mock.calls[0].arguments, [{ prefix: 'official-games/' }]);
+  assert.equal(bucket.list.mock.callCount(), 1);
+});
+
+test('aggregate listing fallbacks preserve source results', async t => {
+  for (const failure of ['new', 'rollback', 'absent', 'hostile', 'missing-entry', 'invalid', 'get', 'list', 'missing', 'cursor', 'repeat', 'pages']) {
+    const fixture = AggregateFixture(['drawing-defense', 'moving-card']);
+    const bucket = fixture.env.GAME_RELEASE_BUCKET;
+    const id = 'drawing-defense';
+    const key = fixture.listed[0].key;
+    if (['new', 'rollback'].includes(failure)) {
+      const next = Fixture(id, failure === 'new' ? '3.0.0' : '1.0.0');
+      for (const [path, bytes] of next.objects) fixture.objects.set(path, bytes);
+      fixture.listed[0].etag = createHash('md5').update(next.objects.get(key)).digest('hex');
+    }
+    if (failure === 'absent') { fixture.objects.delete(key); fixture.listed.shift(); }
+    if (failure === 'hostile') fixture.games[id].entry.metadata.launchUrl = 'https://hostile.example';
+    if (failure === 'missing-entry') delete fixture.games[id];
+    fixture.objects.set(aggregateKey, Buffer.from(JSON.stringify({ schemaVersion: 1, games: fixture.games })));
+    if (failure === 'invalid') fixture.objects.set(aggregateKey, Buffer.from('{'));
+    if (failure === 'missing') fixture.objects.delete(aggregateKey);
+    const expected = await List(fixture);
+    const get = t.mock.method(bucket, 'get');
+    if (failure === 'get') get.mock.mockImplementationOnce(() => { throw Error('offline'); });
+    bucket.list = ({ cursor }) => {
+      if (failure === 'list') throw Error('offline');
+      if (failure === 'cursor') return { objects: [], truncated: true };
+      if (failure === 'repeat') return { objects: [], truncated: true, cursor: 'same' };
+      if (failure === 'pages' && !cursor) return { objects: [], truncated: true, cursor: 'next' };
+      return { objects: fixture.listed, truncated: false };
+    };
+    assert.deepEqual(await List(fixture), expected, failure);
+    const count = get.mock.callCount();
+    if (['absent', 'pages'].includes(failure)) assert.equal(count, 1, failure);
+    else if (['new', 'rollback', 'hostile', 'missing-entry'].includes(failure)) assert.equal(count, 4, failure);
+    else assert.ok(count > 50, failure);
+  }
+});
+
+test('invalid display fields fall back independently to verified source bytes', async t => {
+  const fixture = AggregateFixture(['drawing-defense', 'moving-card']);
+  const bucket = fixture.env.GAME_RELEASE_BUCKET;
+  const expected = await List(fixture);
+  bucket.list = () => ({ objects: fixture.listed, truncated: false });
+  const get = t.mock.method(bucket, 'get');
+  for (const mutate of [
+    row => { row.currentEtag = row.currentEtag.toUpperCase(); },
+    row => { row.entry.version = '../1.0.0'; },
+    row => { row.entry.contentSha256 = 'a'; },
+    row => { row.entry.capabilities = ['eye-tracking']; },
+    row => { row.entry.capabilities = ['pointer', 'pointer']; },
+    row => { row.entry.presentation = 'shell'; },
+    row => { row.entry.approvedAt = 'yesterday'; },
+    row => { row.entry.metadata.preview = 'https://hostile.example/x.webp'; },
+    row => { row.entry.metadata.category = 'memory'; },
+    row => { row.entry.metadata.author = 'a'.repeat(121); },
+    row => { row.entry.metadata.copy.en.title = ''; },
+    row => { row.entry.metadata.copy.en.origin = 'https://hostile.example'; },
+  ]) {
+    const games = structuredClone(fixture.games);
+    mutate(games['drawing-defense']);
+    fixture.objects.set(aggregateKey, Buffer.from(JSON.stringify({ schemaVersion: 1, games })));
+    get.mock.resetCalls();
+    assert.deepEqual(await List(fixture), expected);
+    assert.equal(get.mock.callCount(), 4);
+  }
+});
+
+test('a failed aggregate read followed by complete source reads populates the edge cache', async t => {
+  const { env, get, cache, bucket } = CachedFixture(t);
+  env.GAME_RELEASE_BUCKET.list = () => ({ objects: [], truncated: false });
+  bucket.mock.mockImplementationOnce(() => { throw Error('aggregate unavailable'); });
+  const games = (await (await get()).json()).games;
+  assert.ok(games.some(game => game.slug === 'drawing-defense'));
+  assert.equal(cache.put.mock.callCount(), 1);
+});
+
+test('aggregate accepts every release capability on each permitted registered game', async () => {
+  const { releaseCapabilities, ValidateRelease, ReleaseValidationError } = await import('../../../usergamerunner/functions/_lib/release.js');
+  const { ParseOfficialCatalog } = await import('../_lib/gameCatalog.js');
+  const ids = Object.keys(officialGameReleases);
+  const { games } = AggregateFixture(ids);
+  const accepted = new Set();
+  for (const id of ids) {
+    const { manifest } = Fixture(id);
+    for (const capability of releaseCapabilities) {
+      manifest.capabilities = [capability];
+      try { ValidateRelease(manifest, id, manifest.version); }
+      catch (error) {
+        if (!(error instanceof ReleaseValidationError)) throw error;
+        continue;
+      }
+      accepted.add(capability);
+      games[id].entry.capabilities = [capability];
+      const source = JSON.stringify({ schemaVersion: 1, games: { [id]: games[id] } });
+      assert.ok(ParseOfficialCatalog(source).has(id), id + ' ' + capability);
+    }
+  }
+  assert.deepEqual(accepted, new Set(releaseCapabilities));
+});
+
+for (const failure of ['encoded byte limit', 'declared object size', 'unsupported schema']) {
+  test('catalog falls back to sources for ' + failure, async t => {
+    const fixture = AggregateFixture(['drawing-defense']);
+    const expected = await List(fixture);
+    const { maxOfficialCatalogBytes } = await import('../_lib/gameCatalog.js');
+    const { games } = fixture;
+    games['drawing-defense'].entry.metadata.author = 'Aggregate author';
+    if (failure === 'encoded byte limit') games.unregistered = '界'.repeat(Math.ceil(maxOfficialCatalogBytes / 3));
+    const source = JSON.stringify({ schemaVersion: failure === 'unsupported schema' ? 2 : 1, games });
+    assert.ok(source.length < maxOfficialCatalogBytes);
+    if (failure === 'encoded byte limit') assert.ok(Buffer.byteLength(source) > maxOfficialCatalogBytes);
+    const bucket = fixture.env.GAME_RELEASE_BUCKET;
+    bucket.list = () => ({ objects: fixture.listed, truncated: false });
+    const readText = t.mock.fn(() => source);
+    t.mock.method(bucket, 'get').mock.mockImplementationOnce(() => ({
+      size: failure === 'declared object size' ? maxOfficialCatalogBytes + 1 : source.length, text: readText,
+    }));
+    const actual = await List(fixture);
+    assert.equal(readText.mock.callCount(), failure === 'declared object size' ? 0 : 1);
+    assert.deepEqual(actual, expected);
+  });
+}

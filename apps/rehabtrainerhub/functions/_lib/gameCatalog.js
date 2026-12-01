@@ -1,6 +1,7 @@
 import drawingDefenseCatalog from '../../games/drawing-defense/public/game.json' with { type: 'json' };
 import { maxGameCatalogBytes, ParseGameCatalogMetadata } from '../../games/gameCatalogMetadata.js';
-import { PackageKey } from '../../../usergamerunner/functions/_lib/release.js';
+import { ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
+import { IsValidGameId, IsValidVersion, PackageKey, ValidateReleaseCapabilities } from '../../../usergamerunner/functions/_lib/release.js';
 
 const compatibleCatalogs = { 'drawing-defense': drawingDefenseCatalog };
 
@@ -21,5 +22,75 @@ export async function ReadReleasedGameCatalog(bucket, release) {
   try {
     const metadata = ParseGameCatalogMetadata(JSON.parse(new TextDecoder().decode(bytes)), release.gameId, release.fileByPath);
     return { metadata, preview: metadata.preview };
+  } catch { return null; }
+}
+
+export const officialCatalogKey = 'official-catalog/v1.json';
+export const maxOfficialCatalogBytes = 1024 * 1024;
+
+export async function ReadOfficialCatalogEntry(bucket, gameId) {
+  const release = await ReadOfficialGameRelease(bucket, gameId);
+  if (!release) return null;
+  const catalog = await ReadReleasedGameCatalog(bucket, release);
+  if (!catalog) return null;
+  const { version, contentSha256, capabilities, approvedAt, presentation } = release;
+  const { trainer, category, author, copy } = catalog.metadata;
+  return { version, contentSha256, capabilities, approvedAt: approvedAt ?? null, presentation,
+    metadata: { trainer, category, author, preview: catalog.preview, copy } };
+}
+
+function HasKeys(value, keys) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
+function ValidEntry(gameId, row) {
+  if (!IsValidGameId(gameId) || !HasKeys(row, ['currentEtag', 'entry'])
+    || typeof row.currentEtag !== 'string' || !/^[a-f0-9]{32}$/.test(row.currentEtag)) return false;
+  const entry = row.entry;
+  if (!HasKeys(entry, ['version', 'contentSha256', 'capabilities', 'approvedAt', 'presentation', 'metadata'])
+    || !IsValidVersion(entry.version) || entry.presentation !== 'game'
+    || typeof entry.contentSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(entry.contentSha256)
+    || !(entry.approvedAt === null || (typeof entry.approvedAt === 'string' && Number.isFinite(Date.parse(entry.approvedAt))))
+    || !Array.isArray(entry.capabilities)) return false;
+  const meta = entry.metadata;
+  if (!HasKeys(meta, ['trainer', 'category', 'author', 'preview', 'copy']) || !HasKeys(meta.copy, ['zh-TW', 'en'])
+    || Object.values(meta.copy).some(copy => !HasKeys(copy, ['title', 'description']))) return false;
+  const preview = meta.preview === null ? 'preview.webp' : meta.preview;
+  try {
+    ValidateReleaseCapabilities(entry.capabilities, gameId, entry.presentation);
+    const normalized = ParseGameCatalogMetadata({ ...meta, preview, gameId, schemaVersion: 1 }, gameId, new Set([preview]));
+    meta.copy = normalized.copy;
+    return true;
+  } catch { return false; }
+}
+
+export function ParseOfficialCatalog(source) {
+  if (new TextEncoder().encode(source).length > maxOfficialCatalogBytes) throw Error('Official catalog too large.');
+  const value = JSON.parse(source);
+  if (!HasKeys(value, ['schemaVersion', 'games']) || value.schemaVersion !== 1
+    || !value.games || typeof value.games !== 'object' || Array.isArray(value.games)) throw Error('Invalid official catalog.');
+  return new Map(Object.entries(value.games).filter(([gameId, row]) => ValidEntry(gameId, row)));
+}
+
+async function ListCurrentEtags(bucket) {
+  const etags = new Map();
+  const cursors = new Set();
+  let cursor;
+  for (;;) {
+    const page = await bucket.list({ prefix: 'official-games/', ...(cursor ? { cursor } : {}) });
+    for (const object of page.objects) etags.set(object.key, object.etag);
+    if (page.truncated === false) return etags;
+    cursor = page.cursor;
+    if (page.truncated !== true || typeof cursor !== 'string' || !cursor || cursors.has(cursor)) throw Error('Invalid catalog cursor.');
+    cursors.add(cursor);
+  }
+}
+
+export async function ReadOfficialCatalogIndex(bucket) {
+  try {
+    const [object, etags] = await Promise.all([bucket.get(officialCatalogKey), ListCurrentEtags(bucket)]);
+    if (!object || object.size > maxOfficialCatalogBytes) return null;
+    return { games: ParseOfficialCatalog(await object.text()), etags };
   } catch { return null; }
 }
