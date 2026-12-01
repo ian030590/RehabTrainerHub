@@ -219,6 +219,7 @@ export function SetAuthToken(token: string, dispatchEvent = true, user?: AuthUse
     // Cookie-backed shared sessions still allow sign-in when storage is unavailable.
   }
   if (dispatchEvent) window.dispatchEvent(new Event(authChangedEvent));
+  if (GetAuthUserIdFromToken(token) && GetAuthToken() === token) void FlushPendingRemoteTrainingRecords();
 }
 
 export function ClearAuthToken(): void {
@@ -512,12 +513,14 @@ export async function SaveRemoteTrainingRecord(
   let userId = GetAuthUserIdFromToken(token);
   let subjectId = payload.subjectId ?? GetOrCreateSubjectIdForUser(userId);
   try {
-    const response = await PostRemoteTrainingRecord(apiBase, payload, subjectId, token);
+    const response = await PostRemoteTrainingRecord(apiBase, payload, subjectId, token,
+      await CreateRemoteTrainingRecordVerificationToken());
     if (response.status === 401 && token) {
       ClearAuthToken();
       userId = null;
       subjectId = GetOrCreateSubjectId();
-      const guestResponse = await PostRemoteTrainingRecord(apiBase, payload, subjectId, null);
+      const guestResponse = await PostRemoteTrainingRecord(apiBase, payload, subjectId, null,
+        await CreateRemoteTrainingRecordVerificationToken());
       if (!guestResponse.ok) throw CreateRemoteRecordSaveError(guestResponse.status);
     } else if (!response.ok) {
       throw CreateRemoteRecordSaveError(response.status);
@@ -536,43 +539,56 @@ export async function SaveRemoteTrainingRecord(
   }
 }
 
+export function StartRemoteTrainingRecordRetries(): () => void {
+  const flush = () => { void FlushPendingRemoteTrainingRecords(); };
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === authTokenKey && GetAuthUserIdFromToken(GetAuthToken())) flush();
+  };
+  window.addEventListener('online', flush);
+  window.addEventListener('storage', handleStorage);
+  flush();
+  return () => {
+    window.removeEventListener('online', flush);
+    window.removeEventListener('storage', handleStorage);
+  };
+}
+
 let pendingRemoteRecordFlush: Promise<void> | null = null;
+let flushAgain = false;
 
 export function FlushPendingRemoteTrainingRecords(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
-  if (pendingRemoteRecordFlush) return pendingRemoteRecordFlush;
-  pendingRemoteRecordFlush = FlushPendingRemoteTrainingRecordsNow()
-    .finally(() => { pendingRemoteRecordFlush = null; });
+  if (pendingRemoteRecordFlush) {
+    flushAgain = true;
+    return pendingRemoteRecordFlush;
+  }
+  pendingRemoteRecordFlush = (async () => {
+    try {
+      do {
+        flushAgain = false;
+        await FlushPendingRemoteTrainingRecordsNow();
+      } while (flushAgain);
+    } finally {
+      pendingRemoteRecordFlush = null;
+    }
+  })();
   return pendingRemoteRecordFlush;
 }
 
 async function FlushPendingRemoteTrainingRecordsNow(): Promise<void> {
   const pendingRecords = await ReadPendingRemoteTrainingRecords();
   for (const pending of pendingRecords) {
-    const currentToken = GetAuthToken();
-    const currentUserId = GetAuthUserIdFromToken(currentToken);
-    const authenticatedRetry = Boolean(
-      pending.userId
-      && pending.userId === currentUserId
-      && currentToken,
-    );
-    const token = authenticatedRetry ? currentToken : null;
-    const subjectId = authenticatedRetry ? pending.subjectId : GetOrCreateSubjectId();
+    const owner = pending.userId;
+    if (owner != null && GetAuthUserIdFromToken(GetAuthToken()) !== owner) continue;
+    const subjectId = owner != null ? pending.subjectId : GetOrCreateSubjectId();
     try {
-      let response = await PostRemoteTrainingRecord(
-        pending.apiBase,
-        pending.payload,
-        subjectId,
-        token,
-      );
+      const turnstileToken = await CreateRemoteTrainingRecordVerificationToken();
+      const token = owner != null ? GetAuthToken() : null;
+      if (owner != null && GetAuthUserIdFromToken(token) !== owner) continue;
+      const response = await PostRemoteTrainingRecord(pending.apiBase, pending.payload, subjectId, token, turnstileToken);
       if (response.status === 401 && token) {
-        ClearAuthToken();
-        response = await PostRemoteTrainingRecord(
-          pending.apiBase,
-          pending.payload,
-          GetOrCreateSubjectId(),
-          null,
-        );
+        if (GetAuthToken() === token) ClearAuthToken();
+        continue;
       }
       if (response.ok) await DeletePendingRemoteTrainingRecord(pending.key);
       else if (![429, 503].includes(response.status) && response.status < 500) {
@@ -584,15 +600,14 @@ async function FlushPendingRemoteTrainingRecordsNow(): Promise<void> {
   }
 }
 
-async function PostRemoteTrainingRecord(
+function PostRemoteTrainingRecord(
   apiBase: string | undefined,
   payload: RemoteTrainingRecordPayload,
   subjectId: string,
   token: string | null,
+  turnstileToken: string | undefined,
 ): Promise<Response> {
-  const turnstileToken = await CreateRemoteTrainingRecordVerificationToken();
-
-  const response = await fetch(BuildApiUrl(apiBase, '/api/records'), {
+  return fetch(BuildApiUrl(apiBase, '/api/records'), {
     method: 'POST',
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -604,7 +619,6 @@ async function PostRemoteTrainingRecord(
       turnstileToken,
     }),
   });
-  return response;
 }
 
 export function GetAuthUserIdFromToken(token: string | null): string | null {

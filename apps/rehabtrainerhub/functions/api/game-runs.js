@@ -20,7 +20,7 @@ import {
 } from '../_lib/gameRuns.js';
 import { ReadJsonBody } from '../_lib/request.js';
 import { EnsureAccountSubjectId } from '../_lib/subjects.js';
-import { ParseThirdPartyScore, ProjectThirdPartyScore } from '../_lib/thirdPartyScore.js';
+import { ParsePublishedThirdPartyScore, ProjectThirdPartyScore } from '../_lib/thirdPartyScore.js';
 
 const sensitiveKeyPattern = /(auth|birthday|cookie|credential|dob|email|jwt|name|participant|password|phone|secret|session|token|user)/i;
 
@@ -86,7 +86,7 @@ export async function onRequestPost({ request, env }) {
       const object = await env.GAME_RELEASE_BUCKET.get(`releases/${release.slug}/${release.version}/files/score.json`);
       if (!object) return ErrorResponse(request, env, 'Native score definition unavailable.', 400);
       let definition;
-      try { definition = ParseThirdPartyScore(JSON.parse(await object.text()), release.slug); }
+      try { definition = ParsePublishedThirdPartyScore(JSON.parse(await object.text()), release.slug); }
       catch { return ErrorResponse(request, env, 'Native score definition invalid.', 400); }
       try {
         const projection = ProjectThirdPartyScore(definition, result.details, result.detailRows);

@@ -10,7 +10,7 @@ const colorPattern = /^#[0-9a-f]{6}$/i;
 
 export function IsGameSettingsDefinition(value, expectedGameId) {
   try {
-    ParseGameSettingsDefinition(value, expectedGameId);
+    ParseSubmittedGameSettings(value, expectedGameId);
     return true;
   } catch {
     return false;
@@ -18,6 +18,14 @@ export function IsGameSettingsDefinition(value, expectedGameId) {
 }
 
 export function ParseGameSettingsDefinition(value, expectedGameId) {
+  return ParseSettings(value, expectedGameId, true);
+}
+
+export function ParseSubmittedGameSettings(value, expectedGameId) {
+  return ParseSettings(value, expectedGameId, false);
+}
+
+function ParseSettings(value, expectedGameId, published) {
   if (!IsExactObject(value, ['schemaVersion', 'gameId', 'sections'])) {
     throw new TypeError('settings.json must contain schemaVersion, gameId, and sections.');
   }
@@ -32,6 +40,7 @@ export function ParseGameSettingsDefinition(value, expectedGameId) {
   }
   const sectionIds = new Set();
   const fieldKeys = new Set();
+  let legacyKeys = false;
   let fieldCount = 0;
   value.sections.forEach((section, sectionIndex) => {
     if (!IsExactObject(section, ['id', 'title', 'fields'], ['description'])
@@ -45,9 +54,10 @@ export function ParseGameSettingsDefinition(value, expectedGameId) {
     }
     sectionIds.add(section.id);
     section.fields.forEach((field, fieldIndex) => {
-      ValidateField(field, `${sectionIndex}].fields[${fieldIndex}`);
-      if (fieldKeys.has(field.key)) throw new TypeError(`Duplicate settings key: ${field.key}`);
-      fieldKeys.add(field.key);
+      ValidateField(field, `${sectionIndex}].fields[${fieldIndex}`, published);
+      if (typeof field.key !== 'string') legacyKeys = true;
+      if (fieldKeys.has(String(field.key))) throw new TypeError(`Duplicate settings key: ${field.key}`);
+      fieldKeys.add(String(field.key));
       fieldCount += 1;
     });
   });
@@ -58,18 +68,25 @@ export function ParseGameSettingsDefinition(value, expectedGameId) {
   if (new TextEncoder().encode(serialized).byteLength > gameSettingsMaximumJsonBytes) {
     throw new TypeError(`settings.json cannot exceed ${gameSettingsMaximumJsonBytes} UTF-8 bytes.`);
   }
+  if (legacyKeys) {
+    const parsed = structuredClone(value);
+    for (const section of parsed.sections) {
+      for (const field of section.fields) field.key = String(field.key);
+    }
+    return ParseSubmittedGameSettings(parsed, expectedGameId);
+  }
   return value;
 }
 
 export function GetGameSettingsDefaults(definition) {
-  ParseGameSettingsDefinition(definition, definition?.gameId);
+  definition = ParseGameSettingsDefinition(definition, definition?.gameId);
   return Object.fromEntries(definition.sections.flatMap((section) => (
     section.fields.map((field) => [field.key, field.default])
   )));
 }
 
 export function NormalizeGameSettingsValues(definition, value) {
-  ParseGameSettingsDefinition(definition, definition?.gameId);
+  definition = ParseGameSettingsDefinition(definition, definition?.gameId);
   if (!IsPlainObject(value)) throw new TypeError('Game settings values must be a plain object.');
   const fields = definition.sections.flatMap((section) => section.fields);
   const fieldByKey = new Map(fields.map((field) => [field.key, field]));
@@ -111,9 +128,10 @@ export function ResolveGameSettingsText(value, locale) {
   return locale === 'en' ? value.en : value['zh-TW'];
 }
 
-function ValidateField(field, label) {
+function ValidateField(field, label, published) {
   if (!IsPlainObject(field)
     || !fieldTypes.has(field.type)
+    || (!published && typeof field.key !== 'string')
     || !fieldKeyPattern.test(field.key)
     || sensitiveFieldKeyPattern.test(field.key)
     || !IsLocalizedText(field.label)

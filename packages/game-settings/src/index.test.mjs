@@ -5,6 +5,7 @@ import {
   IsGameSettingsDefinition,
   NormalizeGameSettingsValues,
   ParseGameSettingsDefinition,
+  ParseSubmittedGameSettings,
 } from './index.js';
 
 const definition = {
@@ -100,4 +101,18 @@ test('rejects mismatched game IDs and free-text field types', () => {
       fields: [{ ...definition.sections[0].fields[0], key: 'authToken' }],
     }],
   }), false);
+});
+
+test('definition identifiers are strings and its defaults normalize unchanged', () => {
+  const defaults = GetGameSettingsDefaults(definition);
+  assert.deepEqual(NormalizeGameSettingsValues(definition, defaults), defaults);
+  for (const key of [null, true, ['rounds']]) {
+    const copy = structuredClone(definition);
+    copy.sections[0].fields[0].key = key;
+    assert.throws(() => ParseSubmittedGameSettings(copy));
+    assert.equal(IsGameSettingsDefinition(copy), false);
+    const published = ParseGameSettingsDefinition(copy);
+    assert.equal(published.sections[0].fields[0].key, String(key));
+    assert.deepEqual(NormalizeGameSettingsValues(published, GetGameSettingsDefaults(published)), GetGameSettingsDefaults(published));
+  }
 });

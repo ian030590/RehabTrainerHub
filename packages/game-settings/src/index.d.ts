@@ -65,6 +65,7 @@ export interface GameSettingsDefinition {
 export type GameSettingsValues = Record<string, GameSettingValue>;
 
 export function IsGameSettingsDefinition(value: unknown, expectedGameId?: string): value is GameSettingsDefinition;
+export function ParseSubmittedGameSettings(value: unknown, expectedGameId?: string): GameSettingsDefinition;
 export function ParseGameSettingsDefinition(value: unknown, expectedGameId?: string): GameSettingsDefinition;
 export function GetGameSettingsDefaults(definition: GameSettingsDefinition): GameSettingsValues;
 export function NormalizeGameSettingsValues(

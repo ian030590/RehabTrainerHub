@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ParseThirdPartyScore, ProjectThirdPartyScore } from './thirdPartyScore.js';
+import { ParsePublishedThirdPartyScore, ParseThirdPartyScore, ProjectThirdPartyScore } from './thirdPartyScore.js';
 
 const definition = {
   schema: 'rehab-trainer.game-score/v1', gameId: 'sample-game',
@@ -21,4 +21,29 @@ test('native score rejects undeclared result fields and mismatched game IDs', ()
   assert.throws(() => ParseThirdPartyScore(definition, 'another-game'));
   assert.throws(() => ProjectThirdPartyScore(definition, { accuracy: 50, patientId: 4 }, [{ correct: 1 }]));
   assert.throws(() => ProjectThirdPartyScore(definition, { accuracy: 50 }, [{ correct: 1, extra: 2 }]));
+});
+
+test('submitted score presentation and field identifiers agree with the UI parser', async () => {
+  const { ParseGameScoreDefinition } = await import('../../../../packages/ui/src/gameScore.ts');
+  const fixtures = [
+    { mutate: () => {}, submitted: true, ui: true, published: true },
+    { mutate: score => score.presentation.primarySummaryKeys.push('accuracy'), published: true },
+    { mutate: score => {
+      score.summary.push({ ...score.summary[0], key: 'quality' });
+      score.presentation.qualitySummaryKeys.push('quality', 'quality');
+    }, published: true },
+    { mutate: score => { score.columns[0].key = ['correct']; } },
+    { mutate: score => { score.columns[0].sources = [true]; }, published: true },
+    { mutate: score => score.columns.push({ ...score.columns[0], key: ['other'] }), ui: true, published: true },
+  ];
+  for (const { mutate, submitted, ui, published } of fixtures) {
+    const score = structuredClone(definition);
+    mutate(score);
+    for (const [parse, accepted] of [
+      [ParseThirdPartyScore, submitted], [ParseGameScoreDefinition, ui], [ParsePublishedThirdPartyScore, published],
+    ]) {
+      if (accepted) assert.equal(parse(score, definition.gameId), score);
+      else assert.throws(() => parse(score, definition.gameId));
+    }
+  }
 });

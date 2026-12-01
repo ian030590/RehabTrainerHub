@@ -2,6 +2,19 @@ const safeKey = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 const sensitive = /(auth|email|jwt|name|password|token|user|participant|secret|cookie)/i;
 
 export function ParseThirdPartyScore(value, gameId) {
+  ParsePublishedThirdPartyScore(value, gameId);
+  for (const field of [...value.columns, ...value.summary]) {
+    if (typeof field.key !== 'string' || field.sources.some(source => typeof source !== 'string')) {
+      throw new TypeError('Invalid score.json field.');
+    }
+  }
+  for (const keys of [value.presentation.primarySummaryKeys, value.presentation.qualitySummaryKeys]) {
+    if (new Set(keys).size !== keys.length) throw new TypeError('Invalid score.json presentation.');
+  }
+  return value;
+}
+
+export function ParsePublishedThirdPartyScore(value, gameId) {
   if (!exact(value, ['schema', 'gameId', 'presentation', 'columns', 'summary'])
     || value.schema !== 'rehab-trainer.game-score/v1' || value.gameId !== gameId) throw new TypeError('Invalid score.json.');
   for (const group of [value.columns, value.summary]) {

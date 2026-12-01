@@ -89,3 +89,23 @@ function CreateRow(trainingDate, moduleId, gameId) {
     game_id: gameId,
   };
 }
+
+test('legacy progress uses the configured local day while a verified day takes precedence', async t => {
+  const { CreateRawDataEnvironment } = await import('../_lib/rawDataTestFixtures.mjs');
+  const { CreateSessionForUser } = await import('../_lib/auth.js');
+  const { env, sqlite } = CreateRawDataEnvironment();
+  t.after(() => sqlite.close());
+  env.REHAB_TIME_ZONE = 'America/Los_Angeles';
+  sqlite.exec("INSERT INTO app_users (id, created_at, updated_at) VALUES ('patient', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
+  for (const [id, verified] of [['a', null], ['b', '2026-02-04']]) {
+    sqlite.prepare(`INSERT INTO training_records
+      (id, user_id, app_id, module_id, created_at, saved_at, updated_at, payload_json, verified_training_date)
+      VALUES (?, 'patient', 'rehabtrainerhub', 'hub', '2026-02-03 02:00:00', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '{}', ?)`).run(id, verified);
+  }
+  const token = await CreateSessionForUser(env, { id: 'patient' });
+  const response = await onRequestGet({ env, request: new Request('https://trainerhub.cc/api/progress',
+    { headers: { Authorization: `Bearer ${token}` } }) });
+  const summary = await response.json();
+  assert.equal(summary.startedOn, '2026-02-02');
+  assert.equal(summary.totalRehabilitationDays, 2);
+});

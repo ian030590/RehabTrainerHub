@@ -29,7 +29,7 @@ export async function onRequestGet({ request, env }) {
   const result = await db
     .prepare(`
       SELECT
-        COALESCE(verified_training_date, substr(created_at, 1, 10)) AS training_date,
+        verified_training_date AS training_date,
         module_id,
         game_id,
         created_at
@@ -40,9 +40,17 @@ export async function onRequestGet({ request, env }) {
     .bind(session.sub)
     .all();
 
+  const rows = result.results || [];
+  for (const row of rows) {
+    if (row.training_date === null) {
+      const timestamp = row.created_at?.replace(' ', 'T');
+      const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp) ? timestamp : `${timestamp}Z`);
+      if (Number.isFinite(date.getTime())) row.training_date = GetServerDate(date, timeZone);
+    }
+  }
   return JsonResponse(
     request,
     env,
-    BuildProgressSummary(result.results || [], serverDate, timeZone),
+    BuildProgressSummary(rows, serverDate, timeZone),
   );
 }

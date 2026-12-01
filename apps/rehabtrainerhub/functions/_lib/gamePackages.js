@@ -1,5 +1,5 @@
 import { unzipSync } from 'fflate';
-import { ParseGameSettingsDefinition } from '@rehab-trainer/game-settings';
+import { ParseSubmittedGameSettings } from '@rehab-trainer/game-settings';
 import { ParseThirdPartyScore } from './thirdPartyScore.js';
 
 export const gamePackageLimits = Object.freeze({
@@ -120,7 +120,7 @@ export async function InspectGamePackage(file, expectedGameId, requireScore = fa
   let settings = null;
   if (rawFiles.has(settingsPath)) {
     try {
-      settings = ParseGameSettingsDefinition(
+      settings = ParseSubmittedGameSettings(
         JSON.parse(DecodeUtf8(rawFiles.get(settingsPath), settingsPath)),
         expectedGameId,
       );

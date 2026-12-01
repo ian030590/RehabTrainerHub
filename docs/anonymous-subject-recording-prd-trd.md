@@ -92,7 +92,7 @@ guest 紀錄使用同一瀏覽器內的穩定假名 ID；登入紀錄則使用�
 - Request body 不包含可被信任的 `userId`、email、display name 或 role。
 - Authorization header 缺少時，以匿名紀錄處理。
 - Authorization header 存在但無效或過期時回傳 `401`，不能靜默降級成匿名寫入，以免把原應屬於帳號的資料錯誤脫鉤。
-- 前端收到 `401` 後可清除失效 token，並以相同 record ID、guest Subject ID、明確不帶 Authorization 的匿名請求重試一次；此行為要有測試且不得把其他帳號附到舊結果。
+- 首次儲存收到 `401` 後可清除失效 token，並以相同 record ID、guest Subject ID、明確不帶 Authorization 的匿名請求重試一次；此行為要有測試且不得把其他帳號附到舊結果。
 - 使用者在 guest 測驗完成後才登入，不回填過去紀錄的 `user_id`；登入後改用 authenticated Subject ID，兩套 ID 不可互相寫入。
 - D1 紀錄只保存 `user_id` 外鍵，不重複複製 email 或其他帳號資訊。
 
@@ -109,9 +109,9 @@ guest 紀錄使用同一瀏覽器內的穩定假名 ID；登入紀錄則使用�
 
 - 上線目標為 at-least-once delivery；record ID 與 run-session token 提供冪等性，D1 最終只留一筆。
 - 首次 POST 失敗或離線時，把最小待送 envelope 暫存於 IndexedDB，不把 auth token 放進 outbox。
-- 在本次頁面、`online` event 與下次進站時靜默重試，成功後立即刪除 outbox 項目。
-- guest 完成的 envelope 即使稍後登入，也必須以 guest 模式補送；登入完成的 envelope 使用 authenticated Subject ID，帳號切換時改以新的 guest Subject ID 補送。
-- 登入完成的 envelope 只有在目前驗證 session 為同一帳號時才能補上帳號；若帳號已更換，優先以匿名資料送出，不能誤掛到另一帳號。
+- 在本次頁面、恢復連線、下次進站及登入成功時靜默重試（含恢復登入及其他分頁登入），成功後立即刪除 outbox 項目。
+- 訪客紀錄即使稍後登入，仍用 guest Subject ID 匿名補送。帳號紀錄只在原帳號登入時補送，送出前再次確認帳號。未登入或已切換帳號時保留該筆，繼續處理後續紀錄。
+- 帳號紀錄補送收到 `401` 時保留該筆，僅在目前 token 與送出時相同才清除 token。登出會保留 outbox，最多保留最近 25 筆，每筆自建立起最多 30 天。
 - 瀏覽器永久離線、清除網站資料或不再回訪時，任何純 Web 方案都無法保證最終到達 D1；這是明確限制，不得在 UI 或文件宣稱絕對零遺失。
 
 #### FR-6：UI 與文案

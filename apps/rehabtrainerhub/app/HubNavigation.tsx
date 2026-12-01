@@ -22,7 +22,7 @@ import {
   GetAuthToken,
   GetAuthUserIdFromToken,
   ConfigureRemoteTrainingRecordVerification,
-  FlushPendingRemoteTrainingRecords,
+  StartRemoteTrainingRecordRetries,
   type AuthUser,
 } from '@rehab-trainer/ui/auth/authClient';
 import { NextIdentityEpoch } from '@rehab-trainer/ui/auth/identityGuard';
@@ -100,10 +100,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     GetOrCreateSubjectId();
-    void FlushPendingRemoteTrainingRecords();
-    const flush = () => { void FlushPendingRemoteTrainingRecords(); };
-    window.addEventListener('online', flush);
-    return () => window.removeEventListener('online', flush);
+    return StartRemoteTrainingRecordRetries();
   }, []);
 
   useEffect(() => {
