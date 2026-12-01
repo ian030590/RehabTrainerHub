@@ -10,7 +10,7 @@ import {
   GetAuthenticatedUser,
 } from '../../../_lib/authorization.js';
 import { ReadJsonBody } from '../../../_lib/request.js';
-import { officialGameReleases } from '../../../_lib/officialGames.js';
+import { IsOfficialGameId } from '../../../_lib/officialGames.js';
 import { CheckGameReleaseOwner, CreateGameReviewDigest, IsGameReviewIssueUrl } from '../../../_lib/gameReview.js';
 import { CreateGameReviewIssueSyncStatement } from '../../../_lib/gameReviewIssues.js';
 
@@ -71,7 +71,10 @@ export async function onRequestPut({ request, env, params }) {
       .bind(String(params.id || ''))
       .first();
     if (!release) return ErrorResponse(request, env, 'Game release not found.', 404);
-    if (decision !== 'reject' && Object.hasOwn(officialGameReleases, release.slug)) {
+    let reserved;
+    try { reserved = decision !== 'reject' && await IsOfficialGameId(env, release.slug); }
+    catch { return ErrorResponse(request, env, 'Game release storage is unavailable.', 503); }
+    if (reserved) {
       return ErrorResponse(request, env, 'This game slug is reserved for an official game.', 409);
     }
     if (decision === 'revoke') {
@@ -187,12 +190,12 @@ export async function onRequestPut({ request, env, params }) {
     const now = new Date().toISOString();
     const releaseManifest = CreateReleaseManifest(release, files, now, 'staging');
     const manifestKey = `${releasePrefix}/release.json`;
-    const manifestPublished = await PublishReleaseManifest(
-      env.GAME_RELEASE_BUCKET,
-      manifestKey,
-      releaseManifest,
-      release,
-    );
+    let manifestPublished;
+    try {
+      manifestPublished = await PublishReleaseManifest(env.GAME_RELEASE_BUCKET, manifestKey, releaseManifest, release);
+    } catch {
+      return ErrorResponse(request, env, 'Game release storage is unavailable.', 503);
+    }
     if (!manifestPublished) {
       return ErrorResponse(
         request,
@@ -454,6 +457,7 @@ async function PublishReleaseManifest(bucket, key, stagingManifest, release) {
   const stagingEtag = ReadObjectEtag(stagingObject);
   if (!stagingEtag) return false;
 
+  if (await IsOfficialGameId({ GAME_RELEASE_BUCKET: bucket }, release.slug)) return false;
   const approvedManifest = { ...stagingManifest, status: 'approved' };
   return Boolean(await PutReleaseManifest(
     bucket,

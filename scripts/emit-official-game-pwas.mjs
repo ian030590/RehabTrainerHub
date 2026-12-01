@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 
 import { createHash } from 'node:crypto';
 import {
@@ -25,7 +26,7 @@ import { ParseGameCatalogMetadata } from '../apps/rehabtrainerhub/games/gameCata
 
 const generatorRevision = '2026-09-14-navigation-cache-v4';
 const maximumShellPrecacheBytes = 12 * 1024 * 1024;
-const gameIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const gameIdPattern = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
 const windowsReservedNamePattern = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(scriptDirectory, '..');
@@ -45,12 +46,17 @@ if (appName !== 'rehabtrainerhub'
 
 const catalogPath = resolve(repositoryRoot, 'apps/rehabtrainerhub/games/catalog.ts');
 const catalogSource = await readFile(catalogPath, 'utf8');
-const r2Releases = JSON.parse(await readFile(resolve(repositoryRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+const r2Releases = ReadR2GameReleases(repositoryRoot);
 const r2Catalogs = Object.fromEntries(await Promise.all(Object.keys(r2Releases).map(async gameId => {
   const metadata = JSON.parse(await readFile(resolve(appDirectory, 'games', gameId, 'public/game.json'), 'utf8'));
   return [gameId, ParseGameCatalogMetadata(metadata, gameId, new Set([metadata.preview]))];
 })));
 const catalogGames = ReadCatalogSeeds(catalogSource, r2Catalogs);
+for (const [id, metadata] of Object.entries(r2Catalogs)) {
+  if (!catalogGames.some(game => game.id === id)) {
+    catalogGames.push({ id, trainer: metadata.trainer, path: `/games/${id}/`, title: metadata.copy['zh-TW'].title });
+  }
+}
 ValidateCatalogGames(catalogGames);
 const gamesDirectory = resolve(outputDirectory, 'games');
 const shellsDirectory = resolve(outputDirectory, '.official-game-shells');

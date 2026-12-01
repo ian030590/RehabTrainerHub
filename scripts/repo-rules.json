@@ -220,7 +220,7 @@
   },
   {
     "id": "AG-ARCH-04",
-    "summary": "遊戲目錄、catalog 與 registry 要同步。改 catalog 或 workspace 後執行 `npm run sync:games`，依賴異動同步 lockfile。",
+    "summary": "R2 遊戲以 workspace 的 rehabTrainer 設定辨識，保留既有 catalog。改 catalog 或 workspace 後執行 `npm run sync:games`，依賴異動同步 lockfile。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-game-directory-architecture.test.mjs","name":"catalog and game roots retain one exact settings definition per official game"},
@@ -229,9 +229,10 @@
   },
   {
     "id": "AG-ARCH-05",
-    "summary": "`officialGameReleases.json` 只存名稱與可信 origin。開啟前從核准 R2 manifest 與 current 固定版本、雜湊、recordId 及 token。",
+    "summary": "`officialGameReleases.json` 凍結既有 56 款的名稱、可信 origin 與順序。新官方遊戲由 R2 current 發現。開啟前從核准 R2 manifest 與 current 固定版本、雜湊、recordId 及 token。",
     "enforcement": "ci",
     "tests": [
+      {"file":"apps/rehabtrainerhub/functions/api/game-catalog.test.mjs","name":"a complete listing discovers a new official game without an aggregate"},
       {"file":"scripts/check-repo-policies.test.mjs","name":"the official registry has no current version or release hash"},
       {"file":"apps/rehabtrainerhub/functions/api/account-subjects.migration.test.mjs","name":"two devices get the same official signed subject and save under that account ID"},
       {"file":"apps/usergamerunner/tests/officialCatalog.test.mjs","name":"official catalog permits approved history independently of current and rejects untrusted or revoked releases"}
@@ -827,8 +828,9 @@
   },
   {
     "id": "AG-PUBLISH-02",
-    "summary": "先部署相容 runner，再發布。首次登記 R2 遊戲時，須發布並切 current 後才推 registry。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。",
-    "enforcement": "process",
+    "summary": "先部署相容 runner，再發布。首次發布須核對 slug 未被第三方占用，核准精確版本與雜湊後才切 current。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。",
+    "enforcement": "ci",
+    "tests": [{"file":"scripts/publish-official-game.test.mjs","name":"first publication rejects an occupied slug before any object write"}],
     "reason": "順序、正式遠端狀態與收據依實際環境確認。"
   },
   {

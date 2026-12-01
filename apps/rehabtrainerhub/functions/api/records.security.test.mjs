@@ -28,6 +28,7 @@ const attackerRecord = {
   results: [{ score: 0 }],
 };
 const env = {
+  GAME_RELEASE_BUCKET: { get: async () => null },
   AUTH_SESSION_SECRET: secret,
   REHAB_DB: CreateTrainingRecordsDb([
     {

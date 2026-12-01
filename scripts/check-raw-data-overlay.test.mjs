@@ -121,6 +121,7 @@ async function CreateOverlay(options = {}) {
   });
   const dependencies = {
     react: renderer.hooks, 'react/jsx-runtime': jsxRuntime,
+    '@rehab-trainer/ui/trustedRunner.json': { default: { origin: 'https://games.example' } },
     '@rehab-trainer/ui/officialGameReleases.json': { default: { [gameId]: { origin: 'https://games.example', name: gameId } } },
     '@rehab-trainer/ui/selfContainedGame.js': gameMessages,
     '@rehab-trainer/ui/auth/authClient': auth,

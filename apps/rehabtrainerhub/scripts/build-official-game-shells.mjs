@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from '../../../scripts/r2-game-releases.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, cp } from 'node:fs/promises';
@@ -18,7 +19,7 @@ await rm(shellOutputRoot, { recursive: true, force: true });
 await mkdir(shellOutputRoot, { recursive: true });
 
 const catalogSource = await readFile(resolve(gamesRoot, 'catalog.ts'), 'utf8');
-const r2Releases = JSON.parse(await readFile(resolve(repoRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+const r2Releases = ReadR2GameReleases(repoRoot);
 for (const gameId of Object.keys(r2Releases)) {
   const publicRoot = resolve(gamesRoot, gameId, 'public');
   const value = JSON.parse(await readFile(resolve(publicRoot, 'game.json'), 'utf8'));

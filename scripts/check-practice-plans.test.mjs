@@ -526,3 +526,27 @@ test('on phones every list item stacks its start button under the title, whateve
   const phone = css.slice(css.indexOf('@media (max-width: 767px)'));
   assert.match(phone, /\.practice-plan-items > li\s*\{[^}]*flex-direction:\s*column;[^}]*align-items:\s*flex-start;/);
 });
+
+test('dynamic official deep links render the R2 overlay with or without a local catalog entry', async () => {
+  const game = { slug: 'brand-new-game', trainer: 'motor', release: { presentation: 'game' }, copy: module.copy };
+  const catalogId = 'motor:' + game.slug;
+  for (const trainingCatalog of [[], [{ catalogId, runtimeId: game.slug, copy: module.copy }]]) {
+    const hooks = Hooks();
+    const { EmbeddedTraining } = await Load('train/EmbeddedTraining.tsx', {
+      react: hooks.hooks, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
+      'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: catalogId }) },
+      '@rehab-trainer/hub-modules/catalog': { trainingCatalog },
+      '@rehab-trainer/ui/officialGameReleases.json': {},
+      '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
+      '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
+      '../publishedGames': { FetchPublishedGames: async () => [game] },
+      './R2GameOverlay': { R2GameOverlay: 'official' }, './TrainingOverlay': { TrainingOverlay: 'legacy' },
+    });
+    hooks.Render(EmbeddedTraining);
+    hooks.Flush();
+    await Settle();
+    const tree = hooks.Render(EmbeddedTraining);
+    assert.equal(tree.type, 'official');
+    assert.deepEqual(tree.props.module, { runtimeId: game.slug, copy: module.copy });
+  }
+});

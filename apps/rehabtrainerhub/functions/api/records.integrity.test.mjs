@@ -149,3 +149,23 @@ test('official results accept 4000 rounds reusing 64 distinct metric keys', asyn
     assert.deepEqual(stored.score.rounds, []);
   } finally { fixture.sqlite.close(); }
 });
+
+test('a brain pointer leaves legacy brain runtime records writable', async t => {
+  const fixture = await CreateFixture(false);
+  t.after(() => fixture.sqlite.close());
+  fixture.env.GAME_RELEASE_BUCKET.head = key => key === 'official-games/brain/current.json' ? {} : null;
+  const response = await Post(fixture, { appId: 'rehabtrainerhub', runtimeId: 'brain', subjectId: fixture.session.subjectId,
+    record: { moduleId: 'memory-training', results: [] } });
+  assert.equal(response.status, 201);
+  assert.equal(fixture.sqlite.prepare('SELECT runtime_id FROM training_records').get().runtime_id, 'brain');
+});
+
+test('an official gameId requires verification even with a nonofficial moduleId', async t => {
+  const fixture = await CreateFixture(false);
+  t.after(() => fixture.sqlite.close());
+  fixture.env.GAME_RELEASE_BUCKET.head = key => key === 'official-games/brand-new-game/current.json' ? {} : null;
+  const response = await Post(fixture, { appId: 'rehabtrainerhub', runtimeId: 'hub', subjectId: fixture.session.subjectId,
+    record: { gameId: 'brand-new-game', moduleId: 'legacy', results: [] } });
+  assert.equal(response.status, 400);
+  assert.equal(fixture.sqlite.prepare('SELECT count(*) AS n FROM training_records').get().n, 0);
+});

@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -12,7 +13,7 @@ import { CheckAsteroidEffects } from './asteroid-effects-audio-browser.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const effectsOnly = process.argv.includes('--effects-only');
-const gameIds = effectsOnly ? ['asteroid-shield'] : Object.keys(JSON.parse(await readFile(resolve(root, 'packages/ui/src/officialGameReleases.json'), 'utf8')));
+const gameIds = effectsOnly ? ['asteroid-shield'] : Object.keys(ReadR2GameReleases());
 const browserPath = process.env.BRAVE_BIN || 'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe';
 assert.ok(existsSync(browserPath), 'Brave or BRAVE_BIN is required.');
 const { Midi } = midiPackage;

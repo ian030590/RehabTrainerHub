@@ -68,7 +68,7 @@ function CreateOfficialBucket(gameId = 'drawing-defense') {
   return { bucket, catalog, releases };
 }
 
-for (const gameId of ['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'drawing-defense', 'asteroid-shield', 'gesture-battler', 'motor-cortex-rehab', 'moving-card', 'oculomotor-training']) {
+for (const gameId of ['brand-new-game', 'hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'drawing-defense', 'asteroid-shield', 'gesture-battler', 'motor-cortex-rehab', 'moving-card', 'oculomotor-training']) {
 test(`${gameId}: official sessions bind the result to a game version, record, account and subject`, async () => {
   const { VerifyOfficialGameSession } = await import('../_lib/officialGames.js');
   const environment = { ...env, GAME_RELEASE_BUCKET: CreateOfficialBucket(gameId).bucket };
@@ -223,3 +223,29 @@ test(`${gameId}: a real SQL database saves official game results once, permits r
 });
 
 }
+
+test('official identity reserves corrupt pointers and skips storage for registered or invalid ids', async () => {
+  const { IsOfficialGameId } = await import('../_lib/officialGames.js');
+  const id = 'brand-new-game';
+  const keys = [];
+  const env = { GAME_RELEASE_BUCKET: { head(key) { keys.push(key); return {}; }, get: assert.fail } };
+  assert.equal(await IsOfficialGameId(env, 'drawing-defense'), true);
+  assert.equal(await IsOfficialGameId(env, '../invalid'), false);
+  assert.equal(await IsOfficialGameId(env, id), true);
+  assert.deepEqual(keys, ['official-games/brand-new-game/current.json']);
+  assert.equal(await IsOfficialGameId({ GAME_RELEASE_BUCKET: { get: () => null } }, id), false);
+  await assert.rejects(IsOfficialGameId({}, id));
+  await assert.rejects(IsOfficialGameId({ GAME_RELEASE_BUCKET: { head: () => { throw Error('offline'); } } }, id));
+});
+
+test('a valid nonofficial id returns the invalid official session response', async t => {
+  const fixture = CreateRawDataEnvironment();
+  t.after(() => fixture.sqlite.close());
+  const request = new Request('https://trainerhub.cc/api/official-game-sessions', {
+    method: 'POST', headers: { Origin: 'https://trainerhub.cc', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gameId: 'unregistered-game', subjectId: crypto.randomUUID() }),
+  });
+  const response = await createSession({ request, env: fixture.env });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: 'Invalid official game session.' });
+});

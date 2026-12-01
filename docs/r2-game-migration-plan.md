@@ -551,4 +551,6 @@ Hub 的相容 PWA 連結指向 runner `/games/{gameId}/`，由不可快取 302 �
 
 ### 官方總目錄
 
-發布或回退完成後，發布工具會重建 R2 的 `official-catalog/v1.json`。Hub 只對登記遊戲使用總目錄，逐一比對 current 物件的 ETag，資料過期時回讀來源。啟動與工作階段仍直接驗證版本。撤回 release 後，或發布工具提示總目錄重建失敗時，執行 `node scripts/publish-official-game.mjs --rebuild-catalog`。加上 `--dry-run` 可唯讀檢查遊戲數、位元組數與 SHA-256。既有邊緣快取最多保留 60 秒。
+發布或回退完成後，發布工具會重建 R2 的 `official-catalog/v1.json`。Hub 對既有遊戲與從 R2 發現的新遊戲使用總目錄，逐一比對 current 物件的 ETag，資料過期時回讀來源。啟動與工作階段仍直接驗證版本。撤回 release 後，或發布工具提示總目錄重建失敗時，執行 `node scripts/publish-official-game.mjs --rebuild-catalog`。加上 `--dry-run` 可唯讀檢查遊戲數、位元組數與 SHA-256。既有邊緣快取最多保留 60 秒。
+
+新官方遊戲在 workspace 的 `package.json` 宣告 `rehabTrainer.capabilities`。發布者先檢查第三方同名版本，取得精確 version 與 contentSha256 核准後發布。Hub 從 R2 的 current 發現遊戲，原有 56 款的 registry 保留歷史順序與名稱。

@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -11,7 +12,7 @@ if (!existsSync(catalogPath)) {
 }
 
 const catalogSource = readFileSync(catalogPath, 'utf8');
-const r2Releases = JSON.parse(readFileSync(resolve(repoRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+const r2Releases = ReadR2GameReleases(repoRoot);
 const gameIds = [...catalogSource.matchAll(/\{\s*id:\s*'([^']+)',\s*trainer:/g)].map(m => m[1]);
 
 console.log(`Found ${gameIds.length} games in catalog.ts...`);

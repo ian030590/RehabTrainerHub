@@ -21,6 +21,7 @@ async function ImportHubModule(path) {
       GetTrainingThemeId: value => ['upper-limb', 'higher-cognition'].includes(value) ? value : null,
       IsTrainerCategoryId: value => ['motor', 'brain'].includes(value),
     },
+    '@rehab-trainer/ui/trustedRunner.json': JSON.parse(await readFile(new URL('../../../packages/ui/src/trustedRunner.json', import.meta.url))),
     './hubGames.js': { MergeHubGames }, './hubBrand': { hubName: 'Hub', hubLocalName: 'Hub' },
     '@rehab-trainer/ui/officialGameReleases.json': registry,
     '../games/gameTags.js': { IsGameTagPair },
@@ -139,4 +140,35 @@ test('the lobby presents one result grid and one launch entry while retaining it
   assert.match(source, /<GameOverlay /);
   assert.match(source, /aria-expanded=\{isMobileFilterOpen\}/);
   assert.match(source, /aria-controls="filter-panel"/);
+});
+
+test('a new official release launches through R2 with or without a local module', async () => {
+  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
+  const game = JSON.parse(JSON.stringify(CurrentGame()).replaceAll('drawing-defense', 'brand-new-game'));
+  for (const modules of [[], [{ runtimeId: game.slug, copy: game.copy }]]) {
+    const [entry] = BuildHubGameCatalog(modules, [game], 'zh-TW');
+    assert.equal(entry.launch.contract, 'official-r2');
+    assert.equal(entry.title, game.copy['zh-TW'].title);
+    assert.equal(entry.imageSrc, game.previewUrl);
+  }
+});
+
+test('dynamic official launch URLs use the fixed runner and exact release path', async context => {
+  const { FetchPublishedGames } = await ImportHubModule('./publishedGames.ts');
+  const game = JSON.parse(JSON.stringify(CurrentGame()).replaceAll('drawing-defense', 'brand-new-game'));
+  context.mock.method(globalThis, 'fetch', async () => Response.json({ games: [game] }));
+  assert.equal((await FetchPublishedGames()).length, 1);
+  delete game.previewUrl;
+  const url = new URL(game.release.launchUrl);
+  for (const launchUrl of ['https://example.org' + url.pathname, url.origin + '/games/another/2.0.3/']) {
+    game.release.launchUrl = launchUrl;
+    assert.equal((await FetchPublishedGames()).length, 0);
+  }
+});
+
+test('official catalog rejects an invalid slug even with matching runner URLs', async context => {
+  const { FetchPublishedGames } = await ImportHubModule('./publishedGames.ts');
+  const game = JSON.parse(JSON.stringify(CurrentGame()).replaceAll('drawing-defense', 'Bad-Game'));
+  context.mock.method(globalThis, 'fetch', async () => Response.json({ games: [game] }));
+  assert.deepEqual(await FetchPublishedGames(), []);
 });

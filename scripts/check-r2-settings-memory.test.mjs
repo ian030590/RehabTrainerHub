@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -67,7 +68,7 @@ const games = {
   'every-ball-response': { version: '2.1.2', file: 'EveryBallGame.tsx', settings: 'settings.ts' },
   'tongue-catch': { version: '2.1.2', file: 'TongueCatchGame.tsx', settings: 'settings.ts' },
 };
-const registeredGameIds = Object.keys(JSON.parse(await readFile(resolve(import.meta.dirname, '../packages/ui/src/officialGameReleases.json'), 'utf8'))).sort();
+const registeredGameIds = Object.keys(ReadR2GameReleases()).sort();
 
 test('settings memory is checked for every registered R2 game', () => {
   assert.deepEqual(Object.keys(games).sort(), registeredGameIds);

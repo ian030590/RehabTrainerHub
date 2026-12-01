@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 
 import assert from 'node:assert/strict';
 import { lstat, readFile, readdir } from 'node:fs/promises';
@@ -14,7 +15,7 @@ if (!outputArgument) {
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const expectedOutputDirectory = resolve(repositoryRoot, 'apps/rehabtrainerhub/out');
 const outputDirectory = resolve(process.cwd(), outputArgument);
-const r2Releases = JSON.parse(await readFile(resolve(repositoryRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+const r2Releases = ReadR2GameReleases(repositoryRoot);
 assert.equal(
   outputDirectory,
   expectedOutputDirectory,

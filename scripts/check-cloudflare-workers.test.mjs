@@ -187,6 +187,9 @@ test('no Worker routes the retired trainer subdomains', () => {
 test('production entry points match the owner-approved C02 origins', () => {
   const { apps, hub, runner } = LoadApps();
   assert.deepEqual(FindProductionEntryProblems(apps, registry), []);
+  const { origin } = JSON.parse(readFileSync(resolve(defaultRepoRoot, 'packages/ui/src/trustedRunner.json'), 'utf8'));
+  assert.equal(origin, runner.siteUrl);
+  assert.ok(Object.values(registry).every(entry => entry.origin === origin));
   assert.equal(runner.siteUrl, 'https://trainerhubgames.rainbowh9490.workers.dev');
   assert.equal(runner.config.workers_dev, true);
   // zone_id avoids a Zone:Read lookup with the CI token. trainerhub.cc is attached as a Worker custom domain;

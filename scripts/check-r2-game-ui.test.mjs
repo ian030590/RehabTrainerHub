@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { posix, resolve } from 'node:path';
@@ -66,7 +67,7 @@ const cases = [
   { id: 'tongue-catch', component: 'TongueCatchGame', tutorial: 'TongueTutorial', logic: { '../labels': 'labels.ts', '../TongueCue': 'TongueCue.tsx' } },
 ];
 
-const registeredGameIds = Object.keys(JSON.parse(await readFile(resolve(import.meta.dirname, '../packages/ui/src/officialGameReleases.json'), 'utf8'))).sort();
+const registeredGameIds = Object.keys(ReadR2GameReleases()).sort();
 // Games this suite does not render yet. A newly registered game must join `cases` or be listed here.
 const notInSharedUiSuite = ['hart-chart', 'motor-cortex-rehab', 'oculomotor-training'];
 

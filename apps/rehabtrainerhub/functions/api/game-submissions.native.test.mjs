@@ -46,6 +46,7 @@ test('owner submits a native package, then records one result after approval', a
       async delete(keys) { for (const key of keys) quarantineObjects.delete(key); },
     },
     GAME_RELEASE_BUCKET: {
+      async head() { return null; },
       async get(key) {
         assert.equal(key, `releases/${gameId}/1.0.0/files/score.json`);
         return { text: async () => JSON.stringify(score) };

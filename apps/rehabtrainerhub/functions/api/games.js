@@ -7,10 +7,9 @@ import {
 } from '../_lib/auth.js';
 import { officialGameReleases } from '../_lib/officialGames.js';
 import { ReadOfficialCatalogEntry, ReadOfficialCatalogIndex } from '../_lib/gameCatalog.js';
-import { OfficialGameCatalogKey } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
 import { EncodePackagePath } from '../../../usergamerunner/functions/_lib/release.js';
 
-const defaultGameRunnerOrigin = 'https://trainerhubgames.rainbowh9490.workers.dev';
+import trustedRunner from '../../../../packages/ui/src/trustedRunner.json' with { type: 'json' };
 
 export function onRequestOptions({ request, env }) {
   return OptionsResponse(request, env);
@@ -72,8 +71,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
       `)
       .all();
     const officialGames = ReadOfficialGames(env.GAME_RELEASE_BUCKET, runnerOrigin);
-    const [result, currentGames] = await Promise.all([publishedGames, officialGames]);
-    const games = (result.results || []).filter(row => !Object.hasOwn(officialGameReleases, row.slug)).map((row) => {
+    const [result, { results: currentGames, ids, cacheable }] = await Promise.all([publishedGames, officialGames]);
+    const games = (result.results || []).filter(row => !ids.has(row.slug)).map((row) => {
       const releasePath = `/games/${encodeURIComponent(row.slug)}/${encodeURIComponent(row.version)}/`;
       return {
         id: row.id,
@@ -100,13 +99,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
       if (current.status === 'fulfilled' && current.value) games.push(current.value);
       if (current.status === 'rejected') console.error('Unable to load an approved game catalog.', current.reason);
     }
-    if (key && currentGames.every(current => current.status === 'fulfilled')) {
+    if (key && cacheable && currentGames.every(current => current.status === 'fulfilled')) {
       const stored = Response.json({ builtAt: Date.now(), games }, { headers: { 'Cache-Control': 'max-age=60' } });
       const write = Promise.resolve().then(() => cache.put(key, stored)).catch(() => {});
       if (waitUntil) waitUntil(write);
       else await write;
     }
-    return CatalogResponse(request, env, games, 60);
+    return CatalogResponse(request, env, games, cacheable ? 60 : null);
   } catch (error) {
     console.error('Unable to load the published game catalog.', error);
     return ErrorResponse(request, env, 'Unable to load games.', 500);
@@ -115,11 +114,18 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
 async function ReadOfficialGames(bucket, runnerOrigin) {
   const index = bucket?.list ? await ReadOfficialCatalogIndex(bucket) : null;
-  return Promise.allSettled(Object.keys(officialGameReleases).map(async gameId => {
-    const key = OfficialGameCatalogKey(gameId);
-    if (index && !index.etags.has(key)) return null;
-    const cached = index?.games.get(gameId);
-    const release = cached && cached.currentEtag === index.etags.get(key) ? cached.entry
+  const ids = new Set(Object.keys(officialGameReleases));
+  const extras = [];
+  for (const id of index?.etags?.keys() ?? []) {
+    if (!ids.has(id)) {
+      ids.add(id);
+      extras.push(id);
+    }
+  }
+  async function ReadEntry(gameId) {
+    if (index?.games && index.etags && !index.etags.has(gameId)) return null;
+    const cached = index?.etags && index.games?.get(gameId);
+    const release = cached && cached.currentEtag === index.etags.get(gameId) ? cached.entry
       : await ReadOfficialCatalogEntry(bucket, gameId);
     if (!release) return null;
     const { metadata } = release;
@@ -133,18 +139,24 @@ async function ReadOfficialGames(bucket, runnerOrigin) {
         capabilities: release.capabilities, approvedAt: release.approvedAt ?? undefined, presentation: release.presentation,
         launchUrl: `${runnerOrigin}${releasePath}`, installUrl: `${runnerOrigin}/games/${encodeURIComponent(gameId)}/` },
     };
-  }));
+  }
+  const selected = [...Object.keys(officialGameReleases), ...extras.sort().slice(0, 500)];
+  const results = [];
+  for (let i = 0; i < selected.length; i += 8) {
+    results.push(...await Promise.allSettled(selected.slice(i, i + 8).map(ReadEntry)));
+  }
+  return { results, ids, cacheable: !bucket?.list || Boolean(index?.etags) };
 }
 
 function CatalogResponse(request, env, games, maxAge) {
   return JsonResponse(request, env, { games }, {
-    headers: { 'Cache-Control': `public, max-age=${maxAge}, stale-while-revalidate=300` },
+    headers: { 'Cache-Control': maxAge === null ? 'no-store' : `public, max-age=${maxAge}, stale-while-revalidate=300` },
   });
 }
 
 function GetGameRunnerOrigin(env) {
   try {
-    const url = new URL(String(env.GAME_RUNNER_ORIGIN || defaultGameRunnerOrigin).trim());
+    const url = new URL(String(env.GAME_RUNNER_ORIGIN || trustedRunner.origin).trim());
     const isLocal = url.protocol === 'http:'
       && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
     const isTrainerHubSite = url.hostname === 'trainerhub.cc' || url.hostname.endsWith('.trainerhub.cc');

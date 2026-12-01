@@ -1,8 +1,9 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ParseGameSettingsDefinition } from '../packages/game-settings/src/index.js';
-import officialGameReleases from '../packages/ui/src/officialGameReleases.json' with { type: 'json' };
+const officialGameReleases = ReadR2GameReleases();
 
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const gamesRoot = resolve(repositoryRoot, 'apps/rehabtrainerhub/games');

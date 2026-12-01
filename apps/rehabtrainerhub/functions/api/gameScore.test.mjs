@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { IsBoundedGameScoreRecord } from './records.js';
-import { officialGameReleases } from '../_lib/officialGames.js';
+import { ReadR2GameReleases } from '../../../../scripts/r2-game-releases.mjs';
+
+const officialGameReleases = ReadR2GameReleases();
 
 test('D1 score payload is bounded, numeric, and tied to its game', () => {
   const input = { appId: 'rehabtrainerhub', runtimeId: 'hub', record: {

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import migratedGames from '../packages/ui/src/officialGameReleases.json' with { type: 'json' };
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import ts from 'typescript';
 import { GetGameSettingsDefaults, NormalizeGameSettingsValues, ParseGameSettingsDefinition } from '../packages/game-settings/src/index.js';
 
+const migratedGames = ReadR2GameReleases();
 const root = new URL('../apps/rehabtrainerhub/games/', import.meta.url);
 const read = (id, file) => readFileSync(new URL(`${id}/${file}`, root), 'utf8');
 const scoreModule = ts.transpileModule(readFileSync(new URL('../packages/ui/src/gameScore.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;

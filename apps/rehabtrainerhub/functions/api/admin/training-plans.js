@@ -1,4 +1,5 @@
 import { ErrorResponse, JsonResponse, OptionsResponse } from '../../_lib/auth.js';
+import { IsOfficialGameId } from '../../_lib/officialGames.js';
 import { ReadJsonBody } from '../../_lib/request.js';
 import { CheckTrainingPlanPatient, CreateTrainingPlan, NormalizeTrainingPlanInput, ReadArchivedTrainingPlans,
   ReadTrainingPlan, RequireTrainingPlanStaff, TrainingPlansDisabledResponse } from '../../_lib/trainingPlans.js';
@@ -38,6 +39,11 @@ export async function onRequestPost({ request, env }) {
     if (!input) return ErrorResponse(request, env, 'Invalid training plan.', 400);
     const denied = await CheckTrainingPlanPatient(request, env, user, input.patientId);
     if (denied) return denied;
+    try {
+      for (const item of input.items) {
+        if (!await IsOfficialGameId(env, item.gameId)) return ErrorResponse(request, env, 'Invalid training plan.', 400);
+      }
+    } catch { return ErrorResponse(request, env, 'Game release storage is unavailable.', 503); }
     return JsonResponse(request, env, await CreateTrainingPlan(env, user, input), { status: 201 });
   } catch (error) {
     console.error('Unable to create training plan.', error);

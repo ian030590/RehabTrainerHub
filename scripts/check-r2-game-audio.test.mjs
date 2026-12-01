@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -10,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const root = resolve(import.meta.dirname, '..');
-const gameIds = Object.keys(JSON.parse(await readFile(resolve(root, 'packages/ui/src/officialGameReleases.json'), 'utf8')));
+const gameIds = Object.keys(ReadR2GameReleases());
 // The seconds and normalized velocities are the fields exported by Tonejs/Midi.toJSON().
 const song = { header: { ppq: 480, tempos: [{ ticks: 0, bpm: 120 }, { ticks: 480, bpm: 60 }] }, tracks: [
   { notes: [{ midi: 60, time: 0, duration: .5, velocity: .8 }, { midi: 64, time: 0, duration: .5, velocity: .4 },

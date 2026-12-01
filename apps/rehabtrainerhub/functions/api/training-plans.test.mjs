@@ -513,3 +513,13 @@ test('existing plan reads items, weeks and titles together after finding the pla
   assert.equal((await PlayerCall(fixture)).status, 200);
   assert.equal(started, 3);
 });
+
+test('plan creation accepts a listed official id and fails closed during an outage', async t => {
+  const fixture = CreateFixture(t);
+  const items = [{ gameId: 'brand-new-game', settings: null, weeklyTarget: 1 }];
+  fixture.env.GAME_RELEASE_BUCKET.head = key => key === 'official-games/brand-new-game/current.json' ? {} : null;
+  await CreatePlan(fixture, { items });
+  fixture.env.GAME_RELEASE_BUCKET.head = () => { throw Error('offline'); };
+  assert.equal((await StaffCall(fixture, PlanInput(fixture, { items }))).status, 503);
+  assert.equal(Count(fixture, 'training_plans'), 1);
+});

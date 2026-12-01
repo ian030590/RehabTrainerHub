@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -12,9 +13,8 @@ const repositoryRoot = resolve(import.meta.dirname, '..');
 const hubRoot = resolve(repositoryRoot, 'apps/rehabtrainerhub');
 const gamesRoot = resolve(hubRoot, 'games');
 const catalogPath = resolve(hubRoot, 'games/catalog.ts');
-const migratedGames = JSON.parse(await readFile(resolve(repositoryRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
-// The R2 release registry is the game inventory: a newly registered game joins every check below, and
-// the catalog test fails when the game folders, catalog entries and registry entries differ.
+const registry = JSON.parse(await readFile(resolve(repositoryRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+const migratedGames = ReadR2GameReleases();
 const expectedOfficialGameIds = Object.freeze(Object.keys(migratedGames).sort());
 
 test('catalog and game roots retain one exact settings definition per official game', async () => {
@@ -25,7 +25,8 @@ test('catalog and game roots retain one exact settings definition per official g
     .map((entry) => entry.name)
     .sort();
 
-  assert.deepEqual(catalogGameIds, expectedOfficialGameIds);
+  assert.deepEqual(catalogGameIds.filter(id => Object.hasOwn(registry, id)), Object.keys(registry).sort());
+  assert.ok(catalogGameIds.every(id => gameDirectories.includes(id)));
   assert.deepEqual(gameDirectories, expectedOfficialGameIds);
   await assert.rejects(access(resolve(gamesRoot, '_shared')), 'games/_shared directory must not exist');
   assert.doesNotMatch(catalogSource, /\/runtimes\//);
@@ -67,7 +68,7 @@ test('the developer guide describes built-in games as self-contained R2 packages
 test('the settings scaffold cannot put a settings.json back into an R2 game', async () => {
   // Every official game is on R2, so running the old scaffold must write nothing.
   const scaffold = await readFile(resolve(repositoryRoot, 'scripts/scaffold-official-game-settings.mjs'), 'utf8');
-  assert.match(scaffold, /officialGameReleases\.json/);
+  assert.match(scaffold, /const officialGameReleases = ReadR2GameReleases\(\)/);
   assert.match(scaffold, /if \(Object\.hasOwn\(officialGameReleases, gameId\)\) continue;/);
 });
 

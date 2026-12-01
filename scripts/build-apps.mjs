@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -84,7 +85,7 @@ function BuildOfficialGames() {
   console.log('\n=== Building official games with Turborepo ===');
   const filters = ['--filter=./apps/rehabtrainerhub/games/*'];
   if (cloudflarePages) {
-    const migrated = JSON.parse(readFileSync(join(repoRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+    const migrated = ReadR2GameReleases(repoRoot);
     for (const gameId of Object.keys(migrated)) {
       const pkg = JSON.parse(readFileSync(join(repoRoot, 'apps/rehabtrainerhub/games', gameId, 'package.json'), 'utf8'));
       filters.push(`--filter=!${pkg.name}`);

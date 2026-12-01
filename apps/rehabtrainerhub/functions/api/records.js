@@ -18,7 +18,8 @@ import {
 } from '../_lib/turnstile.js';
 import { IsSubjectId } from '../_lib/gameRuns.js';
 import { EnsureAccountSubjectId } from '../_lib/subjects.js';
-import { officialGameReleases, ReadVerifiedOfficialGameSession } from '../_lib/officialGames.js';
+import { IsValidGameId } from '../../../usergamerunner/functions/_lib/release.js';
+import { IsOfficialGameId, officialGameReleases, ReadVerifiedOfficialGameSession } from '../_lib/officialGames.js';
 import { RecordTrainingPlanCompletion } from '../_lib/trainingPlans.js';
 import { RemoveGazeSamples, SummaryOnlyRecord } from '../_lib/recordSummary.js';
 import {
@@ -206,12 +207,14 @@ export async function onRequestPost({ request, env }) {
   if (clientSubjectId !== null && !IsSubjectId(clientSubjectId)) {
     return ErrorResponse(request, env, 'Invalid subject identifier.', 400);
   }
+  let officialGame;
+  try { officialGame = await IsOfficialRecord(input, env); }
+  catch { return ErrorResponse(request, env, 'Game release verification is temporarily unavailable.', 503); }
   let subjectId = clientSubjectId;
   if (session?.sub) {
     try { subjectId = await EnsureAccountSubjectId(RequireDatabase(env), session.sub); }
     catch { return ErrorResponse(request, env, 'Account subject is temporarily unavailable.', 503); }
   }
-  const officialGame = Object.hasOwn(officialGameReleases, input?.record?.gameId ?? '');
   let officialSession;
   if (officialGame) {
     if (env.TRAINING_PLANS_ENABLED === '1' && input.planFollowed !== undefined && typeof input.planFollowed !== 'boolean') {
@@ -534,6 +537,18 @@ function PrepareRecordForRead(record, includeGazeSamples) {
   return includeGazeSamples ? record : RemoveGazeSamples(record);
 }
 
+async function IsOfficialRecord(input, env) {
+  const gameId = NormalizeString(input?.record?.gameId, maximumShortFieldLength, true)?.toLowerCase();
+  if (gameId && Object.hasOwn(officialGameReleases, gameId)) return true;
+  const moduleId = NormalizeString(input?.record?.moduleId, maximumModuleIdLength)?.toLowerCase();
+  const ids = new Set([gameId, moduleId]);
+  for (const id of ids) {
+    if (!IsValidGameId(id) || Object.hasOwn(officialGameReleases, id)) continue;
+    if (await IsOfficialGameId(env, id)) return true;
+  }
+  return false;
+}
+
 function NormalizeRecordPayload(
   input,
   subjectId,
@@ -612,7 +627,7 @@ export function IsBoundedGameScoreRecord(input) {
     && (input.record.userName === undefined || input.record.userName === '')
     && IsPlainObject(score) && Object.keys(score).length === 4
     && score.schema === 'rehab-trainer.game-score/v1'
-    && typeof score.gameId === 'string' && /^[a-z0-9-]{1,80}$/.test(score.gameId)
+    && typeof score.gameId === 'string' && (/^[a-z0-9-]{1,80}$/.test(score.gameId) || IsValidGameId(score.gameId))
     && score.gameId === input.record.gameId && score.gameId === input.record.moduleId
     && metrics(score.summary) && Array.isArray(score.rounds) && score.rounds.length <= 4000
     && score.rounds.every(round => {

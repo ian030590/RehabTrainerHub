@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import type { HubGame } from '../gameCatalog';
 import { TrainingOverlay } from './TrainingOverlay';
 import { PackageGameOverlay } from './PackageGameOverlay';
-import type { PracticeOverlayModes } from './R2GameOverlay';
+import { R2GameOverlay, type PracticeOverlayModes } from './R2GameOverlay';
 
 export function GameOverlay({ game, onClose, planLaunch, captureSettings, onSaved }: { game: HubGame; onClose: () => void } & PracticeOverlayModes) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -14,6 +14,8 @@ export function GameOverlay({ game, onClose, planLaunch, captureSettings, onSave
   return <div className="hub-game-overlay-host" ref={hostRef}>
     {game.launch.contract === 'catalog-v1'
     ? <TrainingOverlay module={game.launch.module} onClose={onClose} planLaunch={planLaunch} captureSettings={captureSettings} onSaved={onSaved} />
+    : game.launch.contract === 'official-r2'
+    ? <R2GameOverlay module={game.launch.module} onClose={onClose} planLaunch={planLaunch} captureSettings={captureSettings} onSaved={onSaved} />
     : <PackageGameOverlay game={game.launch.game} onClose={onClose} />}
     {dialog && createPortal(<div aria-hidden="true" className="hub-game-transition-surface" />, dialog)}
   </div>;

@@ -8,7 +8,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import './check-game-research-contract.test.mjs';
 import ts from 'typescript';
 import * as gameSettings from '../packages/game-settings/src/index.js';
-import migratedGames from '../packages/ui/src/officialGameReleases.json' with { type: 'json' };
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
+const migratedGames = ReadR2GameReleases();
 import { IsGameResult } from '../packages/ui/src/selfContainedGame.js';
 
 const compilerOptions = { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 };

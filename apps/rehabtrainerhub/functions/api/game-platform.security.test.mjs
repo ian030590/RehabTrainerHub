@@ -355,6 +355,7 @@ test('revocation disables the runner manifest before clearing the catalog releas
     AUTH_SESSION_SECRET: secret,
     GAME_RELEASE_OWNER_USER_ID: 'admin-1',
     GAME_RELEASE_BUCKET: {
+      async head() { return null; },
       async get() {
         const manifest = JSON.stringify({
           schemaVersion: 1,

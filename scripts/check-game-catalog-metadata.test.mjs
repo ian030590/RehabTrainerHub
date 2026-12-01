@@ -67,9 +67,9 @@ test('developer cards derive camera and microphone requirements from approved re
 });
 
 test('every official Hub preview has a matching gameplay capture', async () => {
-  const registry = JSON.parse(await readFile(new URL('../packages/ui/src/officialGameReleases.json', import.meta.url), 'utf8'));
+  const { ReadR2GameReleases } = await import('./r2-game-releases.mjs');
   const captures = JSON.parse(await readFile(new URL('../docs/game-preview-captures.json', import.meta.url), 'utf8'));
-  assert.deepEqual(captures.map(capture => capture.gameId).sort(), Object.keys(registry).sort());
+  assert.deepEqual(captures.map(capture => capture.gameId).sort(), Object.keys(ReadR2GameReleases()).sort());
   for (const capture of captures) {
     assert.match(capture.phase, /^(gameplay|playing|combat|go|answer)/, capture.gameId);
     assert.match(capture.screenshotSha256, /^[a-f0-9]{64}$/, capture.gameId);

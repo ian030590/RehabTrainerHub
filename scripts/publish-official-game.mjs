@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir, lstat, mkdir, writeFile } from 'node:fs/promises';
@@ -12,6 +13,7 @@ import { officialCatalogKey, ParseOfficialCatalog, ReadOfficialCatalogEntry } fr
 import { GetCloudflareCredentials } from './cloudflare-credentials.mjs';
 
 const root = resolve(import.meta.dirname, '..');
+const releases = ReadR2GameReleases(root);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function ValidatePackageResources(files) {
@@ -33,8 +35,8 @@ export function ValidatePackageResources(files) {
 }
 
 export async function BuildOfficialGameRelease(gameId) {
-  if (!Object.hasOwn(registry, gameId)) throw new Error('Unknown migrated official game.');
-  const registered = registry[gameId];
+  if (!Object.hasOwn(releases, gameId)) throw new Error('Unknown migrated official game.');
+  const registered = releases[gameId];
   const { version, rehabTrainer } = JSON.parse(await readFile(resolve(root, 'apps/rehabtrainerhub/games', gameId, 'package.json'), 'utf8'));
   const directory = resolve(root, 'apps/rehabtrainerhub/games', gameId, 'dist');
   const files = new Map();
@@ -58,10 +60,10 @@ export async function BuildOfficialGameRelease(gameId) {
   return { manifest, files, registered };
 }
 
-async function CreateR2Request() {
+export async function CreateR2Request() {
   const { token, account } = await GetCloudflareCredentials();
   const base = `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/rehab-game-releases/objects/`;
-  return async (key, options = {}) => {
+  const request = async (key, options = {}) => {
     const response = await fetch(base + key.split('/').map(encodeURIComponent).join('/'), {
       ...options, headers: { Authorization: `Bearer ${token}`, ...options.headers }, signal: AbortSignal.timeout(60000),
     });
@@ -69,11 +71,47 @@ async function CreateR2Request() {
     if (!response.ok) throw new Error(`R2 ${options.method || 'GET'} failed (${response.status}) for ${key}`);
     return Buffer.from(await response.arrayBuffer());
   };
+  request.list = async (prefix, cursor) => {
+    const url = new URL(base.slice(0, -1));
+    const perPage = 1000;
+    url.searchParams.set('per_page', String(perPage));
+    url.searchParams.set('prefix', prefix);
+    if (cursor) url.searchParams.set('cursor', cursor);
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(60000) });
+    if (!response.ok) throw Error('Unable to list release objects.');
+    const page = await response.json();
+    const info = page.result_info;
+    if (page.success !== true || !Array.isArray(page.result)
+      || (info === undefined ? page.result.length >= perPage : typeof info?.is_truncated !== 'boolean')) {
+      throw Error('Invalid release listing.');
+    }
+    if (info?.is_truncated && (typeof info.cursor !== 'string' || !info.cursor)) throw Error('Missing release listing cursor.');
+    return { keys: page.result.map(object => object.key), cursor: info?.is_truncated ? info.cursor : null };
+  };
+  return request;
+}
+
+async function CheckFirstRelease(request, gameId) {
+  const prefix = `releases/${gameId}/`;
+  const cursors = new Set();
+  let cursor;
+  do {
+    const page = await request.list(prefix, cursor);
+    for (const key of page.keys) {
+      if (typeof key !== 'string' || !key.startsWith(prefix)) throw Error('Invalid release listing key.');
+      if (!/^[^/]+\/release\.json$/.test(key.slice(prefix.length))) continue;
+      const bytes = await request(key);
+      if (!bytes || JSON.parse(bytes.toString('utf8')).presentation !== 'game') throw Error('Game slug already in use.');
+    }
+    cursor = page.cursor;
+    if (cursor && cursors.has(cursor)) throw Error('Repeated release listing cursor.');
+    cursors.add(cursor);
+  } while (cursor);
 }
 
 export async function RebuildOfficialCatalog(request, { dryRun = false } = {}) {
   const games = {};
-  const ids = Object.keys(registry);
+  const ids = Object.keys(releases);
   async function ReadRow(gameId) {
     const key = OfficialGameCatalogKey(gameId);
     const before = await request(key);
@@ -121,6 +159,7 @@ async function VerifyStoredRelease(request, gameId, version, digest) {
 export async function ActivateOfficialGameVersion(request, gameId, version, { trustedHistory = {} } = {}) {
   const key = OfficialGameCatalogKey(gameId);
   const existing = await request(key);
+  if (!existing && !Object.hasOwn(registry, gameId)) await CheckFirstRelease(request, gameId);
   const catalog = existing ? ValidateOfficialGameCatalog(JSON.parse(existing.toString('utf8')), gameId)
     : { schemaVersion: 1, gameId, currentVersion: version, releases: {} };
   const history = { ...catalog.releases };
@@ -151,6 +190,7 @@ export async function ActivateOfficialGameVersion(request, gameId, version, { tr
 export async function PublishRelease(manifest, files, request, { trustedHistory = {} } = {}) {
   const { gameId, version } = manifest;
   ValidateRelease(manifest, gameId, version);
+  if (!Object.hasOwn(registry, gameId) && !await request(OfficialGameCatalogKey(gameId))) await CheckFirstRelease(request, gameId);
   const existingRelease = await request(ReleaseKey(gameId, manifest.version));
   if (existingRelease) {
     const existing = JSON.parse(existingRelease.toString('utf8'));
@@ -188,11 +228,11 @@ async function ReadReceiptHistory(gameId) {
 }
 
 export async function PublishOfficialGame(gameId, { dryRun = false, activateVersion } = {}) {
-  if (!Object.hasOwn(registry, gameId)) throw new Error('Unknown migrated official game.');
+  if (!Object.hasOwn(releases, gameId)) throw new Error('Unknown migrated official game.');
   if (activateVersion) {
     if (dryRun) throw new Error('Activation requires R2 verification; omit --dry-run.');
     const catalog = await ActivateOfficialGameVersion(await CreateR2Request(), gameId, activateVersion, { trustedHistory: await ReadReceiptHistory(gameId) });
-    console.log(`Activated ${gameId}@${catalog.currentVersion}: ${registry[gameId].origin}/games/${gameId}/`);
+    console.log(`Activated ${gameId}@${catalog.currentVersion}: ${releases[gameId].origin}/games/${gameId}/`);
     return catalog;
   }
   const { manifest, files, registered } = await BuildOfficialGameRelease(gameId);

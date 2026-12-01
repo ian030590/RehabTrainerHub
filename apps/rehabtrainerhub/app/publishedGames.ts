@@ -4,7 +4,7 @@ import {
   type TrainingCatalogModule,
 } from '@rehab-trainer/hub-modules/catalog';
 import { IsGameTagPair } from '../games/gameTags.js';
-import officialGameReleases from '@rehab-trainer/ui/officialGameReleases.json';
+import trustedRunner from '@rehab-trainer/ui/trustedRunner.json';
 
 export interface PublishedGameRelease {
   id: string;
@@ -65,14 +65,13 @@ function IsPublishedGame(value: unknown): value is PublishedGame {
 }
 
 function IsSelfContainedPublishedGame(game: PublishedGame): boolean {
-  const registered = officialGameReleases[game.slug as keyof typeof officialGameReleases];
-  if (!registered || !IsGameTagPair(game.trainer, game.category) || !game.copy
+  if (game.slug.length > 64 || !/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(game.slug) || !IsGameTagPair(game.trainer, game.category) || !game.copy
     || [game.copy.en, game.copy['zh-TW']].some(copy => !copy
       || typeof copy.title !== 'string' || !copy.title.trim() || copy.title.length > 120
       || typeof copy.description !== 'string' || !copy.description.trim() || copy.description.length > 500)) return false;
   const launch = new URL(game.release.launchUrl);
   const basePath = `/games/${encodeURIComponent(game.slug)}/${encodeURIComponent(game.release.version)}/`;
-  if (launch.origin !== new URL(registered.origin).origin || launch.pathname !== basePath) return false;
+  if (launch.origin !== trustedRunner.origin || launch.pathname !== basePath) return false;
   if (game.previewUrl !== undefined) {
     if (!IsIsolatedRunnerUrl(game.previewUrl)) return false;
     const preview = new URL(game.previewUrl);

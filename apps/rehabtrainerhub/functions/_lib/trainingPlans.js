@@ -2,7 +2,7 @@ import { IsGameSettings } from '../../../../packages/ui/src/selfContainedGame.js
 import { ErrorResponse, RejectDisallowedOrigin, RequireDatabase } from './auth.js';
 import { CanAccessPatient, CreateAdminAuditStatement, GetAuthenticatedUser, IsStaffUser } from './authorization.js';
 import { IsExactObject } from './gameRuns.js';
-import { officialGameReleases } from './officialGames.js';
+import { IsValidGameId } from '../../../usergamerunner/functions/_lib/release.js';
 import { defaultRehabTimeZone, GetServerDate } from './progress.js';
 
 export function TrainingPlansDisabledResponse(request, env) {
@@ -35,7 +35,7 @@ export function NormalizeTrainingPlanInput(input) {
   const games = new Set();
   for (const item of input.items) {
     if (!IsExactObject(item, ['gameId', 'weeklyTarget', 'settings'])
-      || typeof item.gameId !== 'string' || !Object.hasOwn(officialGameReleases, item.gameId)
+      || !IsValidGameId(item.gameId)
       || games.has(item.gameId) || !Number.isInteger(item.weeklyTarget)
       || item.weeklyTarget < 1 || item.weeklyTarget > 14
       || (item.settings !== null && !IsGameSettings(item.settings))) return null;

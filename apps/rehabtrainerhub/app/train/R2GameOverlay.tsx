@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import trustedRunner from '@rehab-trainer/ui/trustedRunner.json';
 import releases from '@rehab-trainer/ui/officialGameReleases.json';
 import { AcceptGameMessage, IsGameSettings, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '@rehab-trainer/ui/selfContainedGame.js';
 import { GetAuthToken, GetAuthUserIdFromToken, SaveRemoteTrainingRecord } from '@rehab-trainer/ui/auth/authClient';
@@ -53,8 +54,9 @@ export interface PracticeOverlayModes {
 }
 // Each game's last confirmed settings stay in this device's storage; the opaque game cannot reach it.
 function DeviceStorage() { try { return window.localStorage; } catch { return null; } }
-export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, onSaved }: { module: TrainingCatalogModule; onClose: () => void } & PracticeOverlayModes) {
-  const release = releases[module.runtimeId as keyof typeof releases];
+export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, onSaved }: { module: Pick<TrainingCatalogModule, 'runtimeId' | 'copy'>; onClose: () => void } & PracticeOverlayModes) {
+  const release = Object.hasOwn(releases, module.runtimeId) ? releases[module.runtimeId as keyof typeof releases]
+    : { origin: trustedRunner.origin, name: module.copy.en.title };
   const { language } = useHubLanguage();
   const copy = GetHubUiCopy(language).practicePlans;
   const dialogRef = useRef<HTMLDialogElement>(null);

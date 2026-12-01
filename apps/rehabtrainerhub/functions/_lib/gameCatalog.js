@@ -1,6 +1,6 @@
 import drawingDefenseCatalog from '../../games/drawing-defense/public/game.json' with { type: 'json' };
 import { maxGameCatalogBytes, ParseGameCatalogMetadata } from '../../games/gameCatalogMetadata.js';
-import { ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
+import { OfficialGameCatalogKey, ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
 import { IsValidGameId, IsValidVersion, PackageKey, ValidateReleaseCapabilities } from '../../../usergamerunner/functions/_lib/release.js';
 
 const compatibleCatalogs = { 'drawing-defense': drawingDefenseCatalog };
@@ -79,7 +79,11 @@ async function ListCurrentEtags(bucket) {
   let cursor;
   for (;;) {
     const page = await bucket.list({ prefix: 'official-games/', ...(cursor ? { cursor } : {}) });
-    for (const object of page.objects) etags.set(object.key, object.etag);
+    for (const object of page.objects) {
+      if (typeof object?.key !== 'string') throw Error('Invalid catalog object.');
+      const gameId = object.key.split('/')[1];
+      if (IsValidGameId(gameId) && object.key === OfficialGameCatalogKey(gameId)) etags.set(gameId, object.etag);
+    }
     if (page.truncated === false) return etags;
     cursor = page.cursor;
     if (page.truncated !== true || typeof cursor !== 'string' || !cursor || cursors.has(cursor)) throw Error('Invalid catalog cursor.');
@@ -88,9 +92,13 @@ async function ListCurrentEtags(bucket) {
 }
 
 export async function ReadOfficialCatalogIndex(bucket) {
-  try {
-    const [object, etags] = await Promise.all([bucket.get(officialCatalogKey), ListCurrentEtags(bucket)]);
-    if (!object || object.size > maxOfficialCatalogBytes) return null;
-    return { games: ParseOfficialCatalog(await object.text()), etags };
-  } catch { return null; }
+  const [aggregate, listing] = await Promise.allSettled([
+    (async () => {
+      const object = await bucket.get(officialCatalogKey);
+      return object && object.size <= maxOfficialCatalogBytes ? ParseOfficialCatalog(await object.text()) : null;
+    })(),
+    ListCurrentEtags(bucket),
+  ]);
+  return { games: aggregate.status === 'fulfilled' ? aggregate.value : null,
+    etags: listing.status === 'fulfilled' ? listing.value : null };
 }

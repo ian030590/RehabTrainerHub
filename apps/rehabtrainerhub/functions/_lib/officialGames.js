@@ -1,6 +1,16 @@
 import releases from '../../../../packages/ui/src/officialGameReleases.json' with { type: 'json' };
 import { GetSessionSecret, VerifySignedValue } from './auth.js';
-import { ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
+import { OfficialGameCatalogKey, ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
+import { IsValidGameId } from '../../../usergamerunner/functions/_lib/release.js';
+
+export async function IsOfficialGameId(env, id) {
+  if (Object.hasOwn(releases, id)) return true;
+  if (!IsValidGameId(id)) return false;
+  const bucket = env.GAME_RELEASE_BUCKET;
+  const key = OfficialGameCatalogKey(id);
+  return Boolean(bucket.head ? await bucket.head(key) : await bucket.get(key));
+}
+
 export { releases as officialGameReleases };
 
 export async function VerifyOfficialGameSession(input, env, userId, subjectId) {
@@ -15,7 +25,7 @@ export async function ReadVerifiedOfficialGameSession(input, env, userId, subjec
     claims = await VerifySignedValue(input.runSessionToken, GetSessionSecret(env));
   } catch { return false; }
   const record = input.record;
-  if (claims.purpose !== 'official-game-result' || !Object.hasOwn(releases, claims.gameId ?? '')
+  if (claims.purpose !== 'official-game-result'
     || claims.gameId !== record?.gameId || record.moduleId !== claims.gameId
     || claims.version !== input.officialGameVersion || claims.recordId !== record.id
     || claims.userId !== (userId || null) || claims.subjectId !== subjectId) return false;

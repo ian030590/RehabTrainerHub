@@ -3,7 +3,7 @@ import { CreateSignedValue, ErrorResponse, GetBearerToken, GetSessionSecret, Jso
 import { EnsureAccountSubjectId } from '../_lib/subjects.js';
 import { IsExactObject, IsSubjectId } from '../_lib/gameRuns.js';
 import { ReadJsonBody } from '../_lib/request.js';
-import { officialGameReleases } from '../_lib/officialGames.js';
+import { IsOfficialGameId } from '../_lib/officialGames.js';
 import { ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
 import { IsValidVersion } from '../../../usergamerunner/functions/_lib/release.js';
 import { ReadTrainingPlanLaunch } from '../_lib/trainingPlans.js';
@@ -21,8 +21,8 @@ export async function onRequestPost({ request, env }) {
     const body = await ReadJsonBody(request, 4096);
     const input = body.value;
     if (!body.ok || !IsExactObject(input, ['gameId', 'subjectId'], ['version', 'planItemId'])
-      || !Object.hasOwn(officialGameReleases, input.gameId)
-      || (input.version !== undefined && !IsValidVersion(input.version)) || !IsSubjectId(input.subjectId)) {
+      || (input.version !== undefined && !IsValidVersion(input.version)) || !IsSubjectId(input.subjectId)
+      || !await IsOfficialGameId(env, input.gameId)) {
       return ErrorResponse(request, env, 'Invalid official game session.', 400);
     }
     let planItem;

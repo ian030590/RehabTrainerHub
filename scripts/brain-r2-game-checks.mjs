@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -60,7 +61,7 @@ export async function CheckGamePackaging(gameId, { component, trainer = 'brain',
     assert.doesNotMatch(await readFile(resolve(gameRoot, file), 'utf8'), /@rehab-trainer\/|localStorage|SaveTrainingRecord|react-router-dom|fetch\(/, file);
   }
   for (const name of ['settings.json', 'score.json']) await assert.rejects(access(resolve(gameRoot, name)));
-  const registry = JSON.parse(await readFile(resolve(root, 'packages/ui/src/officialGameReleases.json'), 'utf8'));
+  const registry = ReadR2GameReleases();
   assert.equal(registry[gameId]?.origin, 'https://trainerhubgames.rainbowh9490.workers.dev');
   const hub = JSON.parse(await readFile(resolve(root, 'apps/rehabtrainerhub/package.json'), 'utf8'));
   assert.equal(hub.dependencies[pkg.name], undefined);

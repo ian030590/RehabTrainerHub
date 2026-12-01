@@ -1,3 +1,4 @@
+import { HasR2GameMetadata } from './r2-game-releases.mjs';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -6,9 +7,12 @@ import { fileURLToPath } from 'node:url';
 
 export function NeedsPagesDeployment(paths, { migratedIds, readJson }) {
   try {
+    const isMigrated = id => migratedIds.includes(id)
+      || HasR2GameMetadata(readJson('after', `apps/rehabtrainerhub/games/${id}/package.json`));
     return paths.some(path => {
       if (path.startsWith('docs/') || path === 'AGENTS.md') return false;
-      const gameId = migratedIds.find(id => path.startsWith(`apps/rehabtrainerhub/games/${id}/`));
+      const candidate = /^apps\/rehabtrainerhub\/games\/([^/]+)\//.exec(path)?.[1];
+      const gameId = candidate && isMigrated(candidate) ? candidate : null;
       if (gameId && !path.endsWith('/package.json')) return false;
       if (gameId || path === 'package-lock.json') {
         const before = structuredClone(readJson('before', path));
@@ -17,8 +21,13 @@ export function NeedsPagesDeployment(paths, { migratedIds, readJson }) {
           if (typeof before.version !== 'string' || typeof after.version !== 'string') return true;
           delete before.version; delete after.version;
         } else {
-          for (const id of migratedIds) {
-            const key = `apps/rehabtrainerhub/games/${id}`;
+          if (!before.packages || !after.packages || migratedIds.some(id => {
+            const path = `apps/rehabtrainerhub/games/${id}`;
+            return !before.packages[path] || !after.packages[path];
+          })) return true;
+          for (const key of Object.keys(after.packages)) {
+            const id = /^apps\/rehabtrainerhub\/games\/([^/]+)$/.exec(key)?.[1];
+            if (!id || before.packages?.[key]?.version === after.packages[key].version || !isMigrated(id)) continue;
             if (!before.packages?.[key] || !after.packages?.[key]) return true;
             delete before.packages[key].version; delete after.packages[key].version;
           }

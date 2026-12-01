@@ -1,3 +1,4 @@
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -72,7 +73,7 @@ const cases = [
   { id: 'tongue-catch', defaultMetric: 'caught', alternate: 'position', row: { object: 1, caught: 2, position: -62 } },
 ];
 
-const registeredGameIds = Object.keys(JSON.parse(await readFile(resolve(import.meta.dirname, '../packages/ui/src/officialGameReleases.json'), 'utf8'))).sort();
+const registeredGameIds = Object.keys(ReadR2GameReleases()).sort();
 // Games this suite does not render yet. A newly registered game must join `cases` or be listed here.
 const notInSharedResultsSuite = ['oculomotor-training'];
 

@@ -219,7 +219,7 @@ test('the review endpoint refuses another administrator, missing owner configura
   const env = CreateEnvironment(db);
   let storageAccesses = 0;
   env.GAME_QUARANTINE_BUCKET = { get() { storageAccesses++; throw new Error('Should reject before storage'); } };
-  env.GAME_RELEASE_BUCKET = { get() { storageAccesses++; }, put() { storageAccesses++; } };
+  env.GAME_RELEASE_BUCKET = { head() { return null; }, get() { storageAccesses++; }, put() { storageAccesses++; } };
   for (const [identity, overrides, expectedReviewDigest, status] of [
     ['other-admin', {}, release.review_digest, 403],
     ['owner-1', { GAME_RELEASE_OWNER_USER_ID: '' }, release.review_digest, 503],
@@ -272,6 +272,71 @@ test('owner approval publishes the exact version and durably synchronizes its Is
   assert.equal(github.created.length, 1);
   assert.equal(github.issues[0].state, 'closed');
   assert.match(github.issues[0].body, /版本狀態：approved/);
+});
+
+test('approval rechecks the slug after staging and before publishing its manifest', async context => {
+  const db = await CreateDatabase(context);
+  const release = await SeedRelease(db);
+  await db.batch(CreateGameReviewIssueStatements(db, release.id));
+  const github = CreateGitHub();
+  const env = CreateEnvironment(db);
+  await ProcessGameReviewIssueJobs(env, { fetch: github.fetch, nowSeconds });
+  const bytes = new TextEncoder().encode('<!doctype html><title>Sample</title>');
+  const file = JSON.parse(release.files_json)[0];
+  await db.prepare('INSERT INTO game_release_files (release_id,path,content_type,byte_size,sha256,quarantine_key) VALUES (?,?,?,?,?,?)')
+    .bind(release.id, file.path, file.contentType, file.byteSize, file.sha256, 'quarantine/private/index.html').run();
+  const published = new Map();
+  env.GAME_QUARANTINE_BUCKET = { get: async () => ({ arrayBuffer: async () => bytes.slice().buffer }) };
+  env.GAME_RELEASE_BUCKET = CreateBucket(published);
+  let reads = 0;
+  env.GAME_RELEASE_BUCKET.head = () => ++reads === 1 ? null : {};
+  const response = await reviewRelease({ request: await ReviewRequest('owner-1', {
+    decision: 'approve', expectedReviewDigest: release.review_digest,
+    sourceReviewed: true, playTested: true, metadataReviewed: true, note: 'Checked the exact source and play flow.',
+  }), env, params: { id: release.id } });
+  assert.equal(response.status, 409);
+  const pointer = published.get('releases/sample-game/1.0.0/release.json');
+  assert.equal(JSON.parse(new TextDecoder().decode(pointer.bytes)).status, 'staging');
+  assert.equal((await db.prepare('SELECT active_release_id FROM developer_games').first()).active_release_id, null);
+});
+
+test('manifest failure retains the same D1 publishing state as an exception reaching the outer handler', async context => {
+  const db = await CreateDatabase(context);
+  const release = await SeedRelease(db);
+  await db.batch(CreateGameReviewIssueStatements(db, release.id));
+  const github = CreateGitHub();
+  const env = CreateEnvironment(db);
+  await ProcessGameReviewIssueJobs(env, { fetch: github.fetch, nowSeconds });
+  const bytes = new TextEncoder().encode('<!doctype html><title>Sample</title>');
+  const file = JSON.parse(release.files_json)[0];
+  await db.prepare('INSERT INTO game_release_files (release_id,path,content_type,byte_size,sha256,quarantine_key) VALUES (?,?,?,?,?,?)')
+    .bind(release.id, file.path, file.contentType, file.byteSize, file.sha256, 'quarantine/private/index.html').run();
+  const published = new Map();
+  env.GAME_QUARANTINE_BUCKET = { get: async () => ({ arrayBuffer: async () => bytes.slice().buffer }) };
+  env.GAME_RELEASE_BUCKET = CreateBucket(published);
+  const releaseState = () => db.prepare('SELECT * FROM game_releases WHERE id = ?').bind(release.id).first();
+  const before = await releaseState();
+  const review = () => ReviewRequest('owner-1', { decision: 'approve', expectedReviewDigest: release.review_digest,
+    sourceReviewed: true, playTested: true, metadataReviewed: true, note: 'Checked' });
+  for (const [point, status] of [['quarantine', 500], ['manifest', 503]]) {
+    let claimed;
+    const fail = async () => {
+      claimed = await releaseState();
+      throw Error('storage unavailable');
+    };
+    env.GAME_QUARANTINE_BUCKET.get = point === 'quarantine' ? fail : async () => ({ arrayBuffer: () => bytes.slice().buffer });
+    const bucket = CreateBucket(published);
+    env.GAME_RELEASE_BUCKET = { ...bucket, get: key => key.endsWith('/release.json') ? fail() : bucket.get(key) };
+    const response = await reviewRelease({ request: await review(), env, params: { id: release.id } });
+    assert.equal(response.status, status);
+    assert.equal(claimed.status, 'publishing');
+    assert.ok(claimed.publication_lease_id);
+    assert.deepEqual(await releaseState(), claimed);
+    assert.equal((await db.prepare('SELECT active_release_id FROM developer_games').first()).active_release_id, null);
+    assert.equal((await reviewRelease({ request: await review(), env, params: { id: release.id } })).status, 409);
+    await db.prepare('UPDATE game_releases SET status=?, publication_lease_id=?, updated_at=? WHERE id=?')
+      .bind(before.status, before.publication_lease_id, before.updated_at, release.id).run();
+  }
 });
 
 test('a file inventory changed after the review cannot publish a different manifest', async context => {
@@ -416,3 +481,15 @@ function CreateGitHub(options = {}) {
   };
   return github;
 }
+
+test('storage outage prevents approval and permits rejection', async context => {
+  const db = await CreateDatabase(context);
+  const release = await SeedRelease(db);
+  const env = CreateEnvironment(db);
+  env.GAME_RELEASE_BUCKET = { head() { throw Error('offline'); } };
+  const review = async decision => reviewRelease({ request: await ReviewRequest('owner-1', { decision,
+    expectedReviewDigest: release.review_digest, sourceReviewed: true, playTested: true, metadataReviewed: true }),
+    env, params: { id: release.id } });
+  assert.equal((await review('approve')).status, 503);
+  assert.equal((await review('reject')).status, 200);
+});

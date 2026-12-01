@@ -377,7 +377,7 @@ function AggregateFixture(ids) {
 }
 
 test('registered catalog matches source response bytes with one get and one list', async t => {
-  const fixture = AggregateFixture([...Object.keys(officialGameReleases), 'unregistered']);
+  const fixture = AggregateFixture(Object.keys(officialGameReleases));
   const bucket = fixture.env.GAME_RELEASE_BUCKET;
   const response = async () => (await onRequestGet({ env: fixture.env, request: new Request('https://trainerhub.cc/api/games') })).text();
   const expected = await response();
@@ -509,3 +509,107 @@ for (const failure of ['encoded byte limit', 'declared object size', 'unsupporte
     assert.deepEqual(actual, expected);
   });
 }
+
+test('a complete listing discovers a new official game without an aggregate', async () => {
+  const fixture = AggregateFixture(['brand-new-game']);
+  fixture.objects.delete(aggregateKey);
+  fixture.env.GAME_RELEASE_BUCKET.list = () => ({ objects: fixture.listed, truncated: false });
+  assert.ok((await List(fixture)).some(game => game.slug === 'brand-new-game'));
+});
+
+test('brand-new-game publishes, lists, opens and saves before revocation while its slug stays reserved', async t => {
+  const { PublishRelease } = await import('../../../../scripts/publish-official-game.mjs');
+  const { CreateRawDataEnvironment } = await import('../_lib/rawDataTestFixtures.mjs');
+  const { authCookieName, CreateSessionForUser } = await import('../_lib/auth.js');
+  const { onRequestPost: save } = await import('./records.js');
+  const { onRequestPost: submit } = await import('./game-submissions.js');
+  const gameId = 'brand-new-game';
+  const { env, sqlite } = CreateRawDataEnvironment();
+  t.after(() => sqlite.close());
+  const fixture = Fixture(gameId);
+  const { objects, manifest, metadata } = fixture;
+  objects.clear();
+  const files = new Map([['index.html', Buffer.from('x')], ['preview.webp', Buffer.from('p')],
+    ['game.json', Buffer.from(JSON.stringify(metadata))]]);
+  manifest.files = [...files].map(([path, bytes]) => ({ path, size: bytes.length, sha256: sha256(bytes) }));
+  manifest.contentSha256 = sha256(JSON.stringify(manifest.files));
+  const request = async (key, options) => {
+    if (options?.method === 'PUT') objects.set(key, Buffer.from(options.body));
+    return objects.get(key) ?? null;
+  };
+  request.list = async prefix => ({ keys: [...objects.keys()].filter(key => key.startsWith(prefix)) });
+  await PublishRelease(manifest, files, request);
+  env.GAME_RELEASE_BUCKET = fixture.env.GAME_RELEASE_BUCKET;
+  env.GAME_RELEASE_BUCKET.list = async ({ prefix }) => ({
+    objects: (await request.list(prefix)).keys.map(key => ({ key })), truncated: false,
+  });
+  const listed = (await List(fixture)).filter(game => game.slug === gameId);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].release.presentation, 'game');
+  const subjectId = crypto.randomUUID();
+  const post = (path, body) => new Request('https://trainerhub.cc/api/' + path, {
+    method: 'POST', headers: { Origin: 'https://trainerhub.cc', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const launch = () => onRequestPost({ env, request: post('official-game-sessions', { gameId, subjectId }) });
+  const response = await launch();
+  assert.equal(response.status, 201);
+  const session = await response.json();
+  const payload = { appId: 'rehabtrainerhub', runtimeId: 'hub', subjectId, officialGameVersion: session.version,
+    runSessionToken: session.token, record: { id: session.recordId, gameId, moduleId: gameId,
+      score: { schema: 'rehab-trainer.game-score/v1', gameId, summary: {}, rounds: [] } } };
+  const record = body => save({ env, request: post('records', body) });
+  assert.equal((await record(payload)).status, 201);
+  const row = sqlite.prepare('SELECT * FROM training_records WHERE id = ?');
+  const original = row.get(session.recordId);
+  for (const moduleId of [gameId, ' ' + gameId + ' ', gameId.toUpperCase()]) {
+    for (const otherId of [null, 'other-game']) {
+      assert.equal((await record({ ...payload, record: { id: session.recordId, gameId: otherId, moduleId } })).status, 400);
+      assert.deepEqual(row.get(session.recordId), original);
+    }
+  }
+  manifest.status = 'revoked';
+  objects.set(`releases/${gameId}/${manifest.version}/release.json`, Buffer.from(JSON.stringify(manifest)));
+  assert.equal((await launch()).status, 503);
+  assert.equal((await record(payload)).status, 400);
+  sqlite.prepare('INSERT INTO app_users (id, created_at, updated_at) VALUES (?, ?, ?)').run('owner', 'now', 'now');
+  const token = await CreateSessionForUser(env, { id: 'owner' });
+  env.GAME_QUARANTINE_BUCKET = { put: assert.fail };
+  const submission = () => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries({ slug: gameId, version: '1.0.0', title: 'Game', developerName: 'Owner',
+      trainer: 'brain', category: 'attention', jsPsychVersion: 'none' })) form.set(key, value);
+    return submit({ env, request: new Request('https://trainerhub.cc/api/game-submissions', { method: 'POST', body: form,
+      headers: { Origin: 'https://trainerhub.cc', Cookie: authCookieName + '=' + token, 'Content-Length': '1024' } }) });
+  };
+  assert.equal((await submission()).status, 409);
+  env.GAME_RELEASE_BUCKET = { head: async () => { throw Error('offline'); } };
+  assert.equal((await submission()).status, 503);
+  assert.equal((await launch()).status, 503);
+  assert.equal((await record(payload)).status, 503);
+  assert.deepEqual(row.get(session.recordId), original);
+});
+
+test('partial listings never populate the edge cache', async t => {
+  const { env, get, cache } = CachedFixture(t);
+  env.GAME_RELEASE_BUCKET.list = ({ cursor }) => {
+    if (cursor) throw Error('offline');
+    return { objects: [{ key: 'official-games/partial/current.json' }], truncated: true, cursor: 'next' };
+  };
+  const { games } = await (await get()).json();
+  assert.ok(games.some(game => game.slug === 'drawing-defense'));
+  assert.ok(!games.some(game => game.slug === 'partial'));
+  assert.equal(cache.put.mock.callCount(), 0);
+});
+
+test('complete listing appends at most 500 sorted extra current pointers', async () => {
+  const extras = Array.from({ length: 502 }, (_, i) => 'extra-' + String(501 - i).padStart(3, '0'));
+  const fixture = AggregateFixture(['drawing-defense', ...extras]);
+  fixture.env.GAME_RELEASE_BUCKET.list = () => ({
+    objects: [...fixture.listed, { key: 'official-games/ignored/releases/current.json' },
+      { key: 'official-games/bad slug/current.json' }, { key: 'other/ignored/current.json' }],
+    truncated: false,
+  });
+  const official = (await List(fixture)).filter(game => game.release.presentation === 'game').map(game => game.slug);
+  assert.deepEqual(official, ['drawing-defense', ...extras.sort().slice(0, 500)]);
+});
