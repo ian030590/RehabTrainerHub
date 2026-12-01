@@ -990,3 +990,33 @@ function CreateTrainingRecordsDb(initialRows) {
     },
   };
 }
+
+test('record cursor seeks the composite index and paginates timestamp ties', async t => {
+  const { CreateRawDataEnvironment } = await import('../_lib/rawDataTestFixtures.mjs');
+  const { env, sqlite } = CreateRawDataEnvironment();
+  t.after(() => sqlite.close());
+  sqlite.exec("INSERT INTO app_users (id, created_at, updated_at) VALUES ('patient', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
+  for (const [id, savedAt] of [['a', '2026-01-01'], ['b', '2026-01-02'], ['c', '2026-01-02'], ['d', '2026-01-03']]) {
+    sqlite.prepare(`INSERT INTO training_records (id, user_id, app_id, runtime_id, module_id, saved_at, created_at, updated_at, payload_json)
+      VALUES (?, 'patient', 'rehabtrainerhub', 'hub', 'hub', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)`).run(id, savedAt, JSON.stringify({ id }));
+  }
+  const token = await CreateSessionForUser(env, { id: 'patient' });
+  const prepare = env.REHAB_DB.prepare;
+  let plan;
+  env.REHAB_DB.prepare = sql => {
+    if (sql.includes('AND (saved_at')) plan = sqlite.prepare('EXPLAIN QUERY PLAN ' + sql).all().map(row => row.detail).join();
+    return prepare(sql);
+  };
+  let cursor = '';
+  const ids = [];
+  do {
+    const response = await onRequestGet({ env, request: new Request(
+      `https://trainerhub.cc/api/records?appId=rehabtrainerhub&runtimeId=hub&limit=2&cursor=${cursor}`,
+      { headers: { Authorization: `Bearer ${token}` } }) });
+    const page = await response.json();
+    ids.push(...page.records.map(record => record.id));
+    cursor = page.nextCursor;
+  } while (cursor);
+  assert.deepEqual(ids, ['d', 'c', 'b', 'a']);
+  assert.match(plan, /\(saved_at,id\)<\(\?,\?\)/);
+});

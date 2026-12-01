@@ -6,7 +6,7 @@ import {
   DeriveTagLevels,
   featureSpaceVersion,
   lobbySimilarityThreshold,
-  RankSimilarGames,
+  GameSimilarity,
   ValidateRecommendationData,
   ValidateTaxonomy,
 } from '../apps/rehabtrainerhub/recommendation/features.js';
@@ -209,10 +209,18 @@ async function RunPipeline(check) {
   console.log('3/6 Derived tag levels.');
 
   const similarityScores = {};
-  const fullScores = new Map();
+  const fullScores = new Map(entries.map(([id]) => [id, new Map()]));
+  for (const [index, [id, first]] of entries.entries()) {
+    for (const [otherId, second] of entries.slice(index + 1)) {
+      const { score } = GameSimilarity(taxonomy, first, second);
+      if (score === null) continue;
+      fullScores.get(id).set(otherId, score);
+      fullScores.get(otherId).set(id, score);
+    }
+  }
   for (const [id, game] of Object.entries(games)) {
-    const ranked = RankSimilarGames(taxonomy, gameFeatures, id);
-    fullScores.set(id, new Map(ranked.map(({ gameId, score }) => [gameId, score])));
+    const ranked = Array.from(fullScores.get(id), ([gameId, score]) => ({ gameId, score }))
+      .sort((a, b) => b.score - a.score || (a.gameId < b.gameId ? -1 : 1));
     game.neighbors = ranked.slice(0, 5).map(({ gameId, score }) => ({
       gameId, score: Number(score.toFixed(4)),
     }));

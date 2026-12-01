@@ -27,6 +27,7 @@ export function CreateRawCoordinateRecorder(kinds) {
     if (buffer.last !== null && frame.timestamp - buffer.last < 1000 / 30) return;
     const time = Math.round((frame.timestamp - buffer.first) * 1000) / 1000;
     if (!Number.isFinite(time)) return;
+    if (buffer.lines.length >= maximumRows) { buffer.truncated = true; return; }
     let values;
     if (kind === 'hand') values = hands([frame.landmarks]);
     else if (kind === 'pose') values = [...hands(frame.hands), Number(frame.pose?.length === 4),
@@ -35,7 +36,7 @@ export function CreateRawCoordinateRecorder(kinds) {
       frame.label === 'Rest' ? 0 : frame.label === 'Tongue_Left' ? -1 : frame.label === 'Tongue_Right' ? 1 : '', numeric(frame.confidence)];
     else values = [numeric(frame.yaw), numeric(frame.pitch), numeric(frame.roll), Number(frame.face === true)];
     const line = [time, ...values].join(',') + '\n';
-    if (buffer.lines.length >= maximumRows || buffer.bytes + line.length > maximumBytes) { buffer.truncated = true; return; }
+    if (buffer.bytes + line.length > maximumBytes) { buffer.truncated = true; return; }
     buffer.lines.push(line);
     buffer.bytes += line.length;
     buffer.last = frame.timestamp;

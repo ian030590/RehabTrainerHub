@@ -70,3 +70,14 @@ test('row and byte limits truncate safely and snapshots remain stable for retrie
   }
   assert.deepEqual(recorder.Files(), files);
 });
+
+test('eligible frames past the row limit skip coordinate formatting', () => {
+  const recorder = CreateRawCoordinateRecorder(['head']);
+  for (let i = 0; i < 36000; i++) recorder.Record('head', frame({ timestamp: i * 40 }));
+  let reads = 0;
+  for (let i = 36000; i < 37000; i++) {
+    recorder.Record('head', frame({ timestamp: i * 40, get yaw() { reads++; return 1; } }));
+  }
+  assert.equal(reads, 0);
+  assert.equal(recorder.Files()[0].truncated, true);
+});

@@ -3,7 +3,8 @@
   "compilerOptions": {
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "incremental": false
+    "incremental": true,
+    "tsBuildInfoFile": "../../node_modules/.cache/rehabtrainerhub-games.tsbuildinfo"
   },
   "include": ["games/**/*.ts", "games/**/*.tsx"],
   "exclude": ["node_modules"]

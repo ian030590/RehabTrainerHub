@@ -181,3 +181,18 @@ test('--check reports taxonomy and game errors with stable rule IDs', t => {
   assert.equal(gameError.status, 1, gameError.stderr);
   assert.match(gameError.stderr, /\[R10\].*oculomotor-training/);
 });
+
+test('pipeline evaluates each unordered pair exactly once', t => {
+  const root = CopyPipeline(t);
+  const featurePath = join(root, recommendation, 'features.js');
+  const source = readFileSync(featurePath, 'utf8');
+  const signature = 'export function GameSimilarity(taxonomy, a, b) {';
+  const instrumented = source.replace(signature, `${signature}\n  calls++;`);
+  assert.notEqual(instrumented, source);
+  writeFileSync(featurePath, "let calls = 0;\nprocess.on('exit', () => console.log('comparisons', calls));\n" + instrumented);
+  const { games } = JSON.parse(readFileSync(join(root, recommendation, 'gameFeatures.json')));
+  const count = Object.keys(games).length;
+  const result = RunPipeline(root);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(Number(result.stdout.match(/comparisons (\d+)/)?.[1]), count * (count - 1) / 2);
+});

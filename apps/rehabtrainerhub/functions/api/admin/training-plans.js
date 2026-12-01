@@ -17,8 +17,10 @@ export async function onRequestGet({ request, env }) {
     if (!patientId || patientId.length > 128) return ErrorResponse(request, env, 'Invalid patient id.', 400);
     const denied = await CheckTrainingPlanPatient(request, env, user, patientId);
     if (denied) return denied;
-    return JsonResponse(request, env, { ...await ReadTrainingPlan(env, patientId),
-      archivedPlans: await ReadArchivedTrainingPlans(env, patientId) });
+    const [current, archivedPlans] = await Promise.all([
+      ReadTrainingPlan(env, patientId), ReadArchivedTrainingPlans(env, patientId),
+    ]);
+    return JsonResponse(request, env, { ...current, archivedPlans });
   } catch (error) {
     console.error('Unable to read training plans.', error);
     return ErrorResponse(request, env, 'Unable to read training plans.', 500);

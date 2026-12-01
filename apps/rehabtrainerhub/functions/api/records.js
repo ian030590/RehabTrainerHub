@@ -131,7 +131,7 @@ export async function onRequestGet({ request, env }) {
 
   const db = RequireDatabase(env);
   const cursorSql = cursor
-    ? 'AND (saved_at < ? OR (saved_at = ? AND id < ?))'
+    ? 'AND (saved_at, id) < (?, ?)'
     : '';
   const payloadSelection = includeGazeSamples || includeRounds
     ? 'payload_json'
@@ -147,7 +147,7 @@ export async function onRequestGet({ request, env }) {
     LIMIT ?
   `);
   const bindings = cursor
-    ? [session.sub, appId, runtimeId, cursor.savedAt, cursor.savedAt, cursor.id, pageSize + 1]
+    ? [session.sub, appId, runtimeId, cursor.savedAt, cursor.id, pageSize + 1]
     : [session.sub, appId, runtimeId, pageSize + 1];
   const result = await statement
     .bind(...bindings)

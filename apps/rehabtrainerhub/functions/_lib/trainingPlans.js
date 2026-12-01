@@ -75,18 +75,20 @@ export async function ReadTrainingPlan(env, patientId, planId) {
     .bind(...(planId ? [patientId, planId] : [patientId])).first();
   if (!row) return { plan: null };
   const week = TrainingPlanWeek(GetServerDate(new Date(), env.REHAB_TIME_ZONE || defaultRehabTimeZone));
-  const result = await db.prepare(`SELECT i.id, i.game_id, i.weekly_target, i.settings_json,
+  const [result, achieved, titles] = await Promise.all([
+    db.prepare(`SELECT i.id, i.game_id, i.weekly_target, i.settings_json,
       (SELECT COUNT(*) FROM training_plan_completions c WHERE c.plan_item_id = i.id AND c.week_start = ?) AS completed
-    FROM training_plan_items i WHERE i.plan_id = ? ORDER BY i.sort_order`).bind(week.start, row.id).all();
+    FROM training_plan_items i WHERE i.plan_id = ? ORDER BY i.sort_order`).bind(week.start, row.id).all(),
+    db.prepare(`SELECT week_start FROM training_plan_weeks
+      WHERE patient_user_id = ? AND week_start <= ?`).bind(patientId, week.start).all(),
+    db.prepare('SELECT title_id, awarded_at FROM user_titles WHERE user_id = ? ORDER BY title_id')
+      .bind(patientId).all(),
+  ]);
   const items = (result.results || []).map(item => ({ id: item.id, gameId: item.game_id,
     weeklyTarget: item.weekly_target, settings: item.settings_json === null ? null : JSON.parse(item.settings_json),
     completedThisWeek: item.completed }));
-  const achieved = await db.prepare(`SELECT week_start FROM training_plan_weeks
-    WHERE patient_user_id = ? AND week_start <= ?`).bind(patientId, week.start).all();
   const weeks = new Set((achieved.results || []).map(row => row.week_start));
   const currentStreak = CountWeekStreak(weeks, week.start);
-  const titles = await db.prepare('SELECT title_id, awarded_at FROM user_titles WHERE user_id = ? ORDER BY title_id')
-    .bind(patientId).all();
   return { plan: { id: row.id, title: row.title, note: row.note, status: row.status,
     createdAt: row.created_at, updatedAt: row.updated_at, assignedBy: row.assigned_by || null, items,
     week: { ...week, achieved: items.length > 0 && items.every(item => item.completedThisWeek >= item.weeklyTarget) },

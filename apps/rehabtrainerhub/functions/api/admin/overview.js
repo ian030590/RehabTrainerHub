@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
     if (!IsStaffUser(user)) return ErrorResponse(request, env, 'Forbidden.', 403);
 
     const db = RequireDatabase(env);
-    const summaryRow = await db
+    const summary = db
       .prepare(`
         WITH accessible_patients AS (
           SELECT app_users.id
@@ -62,7 +62,7 @@ export async function onRequestGet({ request, env }) {
       .bind(user.role, user.id)
       .first();
 
-    const patientResult = await db
+    const patientRows = db
       .prepare(`
         WITH accessible_patients AS (
           SELECT app_users.id, app_users.display_name, app_users.email
@@ -101,6 +101,7 @@ export async function onRequestGet({ request, env }) {
       .bind(user.role, user.id, maximumOverviewPatients)
       .all();
 
+    const [summaryRow, patientResult] = await Promise.all([summary, patientRows]);
     const patients = (patientResult.results || []).map((patient) => ({
       id: patient.id,
       displayName: patient.display_name || patient.email || 'User',

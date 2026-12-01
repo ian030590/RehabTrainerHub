@@ -212,3 +212,31 @@ test('Driving current replaces its same-slug old shell and fails closed for inva
   fixture.objects.set('releases/driving-rehab/2.0.0/files/game.json', Buffer.from('{}'));
   assert.equal((await List(fixture)).some(game => game.slug === 'driving-rehab'), false);
 });
+
+test('official catalog reads start while the third-party listing is pending', async () => {
+  const fixture = Fixture();
+  const pending = Promise.withResolvers();
+  let reads = 0;
+  fixture.env.REHAB_DB.prepare = () => ({ all: () => pending.promise });
+  fixture.env.GAME_RELEASE_BUCKET.get = async () => { reads++; return null; };
+  const result = List(fixture);
+  const started = reads;
+  pending.resolve({ results: [] });
+  assert.deepEqual(await result, []);
+  assert.ok(started > 0);
+});
+
+test('invalid origin skips reads and a failed D1 read returns 500 with R2 failures handled', async t => {
+  const { env } = Fixture();
+  let reads = 0;
+  env.REHAB_DB.prepare = () => ({ all: async () => { reads++; throw Error('D1 offline'); } });
+  env.GAME_RELEASE_BUCKET.get = async () => { reads++; throw Error('R2 offline'); };
+  t.mock.method(console, 'error', () => {});
+  const request = new Request('https://trainerhub.cc/api/games');
+  env.GAME_RUNNER_ORIGIN = 'https://trainerhub.cc';
+  assert.equal((await onRequestGet({ request, env })).status, 503);
+  assert.equal(reads, 0);
+  delete env.GAME_RUNNER_ORIGIN;
+  assert.equal((await onRequestGet({ request, env })).status, 500);
+  assert.ok(reads > 1);
+});

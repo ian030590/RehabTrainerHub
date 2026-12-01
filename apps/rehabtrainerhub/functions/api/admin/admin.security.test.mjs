@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import { CreateSignedValue, authCookieName } from '../../_lib/auth.js';
 import { onRequestGet as getOverview } from './overview.js';
 import { onRequestGet as getRecords } from './records.js';
@@ -195,3 +196,28 @@ function CreateAdminDb() {
     },
   };
 }
+
+test('authorized overview starts both independent reads together', async () => {
+  let started = 0;
+  const db = CreateAdminDb();
+  const delayed = { ...env, REHAB_DB: { prepare(sql) {
+    const statement = db.prepare(sql);
+    if (!sql.includes('WITH accessible_patients')) return statement;
+    return { bind(...args) {
+      const bound = statement.bind(...args);
+      const method = sql.includes('GROUP BY') ? 'all' : 'first';
+      return { async [method]() {
+        started++;
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(started, 2);
+        return bound[method]();
+      } };
+    } };
+  } } };
+  const response = await getOverview({
+    request: AuthorizedRequest('https://trainerhub.cc/api/admin/overview', therapistToken),
+    env: delayed,
+  });
+  assert.equal(response.status, 200);
+  assert.equal(started, 2);
+});

@@ -471,3 +471,45 @@ test('bookkeeping failure preserves the saved training record and raw CSV', asyn
   assert.ok(errors.some(args => String(args[0]).includes('training plan')));
   assert.equal((await Save(fixture, session, true)).status, 200);
 });
+
+test('staff listing starts the archived query while the active plan read is pending', async t => {
+  const fixture = CreateFixture(t);
+  const prepare = fixture.env.REHAB_DB.prepare;
+  let archived = false;
+  fixture.env.REHAB_DB.prepare = sql => {
+    const statement = prepare(sql);
+    if (sql.includes('FROM training_plans p LEFT JOIN')) {
+      const first = statement.first;
+      statement.first = async () => {
+        await new Promise(resolve => setImmediate(resolve));
+        assert.ok(archived);
+        return first();
+      };
+    }
+    if (sql.includes("status = 'archived' ORDER BY")) archived = true;
+    return statement;
+  };
+  assert.equal((await StaffCall(fixture)).status, 200);
+});
+
+test('existing plan reads items, weeks and titles together after finding the plan', async t => {
+  const fixture = CreateFixture(t);
+  await CreatePlan(fixture);
+  const prepare = fixture.env.REHAB_DB.prepare;
+  let started = 0;
+  fixture.env.REHAB_DB.prepare = sql => {
+    const statement = prepare(sql);
+    if (/FROM (training_plan_items i WHERE i.plan_id|training_plan_weeks|user_titles)/.test(sql)) {
+      const all = statement.all;
+      statement.all = async () => {
+        started++;
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(started, 3);
+        return all();
+      };
+    }
+    return statement;
+  };
+  assert.equal((await PlayerCall(fixture)).status, 200);
+  assert.equal(started, 3);
+});
