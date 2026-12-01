@@ -16,7 +16,7 @@ export function onRequestOptions({ request, env }) {
   return OptionsResponse(request, env);
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const originError = RejectDisallowedOrigin(request, env);
   if (originError) return originError;
 
@@ -24,6 +24,26 @@ export async function onRequestGet({ request, env }) {
     const runnerOrigin = GetGameRunnerOrigin(env);
     if (!runnerOrigin) {
       return ErrorResponse(request, env, 'The isolated game runner origin is invalid.', 503);
+    }
+    const cache = globalThis.caches?.default;
+    let key;
+    if (cache) {
+      try {
+        const source = JSON.stringify([1, runnerOrigin, Object.keys(officialGameReleases).sort()]);
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+        const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        key = new Request(`https://${new URL(request.url).host}/__catalog/${hash}`);
+        const stored = await cache.match(key);
+        if (stored?.status === 200) {
+          const { builtAt, games } = await stored.json();
+          const age = Date.now() - builtAt;
+          if (Number.isSafeInteger(builtAt) && Array.isArray(games) && age >= 0 && age <= 60000) {
+            return CatalogResponse(request, env, games, Math.floor((60000 - age) / 1000));
+          }
+        }
+      } catch {
+        // Cache access is optional. Read the catalog from its sources on failure.
+      }
     }
     const publishedGames = RequireDatabase(env)
       .prepare(`
@@ -95,15 +115,23 @@ export async function onRequestGet({ request, env }) {
       if (current.status === 'fulfilled' && current.value) games.push(current.value);
       if (current.status === 'rejected') console.error('Unable to load an approved game catalog.', current.reason);
     }
-    return JsonResponse(request, env, { games }, {
-      headers: {
-        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
-      },
-    });
+    if (key && currentGames.every(current => current.status === 'fulfilled')) {
+      const stored = Response.json({ builtAt: Date.now(), games }, { headers: { 'Cache-Control': 'max-age=60' } });
+      const write = Promise.resolve().then(() => cache.put(key, stored)).catch(() => {});
+      if (waitUntil) waitUntil(write);
+      else await write;
+    }
+    return CatalogResponse(request, env, games, 60);
   } catch (error) {
     console.error('Unable to load the published game catalog.', error);
     return ErrorResponse(request, env, 'Unable to load games.', 500);
   }
+}
+
+function CatalogResponse(request, env, games, maxAge) {
+  return JsonResponse(request, env, { games }, {
+    headers: { 'Cache-Control': `public, max-age=${maxAge}, stale-while-revalidate=300` },
+  });
 }
 
 function GetGameRunnerOrigin(env) {

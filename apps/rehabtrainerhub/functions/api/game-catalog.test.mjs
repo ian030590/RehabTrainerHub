@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { onRequestGet } from './games.js';
+import { officialGameReleases } from '../_lib/officialGames.js';
+import { onRequestPost } from './official-game-sessions.js';
+import { onRequest as launch } from '../../../usergamerunner/functions/[[path]].js';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 function Fixture(gameId = 'drawing-defense', version = '2.0.3') {
@@ -239,4 +242,111 @@ test('invalid origin skips reads and a failed D1 read returns 500 with R2 failur
   delete env.GAME_RUNNER_ORIGIN;
   assert.equal((await onRequestGet({ request, env })).status, 500);
   assert.ok(reads > 1);
+});
+
+function CachedFixture(t) {
+  const fixture = Fixture();
+  const entries = new Map();
+  const cache = {
+    match: t.mock.fn(key => entries.get(key.url)?.clone()),
+    put: t.mock.fn((key, response) => entries.set(key.url, response)),
+  };
+  Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: cache } });
+  t.after(() => { delete globalThis.caches; });
+  const db = t.mock.method(fixture.env.REHAB_DB, 'prepare');
+  const bucket = t.mock.method(fixture.env.GAME_RELEASE_BUCKET, 'get');
+  const get = (headers, query = '', waitUntil) => onRequestGet({ env: fixture.env, waitUntil,
+    request: new Request('https://trainerhub.cc/api/games' + query, { headers }) });
+  return { ...fixture, entries, cache, db, bucket, get };
+}
+
+test('catalog hits share only the body across authorized callers for the remaining lifetime', async t => {
+  const { env, entries, cache, db, bucket, get } = CachedFixture(t);
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  env.AUTH_ALLOWED_ORIGINS = 'https://other.example';
+  const first = await get({ Origin: 'https://trainerhub.cc', Cookie: 'secret=one', Authorization: 'Bearer private' }, '?first');
+  assert.equal(entries.size, 1);
+  const [key, stored] = [...entries][0];
+  assert.match(key, /^https:\/\/trainerhub\.cc\//);
+  assert.equal(new URL(key).search, '');
+  assert.deepEqual([...cache.put.mock.calls[0].arguments[0].headers], []);
+  assert.equal(stored.headers.get('Cache-Control'), 'max-age=60');
+  assert.equal(stored.headers.has('Access-Control-Allow-Origin'), false);
+  assert.equal(stored.headers.has('Access-Control-Allow-Credentials'), false);
+  assert.equal(first.headers.get('Access-Control-Allow-Origin'), 'https://trainerhub.cc');
+  db.mock.resetCalls();
+  bucket.mock.resetCalls();
+  now += 10501;
+  const hit = await get({ Origin: 'https://other.example' }, '?second');
+  assert.deepEqual(await hit.json(), await first.json());
+  assert.equal(hit.headers.get('Access-Control-Allow-Origin'), env.AUTH_ALLOWED_ORIGINS);
+  assert.equal(hit.headers.get('Vary'), 'Origin');
+  assert.equal(hit.headers.get('Cache-Control'), 'public, max-age=49, stale-while-revalidate=300');
+  assert.equal(db.mock.callCount(), 0);
+  assert.equal(bucket.mock.callCount(), 0);
+  cache.match.mock.resetCalls();
+  assert.equal((await get({ Origin: 'https://denied.example' })).status, 403);
+  env.GAME_RUNNER_ORIGIN = 'invalid';
+  assert.equal((await get()).status, 503);
+  assert.equal(cache.match.mock.callCount(), 0);
+  delete env.GAME_RUNNER_ORIGIN;
+  now += 50000;
+  await get();
+  assert.equal(db.mock.callCount(), 1);
+  now -= 100;
+  await get();
+  assert.equal(db.mock.callCount(), 2);
+  entries.set(key, new Response('{'));
+  await get();
+  assert.equal(db.mock.callCount(), 3);
+  officialGameReleases['test-registry-change'] = {};
+  try { await get(); } finally { delete officialGameReleases['test-registry-change']; }
+  assert.equal(entries.size, 2);
+  env.GAME_RUNNER_ORIGIN = 'https://runner.example';
+  await get();
+  assert.equal(entries.size, 3);
+});
+
+test('catalog cache fails open and excludes partial results and errors', async t => {
+  const { get, db, bucket, cache, entries, env } = CachedFixture(t);
+  t.mock.method(console, 'error', () => {});
+  bucket.mock.mockImplementationOnce(() => { throw Error('R2 offline'); });
+  assert.equal((await get()).status, 200);
+  assert.equal(entries.size, 0);
+  db.mock.mockImplementationOnce(() => { throw Error('D1 offline'); });
+  assert.equal((await get()).status, 500);
+  env.GAME_RUNNER_ORIGIN = 'invalid';
+  assert.equal((await get()).status, 503);
+  delete env.GAME_RUNNER_ORIGIN;
+  assert.equal(cache.put.mock.callCount(), 0);
+  cache.match.mock.mockImplementationOnce(() => { throw Error('cache offline'); });
+  cache.put.mock.mockImplementationOnce(() => { throw Error('put offline'); });
+  assert.equal((await get()).status, 200);
+  const pending = Promise.withResolvers();
+  cache.put.mock.mockImplementationOnce(() => pending.promise);
+  const wait = t.mock.fn();
+  assert.equal((await get({}, '', wait)).status, 200);
+  assert.equal(wait.mock.callCount(), 1);
+  pending.reject(Error('late failure'));
+  await wait.mock.calls[0].arguments[0];
+});
+
+test('withdrawal refuses official session and versioned launcher while catalog remains cached', async t => {
+  const { get, objects, env } = CachedFixture(t);
+  const listed = await (await get()).json();
+  const game = listed.games.find(value => value.id === 'drawing-defense');
+  env.ANONYMOUS_RECORDS_ENABLED = '1';
+  env.AUTH_SESSION_SECRET = 'local-catalog-session-test-secret';
+  env.REHAB_DB.prepare = () => ({ bind() { return this; }, run() {}, first() { return { count: 1 }; } });
+  const session = () => onRequestPost({ env, request: new Request('https://trainerhub.cc/api/official-game-sessions', {
+    method: 'POST', body: JSON.stringify({ gameId: game.id, version: game.release.version, subjectId: crypto.randomUUID() }),
+  }) });
+  const launcher = () => launch({ env, request: new Request(game.release.launchUrl) });
+  assert.equal((await session()).status, 201);
+  assert.equal((await launcher()).status, 200);
+  objects.delete('releases/drawing-defense/2.0.3/release.json');
+  assert.deepEqual(await (await get()).json(), listed);
+  assert.deepEqual(await (await session()).json(), { error: 'Game release unavailable.' });
+  assert.equal((await launcher()).status, 404);
 });
