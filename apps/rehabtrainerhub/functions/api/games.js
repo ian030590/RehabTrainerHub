@@ -140,8 +140,8 @@ async function ReadOfficialGames(bucket, runnerOrigin) {
         launchUrl: `${runnerOrigin}${releasePath}`, installUrl: `${runnerOrigin}/games/${encodeURIComponent(gameId)}/` },
     };
   }
-  const selected = [...Object.keys(officialGameReleases), ...extras.sort().slice(0, 500)];
-  const results = [];
+  const results = await Promise.allSettled(Object.keys(officialGameReleases).map(ReadEntry));
+  const selected = extras.sort().slice(0, 500);
   for (let i = 0; i < selected.length; i += 8) {
     results.push(...await Promise.allSettled(selected.slice(i, i + 8).map(ReadEntry)));
   }

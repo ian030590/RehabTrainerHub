@@ -510,6 +510,35 @@ for (const failure of ['encoded byte limit', 'declared object size', 'unsupporte
   });
 }
 
+test('missing aggregate starts all registered reads together before bounded extra reads', async () => {
+  const registered = Object.keys(officialGameReleases);
+  const extras = Array.from({ length: 9 }, (_, i) => `extra-game-${i}`);
+  const fixture = AggregateFixture([...registered, ...extras]);
+  fixture.objects.delete(aggregateKey);
+  const bucket = fixture.env.GAME_RELEASE_BUCKET;
+  bucket.list = () => ({ objects: fixture.listed, truncated: false });
+  const get = bucket.get;
+  const started = [];
+  let firstCompletion;
+  let activeExtras = 0;
+  let peakExtras = 0;
+  bucket.get = async key => {
+    if (!key.endsWith('/current.json')) return get(key);
+    const id = key.split('/')[1];
+    started.push(id);
+    const extra = extras.includes(id);
+    if (extra) peakExtras = Math.max(peakExtras, ++activeExtras);
+    const value = await get(key);
+    firstCompletion ??= started.length;
+    if (extra) activeExtras--;
+    return value;
+  };
+  await List(fixture);
+  assert.equal(firstCompletion, registered.length);
+  assert.deepEqual(started, [...registered, ...extras]);
+  assert.equal(peakExtras, 8);
+});
+
 test('a complete listing discovers a new official game without an aggregate', async () => {
   const fixture = AggregateFixture(['brand-new-game']);
   fixture.objects.delete(aggregateKey);
