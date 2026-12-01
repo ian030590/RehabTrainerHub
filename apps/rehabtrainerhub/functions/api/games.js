@@ -6,7 +6,7 @@ import {
   RequireDatabase,
 } from '../_lib/auth.js';
 import { officialGameReleases } from '../_lib/officialGames.js';
-import { ReadOfficialCatalogEntry, ReadOfficialCatalogIndex } from '../_lib/gameCatalog.js';
+import { AddCatalogTiming, ReadOfficialCatalogEntry, ReadOfficialCatalogIndex } from '../_lib/gameCatalog.js';
 import { EncodePackagePath } from '../../../usergamerunner/functions/_lib/release.js';
 
 import trustedRunner from '../../../../packages/ui/src/trustedRunner.json' with { type: 'json' };
@@ -16,6 +16,8 @@ export function onRequestOptions({ request, env }) {
 }
 
 export async function onRequestGet({ request, env, waitUntil }) {
+  const started = Date.now();
+  const timings = [];
   const originError = RejectDisallowedOrigin(request, env);
   if (originError) return originError;
 
@@ -27,6 +29,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const cache = globalThis.caches?.default;
     let key;
     if (cache) {
+      const matchStarted = Date.now();
       try {
         const source = JSON.stringify([1, runnerOrigin, Object.keys(officialGameReleases).sort()]);
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
@@ -37,13 +40,16 @@ export async function onRequestGet({ request, env, waitUntil }) {
           const { builtAt, games } = await stored.json();
           const age = Date.now() - builtAt;
           if (Number.isSafeInteger(builtAt) && Array.isArray(games) && age >= 0 && age <= 60000) {
-            return CatalogResponse(request, env, games, Math.floor((60000 - age) / 1000));
+            AddCatalogTiming(timings, 'match', Date.now() - matchStarted, 'hit');
+            return CatalogResponse(request, env, games, Math.floor((60000 - age) / 1000), timings);
           }
         }
+        AddCatalogTiming(timings, 'match', Date.now() - matchStarted);
       } catch {
         // Cache access is optional. Read the catalog from its sources on failure.
       }
     }
+    const d1Started = Date.now();
     const publishedGames = RequireDatabase(env)
       .prepare(`
         SELECT
@@ -70,8 +76,20 @@ export async function onRequestGet({ request, env, waitUntil }) {
         LIMIT 500
       `)
       .all();
-    const officialGames = ReadOfficialGames(env.GAME_RELEASE_BUCKET, runnerOrigin);
-    const [result, { results: currentGames, ids, cacheable }] = await Promise.all([publishedGames, officialGames]);
+    const query = Promise.resolve(publishedGames).then(result => {
+      AddCatalogTiming(timings, 'd1', Date.now() - d1Started);
+      return result;
+    });
+    const officialGames = ReadOfficialGames(env.GAME_RELEASE_BUCKET, runnerOrigin, timings);
+    const [result, { results: currentGames, ids, cacheable }] = await Promise.all([query, officialGames]);
+    try {
+      const { duration, served_by_region: region } = result.meta ?? {};
+      if (Number.isFinite(duration) && duration >= 0) {
+        AddCatalogTiming(timings, 'd1sql', duration, typeof region === 'string' && /^[A-Z]{2,8}$/.test(region) ? region : undefined);
+      }
+    } catch {
+      // D1 metadata is optional.
+    }
     const games = (result.results || []).filter(row => !ids.has(row.slug)).map((row) => {
       const releasePath = `/games/${encodeURIComponent(row.slug)}/${encodeURIComponent(row.version)}/`;
       return {
@@ -105,15 +123,16 @@ export async function onRequestGet({ request, env, waitUntil }) {
       if (waitUntil) waitUntil(write);
       else await write;
     }
-    return CatalogResponse(request, env, games, cacheable ? 60 : null);
+    return CatalogResponse(request, env, games, cacheable ? 60 : null, timings, started);
   } catch (error) {
     console.error('Unable to load the published game catalog.', error);
     return ErrorResponse(request, env, 'Unable to load games.', 500);
   }
 }
 
-async function ReadOfficialGames(bucket, runnerOrigin) {
-  const index = bucket?.list ? await ReadOfficialCatalogIndex(bucket) : null;
+async function ReadOfficialGames(bucket, runnerOrigin, timings) {
+  const started = Date.now();
+  const index = bucket?.list ? await ReadOfficialCatalogIndex(bucket, timings) : null;
   const ids = new Set(Object.keys(officialGameReleases));
   const extras = [];
   for (const id of index?.etags?.keys() ?? []) {
@@ -145,13 +164,17 @@ async function ReadOfficialGames(bucket, runnerOrigin) {
   for (let i = 0; i < selected.length; i += 8) {
     results.push(...await Promise.allSettled(selected.slice(i, i + 8).map(ReadEntry)));
   }
+  AddCatalogTiming(timings, 'games', Date.now() - started);
   return { results, ids, cacheable: !bucket?.list || Boolean(index?.etags) };
 }
 
-function CatalogResponse(request, env, games, maxAge) {
-  return JsonResponse(request, env, { games }, {
+function CatalogResponse(request, env, games, maxAge, timings, started) {
+  const response = JsonResponse(request, env, { games }, {
     headers: { 'Cache-Control': maxAge === null ? 'no-store' : `public, max-age=${maxAge}, stale-while-revalidate=300` },
   });
+  if (started !== undefined) AddCatalogTiming(timings, 'total', Date.now() - started);
+  response.headers.set('Server-Timing', timings.join(', '));
+  return response;
 }
 
 function GetGameRunnerOrigin(env) {

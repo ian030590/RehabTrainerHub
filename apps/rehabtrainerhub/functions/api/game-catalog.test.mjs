@@ -240,7 +240,9 @@ test('invalid origin skips reads and a failed D1 read returns 500 with R2 failur
   assert.equal((await onRequestGet({ request, env })).status, 503);
   assert.equal(reads, 0);
   delete env.GAME_RUNNER_ORIGIN;
-  assert.equal((await onRequestGet({ request, env })).status, 500);
+  const failed = await onRequestGet({ request, env });
+  assert.equal(failed.status, 500);
+  assert.equal(failed.headers.has('Server-Timing'), false);
   assert.ok(reads > 1);
 });
 
@@ -641,4 +643,64 @@ test('complete listing appends at most 500 sorted extra current pointers', async
   });
   const official = (await List(fixture)).filter(game => game.release.presentation === 'game').map(game => game.slug);
   assert.deepEqual(official, ['drawing-defense', ...extras.sort().slice(0, 500)]);
+});
+
+test('catalog timing measures overlapping backend reads and cache body access', async t => {
+  const { env, entries, cache, get } = CachedFixture(t);
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const query = Promise.withResolvers();
+  const aggregate = Promise.withResolvers();
+  const body = Promise.withResolvers();
+  const page = Promise.withResolvers();
+  const listingStarted = Promise.withResolvers();
+  cache.match.mock.mockImplementationOnce(() => { now = 2; });
+  env.REHAB_DB.prepare = () => ({ all: () => query.promise });
+  env.GAME_RELEASE_BUCKET.get = () => aggregate.promise;
+  env.GAME_RELEASE_BUCKET.list = ({ cursor }) => {
+    if (cursor) return page.promise;
+    listingStarted.resolve();
+    return { objects: [], truncated: true, cursor: 'private' };
+  };
+  const result = get();
+  await listingStarted.promise;
+  now = 5;
+  aggregate.resolve({ size: 29, text: () => body.promise });
+  await new Promise(resolve => setImmediate(resolve));
+  now = 9;
+  body.resolve('{"schemaVersion":1,"games":{}}');
+  await new Promise(resolve => setImmediate(resolve));
+  now = 15;
+  page.resolve({ objects: [], truncated: false });
+  await new Promise(resolve => setImmediate(resolve));
+  now = 21;
+  query.resolve({ results: [], meta: { duration: 1.5, served_by_region: 'APAC' } });
+  const miss = await result;
+  assert.deepEqual(miss.headers.get('Server-Timing')?.split(/, */).sort(), [
+    'match;dur=2', 'r2get;dur=3', 'r2text;dur=4', 'r2list;dur=13;desc="2"',
+    'games;dur=13', 'total;dur=21', 'd1;dur=19', 'd1sql;dur=1.5;desc="APAC"',
+  ].sort());
+  assert.equal(await miss.text(), '{"games":[]}');
+  const stored = [...entries.values()][0];
+  assert.equal(await stored.clone().text(), '{"builtAt":21,"games":[]}');
+  assert.equal(stored.headers.has('Server-Timing'), false);
+  cache.match.mock.mockImplementationOnce(() => ({ status: 200, json() { now += 7; return stored.json(); } }));
+  const hit = await get();
+  assert.equal(hit.headers.get('Server-Timing'), 'match;dur=7;desc="hit"');
+  assert.equal(await hit.text(), '{"games":[]}');
+});
+
+test('catalog timing omits failed reads and filters D1 metadata', async t => {
+  const { env } = Fixture();
+  t.mock.method(Date, 'now', () => 10);
+  env.GAME_RELEASE_BUCKET.get = async key => { if (key === aggregateKey) throw Error('private'); return null; };
+  env.GAME_RELEASE_BUCKET.list = async () => { throw Error('private'); };
+  for (const meta of [undefined, null, { duration: Infinity }, { duration: -1 }, { duration: '9' },
+    { duration: 0, served_by_region: 'US", private' }, { duration: 0, served_by_region: ['US'] }]) {
+    env.REHAB_DB.prepare = () => ({ all: async () => ({ results: [], meta }) });
+    const response = await onRequestGet({ env, request: new Request('https://trainerhub.cc/api/games') });
+    const expected = ['games;dur=0', 'd1;dur=0', 'total;dur=0'];
+    if (meta?.duration === 0) expected.push('d1sql;dur=0');
+    assert.deepEqual(response.headers.get('Server-Timing')?.split(/, */).sort(), expected.sort());
+  }
 });

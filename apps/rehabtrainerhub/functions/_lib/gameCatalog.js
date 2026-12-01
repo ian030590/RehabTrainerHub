@@ -73,7 +73,14 @@ export function ParseOfficialCatalog(source) {
   return new Map(Object.entries(value.games).filter(([gameId, row]) => ValidEntry(gameId, row)));
 }
 
-async function ListCurrentEtags(bucket) {
+export function AddCatalogTiming(timings, name, duration, description) {
+  if (Number.isFinite(duration)) {
+    timings?.push(`${name};dur=${Math.max(0, duration)}${description === undefined ? '' : `;desc="${description}"`}`);
+  }
+}
+
+async function ListCurrentEtags(bucket, timings) {
+  const started = Date.now();
   const etags = new Map();
   const cursors = new Set();
   let cursor;
@@ -84,20 +91,29 @@ async function ListCurrentEtags(bucket) {
       const gameId = object.key.split('/')[1];
       if (IsValidGameId(gameId) && object.key === OfficialGameCatalogKey(gameId)) etags.set(gameId, object.etag);
     }
-    if (page.truncated === false) return etags;
+    if (page.truncated === false) {
+      AddCatalogTiming(timings, 'r2list', Date.now() - started, cursors.size + 1);
+      return etags;
+    }
     cursor = page.cursor;
     if (page.truncated !== true || typeof cursor !== 'string' || !cursor || cursors.has(cursor)) throw Error('Invalid catalog cursor.');
     cursors.add(cursor);
   }
 }
 
-export async function ReadOfficialCatalogIndex(bucket) {
+export async function ReadOfficialCatalogIndex(bucket, timings) {
   const [aggregate, listing] = await Promise.allSettled([
     (async () => {
+      const started = Date.now();
       const object = await bucket.get(officialCatalogKey);
-      return object && object.size <= maxOfficialCatalogBytes ? ParseOfficialCatalog(await object.text()) : null;
+      AddCatalogTiming(timings, 'r2get', Date.now() - started);
+      if (!(object && object.size <= maxOfficialCatalogBytes)) return null;
+      const textStarted = Date.now();
+      const source = await object.text();
+      AddCatalogTiming(timings, 'r2text', Date.now() - textStarted);
+      return ParseOfficialCatalog(source);
     })(),
-    ListCurrentEtags(bucket),
+    ListCurrentEtags(bucket, timings),
   ]);
   return { games: aggregate.status === 'fulfilled' ? aggregate.value : null,
     etags: listing.status === 'fulfilled' ? listing.value : null };
