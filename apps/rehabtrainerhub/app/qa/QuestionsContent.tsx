@@ -16,10 +16,7 @@ export function QuestionsContent() {
         <h1>{copy.title}</h1>
       </header>
 
-      <section className="about-site-section" aria-labelledby="about-site-title">
-        <h2 id="about-site-title">{copy.aboutTitle}</h2>
-        <p>{copy.aboutBody}</p>
-      </section>
+      <EducationArticles />
 
       <section
         className="about-site-section"
@@ -36,8 +33,6 @@ export function QuestionsContent() {
           </a>
         </p>
       </section>
-
-      <EducationArticles />
     </main>
   );
 }

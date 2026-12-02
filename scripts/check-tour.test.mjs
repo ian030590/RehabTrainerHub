@@ -219,12 +219,18 @@ test('manual tours retain force, resume and completion storage options', () => {
   assert.ok(tour.calls.every(call => call.options.storageKey === 'rehab_hub_tour_seen'));
 });
 
+test('the navigation tour identifies the phone icons in destination order', () => {
+  const { dictionaries } = HubTour();
+  assert.match(dictionaries.zh.tour.steps.navigation.text, /手機.*底部.*由左至右/);
+  assert.match(dictionaries.en.tour.steps.navigation.text, /phone.*bottom.*left to right/i);
+});
+
 test('tour activity instructions explain the camera label and the independent window link', () => {
   const { dictionaries } = HubTour();
   assert.equal(dictionaries.zh.tour.steps.activityCards.text,
-    '點選「開始訓練」開啟設定並開始練習。卡片上會標示是否需要攝影機；想用獨立視窗使用，可點選「安裝遊戲」。');
+    '點選「開始訓練」開啟設定並開始練習。需要攝影機或麥克風的活動，卡片上會標示；想用獨立視窗使用，可點選「安裝遊戲」。');
   assert.equal(dictionaries.en.tour.steps.activityCards.text,
-    'Select "Start training" to adjust the settings and begin. Each card says whether a camera is needed; to use an activity in its own window, select "Install game".');
+    'Select "Start training" to adjust the settings and begin. Cards list camera or microphone requirements when applicable. To use an activity in its own window, select "Install game".');
 });
 
 const emojiRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;

@@ -36,6 +36,7 @@ function PlayerPracticePlan() {
     }).catch(() => { if (!controller.signal.aborted) setStatus('error'); });
     return () => controller.abort();
   }, [refresh]);
+  if (!plan && status !== 'error') return null;
   const activeGame = games.find(game => game.id === activeItem?.gameId);
   return <section className="practice-plan assigned-practice-plan" aria-label={copy.heading}>
     {plan ? <details>
@@ -47,8 +48,8 @@ function PlayerPracticePlan() {
       <PracticePlanDetails plan={plan} games={games} onStart={setActiveItem} />
     </details> : <div className="assigned-practice-plan-row">
       <h2>{copy.heading}</h2>
-      <p role={status === 'error' ? 'alert' : 'status'}>{status === 'loading' ? copy.loading : status === 'error' ? copy.loadError : copy.noAssignedList}</p>
-      {status === 'error' && <button className="admin-button admin-button-secondary" type="button" onClick={() => setRefresh(value => value + 1)}>{copy.retry}</button>}
+      <p role="alert">{copy.loadError}</p>
+      <button className="admin-button admin-button-secondary" type="button" onClick={() => setRefresh(value => value + 1)}>{copy.retry}</button>
     </div>}
     {plan && status === 'loading' && <p role="status">{copy.loading}</p>}
     {plan && status === 'error' && <div role="alert"><p>{copy.loadError}</p>

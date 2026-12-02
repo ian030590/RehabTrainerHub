@@ -242,14 +242,13 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
         const preview = first.querySelector('.module-card-visual').getBoundingClientRect();
         const title = first.querySelector('h3').getBoundingClientRect();
         const help = document.querySelector('.lobby-first-visit');
-        const links = [...help.querySelectorAll('button, a')].map(el => el.getBoundingClientRect());
         const plan = document.querySelector('.assigned-practice-plan');
         if (plan) {
           const rect = plan.getBoundingClientRect();
-          const gutter = parseFloat(getComputedStyle(document.querySelector('.lobby-heading')).paddingLeft);
+          const gutter = parseFloat(getComputedStyle(document.querySelector('.lobby-page')).paddingLeft);
           if (Math.abs(rect.left - gutter) > 1 || rect.height > 46) return false;
         }
-        return links.every(link => Math.abs(link.top - links[0].top) <= 1)
+        return !help.querySelector('button, a')
           && scrollY === 0 && preview.height > 0 && preview.top >= 0 && title.bottom <= innerHeight
           && document.querySelector('.lobby-start-note').getBoundingClientRect().height > 0;
       })()`), 'The initial viewport includes the first catalog preview and title.');

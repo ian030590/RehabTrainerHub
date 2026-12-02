@@ -170,7 +170,7 @@ test('browser theme metadata matches the Hub surface and background palette', as
   assert.equal(manifest.background_color, background);
 });
 
-test('removed heading labels leave no unused copy keys and retain the lobby guide navigation label', async () => {
+test('removed heading labels leave no unused copy keys', async () => {
   for (const language of ['zh-TW', 'en']) {
     const loaded = { exports: {} };
     new Function('exports', ts.transpileModule(await readFile(new URL(`i18n/${language}.ts`, appRoot), 'utf8'), {
@@ -182,7 +182,7 @@ test('removed heading labels leave no unused copy keys and retain the lobby guid
       progress: ['kicker', 'today', 'milestones'],
       questions: ['kicker', 'aboutKicker', 'professionalKicker'], educationArticles: ['kicker'],
     })) for (const key of keys) assert.equal(Object.hasOwn(copy[section], key), false, `${language}.${section}.${key}`);
-    assert.ok(copy.lobby.guide.kicker);
+    assert.equal(Object.hasOwn(copy.lobby.guide, 'kicker'), false);
     assert.equal(copy.progress.recentlyPlayed, language === 'en' ? 'Recently played' : '近期遊玩',
       'The recent activity heading still uses this copy key.');
   }
@@ -276,6 +276,11 @@ test('the Hub header and fixed mobile navigation use theme shadows', async () =>
   const header = css.match(/\.hub-header\s*\{([^}]+)\}/)[1];
   const mobile = css.split('@media (max-width: 767px)')[1];
   const navigation = mobile.match(/\.hub-nav\s*\{([^}]+)\}/)[1];
+  assert.match(mobile, /--hub-mobile-nav-height: calc\(53px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(navigation, /height: var\(--hub-mobile-nav-height\)/);
+  assert.match(StyleRules(mobile, '.hub-nav-label').join('\n'), /display: none;/);
+  const source = await readFile(new URL('HubNavigation.tsx', appRoot), 'utf8');
+  assert.match(source, /aria-label=\{copy.navigationItems\[index\]\}/);
   assert.match(header, /position:\s*relative;/);
   for (const rule of [header, navigation]) {
     assert.match(rule, /box-shadow:\s*var\(--shadow-[\w-]+\);/);
@@ -351,10 +356,9 @@ test('admin KPI units declare the label role instead of inheriting the browser s
   assert.match(StyleRules(css, '.admin-kpi-grid small').join('\n'), /font-size:\s*var\(--type-label\);/);
 });
 
-test('display type is reserved for page H1s and progress metric numbers at every width', async () => {
+test('display type is reserved for page H1s at every width', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const failures = SiteRules(css).filter(({ selector, body }) => /font-size:\s*[^;]*var\(--type-display\)/.test(body)
-    && selector !== '.progress-metrics strong'
     && !/(?:^|[\s>+~])h1(?::lang\([^)]*\))?$/.test(selector));
   assert.deepEqual(failures.map(({ selector }) => selector), []);
 });
@@ -447,7 +451,7 @@ test('lobby colors and shadows use Hub tokens outside the palette declarations',
 
 test('lobby help, install, retry and result focus use the same visible site ring', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  for (const selector of ['.lobby-tour-button:focus-visible', '.lobby-guide-link:focus-visible',
+  for (const selector of ['.lobby-guide-details summary:focus-visible',
     '.module-card-footer a:focus-visible', '.catalog-load-notice button:focus-visible', '#result-title:focus-visible']) {
     const rule = StyleRules(css, selector).join('\n');
     assert.match(rule, /outline:\s*3px solid var\(--focus\);/, selector);
@@ -485,9 +489,9 @@ test('Hub headings, body, secondary text and ordinary links use neutral dark col
 test('Hub descriptions and guide content can use their available column width', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   for (const selector of [
-    '.lobby-guide', '.lobby-guide > header', '.lobby-guide-details p',
+    '.lobby-guide', '.lobby-guide p', '.lobby-guide > header', '.lobby-guide-details p',
     '.about-site-section p:last-child', '.about-page .page-heading > p:last-child',
-    '.education-articles-source', '.education-article-summary',
+    '.education-article-summary',
     '.developer-hero h1', '.developer-hero > div > p:last-child',
     '.developer-doc-section > header', '.developer-doc-section > header h2',
     '.developer-docs-lead', '.developer-check-list',
@@ -562,7 +566,6 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
   const requests = [];
   let cursor = 0;
   const jsx = (type, props) => typeof type === 'function' ? type(props) : ({ type, props });
-  const tourCalls = [];
   const react = {
     useState(initial) {
       const index = cursor++;
@@ -601,7 +604,6 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
       requests.push(request);
       return request.promise;
     } },
-    './tour/hubTour': { StartHubTour: (...args) => tourCalls.push(args) },
     'next/image': { default: props => ({ type: 'img', props }) },
     '@rehab-trainer/ui/components/CardImagePlaceholder': { CardImagePlaceholder: props => ({ type: 'img', props }) },
     './lobbyResults.js': results,
@@ -627,7 +629,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     activeElement: null, querySelector: () => null, head: { append() {} }, createElement: () => ({ remove() {} }),
   });
   const render = () => { cursor = 0; const tree = loaded.exports.TrainingLobby(); effects.splice(0).forEach(effect => effect()); return Elements(tree); };
-  return { render, copy, dictionary: dictionary.exports, tourCalls, requests,
+  return { render, copy, dictionary: dictionary.exports, requests,
     unmount: () => slots.forEach(slot => slot?.cleanup?.()),
   };
 }
@@ -741,7 +743,7 @@ test('the developer catalog notice follows every grid card and precedes paginati
   assert.ok(elements.indexOf(notice) > elements.indexOf(Elements(grid).at(-1)), 'Every card and its actions precede the notice.');
 });
 
-test('the search column includes the complete safety note before the help actions on every visit', async () => {
+test('the search column includes the complete safety note under the search field on every visit', async () => {
   for (const [language, message] of [
     ['zh-TW', '請依自身狀況量力練習；如有疾病、受傷或疑慮，先詢問醫師或依法執業醫事人員。'],
     ['en', 'Practice within your own limits. If you have an illness, injury, or concern, consult a physician or legally practicing healthcare professional first.'],
@@ -752,49 +754,36 @@ test('the search column includes the complete safety note before the help action
     const [search, help] = row.props.children;
     assert.equal(search.props.className, 'module-search');
     assert.equal(help.props.className, 'lobby-first-visit');
-    const [note, tour, guide] = help.props.children;
+    const note = help.props.children;
     assert.equal(note.props.className, 'lobby-start-note');
-    assert.equal(tour.props.className, 'lobby-tour-button');
-    assert.equal(guide.props.href, '#lobby-guide');
     assert.equal(note.type, 'p');
     assert.equal(note.props.hidden, undefined);
     assert.equal(note.props.children, message);
   }
 });
 
-for (const [language, startTour, readGuide, noneYet] of [
-  ['zh-TW', '網站導覽', '練習指南', '尚無'],
-  ['en', 'Site tour', 'Practice guide', 'None yet'],
+for (const [language, noneYet] of [
+  ['zh-TW', '尚無'],
+  ['en', 'None yet'],
 ]) {
   test(`${language} lobby link labels carry their underline separately from the icons`, async () => {
     const { render } = await Lobby(language);
     const elements = render();
-    for (const node of [elements.find(node => node.props?.className === 'lobby-tour-button'),
-      elements.find(node => node.type === 'a' && node.props.href === '#lobby-guide'),
-      elements.find(node => node.type === 'a' && node.props.href === games[0].installUrl)]) {
-      const label = Elements(node).find(child => child.props?.className === 'lobby-link-label');
-      assert.ok(label, 'Only the label, rather than the neighboring icon glyph, should carry an underline.');
-      assert.equal(label.type, 'span');
-      assert.equal(Elements(label).some(child => child.props?.className?.includes('material-symbols-outlined')), false);
-      assert.ok(Text(label).trim().length > 0);
-    }
+    const node = elements.find(node => node.type === 'a' && node.props.href === games[0].installUrl);
+    const label = Elements(node).find(child => child.props?.className === 'lobby-link-label');
+    assert.ok(label, 'Only the label, rather than the neighboring icon glyph, should carry an underline.');
+    assert.equal(label.type, 'span');
+    assert.equal(Elements(label).some(child => child.props?.className?.includes('material-symbols-outlined')), false);
+    assert.ok(Text(label).trim().length > 0);
   });
-  test(`${language} first visit offers a working tour and guide with the safety note visible`, async () => {
-    const { render, copy, tourCalls } = await Lobby(language);
+  test(`${language} first visit omits duplicate tour and guide controls with the safety note visible`, async () => {
+    const { render, copy } = await Lobby(language);
     const elements = render();
     const heading = elements.find(node => node.props?.className === 'lobby-heading');
     const content = Elements(heading);
     assert.doesNotMatch(Text(heading), /第一次使用？|First time here[?]/);
     assert.equal(Object.hasOwn(copy.lobby, 'firstVisit'), false);
-    const tour = content.find(node => node.type === 'button' && Text(node).includes(startTour));
-    assert.ok(tour, 'The first-visit line needs a tour button.');
-    assert.equal(tour.props.type, 'button');
-    assert.ok(Elements(tour).some(node => node.props?.['aria-hidden'] === 'true' && Text(node) === 'explore'));
-    tour.props.onClick();
-    assert.deepEqual(tourCalls, [[language === 'en' ? 'en' : 'zh', { force: true }]]);
-    const guide = content.find(node => node.type === 'a' && node.props.href === '#lobby-guide');
-    assert.ok(Text(guide).includes(readGuide));
-    assert.ok(Elements(guide).some(node => node.props?.['aria-hidden'] === 'true' && Text(node) === 'menu_book'));
+    assert.ok(!content.some(node => node.props?.className === 'lobby-tour-button' || node.props?.href === '#lobby-guide'));
     assert.ok(Text(content.find(node => node.props?.className === 'lobby-start-note')) === copy.lobby.intro);
     assert.equal(elements.filter(node => node.props?.className === 'page-kicker').length, 0);
     const h1 = content.find(node => node.type === 'h1');
@@ -802,7 +791,7 @@ for (const [language, startTour, readGuide, noneYet] of [
     assert.deepEqual(h1.props.children[0].props.children, [copy.lobby.kicker, ' ']);
     assert.equal(h1.props.children[0].props.className, 'sr-only');
     assert.equal(h1.props.children[1], copy.lobby.title);
-    assert.ok(elements.some(node => node.type === 'nav' && node.props['aria-label'] === copy.lobby.guide.kicker));
+
     assert.equal(Object.hasOwn(copy.lobby, 'beforeStarting'), false);
   });
 
@@ -823,13 +812,14 @@ for (const [language, startTour, readGuide, noneYet] of [
       for (const [index, card] of cards.entries()) {
         const content = Elements(card);
         const equipment = content.find(node => node.props?.className === 'module-card-requirement');
-        assert.ok(equipment, 'Every card must state its equipment requirement.');
-        assert.ok(Text(equipment).includes(label));
-        if (requirement === 'none') assert.ok(Text(equipment).includes('check_circle'));
-        const symbols = Elements(equipment).filter(node => node.type === 'svg');
-        assert.equal(symbols.length, Number(requirement.includes('camera')) + Number(requirement.includes('microphone')));
-        assert.ok(symbols.every(node => node.props['aria-hidden'] === 'true'));
-        assert.ok(content.indexOf(equipment) < content.findIndex(node => node.props?.className?.includes('module-card-footer')));
+        if (requirement === 'none') assert.equal(equipment, undefined);
+        else {
+          assert.ok(Text(equipment).includes(label));
+          const symbols = Elements(equipment).filter(node => node.type === 'svg');
+          assert.equal(symbols.length, Number(requirement.includes('camera')) + Number(requirement.includes('microphone')));
+          assert.ok(symbols.every(node => node.props['aria-hidden'] === 'true'));
+          assert.ok(content.indexOf(equipment) < content.findIndex(node => node.props?.className?.includes('module-card-footer')));
+        }
         const details = content.find(node => node.type === 'dl');
         if (index === 0) assert.equal(details, undefined, 'Official cards must omit author and version.');
         else {
@@ -982,7 +972,7 @@ test('lobby dictionaries describe activities in search, results and pagination',
   }
 });
 
-test('desktop lobby description, safety note and guide share their last baseline', async () => {
+test('desktop lobby description, safety note share their last baseline', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const desktop = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)]
     .map(match => match[1]).join('\n');
@@ -992,10 +982,10 @@ test('desktop lobby description, safety note and guide share their last baseline
   assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /align-items:\s*last baseline;/);
 });
 
-test('the first view compacts spacing while preserving readable text and 44px help actions', async () => {
+test('the first view compacts spacing while preserving readable text and compact controls', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const heading = StyleRules(css, '.lobby-heading')[0];
-  assert.match(heading, /padding:\s*0 var\(--lobby-gutter\)/);
+
   assert.ok(Number(heading.match(/gap:\s*(\d+)px/)[1]) <= 16, 'The heading row gap must be at most 16px.');
   assert.match(StyleRules(css, '.lobby-start-note').join('\n'), /font-size:\s*var\(--type-label\)/);
   assert.match(StyleRules(css, '.lobby-first-visit')[0], /font-size:\s*var\(--type-body\)/);
@@ -1003,29 +993,29 @@ test('the first view compacts spacing while preserving readable text and 44px he
   assert.match(continued, /font-size:\s*var\(--type-body\)/);
   assert.match(continued, /color:\s*var\(--text-muted\)/);
   assert.match(continued, /font-weight:\s*[789]00/);
-  for (const selector of ['.lobby-tour-button', '.lobby-guide-link']) {
-    assert.match(StyleRules(css, selector).join('\n'), /min-height:\s*44px;/);
-    assert.match(StyleRules(css, `${selector}:focus-visible`).join('\n'), /outline:\s*3px solid var\(/);
-  }
+
 });
 
 test('the lobby heading and results share the responsive page gutter', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   assert.doesNotMatch(css, /\.lobby-recommendations?\b/);
-  assert.match(StyleRules(css, '.lobby-heading').join('\n'), /padding:\s*0 var\(--lobby-gutter\)/);
-  assert.match(StyleRules(css, '.module-results').join('\n'), /padding:\s*0 var\(--lobby-gutter\)/);
-  assert.match(StyleRules(css, '.filter-panel').join('\n'), /margin:\s*0 0 30px var\(--lobby-gutter\)/);
-  assert.match(StyleRules(css, '.lobby-page').join('\n'), /--lobby-gutter:\s*32px/);
-  assert.match(css, /@media \(max-width: 767px\) \{\s*\.lobby-page\s*\{[^}]*--lobby-gutter:\s*18px/);
+  const frame = StyleRules(css, '.hub-shell:not(.hub-shell-training) main#main-content').join('\n');
+  assert.match(frame, /width: min\(100%, var\(--page-max\)\)/);
+  assert.match(frame, /padding: var\(--page-top\) var\(--page-gutter\)/);
+  assert.match(css, /--page-gutter: 32px;/);
+  assert.match(css, /@media \(max-width: 767px\) \{\s*:root\s*\{[^}]*--page-gutter: 18px/);
+  assert.match(css, /main#main-content h1\s*\{\s*margin-top: 0;/);
+  assert.doesNotMatch(css, /--lobby-gutter/);
+  for (const rule of StyleRules(css, '.progress-metrics')) {
+    assert.doesNotMatch(rule, /grid-template-columns:\s*1fr;/);
+  }
 });
 
 test('install is an underlined neutral link beside a wider primary start button', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const link = StyleRules(css, '.official-game-actions > a').join('\n');
   assert.match(link, /text-decoration:\s*none;/);
-  for (const selector of ['.lobby-tour-button', '.lobby-guide-link']) {
-    assert.match(StyleRules(css, selector).join('\n'), /text-decoration:\s*none;/);
-  }
+
   const label = StyleRules(css, '.lobby-link-label').join('\n');
   assert.match(label, /text-decoration:\s*underline;/);
   assert.match(label, /text-decoration-thickness:\s*1px;/);
@@ -1060,6 +1050,7 @@ test('clearing a search returns focus to the field while keeping selected catego
   elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: 'no match' } });
   elements = render();
   assert.ok(elements.some(node => node.props?.className === 'empty-results'));
+  assert.ok(!Elements(elements.find(node => node.props?.className === 'empty-results')).some(node => node.type === 'button'));
   const clear = elements.find(node => node.props?.className === 'module-search-clear');
   assert.ok(clear, 'An entered search needs an explicit clear control.');
   assert.equal(clear.props['aria-label'], copy.lobby.clearSearch);
@@ -1073,10 +1064,10 @@ test('clearing a search returns focus to the field while keeping selected catego
   assert.equal(elements.filter(node => node.type === 'article').length, 12);
 });
 
-test('the lobby offers a working guide anchor and preserves accessible search and heading', async () => {
+test('the lobby keeps its guide section and preserves accessible search and heading', async () => {
   const { render } = await Lobby();
   const elements = render();
-  assert.ok(elements.some(node => node.type === 'a' && node.props.href === '#lobby-guide'));
+  assert.ok(!elements.some(node => node.type === 'a' && node.props.href === '#lobby-guide'));
   assert.ok(elements.some(node => node.type === 'section' && node.props.id === 'lobby-guide'));
   assert.equal(elements.filter(node => node.type === 'h1').length, 1);
   const search = elements.find(node => node.type === 'input' && node.props.type === 'search');
@@ -1085,19 +1076,11 @@ test('the lobby offers a working guide anchor and preserves accessible search an
 });
 
 for (const language of ['zh-TW', 'en']) {
-  test(`${language} guide puts short starting instructions and score limits before optional details`, async () => {
+  test(`${language} guide keeps the definition visible above optional details`, async () => {
     const { render, copy } = await Lobby(language);
     const guide = render().find(node => node.props?.id === 'lobby-guide');
     const elements = Elements(guide);
-    const steps = elements.find(node => node.type === 'ol');
-    assert.ok(steps, 'Starting instructions must be a scannable ordered list.');
-    assert.equal(Elements(steps).filter(node => node.type === 'li').length, 2);
-    assert.ok(Text(steps).includes(copy.lobby.guide.chooseBody));
-    assert.ok(Text(steps).includes(copy.lobby.guide.prepareBody));
-    const note = elements.find(node => node.props?.className === 'lobby-guide-note');
-    assert.ok(note, 'Score limits stay visible without opening a disclosure.');
-    assert.ok(Text(note).includes(copy.lobby.guide.limitsBody));
-    assert.ok(elements.indexOf(note) < elements.findIndex(node => node.type === 'details'));
+    assert.ok(elements.some(node => node.type === 'p' && Text(node) === copy.lobby.guide.definition));
     const visibleText = elements.filter(node => node.type === 'p' &&
       !elements.filter(item => item.type === 'details').some(item => Elements(item).includes(node)))
       .map(Text).join(' ');
@@ -1105,12 +1088,12 @@ for (const language of ['zh-TW', 'en']) {
       'The default guide must fit a short read.');
   });
 
-  test(`${language} guide keeps login, privacy and review answers in native disclosures and retains useful links`, async () => {
+  test(`${language} guide keeps login, privacy and review answers in native disclosures without duplicate links`, async () => {
     const { render, copy } = await Lobby(language);
     const guide = Elements(render().find(node => node.props?.id === 'lobby-guide'));
     const disclosures = guide.filter(node => node.type === 'details');
-    assert.equal(disclosures.length, 3);
-    for (const [index, key] of ['records', 'privacy', 'review'].entries()) {
+    assert.equal(disclosures.length, 6);
+    for (const [index, key] of ['choose', 'prepare', 'limits', 'records', 'privacy', 'review'].entries()) {
       const disclosure = disclosures[index];
       assert.ok(!disclosure.props.open, 'Extra details are initially collapsed.');
       const content = Elements(disclosure);
@@ -1119,7 +1102,7 @@ for (const language of ['zh-TW', 'en']) {
         'The full answer must exist in the initial render, before interaction.');
     }
     assert.deepEqual(guide.filter(node => node.type === 'a').map(node => node.props.href),
-      ['/about/', '/qa/', '/privacy/']);
+      []);
     assert.doesNotMatch(Text(guide), /5000|5%|escape-character|iframe|Worker/,
       'Developer implementation details do not belong in the lobby guide.');
   });

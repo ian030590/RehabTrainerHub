@@ -25,6 +25,9 @@ test('phones and tablets share a modal filter sheet so the activity grid retains
 test('TrainingLobby implements accessible mobile bottom sheet filter interaction', async () => {
   const lobbySource = await readFile(lobbyPath, 'utf8');
 
+  assert.doesNotMatch(lobbySource, /filter-mobile-clear-btn/);
+  assert.match(lobbySource, /className="lobby-clear-filters"/);
+
   // Trigger button exists and binds to mobile filter state
   assert.ok(
     lobbySource.includes('filter-mobile-trigger'),

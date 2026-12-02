@@ -1,12 +1,8 @@
 .install-app-page {
-  width: min(1180px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: 48px 0 64px;
   color: var(--text);
 }
 
 .install-app-hero {
-  max-width: 760px;
   margin-bottom: 32px;
 }
 
@@ -95,11 +91,6 @@
 }
 
 @media (max-width: 760px) {
-  .install-app-page {
-    width: min(100% - 24px, 1180px);
-    padding: 24px 0 36px;
-  }
-
   .install-guide-grid {
     grid-template-columns: 1fr;
   }

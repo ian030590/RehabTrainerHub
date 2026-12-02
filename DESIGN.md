@@ -206,7 +206,8 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 2。安靜不喧嘩；大廳的卡片網格�
 - **冷灰面**（`surface-strong`）：少數需要比淺灰綠面更明顯的分組底。
 - **細邊線**（`border`）：卡片、面板、頁首與頁尾分隔。只用於分組，不是控制輪廓。
 - **控制輪廓**（`border-strong`）：搜尋框、分頁鈕、篩選 chip 的外框，對白底 3.7:1。
-- **輔助文字**（`text-muted`）：說明、計數、卡片簡介、未選導覽。在紙底上 7.26:1。
+- **次要說明**（`text-subtle`）：標題下說明、卡片簡介與統計標籤採暖棕色。淺色 `#716353` 在頁底與表面分別為 5.25:1、5.40:1；深色 `#ad9e89` 分別為 6.45:1、5.86:1。
+- **輔助文字**（`text-muted`）：計數、未選導覽。在紙底上 7.26:1。
 - **遮罩**（`overlay`）：相機授權與對話框背後的半透明墨色。
 
 ### Named Rules
@@ -230,7 +231,7 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 2。安靜不喧嘩；大廳的卡片網格�
 - **Body**（`body`，`--type-body`）：內文、表單、按鈕、品牌中文名。至少 16px；長文每行約 30 到 45 個中文字。強調連結與操作文字用 700 到 800。
 - **Label**（`label`，`--type-label`）：分類標籤、篩選計數、手機底部分頁文字、品牌英文副名、頁尾。計數使用 `tabular-nums`。這是全站最小字級。
 
-五個角色在 `globals.css` 的 `:root` 定義為 `--type-*` token；`globals.css` 與 `practicePlans.css` 的每個文字 `font-size` 都取這五個 token，或兩個 token 之間的 `clamp()`（圖示字形的 px 尺寸除外），由 `check-hub-presentation.test.mjs` 檢查。Display 只給每頁的 H1 與進度頁的大數字；開發者頁 H1 以 `clamp(var(--type-headline), 5.6vw, var(--type-display))` 縮放，區段 H2 在各寬度都是 headline。管理後台的表格與欄位說明、開發者頁的程式碼區塊是密集資料，用 label。
+五個角色在 `globals.css` 的 `:root` 定義為 `--type-*` token；`globals.css` 與 `practicePlans.css` 的每個文字 `font-size` 都取這五個 token，或兩個 token 之間的 `clamp()`（圖示字形的 px 尺寸除外），由 `check-hub-presentation.test.mjs` 檢查。Display 只給每頁的 H1；進度統計的數值使用 title，標籤使用 label；開發者頁 H1 以 `clamp(var(--type-headline), 5.6vw, var(--type-display))` 縮放，區段 H2 在各寬度都是 headline。管理後台的表格與欄位說明、開發者頁的程式碼區塊是密集資料，用 label。
 
 `h1` 到 `h3` 一律 700、`letter-spacing: -0.015em`、`text-wrap: wrap`；段落使用 `text-wrap: pretty`。繁中開發者標題依 `:lang(zh)`（涵蓋 `zh-TW`、`zh-Hant-TW`）調整行高與手機字級，保留自然換行。
 
@@ -249,7 +250,7 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 2。安靜不喧嘩；大廳的卡片網格�
 
 | 區間 | 導覽 | 大廳與內頁 |
 | --- | --- | --- |
-| 手機：`< 768px` | 頂部品牌與圖示化操作（說明、語言、帳號皆 44px 圓鈕）；固定底部四個有圖示與可見文字的目的地，高度 80px 加 `env(safe-area-inset-bottom)` | 單欄、全寬搜尋、「篩選」按鈕開啟底部 sheet、遊戲卡 600px 以下單欄；主內容留出底部分頁高度 |
+| 手機：`< 768px` | 頂部品牌與圖示化操作（主題、說明、語言、帳號皆為 44px 操作目標）；固定底部四個等寬圖示分頁，保留無障礙名稱，目前頁使用實心圖示，高度 53px 加 `env(safe-area-inset-bottom)` | 單欄、全寬搜尋、「篩選」按鈕開啟底部 sheet、遊戲卡 600px 以下單欄；主內容留出底部分頁高度 |
 | 平板：`768–1023px` | 頂部完整四目的地文字導覽，操作區可換行但不重疊 | 側邊篩選收起，改為結果上方的「篩選」按鈕與底部 sheet（`< 1024px` 皆同）；遊戲卡 2 欄；長文居中並限制行長 |
 | 桌面：`≥ 1024px` | 頂部完整導覽與操作區 | 272px 側邊篩選加三欄卡片網格（1180px 以下兩欄）；長文單欄，表單與表格保持可用 |
 
@@ -293,7 +294,7 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 2。安靜不喧嘩；大廳的卡片網格�
 
 ### Cards / Containers
 - **遊戲卡**（`card-game`）：白表面、`border` 細邊、16px 圓角、最小高度 390px。上方 16:9 預覽區以分類淡底襯底，下方 20px 內距依序放分類標籤與主題圖示、H3 名稱、玩法簡介、裝置需求、操作列。官方卡不顯示作者與版本：先說做什麼、需要什麼。
-- **裝置需求**：每張卡一行輔助文字色的純文字加圖示（不是 chip）。官方卡取 `moduleFlowManifest` 的 `mediaPermission`，第三方卡由 release capabilities 推得；文案為「不需攝影機」（`check_circle`）或「需要攝影機」「可選用攝影機」「需要攝影機或麥克風」「需要攝影機和麥克風」「需要麥克風」（`info`）。
+- **裝置需求**：有攝影機或麥克風需求時才顯示一行輔助文字色的純文字加圖示（不是 chip）。官方卡取 `moduleFlowManifest` 的 `mediaPermission`，第三方卡由 release capabilities 推得；文案為「需要攝影機」「可選用攝影機」「需要攝影機或麥克風」「需要攝影機和麥克風」「需要麥克風」，搭配對應裝置圖示。
 - **預覽圖替代文字**：「{名稱} 活動畫面」，不重複簡介；卡上主題標誌為裝飾圖，替代文字為空。
 - **Hover / Focus:** 邊框混入 44% 分類色；鍵盤進入卡內時整張卡外加 3px 分類色外框。卡片容器不冒充按鈕，實際操作由可聚焦的按鈕或連結完成。
 - **第三方卡**：保留審核標示、開發者、版本、「平台試玩」與安裝，另加同一行裝置需求。

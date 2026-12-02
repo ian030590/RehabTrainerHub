@@ -99,7 +99,7 @@ async function Fixture(language = 'en') {
 }
 
 const progress = {
-  daysSinceStart: 29, rehabilitationDays: 7, startedOn: '2026-11-01', serverDate: '2026-11-10', timeZone: 'Asia/Taipei',
+  playCounts: [{ count: 8 }, { count: 4 }], daysSinceStart: 29, rehabilitationDays: 7, startedOn: '2026-11-01', serverDate: '2026-11-10', timeZone: 'Asia/Taipei',
   dailyTasks: [{ id: 'complete-one', title: 'Complete one', current: 1, target: 1, completed: true }],
   achievements: [{ id: 'streak-7-days', title: 'Seven days', requiredDays: 7, achieved: true }], recentModules: [],
 };
@@ -125,6 +125,8 @@ for (const language of ['en', 'zh-TW']) {
     await Settle();
     const tree = fixture.Render();
     assert.ok(Find(tree, node => node.type === 'time' && node.props.dateTime === progress.serverDate));
+    assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'strong').map(Text), ['7', '12']);
+    for (const label of language === 'en' ? ['Day streak', 'Total sessions'] : ['連續天數', '累計練習次數']) assert.ok(Text(Metrics(tree)).includes(label));
     assert.doesNotMatch(Text(tree), /progress\.serverDate/);
   });
 
@@ -142,7 +144,7 @@ for (const language of ['en', 'zh-TW']) {
     retry.props.onClick(); fixture.Render(); fixture.Flush();
     assert.equal(fixture.progressRequests.length, 2);
     fixture.progressRequests[1].resolve(progress); await Settle(); tree = fixture.Render();
-    assert.ok(Text(Metrics(tree)).includes('29'));
+    assert.ok(Text(Metrics(tree)).includes('12'));
     assert.equal(Elements(tree).filter(node => node.props?.role === 'progressbar').length, 1);
   });
 
@@ -168,16 +170,16 @@ test('a failed progress refresh preserves the previous confirmed metrics and hid
   fixture.progressRequests[0].resolve(progress); await Settle();
   fixture.SetUser({ id: 'patient-1', role: 'patient' });
   fixture.Render(); fixture.Flush();
-  assert.ok(Text(Metrics(fixture.Render())).includes('29'), 'Confirmed values stay visible during reload.');
+  assert.ok(Text(Metrics(fixture.Render())).includes('12'), 'Confirmed values stay visible during reload.');
   fixture.progressRequests[1].reject(Error('offline')); await Settle();
   let tree = fixture.Render();
-  assert.ok(Text(Metrics(tree)).includes('29'), 'A transient reload failure keeps the previous confirmed values.');
+  assert.ok(Text(Metrics(tree)).includes('12'), 'A transient reload failure keeps the previous confirmed values.');
   Retry(tree, fixture.copy.progress.retry).props.onClick(); fixture.Render(); fixture.Flush();
   assert.equal(fixture.progressRequests.length, 3);
-  assert.ok(Text(Metrics(fixture.Render())).includes('29'));
+  assert.ok(Text(Metrics(fixture.Render())).includes('12'));
   fixture.SetUser({ id: 'patient-2', role: 'patient' });
   tree = fixture.Render();
-  assert.ok(!Text(Metrics(tree)).includes('29'), 'A different identity never sees previous account metrics, even before effects run.');
+  assert.ok(!Text(Metrics(tree)).includes('12'), 'A different identity never sees previous account metrics, even before effects run.');
 });
 
 test('a CSV download error keeps the confirmed list while retrying that download', async () => {
@@ -213,21 +215,18 @@ test('a failed CSV next-page request retries the same page and preserves the exi
 
 test('a successful empty progress response still displays genuine zeros and empty history', async () => {
   const fixture = await Fixture(); fixture.Render(); fixture.Flush();
-  fixture.progressRequests[0].resolve({ ...progress, daysSinceStart: 0, rehabilitationDays: 0, startedOn: null, dailyTasks: [], achievements: [] });
+  fixture.progressRequests[0].resolve({ ...progress, playCounts: [], daysSinceStart: 0, rehabilitationDays: 0, startedOn: null, dailyTasks: [], achievements: [] });
   await Settle(); const tree = fixture.Render();
   assert.equal(Elements(Metrics(tree)).filter(node => node.type === 'strong' && Text(node) === '0').length, 2);
   assert.ok(Text(Metrics(tree)).includes(fixture.copy.progress.noRecords));
 });
 
-test('the patient plan occupies a meaningful compact row while loading and when no plan exists', async () => {
+test('the patient plan renders nothing while loading and when no plan exists', async () => {
   const fixture = await Fixture(); fixture.UsePlan();
   let tree = fixture.Render(); fixture.Flush();
-  assert.ok(tree, 'A pending assigned list must not appear from zero height after the lobby is interactive.');
-  assert.ok(Find(tree, node => node.props?.role === 'status'));
-  assert.ok(Find(tree, node => String(node.props?.className ?? '').includes('assigned-practice-plan-row')));
+  assert.equal(tree, null);
   fixture.planRequests[0].resolve(null); await Settle(); tree = fixture.Render();
-  assert.ok(Find(tree, node => String(node.props?.className ?? '').includes('assigned-practice-plan-row')), 'No-list uses the same compact row, not an empty gap or disappearing block.');
-  assert.ok(Text(tree).includes(fixture.copy.practicePlans.noAssignedList));
+  assert.equal(tree, null);
 });
 
 test('a delayed assigned plan stays collapsed until requested and a failed refresh retains its details', async () => {
@@ -284,9 +283,9 @@ test('a failed assigned-list lookup stays in the same row and retries without gu
   fixture.planRequests[0].reject(Error('offline')); await Settle();
   let tree = fixture.Render();
   assert.ok(Find(tree, node => String(node.props?.className ?? '').includes('assigned-practice-plan-row')));
-  assert.ok(!Text(tree).includes(fixture.copy.practicePlans.noAssignedList));
+  assert.ok(Text(Find(tree, node => node.props?.role === 'alert')).includes(fixture.copy.practicePlans.loadError));
   Retry(tree, fixture.copy.practicePlans.retry).props.onClick(); fixture.Render(); fixture.Flush();
   assert.equal(fixture.planRequests.length, 2);
   fixture.planRequests[1].resolve(null); await Settle(); tree = fixture.Render();
-  assert.ok(Text(tree).includes(fixture.copy.practicePlans.noAssignedList));
+  assert.equal(tree, null);
 });

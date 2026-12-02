@@ -37,7 +37,6 @@ import {
 import { BuildTrainingThemeStyle } from './trainingThemeStyle';
 import { BuildLobbyFilterChips, BuildLobbyPageNumbers, FilterLobbyGames, PaginateLobbyGames, type LobbyFilterChip } from './lobbyResults.js';
 import { AnimateVisibleGameCards, CancelHubGameTransition, TransitionGameSurface } from './hubMotion';
-import { StartHubTour } from './tour/hubTour';
 import featureIndex from '../recommendation/generated/featureIndex.json';
 import { OrderLobbyGames } from './lobbyRecommendations.js';
 import { useLobbyActivityHistory } from './useLobbyActivityHistory';
@@ -361,14 +360,6 @@ export function TrainingLobby() {
           </div>
           <div className="lobby-first-visit">
             <p className="lobby-start-note">{copy.intro}</p>
-            <button className="lobby-tour-button" onClick={() => StartHubTour(language, { force: true })} type="button">
-              <span className="material-symbols-outlined" aria-hidden="true">explore</span>
-              <span className="lobby-link-label">{copy.startTour}</span>
-            </button>
-            <a className="lobby-guide-link" href="#lobby-guide">
-              <span className="material-symbols-outlined" aria-hidden="true">menu_book</span>
-              <span className="lobby-link-label">{copy.readGuide}</span>
-            </a>
           </div>
         </div>
       </section>
@@ -527,15 +518,6 @@ export function TrainingLobby() {
                   <span className="filter-active-badge">{selectedPurposes.length}</span>
                 )}
               </button>
-              {(selectedPurposes.length > 0 || query) && (
-                <button
-                  className="filter-mobile-clear-btn"
-                  onClick={clearFilters}
-                  type="button"
-                >
-                  {copy.clear}
-                </button>
-              )}
             </div>
           </div>
 
@@ -605,8 +587,7 @@ export function TrainingLobby() {
                       <div><dt>{platformCopy.author}</dt><dd>{game.author}</dd></div>
                       {game.version && <div><dt>{platformCopy.version}</dt><dd>{game.version}</dd></div>}
                     </dl>}
-                    <p className="module-card-requirement">
-                      {game.requirement === 'none' && <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>}
+                    {game.requirement !== 'none' && <p className="module-card-requirement">
                       {game.requirement.includes('camera') && (
                         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={game.requirement === 'camera-optional' ? 'none' : 'currentColor'} stroke="currentColor" strokeWidth="2">
                           <rect x="2" y="6" width="13" height="12" rx="2" /><path d="m15 10 6-3v10l-6-3z" />
@@ -618,7 +599,7 @@ export function TrainingLobby() {
                         </svg>
                       )}
                       {copy.requirements[game.requirement]}
-                    </p>
+                    </p>}
                     <div className="module-card-footer official-game-actions">
                       <button
                         aria-label={copy.start + ': ' + game.title}
@@ -688,7 +669,6 @@ export function TrainingLobby() {
             <div className="empty-results">
               <span className="material-symbols-outlined" aria-hidden="true">search_off</span>
               <h3>{copy.noResultsTitle}</h3>
-              <button onClick={clearFilters} type="button">{copy.noResultsAction}</button>
             </div>
           )}
         </section>
@@ -699,39 +679,14 @@ export function TrainingLobby() {
           <h2 id="lobby-guide-title">{copy.guide.title}</h2>
           <p>{copy.guide.definition}</p>
         </header>
-        <ol className="lobby-guide-steps">
-          <li>
-            <h3>{copy.guide.chooseTitle}</h3>
-            <p>{copy.guide.chooseBody}</p>
-          </li>
-          <li>
-            <h3>{copy.guide.prepareTitle}</h3>
-            <p>{copy.guide.prepareBody}</p>
-          </li>
-        </ol>
-        <aside className="lobby-guide-note" aria-labelledby="lobby-guide-limits-title">
-          <h3 id="lobby-guide-limits-title">{copy.guide.limitsTitle}</h3>
-          <p>{copy.guide.limitsBody}</p>
-        </aside>
         <div className="lobby-guide-details">
-          <details>
-            <summary><h3>{copy.guide.recordsTitle}</h3></summary>
-            <p>{copy.guide.recordsBody}</p>
-          </details>
-          <details>
-            <summary><h3>{copy.guide.privacyTitle}</h3></summary>
-            <p>{copy.guide.privacyBody}</p>
-          </details>
-          <details>
-            <summary><h3>{copy.guide.reviewTitle}</h3></summary>
-            <p>{copy.guide.reviewBody}</p>
-          </details>
+          {(['choose', 'prepare', 'limits', 'records', 'privacy', 'review'] as const).map(topic => (
+            <details key={topic}>
+              <summary><h3>{copy.guide[`${topic}Title`]}</h3></summary>
+              <p>{copy.guide[`${topic}Body`]}</p>
+            </details>
+          ))}
         </div>
-        <nav aria-label={copy.guide.kicker} className="lobby-guide-links">
-          <a href="/about/">{copy.guide.aboutLink}</a>
-          <a href="/qa/">{copy.guide.educationLink}</a>
-          <a href="/privacy/">{copy.guide.privacyLink}</a>
-        </nav>
       </section>
     </main>
     </>

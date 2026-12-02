@@ -87,6 +87,11 @@ function ValidateAppSeo(app, appFailures) {
     if (indexHtml !== null && !/<h2\b[^>]*\bid=["']lobby-guide-title["'][^>]*>居家訓練網是什麼？<\/h2>/i.test(indexHtml)) {
       appFailures.push(`${indexPath}: Hub homepage must prerender its visible site definition.`);
     }
+    if (indexHtml !== null) {
+      const guide = indexHtml.match(/<section\b[^>]*id="lobby-guide"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? '';
+      const answers = guide.match(/<details><summary><h3>[^<]+<\/h3><\/summary><p>[^<]+<\/p><\/details>/g);
+      if (answers?.length !== 6) appFailures.push(`${indexPath}: expected six collapsed guide questions with prerendered answers.`);
+    }
     const llms = ReadUtf8File(llmsPath, 'Hub llms.txt', appFailures);
     if (llms !== null) ValidateLlmsTxt(llms, llmsPath, siteUrl, appFailures);
     for (const route of ['activities', 'activity-map']) {
@@ -500,6 +505,7 @@ function ValidateHubQaPerson(file, appFailures) {
   const nodes = ParseJsonLdNodes(html, file, appFailures);
   if (!nodes) return;
 
+  if (!/<h1>衛教資訊<\/h1>/.test(html)) appFailures.push(`${file}: expected the health education page heading.`);
   const personId = `${hubSiteUrl}qa/#professional-background`;
   const people = nodes.filter((node) => node?.['@id'] === personId && HasType(node, 'Person'));
   if (people.length !== 1) {

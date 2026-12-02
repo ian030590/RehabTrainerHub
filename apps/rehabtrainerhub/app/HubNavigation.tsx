@@ -38,6 +38,14 @@ import { StartHubTour, useHubTourAutoStart } from './tour/hubTour';
 const navigationHrefs = ['/', '/progress/', '/qa/', '/download/'] as const;
 const navigationIcons = ['home', 'monitoring', 'menu_book', 'download'] as const;
 
+// The bundled Material Symbols subset only contains outlined glyphs.
+const filledNavigationPaths = {
+  '/': 'M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z',
+  '/progress/': 'M3 14h4v7H3zM10 9h4v12h-4zM17 3h4v18h-4z',
+  '/qa/': 'M2 4q5-2 9 1v15q-4-3-9-1zM22 4q-5-2-9 1v15q4-3 9-1z',
+  '/download/': 'M9 2h6v9h4l-7 7-7-7h4zM3 19h18v3H3z',
+};
+
 function IsStaffUser(user: AuthUser | null): boolean {
   const role = (user as (AuthUser & { role?: unknown }) | null)?.role;
   return role === 'therapist' || role === 'admin';
@@ -165,6 +173,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
                   : pathname.startsWith(href);
                 return (
                   <Link
+                    aria-label={copy.navigationItems[index]}
                     aria-current={isActive ? 'page' : undefined}
                     className={isActive ? 'is-active' : ''}
                     href={href}
@@ -173,7 +182,10 @@ function HubShellContent({ children }: { children: ReactNode }) {
                     <span className="material-symbols-outlined hub-nav-icon" aria-hidden="true">
                       {navigationIcons[index]}
                     </span>
-                    <span>{copy.navigationItems[index]}</span>
+                    {isActive && <svg aria-hidden="true" className="hub-nav-filled-icon" viewBox="0 0 24 24" fill="currentColor">
+                      <path d={filledNavigationPaths[href]} />
+                    </svg>}
+                    <span className="hub-nav-label">{copy.navigationItems[index]}</span>
                   </Link>
                 );
               })}

@@ -169,6 +169,7 @@ export function ProgressDashboard() {
   };
 
   const visibleProgress = progressOwnerId === user?.id ? progress : null;
+  const totalSessions = visibleProgress?.playCounts?.reduce((total, activity) => total + activity.count, 0);
   const achievements: RehabAchievement[] = visibleProgress?.achievements ?? [];
   const unavailableValue = user && status !== 'error' ? copy.loadingValue : copy.unavailableValue;
   const visibleGazeFiles = gazeOwnerId === user?.id ? gazeFiles : [];
@@ -205,23 +206,20 @@ export function ProgressDashboard() {
         </div>
       )}
 
-      <section className="progress-metrics" aria-label={copy.rehabilitationDays}>
+      <section className="progress-metrics" aria-label={copy.statistics}>
         <article>
-          <span>{copy.daysSinceStart}</span>
-          <strong>{visibleProgress?.daysSinceStart ?? unavailableValue}</strong>
-          {visibleProgress && <small>{copy.days}</small>}
-          <p>
-            {visibleProgress?.startedOn
-              ? t('progress.startedOn', { date: dateFormatter.format(new Date(`${visibleProgress.startedOn}T00:00:00+08:00`)) })
-              : visibleProgress ? copy.noRecords : unavailableValue}
-          </p>
-        </article>
-        <article>
-          <span>{copy.rehabilitationDays}</span>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2c1 5-2 6-2 9-1-1-2-2-2-4-3 3-5 6-5 9a8 8 0 0 0 16 0c0-5-3-10-7-14Zm-1 18a3 3 0 0 1-3-3c0-1 .6-2 2-4 0 2 1 3 2 3 .5-.5 1-1.2 1-2 1 1 1.5 2 1.5 3A3.5 3.5 0 0 1 12 20Z" />
+          </svg>
           <strong>{visibleProgress?.rehabilitationDays ?? unavailableValue}</strong>
-          {visibleProgress && <small>{copy.days}</small>}
-          <p>{copy.streakNote}</p>
+          <small>{copy.dayStreak}</small>
         </article>
+        <article>
+          <span className="material-symbols-outlined" aria-hidden="true">checklist</span>
+          <strong>{totalSessions ?? (visibleProgress ? copy.unavailableValue : unavailableValue)}</strong>
+          <small>{copy.totalSessions}</small>
+        </article>
+        {totalSessions === 0 && <p>{copy.noRecords}</p>}
       </section>
 
       <section className="daily-section" aria-labelledby="daily-title">

@@ -152,7 +152,7 @@ try {
           if (holdProgress) await new Promise(done => releaseProgress = done);
           return fulfill(progressFailed ? 503 : 200, {
             serverDate: '2026-11-10', timeZone: 'Asia/Taipei', startedOn: '2026-11-09', daysSinceStart: 1,
-            rehabilitationDays: 1, totalRehabilitationDays: 1, recentModules: [], dailyTasks: [], achievements: [] });
+            rehabilitationDays: 1, totalRehabilitationDays: 1, playCounts: [{ gameId: 'drawing-defense', count: 1 }], recentModules: [], dailyTasks: [], achievements: [] });
         }
         return fulfill(200, { records: [], cursor: null });
       }
@@ -236,10 +236,8 @@ try {
         const search = document.querySelector('.module-search').getBoundingClientRect();
         const help = document.querySelector('.lobby-first-visit');
         const row = help.getBoundingClientRect();
-        const guide = help.querySelector('.lobby-guide-link').getBoundingClientRect();
         const note = document.querySelector('p.lobby-start-note');
         const bounds = note.getBoundingClientRect();
-        const tour = help.querySelector('.lobby-tour-button').getBoundingClientRect();
         const lastBaseline = element => {
           const marker = document.createElement('span');
           marker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
@@ -250,13 +248,11 @@ try {
         };
         const noteBaseline = innerWidth >= 1024 ? lastBaseline(note) : 0;
         const aligned = innerWidth >= 1024
-          ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().bottom - search.bottom) <= 2
+          ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().top - document.querySelector('.lobby-heading').getBoundingClientRect().top) <= 2
             && Math.abs(lastBaseline(document.querySelector('.lobby-description')) - noteBaseline) <= 1
-            && Math.abs(noteBaseline - lastBaseline(help.querySelector('.lobby-guide-link .lobby-link-label'))) <= 1
-            && bounds.right <= guide.left
-          : bounds.top >= Math.max(tour.bottom, guide.bottom) && Math.abs(tour.top - guide.top) <= 2;
+          : bounds.top >= search.bottom;
         return aligned && bounds.height > 0 && row.top >= search.bottom
-          && Math.abs(guide.right - search.right) <= 2
+          && !help.querySelector('a, button')
           && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(help).fontSize)
           && !document.querySelector('[aria-controls="practice-note-body"], .lobby-start-note button');
       })()`));
@@ -380,6 +376,38 @@ try {
     assert.ok(await evaluate(`document.querySelector('#hub-guide-button').getBoundingClientRect().height>=44`));
     await navigate('/developer/');
     assert.ok(await evaluate(`document.querySelector('.developer-prompt-output button').getBoundingClientRect().height>=44`));
+  });
+  await check('non-training routes share the lobby frame and heading origin', async () => {
+    for (const width of [390, 768, 1024, 1440]) {
+      let expected;
+      for (const path of ['/', '/progress/', '/qa/', '/about/', '/privacy/', '/download/', '/developer/', '/admin/', '/404.html']) {
+        await navigate(path, width, 900);
+        const frame = await evaluate(`(() => {
+          const main = document.querySelector('main#main-content');
+          const heading = main.querySelector('h1').getBoundingClientRect();
+          return [main.getBoundingClientRect().width, heading.left, heading.top].map(Math.round);
+        })()`);
+        expected ??= frame;
+        assert.deepEqual(frame, expected, `${path} at ${width}px`);
+      }
+    }
+  });
+  await check('390px lobby has four named icon tabs and separated header actions', async () => {
+    await navigate('/', 390, 844);
+    assert.ok(await evaluate(`(() => {
+      const nav = document.querySelector('.hub-nav');
+      const tabs = [...nav.querySelectorAll('a')];
+      const actions = [...document.querySelectorAll('.hub-brand, .hub-header-actions > button, .account-menu-button')]
+        .map(element => element.getBoundingClientRect());
+      return nav.getBoundingClientRect().height === 53 && tabs.length === 4
+        && tabs.every(tab => tab.getAttribute('aria-label') && tab.clientWidth >= 44 && tab.clientHeight >= 44
+          && getComputedStyle(tab.querySelector('.hub-nav-label')).display === 'none'
+          && getComputedStyle(tab.querySelector('.hub-nav-icon')).fontSize === '26.25px')
+        && nav.querySelector('[aria-current="page"] .hub-nav-filled-icon')?.getBoundingClientRect().width === 26.25
+        && actions.every((rect, index) => rect.height >= 44 && rect.width >= 44
+          && (!index || rect.left >= actions[index - 1].right + 8))
+        && document.documentElement.scrollWidth <= innerWidth;
+    })()`));
   });
   await check('theme choice survives navigation and fits the English tablet header', async () => {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
@@ -507,16 +535,16 @@ try {
       assert.equal(await evaluate(`document.activeElement.matches('.account-menu-button')`), true, 'An automatic questionnaire returns focus to its collapsed account control.');
       user.profileCompleted = true;
     });
-    await check('delayed patient plan preserves the collapsed result position', async () => {
+    await check('delayed patient plan appears collapsed when available', async () => {
       holdPlan = true; authenticated = true;
       await navigate('/');
       await evaluate(`localStorage.setItem('rehabtrainerhub.auth.token',${JSON.stringify(token)});dispatchEvent(new Event('rehab-auth-changed'))`);
       for (let attempt = 0; attempt < 50 && !releasePlan; attempt++) await sleep(100);
       assert.ok(releasePlan, 'Patient plan request must be intercepted.');
-      const before = await evaluate(`document.querySelector('.lobby-layout').getBoundingClientRect().y`);
-      await sleep(600); holdPlan = false; releasePlan(); releasePlan = null; await sleep(200);
-      const after = await evaluate(`document.querySelector('.lobby-layout').getBoundingClientRect().y`);
-      assert.ok(Math.abs(before - after) <= 1, `Results moved by ${after - before}px`);
+      assert.equal(await evaluate("!!document.querySelector('.assigned-practice-plan')"), false);
+      holdPlan = false; releasePlan(); releasePlan = null;
+      await waitFor("!!document.querySelector('.assigned-practice-plan details:not([open])')");
+      assert.ok(await evaluate("document.querySelector('.assigned-practice-plan summary').getBoundingClientRect().height >= 44"));
     });
     await check('failed progress has retry and never masquerades as zero', async () => {
       await navigate('/progress/'); await waitFor(`!!document.querySelector('.progress-error')`);

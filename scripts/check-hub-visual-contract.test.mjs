@@ -49,8 +49,13 @@ test('Hub beige and dark palettes cover the same roles and meet contrast thresho
         assert.ok(Contrast(linear[key], linear[surface]) >= minimum, key + ' on ' + surface);
       }
     }
+    for (const surface of ['background', 'surface']) {
+      const ratio = Contrast(linear['text-subtle'], linear[surface]);
+      assert.ok(ratio >= 4.5 && ratio < Contrast(linear['text-muted'], linear[surface]));
+    }
     const noteInk = css.match(/\.lobby-start-note\s*\{[^}]*color: var\(--([\w-]+)\)/)?.[1];
     assert.equal(noteInk, 'text-muted');
+    assert.match(css, /\.lobby-guide-details summary\s*\{[^}]*min-height: 44px;[^}]*color: var\(--text-muted\)/);
     for (const surface of ['background', 'surface']) assert.ok(Contrast(linear[noteInk], linear[surface]) >= 4.5);
     if (index % 2) assert.ok(Contrast(linear.text, linear.background) >= 7);
     assert.ok(Contrast(linear['text-on-accent'], linear.primary) >= 4.5);
@@ -209,4 +214,10 @@ test('desktop filter labels wrap between words and the panel scrolls inside the 
   assert.match(css, /\.filter-panel\s*\{[^}]*max-height:\s*calc\(100dvh - var\(--filter-panel-top[^}]*overflow-y:\s*auto;[^}]*overscroll-behavior:\s*contain;/);
   assert.match(css, /\.filter-option > span,\s*\.filter-category-name\s*\{[^}]*hyphens: none;[^}]*overflow-wrap: normal;[^}]*word-break: normal;/);
   assert.match(css, /@container lobby-results \(min-width: 948px\)/);
+});
+
+test('phone tabs have a local filled glyph for the active route', () => {
+  const source = readFileSync(resolve(root, 'apps/rehabtrainerhub/app/HubNavigation.tsx'), 'utf8');
+  assert.match(source, /isActive && <svg aria-hidden="true" className="hub-nav-filled-icon"/);
+  assert.match(source, /<path d=\{filledNavigationPaths\[href\]\}/);
 });

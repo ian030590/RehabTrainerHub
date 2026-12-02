@@ -102,7 +102,7 @@ test('horizontal scroll fades indicate hidden content and leave inactive or focu
 test('the mobile navigation icon transitions its fill when the current page changes', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const rules = CssRules(css);
-  const mobileIcon = rules.find(rule => rule.selectors.includes('.hub-nav-icon') && rule.declarations['font-size'] === '24px');
+  const mobileIcon = rules.find(rule => rule.selectors.includes('.hub-nav-icon') && rule.declarations['font-size'] === '26.25px');
   const current = rules.find(rule => rule.selectors.includes('.hub-nav a[aria-current="page"].hub-nav-icon'));
   assert.equal(mobileIcon?.declarations.transition, 'font-variation-settings 180ms ease');
   assert.equal(current?.declarations['font-variation-settings'], '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24');

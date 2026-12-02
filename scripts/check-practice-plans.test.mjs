@@ -428,8 +428,7 @@ test('player section is absent for guests and staff, and refreshing a saved resu
   user = { id: 'player', role: 'patient' };
   const child = AssignedPracticePlan();
   hooks.Render(child.type); hooks.Flush(); await Settle();
-  assert.ok(Elements(hooks.Render(child.type)).some(element => element.props?.className === 'assigned-practice-plan-row'),
-    'A patient without an assigned list keeps the compact informational row.');
+  assert.equal(hooks.Render(child.type), null);
 
   const playerHooks = Hooks();
   // A fresh mount models a list assigned before the next lobby visit.
@@ -481,7 +480,7 @@ test('any 404, including a non-JSON one, means no assigned list instead of showi
   await assert.rejects(FetchAssignedPracticePlan(), /Unable to load practice list/);
 });
 
-test('the first lobby load shows a compact status row without opening list details', async () => {
+test('the first lobby load omits the list while waiting', async () => {
   const hooks = Hooks();
   const { AssignedPracticePlan } = await Load('AssignedPracticePlan.tsx', {
     react: hooks.hooks, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
@@ -495,11 +494,9 @@ test('the first lobby load shows a compact status row without opening list detai
     './practicePlans': { FetchAssignedPracticePlan: () => new Promise(() => {}) },
   });
   const child = AssignedPracticePlan();
-  assert.ok(Elements(hooks.Render(child.type)).some(element => element.props?.role === 'status'));
+  assert.equal(hooks.Render(child.type), null);
   hooks.Flush(); await Settle();
-  const tree = hooks.Render(child.type);
-  assert.ok(Elements(tree).some(element => element.props?.className === 'assigned-practice-plan-row'));
-  assert.ok(!Elements(tree).some(element => element.type === 'plan-details'));
+  assert.equal(hooks.Render(child.type), null);
 });
 
 test('the week line reads as a localized date range, not as progress with ISO dates', async () => {

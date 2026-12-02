@@ -210,7 +210,7 @@ details[open] > summary.assigned-practice-plan-row::after {
 @media (max-width: 600px) {
   .practice-plan.assigned-practice-plan {
     padding: 0 8px;
-    margin: 0 var(--lobby-gutter) 4px;
+    margin: 0 0 4px;
   }
   .assigned-practice-plan-row {
     display: flex;

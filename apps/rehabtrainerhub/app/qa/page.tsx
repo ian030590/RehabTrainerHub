@@ -7,9 +7,9 @@ import {
 } from '../seo';
 import { QuestionsContent } from './QuestionsContent';
 
-const metadataTitle = '居家訓練衛教、常見問答與作者背景';
-const pageName = '常見問答';
-const pageDescription = '閱讀居家練習衛教與常見問答，了解作者背景、內容責任及網站使用界線。';
+const metadataTitle = '居家訓練衛教與作者背景';
+const pageName = '衛教資訊';
+const pageDescription = '閱讀居家練習衛教文章，了解作者背景、內容責任及網站使用界線。';
 
 export const metadata: Metadata = CreateSeoMetadata({
   title: metadataTitle,
