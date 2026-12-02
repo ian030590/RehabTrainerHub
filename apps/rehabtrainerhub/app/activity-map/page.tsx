@@ -20,7 +20,7 @@ export const metadata: Metadata = CreateSeoMetadata({
 
 function BuildPublicActivities(): ActivityMapEntry[] | null {
   const ids = trainingCatalog.map(({ runtimeId }) => runtimeId);
-  if (activityMap.layoutVersion !== 1 || activityMap.featureInputSha256 !== featureIndex.inputSha256) return null;
+  if (activityMap.layoutVersion !== 2 || activityMap.featureInputSha256 !== featureIndex.inputSha256) return null;
   const points = ReadActivityMapPoints(activityMap.map, ids);
   if (!points) return null;
 

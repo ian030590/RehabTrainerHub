@@ -13,7 +13,7 @@ import {
 
 const gamesRoot = new URL('../apps/rehabtrainerhub/games/', import.meta.url);
 const recommendationRoot = new URL('../apps/rehabtrainerhub/recommendation/', import.meta.url);
-const layoutVersion = 1;
+const layoutVersion = 2;
 const mapMargin = 0.075;
 const eigenTolerance = 1e-11;
 export const activityMapMinDistance = 0.026;
@@ -134,8 +134,8 @@ function SeparateMapPoints(points) {
       group.sort((a, b) => a - b);
       // Reserve room for four-decimal rounding between adjacent vertices.
       const radius = (activityMapMinDistance + 0.0002) / (2 * Math.sin(Math.PI / group.length));
-      if (radius > 0.5) throw new Error('Activity map cluster exceeds the plot size.');
-      const [cx, cy] = [0, 1].map(axis => Math.max(radius, Math.min(1 - radius, Mean(group.map(index => points[index][axis])))));
+      if (radius > 0.5 - mapMargin) throw new Error('Activity map cluster exceeds the plot size.');
+      const [cx, cy] = [0, 1].map(axis => Math.max(mapMargin + radius, Math.min(1 - mapMargin - radius, Mean(group.map(index => points[index][axis])))));
       for (const [offset, index] of group.entries()) {
         const angle = 2 * Math.PI * offset / group.length;
         positions[index] = [round(cx + radius * Math.cos(angle)), round(cy + radius * Math.sin(angle))];
@@ -146,7 +146,8 @@ function SeparateMapPoints(points) {
 
 export function BuildActivityMap(gameIds, score) {
   const ids = gameIds.toSorted();
-  const squaredDistances = ids.map((id, row) => ids.map((other, column) => row === column ? 0 : (1 - (score(id, other) ?? 0)) ** 2));
+  const scores = ids.map((id, i) => ids.map((other, j) => i === j ? null : score(id, other)));
+  const squaredDistances = scores.map((row, i) => row.map((similarity, j) => i === j ? 0 : (1 - (similarity ?? 0)) ** 2));
   const rowMeans = squaredDistances.map(Mean);
   const overallMean = Mean(rowMeans);
   const gram = squaredDistances.map((row, i) => row.map((value, j) => -0.5 * (value - rowMeans[i] - rowMeans[j] + overallMean)));
@@ -155,6 +156,37 @@ export function BuildActivityMap(gameIds, score) {
   const first = PowerAxis(gram, shift, []);
   const second = first && PowerAxis(gram, shift, [first]);
   const [x, y] = [first, second].map(axis => ids.map((_, index) => axis ? axis.vector[index] * Math.sqrt(axis.eigenvalue) : 0));
+
+  // Coordinate descent on spring stress. Either endpoint can display the link.
+  const neighbors = scores.map(row => row.map((score, j) => ({ j, score }))
+    .filter(entry => entry.score != null).sort((a, b) => b.score - a.score).slice(0, 3).map(entry => entry.j));
+  const springs = squaredDistances.map((row, i) => row.map((squared, j) => {
+    const linked = neighbors[i].includes(j) || neighbors[j].includes(i);
+    return { weight: linked ? 32 : 1, target: Math.sqrt(squared) * (linked ? 0.35 : 1) };
+  }));
+  for (let iteration = 0; iteration < 300; iteration++) {
+    let movement = 0;
+    for (const [i, row] of springs.entries()) {
+      let dx = 0;
+      let dy = 0;
+      let total = 0;
+      for (const [j, { weight, target }] of row.entries()) {
+        if (i === j) continue;
+        const distance = Math.hypot(x[j] - x[i], y[j] - y[i]);
+        if (distance > eigenTolerance) {
+          const pull = weight * (1 - target / distance);
+          dx += pull * (x[j] - x[i]);
+          dy += pull * (y[j] - y[i]);
+        }
+        total += weight;
+      }
+      if (!total) continue;
+      x[i] += dx / total;
+      y[i] += dy / total;
+      movement = Math.max(movement, Math.hypot(dx, dy) / total);
+    }
+    if (movement < eigenTolerance) break;
+  }
 
   let residual = 0;
   let distanceTotal = 0;
@@ -166,8 +198,10 @@ export function BuildActivityMap(gameIds, score) {
   }
   const gramVariance = gram.reduce((sum, row) => sum + Dot(row, row), 0);
   const explained = (first?.eigenvalue ?? 0) ** 2 + (second?.eigenvalue ?? 0) ** 2;
-  const displayY = NormalizeAxis(y);
-  const points = SeparateMapPoints(NormalizeAxis(x).map((value, index) => [value, displayY[index]]));
+  const meanY = Mean(y);
+  const meanX = Mean(x);
+  const displayY = NormalizeAxis(OrientActivityMapAxis(y.map(value => value - meanY)));
+  const points = SeparateMapPoints(NormalizeAxis(OrientActivityMapAxis(x.map(value => value - meanX))).map((value, index) => [value, displayY[index]]));
   return {
     map: Object.fromEntries(ids.map((id, index) => [id, points[index]])),
     stress: distanceTotal ? Math.sqrt(residual / distanceTotal) : 0,
@@ -231,7 +265,23 @@ async function RunPipeline(check) {
   console.log('4/6 Computed pairwise similarity and top-5 neighbors.');
 
   const { map, stress, varianceExplained } = BuildActivityMap(catalog.map(({ id }) => id), (a, b) => fullScores.get(a).get(b));
-  console.log(`5/6 Computed public activity map. 2D stress: ${stress.toFixed(4)}. Gram variance explained: ${(100 * varianceExplained).toFixed(2)}%.`);
+  const distances = [];
+  const lineLengths = [];
+  let hits = 0;
+  const ids = Object.keys(map);
+  for (const [i, id] of ids.entries()) {
+    const distance = other => Math.hypot(map[id][0] - map[other][0], map[id][1] - map[other][1]);
+    distances.push(...ids.slice(i + 1).map(distance));
+    const nearest = ids.filter(other => other !== id).sort((a, b) => distance(a) - distance(b)).slice(0, 6);
+    for (const { gameId } of games[id].neighbors.slice(0, 3)) {
+      if (nearest.includes(gameId)) hits++;
+      lineLengths.push(distance(gameId));
+    }
+  }
+  distances.sort((a, b) => a - b);
+  const middle = Math.floor(distances.length / 2);
+  const median = (distances[middle] + distances[Math.floor((distances.length - 1) / 2)]) / 2;
+  console.log(`5/6 Computed public activity map. 2D stress: ${stress.toFixed(4)}. Initial Gram variance explained: ${(100 * varianceExplained).toFixed(2)}%. Top-3 recall among nearest 6: ${hits}/${lineLengths.length}. Mean line length: ${Mean(lineLengths).toFixed(4)} (${(Mean(lineLengths) / median).toFixed(4)} of median pair distance).`);
 
   const inputs = { taxonomy, gameFeatures, catalog: catalog.toSorted((a, b) => a.id < b.id ? -1 : 1), featureSpaceVersion, lobbySimilarityThreshold };
   const inputSha256 = createHash('sha256').update(JSON.stringify(SortKeys(inputs))).digest('hex');

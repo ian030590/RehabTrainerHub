@@ -21,7 +21,7 @@ function CheckCoordinates(map) {
   const points = Object.values(map);
   for (const [index, point] of points.entries()) {
     assert.equal(point.length, 2);
-    assert.ok(point.every(value => value >= 0 && value <= 1 && value === Number(value.toFixed(4))));
+    assert.ok(point.every(value => value >= 0.075 && value <= 0.925 && value === Number(value.toFixed(4))));
     for (const other of points.slice(index + 1)) {
       assert.ok(Distance(point, other) >= pipeline.activityMapMinDistance);
     }
@@ -40,6 +40,32 @@ test('activity map is deterministic and separates identical profiles without los
   assert.ok(stress < 1e-8 && Math.abs(varianceExplained - 1) < 1e-8);
 });
 
+test('public map keeps at least 80% of displayed links among the six nearest points', () => {
+  const { map } = JSON.parse(readFileSync(mapFile));
+  const { games } = JSON.parse(readFileSync(indexFile));
+  let hits = 0;
+  let links = 0;
+  for (const [id, point] of Object.entries(map)) {
+    const nearest = Object.keys(map).filter(other => other !== id)
+      .sort((a, b) => Distance(point, map[a]) - Distance(point, map[b])).slice(0, 6);
+    for (const { gameId } of games[id].neighbors.slice(0, 3)) {
+      if (nearest.includes(gameId)) hits++;
+      links++;
+    }
+  }
+  assert.ok(hits / links >= 0.8, `Recall was ${hits}/${links}`);
+});
+
+test('each member of two distinct clusters stays closer to its own cluster', () => {
+  const ids = ['a1', 'b1', 'a2', 'b2', 'a3', 'b3', 'a4', 'b4'];
+  const { map } = pipeline.BuildActivityMap(ids, (a, b) => a[0] === b[0] ? 0.95 : 0.1);
+  for (const id of ids) {
+    const distances = same => ids.filter(other => (other[0] === id[0]) === same)
+      .map(other => Distance(map[id], map[other]));
+    assert.ok(Math.max(...distances(true)) < Math.min(...distances(false)));
+  }
+});
+
 test('activity map signs use the largest absolute coordinate and break ties by id', () => {
   assert.deepEqual(pipeline.OrientActivityMapAxis([-3, 1, 2]), [3, -1, -2]);
   assert.deepEqual(pipeline.OrientActivityMapAxis([-2, 1, 2]), [2, -1, -2]);
@@ -55,6 +81,7 @@ test('pipeline checks every generated activity map coordinate and rejects tamper
   const bytes = readFileSync(path);
   const data = JSON.parse(bytes);
   const index = JSON.parse(readFileSync(join(root, indexFile), 'utf8'));
+  assert.equal(data.layoutVersion, 2);
   assert.equal(data.featureInputSha256, index.inputSha256);
   assert.deepEqual(Object.keys(data.map), Object.keys(index.games));
   CheckCoordinates(data.map);
