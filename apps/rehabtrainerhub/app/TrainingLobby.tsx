@@ -129,6 +129,25 @@ export function TrainingLobby() {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const dismissFilters = useCallback(() => setIsMobileFilterOpen(false), []);
   const { dialogRef, isMobile, isExpanded, toggleDetent } = useBottomSheet(isMobileFilterOpen, dismissFilters);
+  useEffect(() => {
+    const panel = dialogRef.current;
+    if (isMobile || !panel) return;
+    const fitPanel = () => {
+      const top = Math.ceil(panel.getBoundingClientRect().top);
+      panel.style.setProperty('--filter-panel-top', top + 'px');
+    };
+    fitPanel();
+    const observer = new ResizeObserver(fitPanel);
+    observer.observe(document.body);
+    window.addEventListener('scroll', fitPanel, { passive: true });
+    window.addEventListener('resize', fitPanel);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', fitPanel);
+      window.removeEventListener('resize', fitPanel);
+      panel.style.removeProperty('--filter-panel-top');
+    };
+  }, [dialogRef, isMobile]);
   const [activeGame, setActiveGame] = useState<HubGame | null>(null);
   const [publishedGames, setPublishedGames] = useState<PublishedGame[]>([]);
   const [publishedGamesStatus, setPublishedGamesStatus] = useState<'loading' | 'ready' | 'error'>('loading');

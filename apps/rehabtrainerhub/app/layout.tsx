@@ -47,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-TW" data-locale="zh-TW" suppressHydrationWarning>
       <head>
-        <meta id="hub-theme-color" name="theme-color" content="#f5eee2" suppressHydrationWarning />
+        <meta id="hub-theme-color" name="theme-color" content="#fbf6ee" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

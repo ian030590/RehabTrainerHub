@@ -9,7 +9,7 @@ export const themeScript = `(() => {
     root.dataset.theme = theme;
     root.dataset.themePreference = preference;
     const meta = document.getElementById('hub-theme-color');
-    if (meta) meta.content = theme === 'dark' ? '#2a241e' : '#f5eee2';
+    if (meta) meta.content = theme === 'dark' ? '#2a241e' : '#fbf6ee';
     window.dispatchEvent(new Event('hub-theme-applied'));
   }
   function restore() {

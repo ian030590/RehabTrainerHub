@@ -183,3 +183,25 @@ test('category labels and filled controls retain contrast in both Hub palettes',
   assert.match(css, /\.lobby-page\s*\{[^}]*--category-fill-lift: 0%;/);
   assert.match(css, /color-mix\(in oklab, var\(--trainer-color-dark\), var\(--heading\) var\(--category-lift\)\)/);
 });
+
+test('light Hub surfaces use low-glare cream and match the install and browser colors', () => {
+  const palette = css.match(/:root\s*\{([^}]+)/)[1];
+  const token = name => palette.match(new RegExp('--' + name + ': (#[a-f0-9]+);'))[1];
+  assert.equal(token('background'), '#f8f3e7');
+  for (const role of ['background', 'surface', 'surface-muted', 'surface-strong']) {
+    const linear = token(role).slice(1).match(/../g).map(pair => ((parseInt(pair, 16) / 255 + .055) / 1.055) ** 2.4);
+    assert.ok(Contrast(linear, [0, 0, 0]) * .05 - .05 <= .93, role);
+  }
+  const manifest = JSON.parse(readFileSync(resolve(root, 'apps/rehabtrainerhub/public/manifest.webmanifest')));
+  assert.equal(manifest.background_color, token('background'));
+  assert.equal(manifest.theme_color, token('surface'));
+  for (const file of ['layout.tsx', 'hubTheme.ts']) {
+    assert.ok(readFileSync(resolve(root, 'apps/rehabtrainerhub/app', file), 'utf8').includes(token('surface')), file);
+  }
+});
+
+test('desktop filter labels wrap between words and the panel scrolls inside the viewport', () => {
+  assert.match(css, /\.filter-panel\s*\{[^}]*max-height:\s*calc\(100dvh - var\(--filter-panel-top[^}]*overflow-y:\s*auto;[^}]*overscroll-behavior:\s*contain;/);
+  assert.match(css, /\.filter-option > span,\s*\.filter-category-name\s*\{[^}]*hyphens: none;[^}]*overflow-wrap: normal;[^}]*word-break: normal;/);
+  assert.match(css, /@container lobby-results \(min-width: 948px\)/);
+});

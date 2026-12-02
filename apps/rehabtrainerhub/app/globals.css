@@ -16,22 +16,22 @@
   --press-scale: 0.97;
   --press-duration: 100ms;
   color-scheme: light;
-  --background: #efe7da;
-  --surface: #f5eee2;
-  --surface-muted: #e9dfcf;
-  --surface-strong: #e0d4c2;
+  --background: #f8f3e7;
+  --surface: #fbf6ee;
+  --surface-muted: #f3ecdc;
+  --surface-strong: #ebe2cf;
   --text: #302920;
   --text-muted: #5e5243;
   --heading: #272118;
   --primary: #43392c;
   --primary-hover: #30271c;
-  --primary-soft: #e6dac7;
+  --primary-soft: #eee5d4;
   --accent-blue: #24548a;
-  --accent-blue-soft: #ebe1d1;
+  --accent-blue-soft: #f2ebdf;
   --success: #266044;
-  --success-soft: #e9dfcf;
+  --success-soft: #f3ecdc;
   --gold: #795306;
-  --gold-soft: #eee2c8;
+  --gold-soft: #f5ecd9;
   --border: #81705c;
   --border-strong: #70604e;
   --focus: #494035;
@@ -107,22 +107,22 @@
 
 @supports (color: oklch(0 0 0)) {
   :root {
-    --background: oklch(93.07214% 0.019406 80.116);
-    --surface: oklch(95.13148% 0.017641 81.331);
-    --surface-muted: oklch(90.72734% 0.024069 79.736);
-    --surface-strong: oklch(87.47636% 0.027678 78.174);
+    --background: oklch(96.47651% 0.016753 87.998);
+    --surface: oklch(97.48118% 0.011875 79.785);
+    --surface-muted: oklch(94.42522% 0.022521 87.152);
+    --surface-strong: oklch(91.48238% 0.027159 85.666);
     --text: oklch(28.57161% 0.018849 73.892);
     --text-muted: oklch(44.60160% 0.028391 73.171);
     --heading: oklch(25.16121% 0.018541 77.777);
     --primary: oklch(35.11598% 0.025682 74.078);
     --primary-hover: oklch(27.94637% 0.023368 72.231);
-    --primary-soft: oklch(89.28970% 0.028703 79.464);
+    --primary-soft: oklch(92.44356% 0.024672 83.416);
     --accent-blue: oklch(44.09920% 0.103286 253.438);
-    --accent-blue-soft: oklch(91.33587% 0.024031 79.737);
+    --accent-blue-soft: oklch(94.22734% 0.017682 81.331);
     --success: oklch(44.21185% 0.076885 159.770);
-    --success-soft: oklch(90.72734% 0.024069 79.736);
+    --success-soft: oklch(94.42522% 0.022521 87.152);
     --gold: oklch(47.17564% 0.096179 77.264);
-    --gold-soft: oklch(91.55459% 0.036849 86.174);
+    --gold-soft: oklch(94.50873% 0.026952 85.665);
     --border: oklch(55.55579% 0.036558 71.492);
     --border-strong: oklch(49.94437% 0.034319 70.211);
     --focus: oklch(37.72784% 0.021920 72.643);
@@ -1286,7 +1286,7 @@ html:has(dialog.package-game-overlay[open]) {
 
 .lobby-layout {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-columns: 352px minmax(0, 1fr);
   align-items: start;
   min-height: 600px;
 }
@@ -1411,12 +1411,13 @@ html:has(dialog.package-game-overlay[open]) {
 .filter-panel {
   position: sticky;
   top: 24px;
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - var(--filter-panel-top, 24px) - 16px);
   width: auto;
   min-width: 0;
   padding: 20px 16px;
   margin: 0 0 30px var(--lobby-gutter);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -1518,6 +1519,22 @@ html:has(dialog.package-game-overlay[open]) {
   transition: transform 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
 }
 
+@media (min-width: 1024px) {
+  .filter-option > span,
+  .filter-category-name {
+    hyphens: none;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .filter-panel label:has(input:disabled) > span { grid-column: 2 / -1; }
+  .filter-panel label:has(input:disabled) > small {
+    grid-column: 2 / -1;
+    text-align: start;
+  }
+  .filter-panel label:has(input:disabled) { row-gap: 0; }
+}
+
 .filter-category-legend:hover .filter-category-header,
 .filter-category-header:hover {
   color: var(--heading);
@@ -1617,6 +1634,7 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .module-results {
+  container: lobby-results / inline-size;
   min-width: 0;
   padding: 0 var(--lobby-gutter) 40px 28px;
 }
@@ -1786,7 +1804,7 @@ html:has(dialog.package-game-overlay[open]) {
   .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 1200px) {
+@container lobby-results (min-width: 948px) {
   .module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

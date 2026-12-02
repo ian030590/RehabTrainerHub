@@ -233,6 +233,44 @@ try {
       }
     }
   });
+  await check('desktop filter labels wrap between words and keyboard focus stays in the panel', async () => {
+    for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]]) {
+      for (const language of ['en', 'zh']) {
+        await evaluate(`localStorage.setItem('rehab-trainer-hub-language', '${language}')`);
+        await navigate('/', width, height);
+        const result = await evaluate(`(() => {
+          const panel = document.querySelector('.filter-panel');
+          const problems = [];
+          for (const el of panel.querySelectorAll('.filter-option > span, .filter-category-name')) {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const lines = new Set([...range.getClientRects()].map(rect => rect.top));
+            const style = getComputedStyle(el);
+            if (lines.size > 2 || el.scrollWidth > el.clientWidth || style.hyphens !== 'none'
+              || style.overflowWrap !== 'normal' || style.wordBreak !== 'normal') problems.push(el.textContent);
+            for (const word of el.textContent.matchAll(/[A-Za-z]+(?:-[A-Za-z]+)+/g)) {
+              range.setStart(el.firstChild, word.index);
+              range.setEnd(el.firstChild, word.index + word[0].length);
+              if (range.getClientRects().length > 1) problems.push(word[0]);
+            }
+          }
+          return { problems, locale: document.documentElement.dataset.locale,
+            fits: panel.getBoundingClientRect().bottom <= innerHeight,
+            scrolls: panel.scrollHeight > panel.clientHeight && getComputedStyle(panel).overflowY === 'auto' };
+        })()`);
+        assert.deepEqual(result, { problems: [], locale: language === 'en' ? 'en' : 'zh-TW', fits: true, scrolls: true },
+          `${width}px ${language}: ${JSON.stringify(result)}`);
+        await evaluate(`[...document.querySelectorAll('.filter-panel input:enabled')].at(-1).focus()`);
+        await waitFor(`(() => {
+          const panel = document.querySelector('.filter-panel');
+          const box = panel.getBoundingClientRect();
+          const focus = document.activeElement.getBoundingClientRect();
+          return panel.contains(document.activeElement) && panel.scrollTop > 0 && focus.top >= box.top
+            && focus.bottom <= box.bottom && box.bottom <= innerHeight;
+        })()`);
+      }
+    }
+  });
   await check('OKLCH palette is active and desktop touch controls stay large', async () => {
     await navigate('/', 768, 1024);
     assert.equal(await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--surface').trim().startsWith('oklch(')`), true);
