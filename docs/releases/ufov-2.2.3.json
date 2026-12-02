@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "ufov",
+  "version": "2.2.3",
+  "name": "周邊視野訓練",
+  "description": "以三種活動練習處理速度、分散注意力與選擇性注意力：辨認中央閃過的車輛，並找出外圈汽車的方向。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "result-files",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CjG5oQxt.js",
+      "size": 615381,
+      "sha256": "4c6024829c4a228f2931be68b2080665ca2560d0b12ad2fd7d18b54d7c8203cf",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DY4wSFdv.css",
+      "size": 26772,
+      "sha256": "92e5923ac681a964b02db14d88b7b258150c81076eb9a994679a78794f71db84",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 620,
+      "sha256": "28490f6082430516399f4a5685ce912c470c2a648b73bb283e33df5930942b76",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 408,
+      "sha256": "eb9a1fada6dc6e9a2414cbdc5ce2049ee3bc6d11395a4aec379a0a8641aa2bea",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 3246,
+      "sha256": "5345c14d7b819c6815a1a796f63f7916cbd1c29d78057ad2ddade54648f95f17",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "4fa30bc2a06a030b3a0aca3fa3426a37cbba5bff9b8e78e58c8c1aea760b3304",
+  "approvedAt": "2026-12-02T16:02:26.367Z"
+}
