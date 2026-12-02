@@ -159,6 +159,10 @@
   cursor: pointer;
 }
 
+.marker:enabled:not([aria-disabled="true"]):active {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
 .marker:focus-visible {
   z-index: 1;
   outline-offset: -3px;

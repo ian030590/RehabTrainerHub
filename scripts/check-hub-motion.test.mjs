@@ -260,3 +260,27 @@ test('lobby actions expose game titles and connect the card to an isolated dialo
   assert.match(overlay, /hub-game-transition-surface/);
   assert.match(overlay, /aria-hidden="true"/);
 });
+
+test('header leaves at least 1.5rem below it without a divider at any breakpoint', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  const headers = CssRules(css).filter(rule => rule.selectors.includes('.hub-header'));
+  assert.ok(headers[0]?.declarations['margin-bottom']);
+  for (const { declarations } of headers) {
+    if (declarations['margin-bottom']) {
+      assert.ok(Number(declarations['margin-bottom'].match(/^([\d.]+)rem$/)?.[1]) >= 1.5);
+    }
+    assert.equal(declarations['border-bottom'], undefined);
+    assert.equal(declarations['box-shadow'], undefined);
+  }
+});
+
+test('enabled Hub controls share a press cue with a stationary reduced-motion alternative', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  const press = css.match(/([^{}]+)\{[^{}]*&:active\s*\{[^{}]*scale: var\(--press-scale\);/)?.[1];
+  assert.ok(press);
+  for (const selector of ['button', 'a[href]', '[role="button"]', 'label:has(> input:is([type="checkbox"]', ':disabled', '[aria-disabled="true"]', '[data-map-marker]']) {
+    assert.ok(press.includes(selector), selector);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{[^}]*--press-scale: none;/);
+  assert.match(css, /:active\s*\{[^}]*filter: brightness\(/);
+});

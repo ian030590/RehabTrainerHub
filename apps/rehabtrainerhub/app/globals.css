@@ -13,6 +13,8 @@
 }
 
 :root {
+  --press-scale: 0.97;
+  --press-duration: 100ms;
   color-scheme: light;
   --background: #f5f7f6;
   --surface: #ffffff;
@@ -155,6 +157,27 @@ button:disabled {
     transform 180ms ease;
 }
 
+:is(
+  button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"],
+  input:is([type="button"], [type="submit"], [type="reset"]),
+  label:has(> input:is([type="checkbox"], [type="radio"]))
+):not(:disabled, [aria-disabled="true"], [data-map-marker], :has(input:disabled)) {
+  transition: scale var(--press-duration) ease-out, background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, color 180ms ease, filter var(--press-duration) ease-out, opacity 180ms ease,
+    text-decoration-color 180ms ease, transform 180ms ease;
+
+  &:active {
+    scale: var(--press-scale);
+    filter: brightness(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: none;
+  }
+}
+
 img,
 svg {
   display: block;
@@ -275,7 +298,7 @@ summary:focus-visible {
   max-height: 140px;
   padding: 12px max(32px, calc((100vw - var(--page-max) + 64px) / 2));
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
 }
 
 .hub-shell {
@@ -705,10 +728,6 @@ html:has(dialog.package-game-overlay[open]) {
   transform: scaleX(1);
 }
 
-.hub-nav a:active {
-  transform: translateY(1px);
-}
-
 .hub-nav-icon {
   display: inline-flex;
   width: 1em;
@@ -751,10 +770,6 @@ html:has(dialog.package-game-overlay[open]) {
   background: var(--primary-soft);
 }
 
-.hub-guide-button:active {
-  transform: scale(0.98);
-}
-
 .hub-guide-button .material-symbols-outlined {
   font-size: 18px;
   width: 18px;
@@ -790,11 +805,6 @@ html:has(dialog.package-game-overlay[open]) {
 .hub-language-toggle:hover,
 .hub-language-toggle:focus-visible {
   background: var(--primary-soft);
-}
-
-.hub-language-toggle:active,
-.account-menu-button:active {
-  transform: scale(0.96);
 }
 
 .hub-language-toggle img {
@@ -1873,13 +1883,6 @@ html:has(dialog.package-game-overlay[open]) {
 .module-card-footer button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-
-.module-card-footer a:active,
-.module-card-footer button:active,
-.community-game-actions a:active,
-.community-game-actions button:active {
-  transform: translateY(1px) scale(0.98);
 }
 
 .module-card-footer .material-symbols-outlined {
@@ -3084,10 +3087,6 @@ html:has(dialog.package-game-overlay[open]) {
     transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
   }
 
-  .filter-mobile-trigger:active {
-    transform: scale(0.98);
-  }
-
   .filter-mobile-trigger .material-symbols-outlined {
     font-size: 20px;
     color: var(--primary);
@@ -3119,10 +3118,6 @@ html:has(dialog.package-game-overlay[open]) {
     text-decoration: underline;
     text-underline-offset: 4px;
     cursor: pointer;
-  }
-
-  .filter-mobile-clear-btn:active {
-    transform: scale(0.96);
   }
 
   .filter-panel {
@@ -3184,10 +3179,6 @@ html:has(dialog.package-game-overlay[open]) {
     color: var(--heading);
     cursor: pointer;
     transition: background-color 180ms ease, transform 180ms ease;
-  }
-
-  .filter-sheet-close:active {
-    transform: scale(0.92);
   }
 
   .filter-sheet-close .material-symbols-outlined {
@@ -3252,10 +3243,6 @@ html:has(dialog.package-game-overlay[open]) {
     transform: none;
   }
 
-  .filter-option:active {
-    transform: scale(0.97);
-  }
-
   .filter-sheet-footer {
     display: flex;
     align-items: center;
@@ -3282,11 +3269,6 @@ html:has(dialog.package-game-overlay[open]) {
     cursor: pointer;
     box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 30%, transparent);
     transition: opacity 180ms ease, transform 180ms ease;
-  }
-
-  .filter-sheet-apply-btn:active {
-    transform: scale(0.98);
-    opacity: 0.92;
   }
 
   .filter-option:has(input:checked) {
@@ -4529,10 +4511,6 @@ html:has(dialog.package-game-overlay[open]) {
 
 .developer-prompt-output button:hover {
   background: color-mix(in srgb, var(--surface) 14%, transparent);
-}
-
-.developer-prompt-output button:active {
-  transform: translateY(1px);
 }
 
 .developer-prompt-output button .developer-native-icon {
