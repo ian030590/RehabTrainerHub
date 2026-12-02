@@ -105,7 +105,7 @@ export const ufovBrowserSpec = {
       if (state.pause) { plan.pauses++; await tap('.game-interrupt-panel .btn-primary'); return false; }
       if (state.vehicle && !plan.answered.has(`v${state.trial}`)) {
         plan.answered.add(`v${state.trial}`);
-        if (state.trial === 2) await capture('gameplay-answer');
+        if (state.trial === 2 && handheld) await capture('gameplay-answer');
         const vehicle = wrongVehicle.has(state.trial) ? 'truck' : 'car';
         plan.vehicles.push(vehicle);
         if (handheld) plan.correct.push(vehicle === 'car' ? 1 : 0);
@@ -114,6 +114,7 @@ export const ufovBrowserSpec = {
         await tap(selector);
       } else if (state.direction && !plan.answered.has(`d${state.trial}`)) {
         plan.answered.add(`d${state.trial}`);
+        if (state.trial === 2) await capture('gameplay-direction');
         const axis = wrongDirection.has(state.trial) ? targetAxis + 1 : targetAxis;
         plan.directions.push(axis);
         plan.correct.push(plan.vehicles.at(-1) === 'car' && axis === targetAxis ? 1 : 0);

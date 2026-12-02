@@ -30,13 +30,21 @@ export function CreateGameCapture({ folder, send, session, frameSession, game, p
     if (!preview) return;
     const metadata = await sharp(png).metadata();
     assert.ok(Math.abs(metadata.width / metadata.height - 16 / 9) < 0.01, 'Capture the whole game in a 16:9 viewport.');
-    const image = await sharp(png).resize(640, 360).webp({ quality: 90 }).toBuffer();
+    // An optional crop zooms into the 16:9 region where a sparse game draws its scene.
+    const { crop } = preview;
+    if (crop) {
+      assert.ok(Math.abs(crop.width / crop.height - 16 / 9) < 0.01, 'A preview crop must stay 16:9.');
+      assert.ok(crop.left >= 0 && crop.top >= 0 && crop.left + crop.width <= metadata.width && crop.top + crop.height <= metadata.height,
+        'A preview crop must stay inside the screenshot.');
+    }
+    const source = crop ? sharp(png).extract(crop) : sharp(png);
+    const image = await source.resize(640, 360).webp({ quality: 90 }).toBuffer();
     await writeFile(preview.output, image);
     const hash = bytes => createHash('sha256').update(bytes).digest('hex');
     await writeFile(join(folder, 'preview.json'), JSON.stringify({
       gameId: preview.gameId, version: preview.version, phase: name,
       screenshotWidth: metadata.width, screenshotHeight: metadata.height,
-      screenshotSha256: hash(png), previewSha256: hash(image),
+      screenshotSha256: hash(png), previewSha256: hash(image), ...(crop ? { crop } : {}),
     }, null, 2) + '\n');
     throw new PreviewCaptured(`${preview.gameId}: captured actual ${name} to ${preview.output}`);
   };

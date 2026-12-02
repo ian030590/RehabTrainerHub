@@ -451,12 +451,18 @@
   },
   {
     "gameId": "ufov",
-    "version": "2.0.1",
-    "phase": "gameplay-answer",
+    "version": "2.2.3",
+    "phase": "gameplay-direction",
     "screenshotWidth": 1280,
     "screenshotHeight": 720,
-    "screenshotSha256": "033a6773f483060caab20dad3e6d05748a097711b060b2b797f90e891e91dd84",
-    "previewSha256": "aef910ff70bc46c34c0ebbc93d0c8a24352676f1d71fa630ce983a42476a5816"
+    "screenshotSha256": "0b23d404f477c6d14dae1e560a6b5f55cf0931e358a2e78dc770b9fbcc613221",
+    "previewSha256": "5345c14d7b819c6815a1a796f63f7916cbd1c29d78057ad2ddade54648f95f17",
+    "crop": {
+      "left": 208,
+      "top": 117,
+      "width": 864,
+      "height": 486
+    }
   },
   {
     "gameId": "whack-a-mole",

@@ -526,12 +526,14 @@ try {
   if (capturePreview) await mkdir(previewFolder, { recursive: true });
   const previewPhase = process.argv.includes('--preview-phase') ? process.argv[process.argv.indexOf('--preview-phase') + 1]
     : ({ 'gesture-battler': 'combat', 'driving-rehab': 'gameplay-moving', 'motor-cortex-rehab': 'playing-laser',
-      'every-ball-response': 'playing', 'tongue-catch': 'playing', 'seagull-flight': 'playing', 'ufov': 'gameplay-answer', 'reaction-time': 'go',
+      'every-ball-response': 'playing', 'tongue-catch': 'playing', 'seagull-flight': 'playing', 'ufov': 'gameplay-direction', 'reaction-time': 'go',
       'tic-tac-toe': 'gameplay-progress', connect4: 'gameplay-progress', hex: 'gameplay-progress', 'dots-and-boxes': 'gameplay-progress',
       'memory-match': 'gameplay-progress', 'digit-span': 'answer' }[gameId] ?? 'gameplay');
+  // UFOV draws its direction ring on a black field; the crop lets the ring fill the lobby card.
+  const previewCrop = { ufov: { left: 208, top: 117, width: 864, height: 486 } }[gameId];
   const layoutAudit = process.argv.includes('--layout-audit') ? { gameId, viewportMode } : undefined;
   const makeCapture = folder => CreateGameCapture({ folder: capturePreview ? previewFolder : folder, send, session, frameSession: gameContext.session, game, layoutAudit,
-    preview: capturePreview ? { gameId, version: manifest.version, phase: previewPhase,
+    preview: capturePreview ? { gameId, version: manifest.version, phase: previewPhase, crop: previewCrop,
       output: resolve(root, 'apps/rehabtrainerhub/games', gameId, 'public/preview.webp') } : undefined });
   assert.equal(await game('document.fullscreenElement'), null, 'Settings must remain outside fullscreen for every R2 game.');
   await CheckSettingsPresentation(game);

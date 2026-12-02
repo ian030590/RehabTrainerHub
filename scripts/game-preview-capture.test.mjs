@@ -71,3 +71,39 @@ test('brief stimuli stay on screen while the preview screenshot is taken', async
   assert.equal(calls.at(-1)[0], 'Page.captureScreenshot');
   assert.equal(calls.at(-1)[2], 'page');
 });
+
+test('a preview crop zooms into the 16:9 region where the gameplay sits', async t => {
+  const { CreateGameCapture, PreviewCaptured } = await load();
+  const folder = await mkdtemp(join(tmpdir(), 'game-preview-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const centre = await sharp({ create: { width: 640, height: 360, channels: 3, background: '#176d39' } }).png().toBuffer();
+  const png = await sharp({ create: { width: 1280, height: 720, channels: 3, background: 'black' } })
+    .composite([{ input: centre, left: 320, top: 180 }]).png().toBuffer();
+  const capture = CreateGameCapture({ folder, session: 'page', game: async () => true,
+    preview: { output: join(folder, 'preview.webp'), gameId: 'test-game', version: '1.0.1', phase: 'playing',
+      crop: { left: 320, top: 180, width: 640, height: 360 } },
+    send: async () => ({ data: png.toString('base64') }) });
+  await assert.rejects(capture('playing'), PreviewCaptured);
+  const image = await sharp(await readFile(join(folder, 'preview.webp'))).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([image.info.width, image.info.height], [640, 360]);
+  for (const [x, y] of [[0, 0], [639, 0], [0, 359], [639, 359]]) {
+    const offset = (y * 640 + x) * 3;
+    assert.ok(image.data[offset + 1] > 80, `Corner ${x},${y} shows the cropped scene, not the empty border.`);
+  }
+  const evidence = JSON.parse(await readFile(join(folder, 'preview.json'), 'utf8'));
+  assert.deepEqual(evidence.crop, { left: 320, top: 180, width: 640, height: 360 });
+  assert.deepEqual(await readFile(join(folder, 'playing.png')), png, 'The full screenshot stays as source evidence.');
+});
+
+test('a preview crop must stay 16:9 and inside the screenshot', async t => {
+  const { CreateGameCapture } = await load();
+  const folder = await mkdtemp(join(tmpdir(), 'game-preview-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const png = await sharp({ create: { width: 1280, height: 720, channels: 3, background: 'black' } }).png().toBuffer();
+  for (const crop of [{ left: 0, top: 0, width: 640, height: 640 }, { left: 800, top: 0, width: 640, height: 360 }]) {
+    const capture = CreateGameCapture({ folder, session: 'page', game: async () => true,
+      preview: { output: join(folder, 'preview.webp'), gameId: 'test-game', version: '1.0.1', phase: 'playing', crop },
+      send: async () => ({ data: png.toString('base64') }) });
+    await assert.rejects(capture('playing'), /crop/i);
+  }
+});
