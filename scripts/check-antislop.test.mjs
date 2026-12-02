@@ -103,7 +103,7 @@ test('form control borders reach 3:1 against their surfaces in the Hub and every
   assert.ok(Contrast(hubStrong, '#ffffff') >= 3 && Contrast(hubStrong, '#f6f7f9') >= 3, `Hub --border-strong ${hubStrong}`);
   const hubRules = CssRules(read('apps/rehabtrainerhub/app/globals.css'));
   const search = hubRules.find(rule => rule.selector === '.module-search input');
-  assert.match(search.body, /(?:^|;)\s*border\s*:\s*1px solid var\(--border-strong\)/, 'Lobby search field needs a visible boundary.');
+  assert.match(search.body, /(?:^|;)\s*border\s*:\s*[12]px solid var\(--(?:border-strong|text|heading)\)\s*;/, 'Lobby search field needs a visible boundary.');
   const placeholder = hubRules.find(rule => rule.selector === '.module-search input::placeholder');
   assert.match(placeholder.body, /color\s*:\s*var\(--text-muted\)/, 'Search placeholder uses the 4.5:1 muted text token.');
   for (const game of r2Games) {

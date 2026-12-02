@@ -395,6 +395,7 @@ export function TrainingLobby() {
           <p hidden={noteCollapsed} id="practice-note-body">{copy.intro}</p>
         </aside>
       </section>
+      <AssignedPracticePlan />
       {continuedGames.length > 0 && (
         <section className="lobby-continue" aria-labelledby="lobby-continue-title">
           <h2 id="lobby-continue-title">{copy.personalOrder.title}</h2>
@@ -415,7 +416,6 @@ export function TrainingLobby() {
           </div>
         </section>
       )}
-      <AssignedPracticePlan />
       <div className="lobby-layout">
         <dialog
           aria-labelledby="filter-title"
