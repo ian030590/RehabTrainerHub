@@ -261,14 +261,17 @@ test('lobby actions expose game titles and connect the card to an isolated dialo
   assert.match(overlay, /aria-hidden="true"/);
 });
 
-test('header leaves a shared content gap, has symmetric desktop padding and no divider', async () => {
+test('header floats with a theme shadow and no divider, keeps a shared content gap and symmetric desktop padding', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const headers = CssRules(css).filter(rule => rule.selectors.includes('.hub-header'));
   assert.equal(headers[0].declarations['margin-bottom'], '1.5rem');
   assert.equal(headers[0].declarations.padding, '12px max(32px, calc((100vw - var(--page-max) + 64px) / 2))');
   assert.equal(headers[0].declarations['grid-template-columns'], 'minmax(220px, auto) minmax(0, 1fr) auto');
+  assert.equal(headers[0].declarations['box-shadow'], 'var(--shadow-md)');
   for (const { declarations } of headers) {
     assert.equal(declarations['border-bottom'], undefined);
+  }
+  for (const { declarations } of headers.slice(1)) {
     assert.equal(declarations['box-shadow'], undefined);
   }
 });
