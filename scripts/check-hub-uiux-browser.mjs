@@ -233,15 +233,20 @@ try {
   await check('the safety note stays visible on repeat visits and lobby entry points fit the first screen', async () => {
     const checkSearchColumn = async () => {
       assert.ok(await evaluate(`(() => {
-        const search = document.querySelector('.module-search input').getBoundingClientRect();
+        const search = document.querySelector('.module-search').getBoundingClientRect();
         const help = document.querySelector('.lobby-first-visit');
         const row = help.getBoundingClientRect();
         const guide = help.querySelector('.lobby-guide-link').getBoundingClientRect();
         const note = document.querySelector('p.lobby-start-note');
         const bounds = note.getBoundingClientRect();
-        return bounds.height > 0 && row.top >= search.bottom && bounds.top >= row.bottom
-          && Math.abs(bounds.width - search.width) <= 1 && Math.abs(bounds.left - search.left) <= 1
-          && Math.abs(guide.right - search.right) <= 2 && Math.abs(row.right - search.right) <= 2
+        const tour = help.querySelector('.lobby-tour-button').getBoundingClientRect();
+        const aligned = innerWidth >= 1024
+          ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().bottom - search.bottom) <= 2
+            && Math.abs(document.querySelector('.lobby-description').getBoundingClientRect().bottom - row.bottom) <= 2
+            && bounds.right <= guide.left
+          : bounds.top >= Math.max(tour.bottom, guide.bottom) && Math.abs(tour.top - guide.top) <= 2;
+        return aligned && bounds.height > 0 && row.top >= search.bottom
+          && Math.abs(guide.right - search.right) <= 2
           && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(help).fontSize)
           && !document.querySelector('[aria-controls="practice-note-body"], .lobby-start-note button');
       })()`));
@@ -310,7 +315,7 @@ try {
     await sleep(220);
     const hover = await evaluate(metrics);
     assert.ok(hover.width > rest.width);
-    assert.equal(hover.noteWidth, rest.width);
+    assert.equal(hover.noteWidth, rest.noteWidth);
     assert.notEqual(hover.shadow, rest.shadow);
     assert.equal(hover.translate, '0px -1px');
     try {

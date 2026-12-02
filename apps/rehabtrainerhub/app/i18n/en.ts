@@ -95,7 +95,6 @@ export const en = {
       kicker: 'Rehab Trainer Hub',
       title: 'Training Lobby',
       description: 'Rehab Trainer Hub collects movement, vision, cognition and oral practice activities. Choose one to start today.',
-      firstVisit: 'First time here?',
       startTour: 'Site tour',
       readGuide: 'Practice guide',
       clearSearch: 'Clear search',

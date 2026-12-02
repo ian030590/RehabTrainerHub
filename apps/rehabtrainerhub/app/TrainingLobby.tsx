@@ -360,7 +360,7 @@ export function TrainingLobby() {
             )}
           </div>
           <div className="lobby-first-visit">
-            <span>{copy.firstVisit}</span>
+            <p className="lobby-start-note">{copy.intro}</p>
             <button className="lobby-tour-button" onClick={() => StartHubTour(language, { force: true })} type="button">
               <span className="material-symbols-outlined" aria-hidden="true">explore</span>
               <span className="lobby-link-label">{copy.startTour}</span>
@@ -370,7 +370,6 @@ export function TrainingLobby() {
               <span className="lobby-link-label">{copy.readGuide}</span>
             </a>
           </div>
-          <p className="lobby-start-note">{copy.intro}</p>
         </div>
       </section>
       <AssignedPracticePlan />

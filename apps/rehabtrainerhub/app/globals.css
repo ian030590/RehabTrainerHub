@@ -42,6 +42,7 @@
   --shadow-search-active: 0 3px 12px rgba(41, 29, 17, .26);
   --shadow-sm: 0 1px 2px rgba(41, 29, 17, 0.08);
   --shadow-md: 0 8px 24px rgba(41, 29, 17, 0.12);
+  --shadow-bottom-nav: 0 -8px 24px rgba(41, 29, 17, 0.12);
   --shadow-tooltip: 0 10px 32px rgba(41, 29, 17, 0.16);
   --page-max: 1440px;
   --radius: 8px;
@@ -84,6 +85,7 @@
   --shadow-search-active: 0 3px 12px color-mix(in srgb, var(--focus) 36%, transparent);
   --shadow-sm: 0 1px 2px rgba(22, 17, 13, 0.24);
   --shadow-md: 0 8px 24px rgba(22, 17, 13, 0.36);
+  --shadow-bottom-nav: 0 -8px 24px rgba(22, 17, 13, 0.36);
   --shadow-tooltip: 0 10px 32px rgba(22, 17, 13, 0.44);
   --background: #211c18;
   --surface: #2a241e;
@@ -368,6 +370,7 @@ h3 {
 }
 
 .hub-header {
+  position: relative;
   z-index: 80;
   display: grid;
   grid-template-columns: minmax(220px, auto) minmax(0, 1fr) auto;
@@ -377,6 +380,7 @@ h3 {
   padding: 12px max(32px, calc((100vw - var(--page-max) + 64px) / 2));
   margin-bottom: 1.5rem;
   background: var(--surface);
+  box-shadow: var(--shadow-md);
 }
 
 .hub-shell {
@@ -1189,6 +1193,14 @@ html:has(dialog.package-game-overlay[open]) {
 .compact-game-card .module-card-footer :is(button, a) { width: auto; padding-inline: 8px; }
 
 @media (min-width: 1024px) {
+  .lobby-heading { align-items: end; }
+  .lobby-welcome,
+  .lobby-search-row { display: contents; }
+  .lobby-welcome h1 { grid-area: 1 / 1; margin: 0; }
+  .lobby-heading .module-search { grid-area: 1 / 2; }
+  .lobby-description { grid-area: 2 / 1; margin: 0; }
+  .lobby-first-visit { grid-area: 2 / 2; }
+  .lobby-start-note { flex: 1 1 0; min-width: 0; }
   .lobby-tour-button { display: none; }
 }
 :root[data-theme="dark"] .lobby-page .module-card-footer button,
@@ -3349,6 +3361,7 @@ html:has(dialog.package-game-overlay[open]) {
 
   .lobby-heading { grid-template-columns: 1fr; }
   .lobby-search-row { width: 100%; }
+  .lobby-start-note { order: 1; flex-basis: 100%; }
 }
 
 @media (max-width: 720px) {
@@ -3513,6 +3526,7 @@ html:has(dialog.package-game-overlay[open]) {
     padding: 4px max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     border-top: 1px solid var(--border);
     background: var(--surface);
+    box-shadow: var(--shadow-bottom-nav);
   }
 
   .hub-nav a {
@@ -4967,7 +4981,7 @@ html:has(dialog.package-game-overlay[open]) {
 @media (max-width: 600px) {
   .lobby-heading { gap: 2px; padding-bottom: 4px; }
   .lobby-welcome h1 { font-size: var(--type-title); }
-  .lobby-first-visit { flex-wrap: nowrap; gap: 6px; }
+  .lobby-first-visit { gap: 0 6px; }
   .lobby-first-visit .material-symbols-outlined { display: none; }
   .lobby-start-note { line-height: 1.4; }
   .lobby-continue { margin-bottom: 4px; }

@@ -271,8 +271,19 @@ test('version identifiers follow their headings and the missing page starts dire
   assert.doesNotMatch(missing, /<p>404<\/p>/);
 });
 
+test('the Hub header and fixed mobile navigation use theme shadows', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  const header = css.match(/\.hub-header\s*\{([^}]+)\}/)[1];
+  const mobile = css.split('@media (max-width: 767px)')[1];
+  const navigation = mobile.match(/\.hub-nav\s*\{([^}]+)\}/)[1];
+  assert.match(header, /position:\s*relative;/);
+  for (const rule of [header, navigation]) {
+    assert.match(rule, /box-shadow:\s*var\(--shadow-[\w-]+\);/);
+  }
+});
+
 test('shared elevation shadows only mark floating layers and the phone filter sheet', async () => {
-  const allowed = new Set(['.account-popover', '.embedded-training-bar', '.package-game-toolbar', '.hub-language-toggle img']);
+  const allowed = new Set(['.hub-header', '.account-popover', '.embedded-training-bar', '.package-game-toolbar', '.hub-language-toggle img']);
   const failures = [];
   for (const file of siteStylesheets) {
     const css = await readFile(file, 'utf8');
@@ -730,25 +741,30 @@ test('the developer catalog notice follows every grid card and precedes paginati
   assert.ok(elements.indexOf(notice) > elements.indexOf(Elements(grid).at(-1)), 'Every card and its actions precede the notice.');
 });
 
-test('the search column shows help then the complete safety note on every visit', async () => {
+test('the search column includes the complete safety note before the help actions on every visit', async () => {
   for (const [language, message] of [
     ['zh-TW', '請依自身狀況量力練習；如有疾病、受傷或疑慮，先詢問醫師或依法執業醫事人員。'],
     ['en', 'Practice within your own limits. If you have an illness, injury, or concern, consult a physician or legally practicing healthcare professional first.'],
   ]) {
     const { render } = await Lobby(language);
     const row = render().find(node => node.props.className === 'lobby-search-row');
-    const [search, help, note] = row.props.children;
+    assert.equal(row.props.children.length, 2);
+    const [search, help] = row.props.children;
     assert.equal(search.props.className, 'module-search');
     assert.equal(help.props.className, 'lobby-first-visit');
+    const [note, tour, guide] = help.props.children;
+    assert.equal(note.props.className, 'lobby-start-note');
+    assert.equal(tour.props.className, 'lobby-tour-button');
+    assert.equal(guide.props.href, '#lobby-guide');
     assert.equal(note.type, 'p');
     assert.equal(note.props.hidden, undefined);
     assert.equal(note.props.children, message);
   }
 });
 
-for (const [language, firstVisit, startTour, readGuide, noneYet] of [
-  ['zh-TW', '第一次使用？', '網站導覽', '練習指南', '尚無'],
-  ['en', 'First time here?', 'Site tour', 'Practice guide', 'None yet'],
+for (const [language, startTour, readGuide, noneYet] of [
+  ['zh-TW', '網站導覽', '練習指南', '尚無'],
+  ['en', 'Site tour', 'Practice guide', 'None yet'],
 ]) {
   test(`${language} lobby link labels carry their underline separately from the icons`, async () => {
     const { render } = await Lobby(language);
@@ -768,7 +784,8 @@ for (const [language, firstVisit, startTour, readGuide, noneYet] of [
     const elements = render();
     const heading = elements.find(node => node.props?.className === 'lobby-heading');
     const content = Elements(heading);
-    assert.ok(content.some(node => Text(node).includes(firstVisit)), 'The first-visit invitation stays visible.');
+    assert.doesNotMatch(Text(heading), /第一次使用？|First time here[?]/);
+    assert.equal(Object.hasOwn(copy.lobby, 'firstVisit'), false);
     const tour = content.find(node => node.type === 'button' && Text(node).includes(startTour));
     assert.ok(tour, 'The first-visit line needs a tour button.');
     assert.equal(tour.props.type, 'button');
@@ -970,7 +987,7 @@ test('the first view compacts spacing while preserving readable text and 44px he
   const heading = StyleRules(css, '.lobby-heading')[0];
   assert.match(heading, /padding:\s*0 var\(--lobby-gutter\)/);
   assert.ok(Number(heading.match(/gap:\s*(\d+)px/)[1]) <= 16, 'The heading row gap must be at most 16px.');
-  assert.match(StyleRules(css, '.lobby-start-note')[0], /font-size:\s*var\(--type-label\)/);
+  assert.match(StyleRules(css, '.lobby-start-note').join('\n'), /font-size:\s*var\(--type-label\)/);
   assert.match(StyleRules(css, '.lobby-first-visit')[0], /font-size:\s*var\(--type-body\)/);
   const continued = StyleRules(css, '.lobby-continue h2')[0];
   assert.match(continued, /font-size:\s*var\(--type-body\)/);
