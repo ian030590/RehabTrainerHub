@@ -13,6 +13,7 @@ import { CreateIdentityGuard } from '@rehab-trainer/ui/auth/identityGuard';
 import { DownloadFile } from '@rehab-trainer/ui/downloadFile';
 import { useHubAuth } from '../HubNavigation';
 import { GameReleaseManager } from './GameReleaseManager';
+import AdminActivityMap from './AdminActivityMap';
 import { GameSimilarityReview } from './GameSimilarityReview';
 import similarityStyles from './GameSimilarityReview.module.css';
 import { PracticePlanManager } from './PracticePlanManager';
@@ -719,6 +720,7 @@ export function AdminDashboard() {
           tabIndex={0}
         >
           <GameSimilarityReview />
+          {visibleTab === 'similarity' && <AdminActivityMap />}
         </section>
       )}
     </main>

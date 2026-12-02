@@ -35,15 +35,15 @@ export function ActivityMap({ activities, categories }: {
   const { language } = useHubLanguage();
   const copy = GetHubUiCopy(language).activityMap;
   return (
-    <main className="qa-page" id="main-content">
+    <section aria-labelledby="activity-map-title">
       <header className={styles.heading}>
-        <h1>{copy.title}</h1>
+        <h2 id="activity-map-title">{copy.title}</h2>
         <p>{copy.intro}</p>
       </header>
       {activities === null ? <p className={styles.notice} role="alert">{copy.mapError}</p>
         : activities.length === 0 ? <p className={styles.notice}>{copy.empty}</p>
           : <ActivityMapExplorer activities={activities} categories={categories} />}
-    </main>
+    </section>
   );
 }
 
@@ -52,7 +52,7 @@ function ActivityMapExplorer({ activities, categories }: {
   categories: readonly ActivityMapCategory[];
 }) {
   const { language, locale } = useHubLanguage();
-  const { activityMap: copy, activities: activityCopy } = GetHubUiCopy(language);
+  const copy = GetHubUiCopy(language).activityMap;
   const [enabled, setEnabled] = useState(() => categories.map(({ id }) => id));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState(activities[0].id);
@@ -69,10 +69,6 @@ function ActivityMapExplorer({ activities, categories }: {
     const activity = byId.get(id);
     return activity ? [activity] : [];
   }) ?? [];
-  const groups = categories.filter(({ id }) => enabled.includes(id)).map(category => ({
-    category, items: activities.filter(activity => activity.category === category.id),
-  })).filter(({ items }) => items.length > 0);
-
   function SelectActivity(id: string, focusDetails = false) {
     setSelectedId(id);
     setFocusId(id);
@@ -176,7 +172,6 @@ function ActivityMapExplorer({ activities, categories }: {
                 <dt>{copy.primaryTags}</dt>
                 <dd>{selected.primaryTags.length ? selected.primaryTags.map(label => label[locale]).join(copy.tagSeparator) : copy.none}</dd>
               </dl>
-              <a className={styles.start} href={selected.href}>{activityCopy.details}</a>
               <h3>{copy.neighbors}</h3>
               {neighbors.length ? <ul className={styles.items} role="list">
                 {neighbors.map(({ id, title }) => <li key={id}><button type="button" data-map-neighbor={id}
@@ -186,27 +181,6 @@ function ActivityMapExplorer({ activities, categories }: {
           ) : <p>{copy.selectActivity}</p>}
         </section>
       </div>
-
-      <section className={styles.directory} aria-labelledby="activity-map-list-title">
-        <h2 id="activity-map-list-title">{copy.list}</h2>
-        {groups.length === 0 && <p role="status">{copy.emptyFilter}</p>}
-        <div className={styles.groups}>
-          {groups.map(({ category, items }) => (
-            <section key={category.id} aria-labelledby={`activity-map-group-${category.id}`}>
-              <h3 className={styles.category} id={`activity-map-group-${category.id}`}><CategorySymbol category={category} />{category.label[locale]}</h3>
-              <ul className={styles.items} role="list">
-                {items.map(({ id, title, href }) => (
-                  <li className={styles.directoryItem} key={id}>
-                    <button type="button" data-map-list-item={id} data-category={category.id}
-                      aria-pressed={selectedId === id} onClick={() => SelectActivity(id, true)}>{title[locale]}</button>
-                    <a href={href} aria-label={`${activityCopy.details}: ${title[locale]}`}>{activityCopy.details}</a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </section>
     </>
   );
 }

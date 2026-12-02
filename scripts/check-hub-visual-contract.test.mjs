@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 
@@ -22,21 +22,46 @@ test('the Hub can render its existing navigation and search symbols without Goog
     'The same icon face must not race an external stylesheet.');
 });
 
-test('OKLCH semantic colors keep neutral readable text and contrasting controls', () => {
-  const modern = css.match(/@supports\s*\(color:\s*oklch\([^)]*\)\)\s*\{\s*:root\s*\{([^}]+)\}/)?.[1];
-  assert.ok(modern, 'Supported browsers should use an OKLCH semantic palette with existing fallbacks.');
-  const tokens = Object.fromEntries([...modern.matchAll(/--([\w-]+):\s*oklch\(([\d.]+)%?\s+([\d.]+)\s+([\d.]+)\);/g)]
-    .map(([, name, lightness, chroma, hue]) => [name, ToSrgb(Number(lightness) > 1 ? Number(lightness) / 100 : Number(lightness), Number(chroma), Number(hue))]));
-  for (const name of ['text', 'text-muted', 'heading', 'primary', 'primary-hover']) {
-    assert.ok(tokens[name], `Missing OKLCH ${name}`);
-    assert.ok(Math.max(...tokens[name]) - Math.min(...tokens[name]) < .003, `${name} stays neutral`);
-    assert.ok(Contrast(tokens[name], tokens.surface) >= 4.5, `${name} stays readable on a content surface`);
+test('Hub beige and dark palettes cover the same roles and meet contrast thresholds', () => {
+  const palettes = [...css.matchAll(/:root(?:\[data-theme="dark"\])?\s*\{([^{}]*)\}/g)]
+    .map(match => Object.fromEntries([...match[1].matchAll(/--([\w-]+): (#[a-f0-9]{6}|oklch\([^;)]+\));/g)].map(([, key, value]) => [key, value])))
+    .filter(tokens => tokens.background);
+  assert.equal(palettes.length, 4);
+  for (const [index, tokens] of palettes.entries()) {
+    assert.deepEqual(Object.keys(tokens).sort(), Object.keys(palettes[0]).sort());
+    const linear = Object.fromEntries(Object.entries(tokens).map(([key, value]) => {
+      const rgb = value.startsWith('#')
+        ? value.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+        : ToSrgb(...value.match(/[\d.]+/g).map((v, i) => Number(v) / (i === 0 ? 100 : 1)));
+      return [key, rgb];
+    }));
+    if (index >= 2) {
+      for (const [key, rgb] of Object.entries(linear)) {
+        const expected = palettes[index - 2][key].slice(1).match(/../g).map(value => parseInt(value, 16));
+        const actual = rgb.map(v => Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)));
+        assert.deepEqual(actual, expected, key + ' OKLCH must match its hex fallback');
+      }
+    }
+    for (const surface of ['background', 'surface', 'surface-muted', 'surface-strong']) {
+      const [r, g, b] = linear[surface];
+      assert.ok(r > g && g > b, surface);
+      for (const [key, minimum] of [['text', 7], ['text-muted', 4.5], ['border', 3], ['border-strong', 3], ['focus', 3]]) {
+        assert.ok(Contrast(linear[key], linear[surface]) >= minimum, key + ' on ' + surface);
+      }
+    }
+    if (index % 2) assert.ok(Contrast(linear.text, linear.background) >= 10 && Contrast(linear.text, linear.background) <= 13);
+    assert.ok(Contrast(linear['text-on-accent'], linear.primary) >= 4.5);
+    for (const key of ['success', 'error', 'gold', 'warning', 'accent-blue']) assert.ok(Contrast(linear[key], linear.surface) >= 4.5, key);
   }
-  for (const name of ['border-strong', 'focus']) {
-    assert.ok(Contrast(tokens[name], tokens.surface) >= 3, `${name} remains discernible`);
-  }
-  for (const name of ['error', 'success']) {
-    assert.ok(Contrast(tokens[name], tokens.surface) >= 4.5, `${name} supports ordinary text`);
+});
+
+test('Hub styles exclude pure white surfaces', () => {
+  for (const folder of ['apps/rehabtrainerhub/app', 'packages/ui/src']) {
+    const files = readdirSync(resolve(root, folder), { recursive: true }).filter(path => path.endsWith('.css'));
+    for (const path of files) {
+      const source = readFileSync(resolve(root, folder, path), 'utf8');
+      assert.doesNotMatch(source, /(?:#fff(?:fff)?\b|:\s*white\s*;|rgba?\(255[, ]+255[, ]+255|oklch\(100% 0 0\))/i, path);
+    }
   }
 });
 
@@ -80,3 +105,63 @@ function Contrast(first, second) {
   const a = luminance(first), b = luminance(second);
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
+
+test('the header cycles device themes and the head applies the saved choice before paint', async () => {
+  const app = resolve(root, 'apps/rehabtrainerhub/app');
+  for (const [file, name] of [['en', 'en'], ['zh-TW', 'zhTW']]) {
+    const dictionary = (await import(`../apps/rehabtrainerhub/app/i18n/${file}.ts`))[name];
+    const labels = dictionary.hubUi.navigation.themeLabels;
+    assert.deepEqual(Object.keys(labels), ['system', 'light', 'dark']);
+    assert.equal(new Set(Object.values(labels)).size, 3);
+    assert.ok(Object.values(labels).every(label => label.trim().length > 0));
+  }
+  const { themeScript } = await import('../apps/rehabtrainerhub/app/hubTheme.ts');
+  const layout = readFileSync(resolve(app, 'layout.tsx'), 'utf8');
+  assert.match(layout, /<head>[\s\S]*?<script[^>]*themeScript[\s\S]*?<\/head>/);
+  const button = readFileSync(resolve(app, 'ThemeButton.tsx'), 'utf8');
+  assert.match(button, /aria-label=\{label\}/);
+  assert.match(button, /'system', 'light', 'dark'/);
+  assert.match(readFileSync(resolve(app, 'HubNavigation.tsx'), 'utf8'), /<ThemeButton /);
+  const media = new EventTarget();
+  media.matches = true;
+  const window = new EventTarget();
+  const document = { documentElement: { dataset: {} }, getElementById: () => ({}) };
+  let stored = 'light';
+  const storage = { getItem: () => stored, setItem: (_, mode) => { stored = mode; } };
+  new Function('window', 'document', 'matchMedia', 'localStorage', themeScript)(window, document, () => media, storage);
+  const html = document.documentElement.dataset;
+  assert.equal(html.theme, 'light');
+  for (const mode of ['dark', 'system']) {
+    window.dispatchEvent(new CustomEvent('hub-theme-change', { detail: mode }));
+    assert.equal(html.theme, 'dark');
+    assert.equal(stored, mode);
+  }
+  media.matches = false;
+  media.dispatchEvent(new Event('change'));
+  assert.equal(html.theme, 'light');
+  assert.equal(html.themePreference, 'system');
+  storage.getItem = storage.setItem = () => { throw Error('unavailable'); };
+  new Function('window', 'document', 'matchMedia', 'localStorage', themeScript)(window, document, () => media, storage);
+  window.dispatchEvent(new CustomEvent('hub-theme-change', { detail: 'dark' }));
+  assert.equal(html.theme, 'dark');
+});
+
+test('category labels and filled controls retain contrast in both Hub palettes', () => {
+  const catalog = readFileSync(resolve(root, 'apps/rehabtrainerhub/games/catalog.ts'), 'utf8');
+  const themes = [...catalog.matchAll(/colors: \{ primary: '(#[\da-f]+)', dark: '(#[\da-f]+)'/g)];
+  assert.ok(themes.length >= 4);
+  const rgb = hex => hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
+  const mix = (first, second, ratio) => first.map((v, i) => v * (1 - ratio) + second[i] * ratio);
+  const linear = color => color.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const palettes = css.split('@supports (color: oklch')[0].split(':root[data-theme="dark"]');
+  for (const palette of palettes) {
+    const token = name => rgb(palette.match(new RegExp('--' + name + ': (#[a-f0-9]+);'))[1]);
+    const lift = Number(palette.match(/--category-lift: (\d+)%/)[1]) / 100;
+    for (const [, base, emphasis] of themes) {
+      const fill = mix(rgb(base), token('text'), lift);
+      const label = mix(rgb(emphasis), token('text'), lift);
+      assert.ok(Contrast(linear(label), linear(mix(token('surface'), fill, .12))) >= 4.5, emphasis);
+      assert.ok(Contrast(linear(fill), linear(token('text-on-accent'))) >= 4.5, base);
+    }
+  }
+});

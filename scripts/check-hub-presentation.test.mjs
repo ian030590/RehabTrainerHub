@@ -165,7 +165,7 @@ test('browser theme metadata matches the Hub surface and background palette', as
   const background = root.match(/--background:\s*(#[\da-f]+);/i)[1];
   const layout = await readFile(new URL('layout.tsx', appRoot), 'utf8');
   const manifest = JSON.parse(await readFile(new URL('../public/manifest.webmanifest', appRoot), 'utf8'));
-  assert.equal(layout.match(/themeColor:\s*['"]([^'"]+)/)[1], surface);
+  assert.equal(layout.match(/name="theme-color" content="([^"]+)"/)[1], surface);
   assert.equal(manifest.theme_color, surface);
   assert.equal(manifest.background_color, background);
 });
@@ -201,7 +201,12 @@ test('the progress H1 matches its navigation label and keeps the daily tasks fea
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText)(loaded.exports);
     const copy = (loaded.exports.zhTW ?? loaded.exports.en).hubUi;
-    assert.equal(copy.progress.title, copy.navigation.navigationItems[4], language);
+    const labels = language === 'en' ? ['Training Lobby', 'Progress', 'Education', 'Download app'] : ['訓練大廳', '進度追蹤', '衛教資訊', '下載程式'];
+    assert.deepEqual(copy.navigation.navigationItems, labels);
+    assert.equal(copy.progress.title, labels[1], language);
+    const tour = copy.tour.steps.navigation.text;
+    assert.deepEqual(labels.toSorted((a, b) => tour.indexOf(a) - tour.indexOf(b)), labels);
+    assert.ok(labels.every(label => tour.includes(label)));
     assert.equal(copy.progress.dailyTasks, language === 'en' ? 'Daily tasks' : '每日任務', language);
   }
 });
@@ -373,7 +378,7 @@ test('site colors use shared tokens outside the two root palettes', async () => 
   for (const file of siteStylesheets) {
     const css = await readFile(file, 'utf8');
     for (const { selector, body } of SiteRules(css)) {
-      if (selector === ':root') continue;
+      if (selector === ':root' || selector === ':root[data-theme="dark"]') continue;
       if (/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\s*\(/i.test(body)) failures.push(`${file} ${selector}`);
     }
   }
@@ -457,8 +462,7 @@ test('Hub headings, body, secondary text and ordinary links use neutral dark col
     const hex = root.match(new RegExp(`--${token}:\\s*#([a-f0-9]{6});`, 'i'))?.[1];
     assert.ok(hex, `${token} must define the Hub text color`);
     const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
-    assert.equal(channels[0], channels[1], `${token} must not tint text green`);
-    assert.equal(channels[1], channels[2], `${token} must be neutral`);
+    assert.ok(channels[0] > channels[1] && channels[1] > channels[2], `${token} uses warm text`);
     assert.ok(channels[0] <= 96, `${token} must keep secondary text readable`);
   }
   for (const rule of StyleRules(css, '.hub-nav a')) {
@@ -580,7 +584,6 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false } 
     './i18n': { GetHubUiCopy: () => copy },
     './i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: key => key }) },
     './gameCatalog': { BuildHubGameCatalog: (_modules, published) => [...catalog, ...published] },
-    './activityLinks': await import('../apps/rehabtrainerhub/app/activityLinks.ts'),
     './publishedGames': { FetchPublishedGames: signal => {
       const request = { ...Deferred(), signal, previousAbortedOnStart: requests.map(previous => previous.signal.aborted) };
       requests.push(request);
@@ -947,7 +950,7 @@ test('lobby dictionaries describe activities in search, results and pagination',
 test('the first view compacts spacing while preserving readable text and 44px help actions', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const heading = StyleRules(css, '.lobby-heading')[0];
-  assert.ok(Number(heading.match(/padding:\s*(\d+)px/)[1]) <= 24, 'The heading top padding must be at most 24px.');
+  assert.match(heading, /padding:\s*0 var\(--lobby-gutter\)/);
   assert.ok(Number(heading.match(/gap:\s*(\d+)px/)[1]) <= 16, 'The heading row gap must be at most 16px.');
   assert.ok(Number(StyleRules(css, '.lobby-search-row')[0].match(/padding-top:\s*(\d+)px/)[1]) <= 16);
   assert.ok(Number(StyleRules(css, '.lobby-start-note')[0].match(/padding:\s*(\d+)px/)[1]) <= 16);
@@ -962,7 +965,7 @@ test('the lobby heading and results share the responsive page gutter', async () 
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   assert.doesNotMatch(css, /\.lobby-recommendations?\b/);
   assert.match(StyleRules(css, '.module-card-content > .module-card-order-cue').join('\n'), /overflow-wrap:\s*anywhere/);
-  assert.match(StyleRules(css, '.lobby-heading').join('\n'), /padding:\s*24px var\(--lobby-gutter\)/);
+  assert.match(StyleRules(css, '.lobby-heading').join('\n'), /padding:\s*0 var\(--lobby-gutter\)/);
   assert.match(StyleRules(css, '.module-results').join('\n'), /padding:\s*0 var\(--lobby-gutter\)/);
   assert.match(StyleRules(css, '.filter-panel').join('\n'), /margin:\s*0 0 30px var\(--lobby-gutter\)/);
   assert.match(StyleRules(css, '.lobby-page').join('\n'), /--lobby-gutter:\s*32px/);
@@ -1069,7 +1072,7 @@ for (const language of ['zh-TW', 'en']) {
         'The full answer must exist in the initial render, before interaction.');
     }
     assert.deepEqual(guide.filter(node => node.type === 'a').map(node => node.props.href),
-      ['/about/', '/qa/', '/privacy/', '/activities/', '/activity-map/']);
+      ['/about/', '/qa/', '/privacy/']);
     assert.doesNotMatch(Text(guide), /5000|5%|escape-character|iframe|Worker/,
       'Developer implementation details do not belong in the lobby guide.');
   });
@@ -1096,12 +1099,12 @@ test('homepage FAQ structured data matches every rendered guide heading and answ
   }
 });
 
-test('only official lobby cards link to an activity detail page', async () => {
+test('lobby cards omit retired activity detail links', async () => {
   const submitted = { ...games[1], launch: { contract: 'package-v1', game: {} } };
   const { render } = await Lobby('en', [games[0], submitted]);
   const cards = render().filter(node => node.type === 'article');
   assert.deepEqual(cards.flatMap(card => Elements(card).filter(node => node.type === 'a'
-    && node.props.href.startsWith('/activities/')).map(node => node.props.href)), ['/activities/game-0/']);
+    && node.props.href.startsWith('/activities/')).map(node => node.props.href)), []);
 });
 
 test('game actions retain their install destinations and open and close the original overlay', async () => {

@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const sourcePath = resolve(import.meta.dirname, '../apps/rehabtrainerhub/app/HubNavigation.tsx');
 const source = ts.createSourceFile(sourcePath, readFileSync(sourcePath, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const routeHrefs = ['/', '/activities/', '/activity-map/', '/qa/', '/progress/'];
+const routeHrefs = ['/', '/progress/', '/qa/', '/download/'];
 
 function FindNodes(predicate, root = source) {
   const matches = [];
@@ -18,13 +18,16 @@ function FindNodes(predicate, root = source) {
   return matches;
 }
 
-test('Hub has one five-route navigation map with an accessible current page', () => {
+test('Hub has one four-route navigation map with an accessible current page', () => {
   const declaration = FindNodes((node) => ts.isVariableDeclaration(node) && node.name.getText(source) === 'navigationHrefs');
   assert.equal(declaration.length, 1);
   const routes = declaration[0].initializer;
   const array = ts.isAsExpression(routes) ? routes.expression : routes;
   assert.ok(ts.isArrayLiteralExpression(array));
   assert.deepEqual(array.elements.map((element) => element.text), routeHrefs);
+
+  const [icons] = FindNodes(node => ts.isVariableDeclaration(node) && node.name.getText(source) === 'navigationIcons');
+  assert.deepEqual(icons.initializer.expression.elements.map(element => element.text), ['home', 'monitoring', 'menu_book', 'download']);
 
   const navs = FindNodes((node) => ts.isJsxOpeningElement(node)
     && node.tagName.getText(source) === 'nav'

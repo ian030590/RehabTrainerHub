@@ -258,7 +258,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     for (const item of layout.items) {
       assert.equal(item.cueOverflows, false, `${item.id} cue should wrap within the card.`);
       assert.deepEqual(item.targets.map(target => [target.tag, target.href]), [
-        ['BUTTON', null], ['A', `/games/${item.id}/`], ['A', `/activities/${item.id}/`],
+        ['BUTTON', null], ['A', `/games/${item.id}/`],
       ], `${item.id} should have Start, Install and Details in order.`);
       for (const target of item.targets) {
         assert.ok(target.name?.includes(item.title), `${item.id} action should name the activity.`);

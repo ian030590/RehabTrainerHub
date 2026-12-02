@@ -240,7 +240,8 @@ function HardcodedColors(path, source) {
   postcss.parse(source, { from: path }).walkDecls(declaration => {
     const unquoted = declaration.value.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/gi, '').replace(/\bvar\(\s*--[\w-]+/gi, 'var(');
     const color = literalColor.exec(unquoted);
-    if (!color || (tokenSelector && declaration.parent.selector === tokenSelector && declaration.prop.startsWith('--'))) return;
+    if (!color || (tokenSelector && (declaration.parent.selector === tokenSelector
+      || (tokenSelector === ':root' && declaration.parent.selector === ':root[data-theme="dark"]')) && declaration.prop.startsWith('--'))) return;
     const selector = declaration.parent.selector ?? `@${declaration.parent.name}`;
     literals.push(`${path} | ${selector.replace(/\s+/g, ' ')} | ${declaration.prop}: ${declaration.value}`);
   });

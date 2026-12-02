@@ -44,7 +44,7 @@ let browserStderr = '';
 const pending = new Map();
 const panelSelector = '#admin-panel-similarity';
 const pickerSelector = '#admin-similarity-game';
-const keyCodes = { Tab: 9, Enter: 13, Escape: 27, ArrowLeft: 37, ArrowDown: 40 };
+const keyCodes = { Tab: 9, Enter: 13, Escape: 27, Home: 36, End: 35, ArrowRight: 39, ArrowLeft: 37, ArrowDown: 40 };
 const responses = {
   '/api/auth/me': { user },
   '/api/auth/session': { user, token },
@@ -144,9 +144,10 @@ async function WaitForDebugger(port) {
 }
 
 async function Key(key) {
-  for (const type of ['keyDown', 'keyUp']) {
-    await Send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: keyCodes[key] });
-  }
+  const input = { key, code: key, windowsVirtualKeyCode: keyCodes[key] };
+  const down = key === 'Enter' ? { type: 'keyDown', text: '\r' } : { type: 'rawKeyDown' };
+  await Send('Input.dispatchKeyEvent', { ...input, ...down });
+  await Send('Input.dispatchKeyEvent', { ...input, type: 'keyUp' });
 }
 
 async function TabTo(id, limit) {
@@ -216,6 +217,109 @@ async function ChooseNeighbor(mobile) {
   return gameId;
 }
 
+async function Click(selector, touch) {
+  const point = await Evaluate(`(() => {
+    const target = document.querySelector(${JSON.stringify(selector)});
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const rect = target.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  })()`);
+  if (touch) {
+    await Send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await Send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await Send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
+    }
+  }
+}
+
+async function CheckDetails(id) {
+  await WaitFor(`document.querySelector('${details}')?.dataset.mapDetails === ${JSON.stringify(id)}`);
+  assert.equal(await Evaluate(`document.querySelector('${details} a')`), null);
+  assert.equal(await Evaluate(`document.querySelectorAll('[data-map-neighbor]').length`), 3);
+  assert.equal(await Evaluate(`document.querySelectorAll('[data-map-line]').length`), 3);
+}
+
+const marker = '[data-map-marker]';
+const dot = '[data-map-dot]';
+const chip = 'input[data-map-filter]';
+const details = '[data-map-details]';
+
+async function CheckActivityMap(width, height, mobile) {
+  const layout = await Evaluate(`(() => {
+    const markers = [...document.querySelectorAll('${marker}')];
+    const shapes = [...document.querySelectorAll('${dot} path')];
+    const drawingById = new Map(shapes.map(shape => [shape.parentElement.dataset.mapDot, shape.parentElement.getScreenCTM()]));
+    const main = document.querySelector('[aria-labelledby="activity-map-title"]');
+    const mainStyle = getComputedStyle(main);
+    return { width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth,
+      first: markers[0].dataset.mapMarker, last: markers.at(-1).dataset.mapMarker,
+      ids: markers.map(button => button.dataset.mapMarker).sort(),
+      initiallySelected: markers.some(button => button.getAttribute('aria-pressed') === 'true') || !!document.querySelector('${details}'),
+      introGap: main.querySelector('fieldset legend').getBoundingClientRect().top - main.querySelector('header p').getBoundingClientRect().bottom,
+      contentWidth: main.clientWidth - parseFloat(mainStyle.paddingLeft) - parseFloat(mainStyle.paddingRight),
+      svgWidth: shapes[0].ownerSVGElement.getBoundingClientRect().width,
+      smallestGlyph: Math.min(...shapes.map(shape => {
+        const { width, height } = shape.getBoundingClientRect();
+        return Math.min(width, height);
+      })),
+      aligned: markers.every(button => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        const drawing = drawingById.get(button.dataset.mapMarker);
+        return drawing && Math.hypot(drawing.e - left - width / 2, drawing.f - top - height / 2) <= 1;
+      }),
+      targets: markers.every(button => {
+        const { width, height } = button.getBoundingClientRect();
+        return width >= 44 && height >= 44 && button.getAttribute('aria-label');
+      }), tabStops: markers.filter(button => button.tabIndex === 0).length };
+  })()`);
+  assert.deepEqual([layout.width, layout.height], [width, height]);
+  assert.ok(layout.scrollWidth <= width, `Page scroll width ${layout.scrollWidth} exceeds ${width}px.`);
+  assert.ok(layout.ids.length > 0 && layout.targets);
+  assert.deepEqual(layout.ids, gameIds);
+  assert.equal(await Evaluate('document.querySelector("[data-map-list-item]")'), null);
+  assert.ok(layout.aligned, 'SVG marker centers must match their hit targets.');
+  assert.equal(layout.tabStops, 1);
+  assert.equal(layout.initiallySelected, false, 'The details panel starts with a prompt and no selected activity.');
+  assert.ok(layout.introGap <= 32, `Intro-to-filter gap is ${layout.introGap}px.`);
+  if (mobile) {
+    assert.ok(Math.abs(layout.svgWidth - layout.contentWidth) <= 1, `SVG width ${layout.svgWidth}px does not fill ${layout.contentWidth}px of content.`);
+    assert.ok(layout.smallestGlyph >= 12, `Smallest marker glyph is ${layout.smallestGlyph}px.`);
+  }
+
+  await Evaluate(`Array.from(document.querySelectorAll('${chip}')).at(-1).focus()`);
+  await Key('Tab');
+  assert.equal(await Evaluate('document.activeElement.dataset.mapMarker'), layout.first);
+  assert.ok(await Evaluate(`document.activeElement.matches(':focus-visible') && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`));
+  await Key('End');
+  assert.equal(await Evaluate('document.activeElement.dataset.mapMarker'), layout.last);
+  await Key('Home');
+  const arrow = await Evaluate(`(() => {
+    const center = document.activeElement.getBoundingClientRect();
+    return [...document.querySelectorAll('${marker}')].some(button => button.getBoundingClientRect().left > center.left) ? 'ArrowRight' : 'ArrowLeft';
+  })()`);
+  await Key(arrow);
+  const selected = await Evaluate('document.activeElement.dataset.mapMarker');
+  assert.ok(selected && selected !== layout.first, 'An arrow key moves focus to a different marker.');
+  await Key('Enter');
+  await CheckDetails(selected);
+
+  if (mobile) {
+    await Click(`${marker}[data-map-marker="${layout.first}"]`, true);
+    await CheckDetails(layout.first);
+  }
+
+  const filter = await Evaluate(`document.querySelector('${chip}').dataset.mapFilter`);
+  const filterSelector = `${chip}[data-map-filter="${filter}"]`;
+  await Click(filterSelector, mobile);
+  await WaitFor(`!document.querySelector('${filterSelector}').checked &&
+    [...document.querySelectorAll('${dot}[data-category="${filter}"]')].every(node => node.dataset.dimmed === 'true')`);
+  const neighbor = await Evaluate("document.querySelector('[data-map-neighbor]').dataset.mapNeighbor");
+  await Click(`[data-map-neighbor="${neighbor}"]`, mobile);
+  await CheckDetails(neighbor);
+}
+
 async function CheckViewport({ width, height, mobile }) {
   await Send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   await Send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 1 });
@@ -261,6 +365,7 @@ async function CheckViewport({ width, height, mobile }) {
   assert.ok(await Evaluate(`[...document.querySelectorAll('${panelSelector} dt')].some(label =>
     label.textContent === '審閱狀態' && label.nextElementSibling.textContent === ${JSON.stringify(status)})`));
   await CheckLayout(width, height);
+  await CheckActivityMap(width, height, mobile);
 }
 
 async function Screenshot(name) {

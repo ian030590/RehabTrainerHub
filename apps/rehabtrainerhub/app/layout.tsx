@@ -4,6 +4,7 @@ import { HubShell } from './HubNavigation';
 import { hubLocalName, hubSeoTitle } from './hubBrand';
 import { siteDescription } from './seo';
 import { siteUrls } from './siteUrls';
+import { themeScript } from './hubTheme';
 import './globals.css';
 import './hubMotion.css';
 import '@rehab-trainer/ui/components/BottomSheet.css';
@@ -40,13 +41,14 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-TW" data-locale="zh-TW">
+    <html lang="zh-TW" data-locale="zh-TW" suppressHydrationWarning>
       <head>
+        <meta id="hub-theme-color" name="theme-color" content="#f5eee2" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

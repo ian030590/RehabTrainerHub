@@ -166,6 +166,9 @@ try {
   await send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     localStorage.setItem('rehab_hub_tour_seen','1');
+    if (localStorage.getItem('rehab-trainer-hub-language') === null) {
+      localStorage.setItem('rehab-trainer-hub-language', 'zh');
+    }
     window.__uiuxCards=[];window.__uiuxTransitions=[];
     const originalAnimate=Element.prototype.animate;
     Element.prototype.animate=function(frames,options){
@@ -206,6 +209,43 @@ try {
     assert.ok(await evaluate(`document.querySelector('#hub-guide-button').getBoundingClientRect().height>=44`));
     await navigate('/developer/');
     assert.ok(await evaluate(`document.querySelector('.developer-prompt-output button').getBoundingClientRect().height>=44`));
+  });
+  await check('theme choice survives navigation and fits the English tablet header', async () => {
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    const startingLanguage = await evaluate('document.documentElement.lang');
+    try {
+      await navigate('/', 800, 900);
+      await waitFor("document.documentElement.dataset.theme === 'dark'");
+      if (await evaluate("document.documentElement.lang !== 'en'")) await click('.hub-language-toggle');
+      await waitFor("document.documentElement.lang === 'en'");
+      const bounds = await evaluate(`(() => {
+        const brand = document.querySelector('.hub-brand');
+        const logo = brand.querySelector('img').getBoundingClientRect();
+        const links = [...document.querySelectorAll('.hub-nav a')].map(link => link.getBoundingClientRect());
+        const button = document.querySelector('.hub-theme-button');
+        const target = button.getBoundingClientRect();
+        return { named: !!brand.getAttribute('aria-label') && !!button.getAttribute('aria-label'),
+          logoOnly: getComputedStyle(brand.querySelector('span')).display === 'none',
+          fits: logo.right <= links[0].left && links.at(-1).right <= target.left &&
+            links.every(link => link.top < target.bottom && link.bottom > target.top),
+          target: target.width >= 44 && target.height >= 44 };
+      })()`);
+      assert.deepEqual(bounds, { named: true, logoOnly: true, fits: true, target: true });
+      await click('.hub-theme-button');
+      await waitFor("document.documentElement.dataset.theme === 'light'");
+      await navigate('/', 768, 900);
+      assert.equal(await evaluate('document.documentElement.dataset.themePreference'), 'light');
+      await click('.hub-theme-button');
+      await waitFor("document.documentElement.dataset.themePreference === 'dark'");
+      await click('.hub-theme-button');
+      await waitFor("document.documentElement.dataset.themePreference === 'system'");
+    } finally {
+      if (await evaluate('document.documentElement.lang') !== startingLanguage) {
+        await click('.hub-language-toggle');
+        await waitFor(`document.documentElement.lang === ${JSON.stringify(startingLanguage)}`);
+      }
+      await send('Emulation.setEmulatedMedia', { features: [] });
+    }
   });
   await check('Chinese developer title has no single-character final line at phone widths', async () => {
     for (const width of [320, 390]) {

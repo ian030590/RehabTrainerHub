@@ -1,4 +1,3 @@
-import type { ActivityFeatureLabels } from './types';
 
 export const en = {
   home: {
@@ -67,7 +66,12 @@ export const en = {
     },
     navigation: {
       navigationLabel: 'Rehab Trainer Hub navigation',
-      navigationItems: ['Training Lobby', 'Activities', 'Activity map', 'Education', 'Progress'],
+      themeLabels: {
+        system: 'Theme follows device. Switch to beige.',
+        light: 'Beige theme. Switch to dark.',
+        dark: 'Dark theme. Follow device setting.',
+      },
+      navigationItems: ['Training Lobby', 'Progress', 'Education', 'Download app'],
       accountMenu: 'Account menu',
       signIn: 'Sign in',
       developer: 'Developer submissions',
@@ -155,36 +159,17 @@ export const en = {
         privacyLink: 'Privacy policy',
       },
     },
-    activities: {
-      title: 'Activities',
-      description: 'Browse official activities by category and check what each practice involves before you start.',
-      breadcrumbs: 'Breadcrumbs',
-      category: 'Category',
-      equipment: 'Equipment',
-      features: {
-        content: 'What you do',
-        characteristics: 'Activity characteristics',
-        waysToPlay: 'Ways to play',
-      } satisfies ActivityFeatureLabels,
-      details: 'Details',
-      start: 'Start',
-      install: 'Install this activity',
-      similarityNote: 'These activities share similar content. The list does not provide a personal assessment or practice advice.',
-    },
     activityMap: {
       title: 'Activity map',
-      description: 'Browse official Rehab Trainer Hub activities by category and see which activities have similar content.',
-      intro: 'Browse official activities on the map or by category. Choose an activity to see its function tags and find similar activities.',
+      intro: 'Browse official activities on the map. Choose an activity to see its function tags and find similar activities.',
       categories: 'Filter by category',
       keyboard: 'Select a marker on the map. With a keyboard, use the arrow keys to move, then press Enter or Space to select.',
       caption: 'Closer points represent activities with more similar content. Positions are calculated from activity tags and do not represent your abilities or practice advice.',
       details: 'Activity details',
-      selectActivity: 'Select a marker or an activity from the list to see its details.',
+      selectActivity: 'Select a marker to see its details.',
       primaryTags: 'Primary function tags',
       tagSeparator: ', ',
       neighbors: 'Similar activities',
-      list: 'Browse activities by category',
-      emptyFilter: 'Check a category to show its activities.',
       empty: 'There are no activities to show.',
       none: 'N/A',
       mapError: 'The map data could not be read. You can browse activities in the training lobby.',
@@ -289,7 +274,7 @@ export const en = {
       steps: {
         navigation: {
           title: 'Main Navigation',
-          text: 'Open the Training Lobby, Activities, Activity map, Education, or Progress. The app download is in the footer.',
+          text: 'Switch between Training Lobby, Progress, Education, and Download app.',
         },
         search: {
           title: 'Activity Search',

@@ -50,3 +50,11 @@ test('retired hosts keep canonical redirects before any asset routing', () => {
     assert.equal(response.headers.get('location'), 'https://trainerhub.cc/');
   }
 });
+
+test('retired public activity routes redirect before reading retained assets', () => {
+  for (const [path, target] of [['/activities', '/'], ['/activities/', '/'], ['/activities/test/', '/'], ['/activity-map/', '/admin/']]) {
+    const response = onRequest({ request: new Request('https://trainerhub.cc' + path), next: () => assert.fail(path) });
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('location'), 'https://trainerhub.cc' + target);
+  }
+});

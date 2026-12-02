@@ -169,7 +169,7 @@ test('Brave presents reviewed releases and all existing games in one grid on des
   context.after(() => new Promise(resolveClose => server.close(resolveClose)));
   for (const width of [1024, 390]) {
     const result = await Run(process.execPath, [browserSmokeScript,
-      '--url', `http://127.0.0.1:${server.address().port}/`, '--storage', 'rehab_hub_tour_seen=1',
+      '--url', `http://127.0.0.1:${server.address().port}/`, '--storage', 'rehab_hub_tour_seen=1,rehab-trainer-hub-language=zh',
       '--viewportWidth', String(width), '--viewportHeight', '844', '--viewportBeforeClick', 'true',
       '--allSelectors', '.module-grid,.lobby-pagination',
       '--browserAssertion', `(async () => {
@@ -251,10 +251,10 @@ test('Brave keeps one Hub navigation usable at 320px, 390px, 768px, and 1024px',
   });
   context.after(() => new Promise((resolveClose) => server.close(resolveClose)));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const routes = ['/', '/activities/', '/activity-map/', '/qa/', '/progress/'];
+  const routes = ['/', '/progress/', '/qa/', '/download/'];
   const env = { ...process.env, BROWSER_EXECUTABLE_PATH: bravePath, BRAVE_BIN: bravePath };
 
-  for (const width of [320, 390, 768, 1024]) {
+  for (const width of [320, 390, 768, 1024, 1280]) {
     for (const route of routes) {
       const browserAssertion = `(() => {
         const navs = [...document.querySelectorAll('nav.hub-nav')];
@@ -267,10 +267,18 @@ test('Brave keeps one Hub navigation usable at 320px, 390px, 768px, and 1024px',
           || new URL(current[0].href).pathname !== ${JSON.stringify(route)}
           || document.documentElement.scrollWidth > innerWidth + 1) return false;
         const rect = nav.getBoundingClientRect();
+        const header = nav.closest('header');
+        if (main.getBoundingClientRect().top - header.getBoundingClientRect().bottom < 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 1) return false;
         if (${width} >= 768) {
+          const brand = header.querySelector('.hub-brand').getBoundingClientRect();
+          const actions = header.querySelector('.hub-header-actions').getBoundingClientRect();
+          const links = [...nav.querySelectorAll('a')].map(link => link.getBoundingClientRect());
+          if (brand.right > links[0].left || links.at(-1).right > actions.left ||
+              links.some(link => link.top >= brand.bottom || link.bottom <= brand.top || link.top >= actions.bottom || link.bottom <= actions.top)) return false;
           return getComputedStyle(nav).position !== 'fixed' && rect.top < 160
             && main.getBoundingClientRect().top >= nav.closest('header').getBoundingClientRect().bottom - 2;
         }
+        if (parseFloat(getComputedStyle(nav.closest('header')).paddingBottom) !== 8) return false;
         const headerButtons = ['.hub-guide-button', '.hub-language-toggle', '.account-menu-button']
           .map(selector => document.querySelector(selector));
         if (headerButtons.some(button => !button || button.getBoundingClientRect().width < 44

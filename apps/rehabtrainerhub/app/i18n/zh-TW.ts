@@ -1,4 +1,3 @@
-import type { ActivityFeatureLabels } from './types';
 
 export const zhTW = {
   home: {
@@ -67,7 +66,12 @@ export const zhTW = {
     },
     navigation: {
       navigationLabel: '居家訓練網 Rehab Trainer Hub 導覽',
-      navigationItems: ['訓練大廳', '練習活動', '活動地圖', '衛教資訊', '進度追蹤'],
+      themeLabels: {
+        system: '外觀跟隨裝置。切換為米色。',
+        light: '目前為米色。切換為深色。',
+        dark: '目前為深色。切換為跟隨裝置。',
+      },
+      navigationItems: ['訓練大廳', '進度追蹤', '衛教資訊', '下載程式'],
       accountMenu: '帳戶選單',
       signIn: '登入帳戶',
       developer: '開發者投稿',
@@ -155,36 +159,17 @@ export const zhTW = {
         privacyLink: '隱私權政策',
       },
     },
-    activities: {
-      title: '練習活動',
-      description: '依分類瀏覽官方活動，開始練習前可先查看活動內容與所需設備。',
-      breadcrumbs: '頁面路徑',
-      category: '活動分類',
-      equipment: '設備需求',
-      features: {
-        content: '活動內容',
-        characteristics: '活動特性',
-        waysToPlay: '可用操作方式',
-      } satisfies ActivityFeatureLabels,
-      details: '詳細說明',
-      start: '開始練習',
-      install: '安裝這項活動',
-      similarityNote: '這些活動依內容相似度列出，不代表個人評估或練習建議。',
-    },
     activityMap: {
       title: '活動地圖',
-      description: '用活動地圖瀏覽居家訓練網的官方活動，依分類或內容相似度找練習。',
-      intro: '在地圖或分類列表瀏覽官方活動。選取一項，就能查看它的功能標籤與內容相近的活動。',
+      intro: '在地圖上瀏覽官方活動。選取一項，就能查看它的功能標籤與內容相近的活動。',
       categories: '篩選分類',
       keyboard: '選取地圖上的標記。使用鍵盤時，按方向鍵移動，再按 Enter 或空白鍵選取。',
       caption: '距離越近，活動內容越相近。位置由活動標籤計算，不代表個人能力或練習建議。',
       details: '活動內容',
-      selectActivity: '選取地圖標記或列表中的活動，即可查看內容。',
+      selectActivity: '選取地圖標記，即可查看內容。',
       primaryTags: '主要功能標籤',
       tagSeparator: '、',
       neighbors: '內容相近的活動',
-      list: '依分類瀏覽活動',
-      emptyFilter: '請勾選分類以顯示活動。',
       empty: '目前沒有可顯示的活動。',
       none: '無',
       mapError: '活動地圖資料有誤，請從訓練大廳瀏覽活動。',
@@ -289,7 +274,7 @@ export const zhTW = {
       steps: {
         navigation: {
           title: '主要功能頁面',
-          text: '可切換到「訓練大廳」、「練習活動」、「活動地圖」、「衛教資訊」或「進度追蹤」。下載程式的連結在頁尾。',
+          text: '在「訓練大廳」、「進度追蹤」、「衛教資訊」與「下載程式」之間切換。',
         },
         search: {
           title: '活動搜尋',

@@ -294,14 +294,14 @@ test('tour colors and corners resolve through Hub tokens with independent fallba
   const defaults = legacyTokens.match(/:where\(:root\)\s*\{([^}]+)\}/)[1];
   assert.match(css, /^\s*@import\s+(['"])\.\.\/legacy-color-tokens\.css\1;/m);
   const expected = {
-    surface: ['--surface', '--tour-surface', '#ffffff'],
-    text: ['--text', '--tour-text', '#262626'],
-    muted: ['--text-muted', '--tour-text-muted', '#525252'],
-    accent: ['--primary', '--tour-accent', '#262626'],
-    'accent-hover': ['--primary-hover', '--tour-accent-hover', '#0a0a0a'],
-    'accent-bg': ['--primary-soft', '--tour-accent-soft', '#eaeaea'],
-    border: ['--border-strong', '--tour-border', '#7d868e'],
-    mask: ['--bg-overlay', '--tour-scrim', 'rgba(20, 24, 28, 0.54)'],
+    surface: ['--surface', '--tour-surface', '#f5eee2'],
+    text: ['--text', '--tour-text', '#302920'],
+    muted: ['--text-muted', '--tour-text-muted', '#5e5243'],
+    accent: ['--primary', '--tour-accent', '#43392c'],
+    'accent-hover': ['--primary-hover', '--tour-accent-hover', '#30271c'],
+    'accent-bg': ['--primary-soft', '--tour-accent-soft', '#e6dac7'],
+    border: ['--border-strong', '--tour-border', '#70604e'],
+    mask: ['--bg-overlay', '--tour-scrim', 'rgba(30, 23, 16, 0.54)'],
   };
   for (const [key, [hubToken, fallbackToken, literal]] of Object.entries(expected)) {
     assert.equal(root.match(new RegExp(`--tt-${key}:\\s*([^;]+);`))?.[1], `var(${hubToken}, var(${fallbackToken}))`, key);
@@ -309,12 +309,13 @@ test('tour colors and corners resolve through Hub tokens with independent fallba
   }
   assert.equal(root.match(/--tt-radius:\s*([^;]+);/)?.[1], 'var(--radius-lg, 12px)');
   assert.equal(root.match(/--tt-halo:\s*([^;]+);/)?.[1], 'var(--tour-spotlight-halo)');
-  assert.equal(defaults.match(/--tour-spotlight-halo:\s*([^;]+);/)?.[1], 'rgba(255, 255, 255, 0.9)');
+  assert.equal(defaults.match(/--tour-spotlight-halo:\s*([^;]+);/)?.[1], 'rgba(245, 238, 226, 0.9)');
   const luminance = hex => [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255)
     .map(value => value <= .03928 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
     .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
-  for (const [foreground, background] of [['262626', 'ffffff'], ['ffffff', '262626'], ['262626', 'eaeaea'], ['ffffff', '0a0a0a']]) {
-    const [dark, light] = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
+  for (const [foreground, background] of [[expected.text[2], expected.surface[2]], [expected.surface[2], expected.accent[2]],
+    [expected.text[2], expected['accent-bg'][2]], [expected.surface[2], expected['accent-hover'][2]]]) {
+    const [dark, light] = [luminance(foreground.slice(1)), luminance(background.slice(1))].sort((a, b) => a - b);
     assert.ok((light + .05) / (dark + .05) >= 4.5, 'Tour accent text must remain readable.');
   }
 });

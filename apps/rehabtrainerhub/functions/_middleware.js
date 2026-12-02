@@ -10,6 +10,8 @@ export function onRequest({ request, next }) {
   if (canonicalRedirectHosts.has(url.hostname.toLowerCase())) {
     return Response.redirect(`${canonicalOrigin}/`, 301);
   }
+  if (/^\/activities(?:\/|$)/.test(url.pathname)) return Response.redirect(new URL('/', url), 301);
+  if (/^\/activity-map(?:\/|$)/.test(url.pathname)) return Response.redirect(new URL('/admin/', url), 301);
   // Pages can retain deleted assets for a week; stop migrated assets before next() reads that cache.
   const gameAsset = url.pathname.match(/^\/games\/([^/]+)\/(.+)$/);
   if (gameAsset && Object.hasOwn(officialGameReleases, gameAsset[1]) && gameAsset[2] !== 'index.html') {

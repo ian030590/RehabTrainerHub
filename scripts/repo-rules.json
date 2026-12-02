@@ -193,7 +193,7 @@
     "summary": "Hub 使用 Next.js App Router 與 `packages/ui/src` 共用 UI、樣式、auth、storage、設定及導覽。Hub Functions 掌管登入、授權與資料寫入。",
     "enforcement": "ci",
     "tests": [
-      {"file":"scripts/check-hub-navigation.test.mjs","name":"Hub has one five-route navigation map with an accessible current page"},
+      {"file":"scripts/check-hub-navigation.test.mjs","name":"Hub has one four-route navigation map with an accessible current page"},
       {"file":"scripts/check-game-directory-architecture.test.mjs","name":"unified config UI remains Tailwind with native accessible controls"},
       {"file":"scripts/check-cloudflare-workers.test.mjs","name":"production entry points match the owner-approved C02 origins"}
     ]
@@ -570,6 +570,16 @@
     "reason": "當次指令、已存偏好及模式公告來自會話。"
   },
   {
+    "id": "AG-UI-12",
+    "summary": "Hub 不得以純白作為背景或表面；淺色採低眩光米色系，並提供跟隨系統與可切換的深色模式；中性色不得使用灰、綠或與活動分類代表色混淆的色系。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"scripts/check-hub-visual-contract.test.mjs","name":"Hub beige and dark palettes cover the same roles and meet contrast thresholds"},
+      {"file":"scripts/check-hub-visual-contract.test.mjs","name":"Hub styles exclude pure white surfaces"},
+      {"file":"scripts/check-hub-visual-contract.test.mjs","name":"the header cycles device themes and the head applies the saved choice before paint"}
+    ]
+  },
+  {
     "id": "AG-COPY-01",
     "summary": "品牌為「居家訓練網」，定位為「居家訓練工具與衛教資訊」。公開文案用練習、活動、當次紀錄、刺激參數、換算參考值。",
     "enforcement": "ci",
@@ -903,15 +913,16 @@
   },
   {
     "id": "AG-REC-05",
-    "summary": "公開活動地圖只用建置時計算的內容相似度座標，說明不代表個人能力或練習建議，並提供鍵盤與列表操作。",
+    "summary": "活動地圖只限管理員在後台使用，座標只用建置時計算的內容相似度，提供鍵盤操作，不公開、不列 sitemap。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-recommendation-pipeline.test.mjs","name":"activity map is deterministic and separates identical profiles without losing their neighborhood"},
       {"file":"scripts/check-recommendation-pipeline.test.mjs","name":"activity map signs use the largest absolute coordinate and break ties by id"},
       {"file":"scripts/check-recommendation-pipeline.test.mjs","name":"pipeline checks every generated activity map coordinate and rejects tampering"},
       {"file":"scripts/check-recommendation-features.test.mjs","name":"activity map keyboard moves to the nearest point in the chosen direction with catalog-order ties"},
-      {"file":"scripts/check-recommendation-features.test.mjs","name":"public activity map renders every catalog marker and list item once with detail links and bilingual caption"},
-      {"file":"scripts/check-recommendation-features.test.mjs","name":"activity map is included in the public sitemap and built SEO checks"}
+      {"file":"scripts/check-recommendation-features.test.mjs","name":"the similarity tab and its panel are available only to administrators"},
+      {"file":"scripts/check-recommendation-features.test.mjs","name":"admin activity map renders every catalog marker without a directory and has a bilingual caption"},
+      {"file":"scripts/check-recommendation-features.test.mjs","name":"retired activities and map routes are absent from the sitemap and public pages"}
     ]
   }
 ]

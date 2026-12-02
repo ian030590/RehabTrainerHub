@@ -210,13 +210,11 @@ export function CreatePageJsonLd({
   description,
   path,
   type = 'WebPage',
-  breadcrumbs,
 }: {
   name: string;
   description: string;
   path: string;
   type?: 'AboutPage' | 'WebPage';
-  breadcrumbs?: readonly { name: string; path: string }[];
 }) {
   const canonicalPath = path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`;
   const url = new URL(canonicalPath, siteUrls.hub).href;
@@ -238,7 +236,7 @@ export function CreatePageJsonLd({
       {
         '@type': 'BreadcrumbList',
         '@id': `${url}#breadcrumb`,
-        itemListElement: [...(breadcrumbs ?? [{ name: hubLocalName, path: '/' }]), { name, path: canonicalPath }]
+        itemListElement: [{ name: hubLocalName, path: '/' }, { name, path: canonicalPath }]
           .map((crumb, index) => ({
             '@type': 'ListItem',
             position: index + 1,

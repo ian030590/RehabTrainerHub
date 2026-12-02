@@ -1,12 +1,12 @@
 import type { TrainerCategoryId } from '@rehab-trainer/hub-modules/catalog';
 import type { TrainingThemeStyle } from '../trainingThemeStyle';
-import type { ActivityLink } from '../activityLinks';
 import type { HubLabel } from '../i18n/types';
 
 export type MapPoint = readonly [number, number];
 type MapPosition = { id: string; point: MapPoint };
 
-export type ActivityMapEntry = ActivityLink & MapPosition & {
+export type ActivityMapEntry = MapPosition & {
+  title: HubLabel;
   category: TrainerCategoryId;
   primaryTags: readonly HubLabel[];
   neighborIds: readonly string[];

@@ -13,8 +13,8 @@ export function BuildTrainingThemeStyle(theme: TrainingVisualTheme): TrainingThe
     ? Math.min(100, Math.max(0, requestedMixRatio))
     : 8;
   return {
-    '--trainer-color': theme.colors.primary,
-    '--trainer-color-dark': theme.colors.dark ?? theme.colors.primary,
-    '--trainer-surface': `color-mix(in srgb, ${theme.colors.primary} ${surfaceMixRatio}%, var(--surface))`,
+    '--trainer-color': `color-mix(in srgb, ${theme.colors.primary}, var(--text) var(--category-lift))`,
+    '--trainer-color-dark': `color-mix(in srgb, ${theme.colors.dark ?? theme.colors.primary}, var(--text) var(--category-lift))`,
+    '--trainer-surface': `color-mix(in srgb, var(--trainer-color) ${surfaceMixRatio}%, var(--surface))`,
   };
 }

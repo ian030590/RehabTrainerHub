@@ -28,14 +28,15 @@ import {
 import { NextIdentityEpoch } from '@rehab-trainer/ui/auth/identityGuard';
 import { PwaRegistration } from '@rehab-trainer/ui/pwa';
 import { GetOrCreateSubjectId } from '@rehab-trainer/ui/storage/subjectId';
+import { ThemeButton } from './ThemeButton';
 import { hubLocalName, hubName } from './hubBrand';
 import { GetHubUiCopy } from './i18n';
 import { HubLanguageProvider, useHubLanguage } from './i18n/HubLanguage';
 import { siteUrls } from './siteUrls';
 import { StartHubTour, useHubTourAutoStart } from './tour/hubTour';
 
-const navigationHrefs = ['/', '/activities/', '/activity-map/', '/qa/', '/progress/'] as const;
-const navigationIcons = ['home', 'sports_esports', 'explore', 'menu_book', 'monitoring'] as const;
+const navigationHrefs = ['/', '/progress/', '/qa/', '/download/'] as const;
+const navigationIcons = ['home', 'monitoring', 'menu_book', 'download'] as const;
 
 function IsStaffUser(user: AuthUser | null): boolean {
   const role = (user as (AuthUser & { role?: unknown }) | null)?.role;
@@ -179,6 +180,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="hub-header-actions">
+              <ThemeButton labels={copy.themeLabels} />
               <button
                 id="hub-guide-button"
                 className="hub-guide-button"

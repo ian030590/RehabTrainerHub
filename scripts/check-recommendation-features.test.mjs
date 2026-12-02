@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
@@ -402,7 +402,7 @@ function LoadActivityMapModule(path, imports = {}) {
 }
 
 test('activity map keyboard moves to the nearest point in the chosen direction with catalog-order ties', () => {
-  const { GetDirectionalActivityId, GetNearestActivityId, ReadActivityMapPoints } = LoadActivityMapModule('activity-map/activityMapModel.ts');
+  const { GetDirectionalActivityId, GetNearestActivityId, ReadActivityMapPoints } = LoadActivityMapModule('admin/activityMapModel.ts');
   const points = [
     { id: 'start', point: [0.5, 0.5] }, { id: 'right', point: [0.75, 0.5] },
     { id: 'right-tie', point: [0.75, 0.5] }, { id: 'left', point: [0.25, 0.5] },
@@ -421,24 +421,21 @@ test('activity map keyboard moves to the nearest point in the chosen direction w
   assert.equal(ReadActivityMapPoints({ a: [0.00001, 0.3] }, ['a']), null);
 });
 
-test('public activity map renders every catalog marker and list item once with detail links and bilingual caption', () => {
+test('admin activity map renders every catalog marker without a directory and has a bilingual caption', () => {
   const catalog = LoadRuntimeCatalog();
-  const model = LoadActivityMapModule('activity-map/activityMapModel.ts');
+  const model = LoadActivityMapModule('admin/activityMapModel.ts');
   const { zhTW } = LoadActivityMapModule('i18n/zh-TW.ts');
   const { en } = LoadActivityMapModule('i18n/en.ts');
   for (const [language, dictionary] of [['zh', zhTW], ['en', en]]) {
-    const { ActivityMap } = LoadActivityMapModule('activity-map/ActivityMap.tsx', {
+    const { ActivityMap } = LoadActivityMapModule('admin/ActivityMap.tsx', {
       '../i18n': { GetHubUiCopy: () => dictionary.hubUi },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language, locale: language === 'en' ? 'en' : 'zh-TW' }) },
       './activityMapModel': model,
       './ActivityMap.module.css': {},
     });
-    const page = LoadActivityMapModule('activity-map/page.tsx', {
+    const page = LoadActivityMapModule('admin/AdminActivityMap.tsx', {
       '@rehab-trainer/hub-modules/catalog': catalog,
-      '../activityLinks': LoadActivityMapModule('activityLinks.ts'),
-      '../activities/activityFeatures': LoadActivityMapModule('activities/activityFeatures.ts'),
-      '../i18n': { zhTW },
-      '../seo': { CreateSeoMetadata: ({ path, title, noIndex = false }) => ({ path, title, noIndex }) },
+      './activityFeatures': LoadActivityMapModule('admin/activityFeatures.ts'),
       '../trainingThemeStyle': LoadActivityMapModule('trainingThemeStyle.ts'),
       './ActivityMap': { ActivityMap },
       './activityMapModel': model,
@@ -446,15 +443,13 @@ test('public activity map renders every catalog marker and list item once with d
     const view = page.default();
     const html = renderToStaticMarkup(view);
     const ids = Array.from(catalog.trainingCatalog, module => module.runtimeId).sort();
-    for (const attribute of ['marker', 'list-item']) {
-      assert.deepEqual([...html.matchAll(new RegExp(`data-map-${attribute}="([^"]+)"`, 'g'))].map(match => match[1]).sort(), ids);
-    }
+    assert.deepEqual([...html.matchAll(/data-map-marker="([^"]+)"/g)].map(match => match[1]).sort(), ids);
     assert.equal([...html.matchAll(/data-map-marker="[^"]+"[^>]*tabindex="0"/g)].length, 1);
     assert.ok(html.includes(dictionary.hubUi.activityMap.selectActivity));
     assert.doesNotMatch(html, /data-map-details=|aria-pressed="true"/);
     for (const entry of view.props.activities) {
-      assert.equal(entry.href, `/activities/${entry.id}/`);
-      assert.ok(html.includes(`href="${entry.href}"`), entry.id);
+      assert.equal(entry.href, undefined);
+
       assert.equal(entry.neighborIds.length, 3);
       assert.ok(entry.primaryTags.length > 0);
     }
@@ -462,27 +457,21 @@ test('public activity map renders every catalog marker and list item once with d
       ? /Closer points represent activities with more similar content\. Positions are calculated from activity tags and do not represent your abilities or practice advice\./
       : /距離越近，活動內容越相近。位置由活動標籤計算，不代表個人能力或練習建議。/);
     assert.doesNotMatch(JSON.stringify(dictionary.hubUi.activityMap), /治療|診斷|療效|改善|提升|處方|評估你的|\b(?:treat(?:ment)?|diagnos\w*|prescri\w*|improv\w*|efficacy|assess your)\b/i);
-    assert.deepEqual(page.metadata, { path: '/activity-map/', title: '活動地圖', noIndex: false });
+    assert.doesNotMatch(html, /activity-map-list-title|data-map-list-item/);
     const error = renderToStaticMarkup(React.createElement(ActivityMap, { activities: null, categories: view.props.categories }));
     assert.match(error, /role="alert"/);
     assert.doesNotMatch(error, /data-map-marker/);
   }
 });
 
-test('activity map is included in the public sitemap and built SEO checks', () => {
-  const catalog = LoadRuntimeCatalog();
+test('retired activities and map routes are absent from the sitemap and public pages', () => {
   const sitemap = LoadActivityMapModule('sitemap.ts', {
-    '@rehab-trainer/hub-modules/catalog': catalog,
-    './activityLinks': LoadActivityMapModule('activityLinks.ts'),
     './seo': { siteContentLastModified: '2026-09-02' }, './siteUrls': { siteUrls: { hub: 'https://trainerhub.cc' } },
   });
-  assert.equal(sitemap.publicSitemapPaths.filter(path => path === '/activity-map/').length, 1);
-  assert.ok(sitemap.default().some(({ url }) => url === 'https://trainerhub.cc/activity-map/'));
-  const activityUrls = sitemap.default().filter(({ url }) => new URL(url).pathname.startsWith('/activities/'));
-  assert.deepEqual(activityUrls.map(({ url }) => new URL(url).pathname).sort(),
-    ['/activities/', ...Array.from(catalog.trainingCatalog, ({ runtimeId }) => `/activities/${runtimeId}/`)].sort());
-  assert.ok(activityUrls.every(entry => !Object.hasOwn(entry, 'lastModified')));
-  assert.match(readFileSync(new URL('check-seo-output.mjs', import.meta.url), 'utf8'), /['"]activity-map\/['"]/);
+  assert.deepEqual(sitemap.default().map(({ url }) => new URL(url).pathname), ['/', '/about/', '/qa/', '/privacy/', '/download/']);
+  for (const page of ['activities/page.tsx', 'activities/[gameId]/page.tsx', 'activity-map/page.tsx']) {
+    assert.equal(existsSync(new URL('../apps/rehabtrainerhub/app/' + page, import.meta.url)), false);
+  }
 });
 
 test('oculomotor catalog copy matches its game manifest in both languages', () => {
@@ -490,102 +479,6 @@ test('oculomotor catalog copy matches its game manifest in both languages', () =
   const module = LoadRuntimeCatalog().trainingCatalog.find(entry => entry.runtimeId === id);
   const manifest = JSON.parse(readFileSync(new URL(`${id}/public/game.json`, gamesRoot), 'utf8'));
   for (const locale of ['zh-TW', 'en']) assert.deepEqual({ ...module.copy[locale] }, manifest.copy[locale]);
-});
-
-function CheckActivityFacts(html, heading, rows, id) {
-  const section = html.match(new RegExp(`<h2\\b[^>]*>${heading}</h2>(.*?)</section>`, 's'))?.[1];
-  assert.ok(section, `${id} must render ${heading}`);
-  assert.deepEqual([...section.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/gs)].map(([, term, value]) => [term, value]),
-    rows.map(row => row.map(text => renderToStaticMarkup(text))), `${id}: ${heading}`);
-}
-
-test('equivalent ways to play display once and keep the first setup order', () => {
-  const setups = [['camera', 'input.pointer'], ['input.pointer', 'camera'], ['input.touch']];
-  const game = { ...Game(), reviewStatus: 'confirmed', supportedSetups: setups.map(allCapabilities => ({ allCapabilities })) };
-  const { GetReviewedActivityDetails } = LoadActivityMapModule('activities/activityFeatures.ts', {
-    '../../recommendation/gameFeatures.json': { games: { example: game } },
-  });
-  assert.deepEqual(GetReviewedActivityDetails('example').setups.map(setup => setup.map(label => label.en)),
-    [['Camera', 'Mouse or trackpad'], ['Touchscreen']]);
-});
-
-test('static activity pages use the official catalog, ranked neighbors and localized content', async () => {
-  const catalog = LoadRuntimeCatalog();
-  const { zhTW } = LoadActivityMapModule('i18n/zh-TW.ts');
-  const { en } = LoadActivityMapModule('i18n/en.ts');
-  const links = LoadActivityMapModule('activityLinks.ts');
-  const ranked = ReadData('generated/featureIndex').games;
-  const profiles = ReadData('gameFeatures').games;
-  const taxonomy = ReadData('taxonomy');
-  const seo = { CreateSeoMetadata: value => value, CreatePageJsonLd: value => value, SerializeJsonLd: JSON.stringify };
-  const unknown = () => { throw new Error('Unknown activity'); };
-  for (const [locale, dictionary] of [['zh-TW', zhTW], ['en', en]]) {
-    const content = LoadActivityMapModule('activities/ActivityContent.tsx', {
-      '../i18n': { GetHubUiCopy: () => dictionary.hubUi },
-      '../i18n/HubLanguage': { useHubLanguage: () => ({ locale, language: locale === 'en' ? 'en' : 'zh' }) },
-      './Activities.module.css': {},
-    });
-    const directory = LoadActivityMapModule('activities/page.tsx', {
-      '@rehab-trainer/hub-modules/catalog': catalog, '../activityLinks': links,
-      '../i18n': { zhTW }, '../seo': seo, './ActivityContent': content,
-    });
-    const groups = [...renderToStaticMarkup(directory.default()).matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>(.*?)<\/section>/gs)];
-    assert.deepEqual(groups.map(group => group[1]), Array.from(catalog.trainerCategoryTags, category => category.id));
-    for (const [, id, label, list] of groups) {
-      assert.equal(label, catalog.GetTrainerCategoryTag(id).label[locale]);
-      assert.deepEqual([...list.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
-        Array.from(catalog.trainingCatalog.filter(module => module.trainer === id), module => links.BuildActivityHref(module.runtimeId)));
-    }
-    const pageImports = {
-      '@rehab-trainer/hub-modules/catalog': catalog, 'next/navigation': { notFound: unknown },
-      '../../activityLinks': links, '../../i18n': { zhTW }, '../../seo': seo,
-      '../ActivityContent': content, '../activityFeatures': LoadActivityMapModule('activities/activityFeatures.ts'),
-    };
-    const page = LoadActivityMapModule('activities/[gameId]/page.tsx', pageImports);
-    assert.deepEqual(Array.from(page.generateStaticParams(), ({ gameId }) => gameId),
-      Array.from(catalog.trainingCatalog, ({ runtimeId }) => runtimeId));
-    await assert.rejects(page.default({ params: Promise.resolve({ gameId: 'unlisted-submission' }) }), /Unknown activity/);
-    for (const module of catalog.trainingCatalog) {
-      const params = Promise.resolve({ gameId: module.runtimeId });
-      assert.deepEqual(await page.generateMetadata({ params }), { ...module.copy['zh-TW'], path: links.BuildActivityHref(module.runtimeId) });
-      const html = renderToStaticMarkup(await page.default({ params }));
-      const copy = module.copy[locale];
-      const breadcrumb = html.match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
-      assert.ok(breadcrumb.includes(`<a href="/">${dictionary.hubUi.navigation.navigationItems[0]}</a>`), module.runtimeId);
-      assert.doesNotMatch(breadcrumb, />\s*\/\s*</);
-      assert.ok(html.includes(renderToStaticMarkup(React.createElement('h1', null, copy.title))), module.runtimeId);
-      assert.ok(html.includes(renderToStaticMarkup(React.createElement('p', null, copy.description))), module.runtimeId);
-      assert.ok(html.includes(dictionary.hubUi.lobby.requirements[module.mediaPermission]), module.runtimeId);
-      assert.ok(html.includes(`href="${catalog.BuildHubTrainingHref(module)}"`), module.runtimeId);
-      assert.ok(html.includes(`href="${catalog.BuildTrainingGameInstallHref(module)}"`), module.runtimeId);
-      assert.deepEqual([...html.matchAll(/href="\/activities\/([^/"]+)\/"/g)].map(match => match[1]),
-        ranked[module.runtimeId].neighbors.slice(0, 3).map(({ gameId }) => gameId));
-      const profile = profiles[module.runtimeId];
-      if (profile.reviewStatus !== 'confirmed') continue;
-      const evidence = taxonomy.tags.filter(tag => Object.hasOwn(profile.evidence, tag.id)).map(tag =>
-        [tag.labels[locale], locale === 'en' ? tag.definition.en : profile.evidence[tag.id]]);
-      assert.ok(evidence.length, module.runtimeId);
-      CheckActivityFacts(html, locale === 'en' ? 'What you do' : '活動內容', evidence, module.runtimeId);
-      const separator = dictionary.hubUi.activityMap.tagSeparator;
-      const characteristics = [];
-      for (const dimension of taxonomy.dimensions.filter(dimension => dimension.group === 'taskDemand')) {
-        const tags = taxonomy.tags.filter(tag => tag.dimension === dimension.id && profile.taskDemandTags[tag.id] === 2);
-        if (tags.length) characteristics.push([dimension.labels[locale], tags.map(tag => tag.labels[locale]).join(separator)]);
-      }
-      const setups = profile.supportedSetups.map(({ allCapabilities }) => allCapabilities.map(id =>
-        taxonomy.capabilities.find(capability => capability.id === id).labels[locale]).join(' + '));
-      characteristics.push([locale === 'en' ? 'Ways to play' : '可用操作方式', [...new Set(setups)].join(separator)]);
-      CheckActivityFacts(html, locale === 'en' ? 'Activity characteristics' : '活動特性', characteristics, module.runtimeId);
-    }
-    const id = 'drawing-defense';
-    const draftPage = LoadActivityMapModule('activities/[gameId]/page.tsx', { ...pageImports,
-      '../activityFeatures': LoadActivityMapModule('activities/activityFeatures.ts', {
-        '../../recommendation/gameFeatures.json': { games: { [id]: { ...profiles[id], reviewStatus: 'draft' } } },
-      }),
-    });
-    const draftHtml = renderToStaticMarkup(await draftPage.default({ params: Promise.resolve({ gameId: id }) }));
-    assert.doesNotMatch(draftHtml, /<h2[^>]*>(?:What you do|Activity characteristics|活動內容|活動特性)<\/h2>/);
-  }
 });
 
 test('the real admin picker groups every runtime game once and displays its known function tags', async () => {
@@ -677,7 +570,9 @@ test('the similarity tab and its panel are available only to administrators', ()
   const states = [];
   let hookIndex = 0;
   let role = 'admin';
+  const AdminActivityMap = () => null;
   const dashboard = LoadAdminComponent('AdminDashboard', {
+    './AdminActivityMap': AdminActivityMap,
     react: {
       useState: initial => {
         const index = hookIndex++;
@@ -699,6 +594,7 @@ test('the similarity tab and its panel are available only to administrators', ()
   };
   const get = (elements, id) => elements.find(element => element.props.id === id);
   const initial = render();
+  assert.ok(get(initial, 'admin-panel-similarity'));
   const tab = get(initial, 'admin-tab-similarity');
   assert.equal(tab.props.role, 'tab');
   assert.equal(tab.props['aria-controls'], 'admin-panel-similarity');
@@ -708,9 +604,11 @@ test('the similarity tab and its panel are available only to administrators', ()
   assert.equal(get(initial, 'admin-panel-similarity').props.hidden, true);
   tab.props.onClick();
   assert.equal(get(render(), 'admin-panel-similarity').props.hidden, false);
+  assert.ok(render().some(node => node.type === AdminActivityMap));
 
   role = 'therapist';
   const staff = render();
+  assert.ok(!staff.some(node => node.type === AdminActivityMap));
   assert.equal(get(staff, 'admin-tab-similarity'), undefined);
   assert.equal(get(staff, 'admin-panel-similarity'), undefined);
   assert.equal(get(staff, 'admin-tab-overview').props['aria-selected'], true);
@@ -723,6 +621,7 @@ test('the similarity tab and its panel are available only to administrators', ()
 
   role = null;
   const guest = render();
+  assert.ok(!guest.some(node => node.type === AdminActivityMap));
   assert.equal(get(guest, 'admin-tab-similarity'), undefined);
   assert.equal(get(guest, 'admin-panel-similarity'), undefined);
 });

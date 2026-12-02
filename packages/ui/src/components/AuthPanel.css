@@ -116,7 +116,7 @@
 .auth-link-button:focus-visible,
 .auth-dialog input:focus-visible,
 .auth-dialog select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 50%, var(--focus-tint));
+  outline: 3px solid var(--focus, var(--accent));
   outline-offset: 2px;
 }
 

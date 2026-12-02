@@ -96,21 +96,21 @@ test('theme style builder applies color fallbacks and bounded surface ratios', a
   };
 
   assert.deepEqual(BuildTrainingThemeStyle(baseTheme), {
-    '--trainer-color': '#123456',
-    '--trainer-color-dark': '#123456',
-    '--trainer-surface': 'color-mix(in srgb, #123456 8%, var(--surface))',
+    '--trainer-color': 'color-mix(in srgb, #123456, var(--text) var(--category-lift))',
+    '--trainer-color-dark': 'color-mix(in srgb, #123456, var(--text) var(--category-lift))',
+    '--trainer-surface': 'color-mix(in srgb, var(--trainer-color) 8%, var(--surface))',
   });
   assert.equal(
     BuildTrainingThemeStyle({ ...baseTheme, colors: { ...baseTheme.colors, surfaceMixRatio: 120 } })['--trainer-surface'],
-    'color-mix(in srgb, #123456 100%, var(--surface))',
+    'color-mix(in srgb, var(--trainer-color) 100%, var(--surface))',
   );
   assert.equal(
     BuildTrainingThemeStyle({ ...baseTheme, colors: { ...baseTheme.colors, surfaceMixRatio: -4 } })['--trainer-surface'],
-    'color-mix(in srgb, #123456 0%, var(--surface))',
+    'color-mix(in srgb, var(--trainer-color) 0%, var(--surface))',
   );
   assert.equal(
     BuildTrainingThemeStyle({ ...baseTheme, colors: { ...baseTheme.colors, surfaceMixRatio: Number.NaN } })['--trainer-surface'],
-    'color-mix(in srgb, #123456 8%, var(--surface))',
+    'color-mix(in srgb, var(--trainer-color) 8%, var(--surface))',
   );
 });
 

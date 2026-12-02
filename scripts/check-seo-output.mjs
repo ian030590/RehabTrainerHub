@@ -3,8 +3,6 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DiscoverPagesApps, defaultRepoRoot } from './pages-apps.mjs';
-import { ReadCatalog } from './recommendation-pipeline.mjs';
-import gameFeatures from '../apps/rehabtrainerhub/recommendation/gameFeatures.json' with { type: 'json' };
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -12,8 +10,6 @@ const args = process.argv.slice(2);
 const validateAll = args.includes('--all');
 const failures = [];
 const hubSiteUrl = 'https://trainerhub.cc/';
-const officialCatalog = await ReadCatalog(new URL('../apps/rehabtrainerhub/games/', import.meta.url));
-const activityPaths = ['activities/', ...officialCatalog.map(({ id }) => `activities/${id}/`)];
 
 const apps = validateAll
   ? DiscoverPagesApps(defaultRepoRoot).filter((app) => app.role !== 'gamehost')
@@ -93,6 +89,9 @@ function ValidateAppSeo(app, appFailures) {
     }
     const llms = ReadUtf8File(llmsPath, 'Hub llms.txt', appFailures);
     if (llms !== null) ValidateLlmsTxt(llms, llmsPath, siteUrl, appFailures);
+    for (const route of ['activities', 'activity-map']) {
+      if (existsSync(join(outputDir, route))) appFailures.push(`${route}: retired public route is present in the build.`);
+    }
     ValidateHubAbout(join(outputDir, 'about', 'index.html'), appFailures);
     ValidateHubQaPerson(join(outputDir, 'qa', 'index.html'), appFailures);
     ValidateHubPrivatePages(outputDir, sitemapUrls, appFailures);
@@ -116,8 +115,6 @@ function ValidateLlmsTxt(source, file, siteUrl, appFailures) {
   const urls = [...source.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
   const expectedUrls = [
     siteUrl,
-    ...activityPaths.map(path => siteUrl + path),
-    `${siteUrl}activity-map/`,
     `${siteUrl}about/`,
     `${siteUrl}qa/`,
     `${siteUrl}download/`,
@@ -223,7 +220,7 @@ function ValidateSitemap(source, file, siteUrl, role, appFailures) {
   }
 
   const expectedUrls = role === 'hub'
-    ? ['', 'about/', 'qa/', 'privacy/', 'download/', 'activity-map/', ...activityPaths].map(path => siteUrl + path)
+    ? ['', 'about/', 'qa/', 'privacy/', 'download/'].map(path => siteUrl + path)
     : [siteUrl];
   if (!HaveSameValues(urls, expectedUrls)) {
     appFailures.push(`${file}: expected only these canonical public URLs: ${expectedUrls.join(', ')}.`);
@@ -298,19 +295,6 @@ function ValidateSitemapPages(urls, outputDir, siteUrl, role, appFailures) {
     if (html === null) continue;
 
     const result = ValidateIndexableHtml(html, file, value, appFailures, role === 'hub');
-    if (role === 'hub' && /^\/activities\/[^/]+\/$/.test(url.pathname)) {
-      const id = url.pathname.split('/')[2];
-      if (gameFeatures.games[id]?.reviewStatus === 'confirmed' && !/<h2\b[^>]*>活動內容<\/h2>/.test(html)) {
-        appFailures.push(`${file}: missing the activity content heading.`);
-      }
-      const nodes = ParseJsonLdNodes(html, file, appFailures);
-      const crumbs = nodes?.find(node => HasType(node, 'BreadcrumbList'))?.itemListElement;
-      const expected = [[siteUrl, '訓練大廳'], [siteUrl + 'activities/', '練習活動'], [value, result.heading]];
-      if (!Array.isArray(crumbs) || crumbs.length !== expected.length || expected.some(([item, name], index) =>
-        crumbs[index]?.item !== item || crumbs[index]?.position !== index + 1 || crumbs[index]?.name !== name)) {
-        appFailures.push(`${file}: expected home, directory, and current activity breadcrumbs.`);
-      }
-    }
     RecordUniqueValue(titles, result.title, file, 'title', appFailures);
     RecordUniqueValue(descriptions, result.description, file, 'meta description', appFailures);
     if (role === 'hub') RecordUniqueValue(headings, result.heading, file, 'H1', appFailures);

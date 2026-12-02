@@ -1,16 +1,16 @@
 :where(:root) {
-  --focus-tint: #ffffff;
-  --scrim-auth: rgba(15, 23, 42, 0.58);
+  --focus-tint: #f5eee2;
+  --scrim-auth: rgba(30, 23, 16, 0.58);
 
-  --tour-surface: #ffffff;
-  --tour-text: #262626;
-  --tour-text-muted: #525252;
-  --tour-accent: #262626;
-  --tour-accent-hover: #0a0a0a;
-  --tour-accent-soft: #eaeaea;
-  --tour-on-accent: #ffffff;
-  --tour-border: #7d868e;
-  --tour-scrim: rgba(20, 24, 28, 0.54);
-  --tour-spotlight-halo: rgba(255, 255, 255, 0.9);
-  --shadow-tooltip: 0 10px 32px rgba(20, 33, 43, 0.16);
+  --tour-surface: #f5eee2;
+  --tour-text: #302920;
+  --tour-text-muted: #5e5243;
+  --tour-accent: #43392c;
+  --tour-accent-hover: #30271c;
+  --tour-accent-soft: #e6dac7;
+  --tour-on-accent: #f5eee2;
+  --tour-border: #70604e;
+  --tour-scrim: rgba(30, 23, 16, 0.54);
+  --tour-spotlight-halo: rgba(245, 238, 226, 0.9);
+  --shadow-tooltip: 0 10px 32px rgba(41, 29, 17, 0.16);
 }
