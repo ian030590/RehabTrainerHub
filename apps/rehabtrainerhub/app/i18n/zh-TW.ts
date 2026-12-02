@@ -94,7 +94,7 @@ export const zhTW = {
       },
       kicker: '居家訓練網',
       title: '訓練大廳',
-      description: '選一個活動，開始今天的練習。',
+      description: '居家訓練網收錄動作、視覺、認知與口腔練習活動，選一個開始今天的練習。',
       firstVisit: '第一次使用？',
       startTour: '網站導覽',
       readGuide: '練習指南',

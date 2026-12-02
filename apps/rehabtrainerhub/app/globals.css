@@ -1081,9 +1081,9 @@ html:has(dialog.package-game-overlay[open]) {
 
 .lobby-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(18rem, 1fr) minmax(0, 48rem);
   align-items: center;
-  gap: 12px 64px;
+  gap: 12px 40px;
   padding: 0 var(--lobby-gutter) 20px;
 }
 
@@ -1164,7 +1164,7 @@ html:has(dialog.package-game-overlay[open]) {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -1204,7 +1204,8 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .lobby-search-row {
-  width: min(97%, 560px);
+  width: 100%;
+  justify-self: end;
 }
 
 .module-search {
@@ -2223,10 +2224,6 @@ html:has(dialog.package-game-overlay[open]) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-}
-
-@media (min-width: 601px) {
-  .recent-module-grid .compact-game-card { min-height: 154px; }
 }
 
 .recent-module-empty {
