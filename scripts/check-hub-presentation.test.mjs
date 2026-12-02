@@ -982,6 +982,16 @@ test('lobby dictionaries describe activities in search, results and pagination',
   }
 });
 
+test('desktop lobby description, safety note and guide share their last baseline', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  const desktop = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)]
+    .map(match => match[1]).join('\n');
+  for (const selector of ['.lobby-description', '.lobby-first-visit']) {
+    assert.match(StyleRules(desktop, selector).join('\n'), /align-self:\s*last baseline;/, selector);
+  }
+  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /align-items:\s*last baseline;/);
+});
+
 test('the first view compacts spacing while preserving readable text and 44px help actions', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const heading = StyleRules(css, '.lobby-heading')[0];

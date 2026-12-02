@@ -240,9 +240,19 @@ try {
         const note = document.querySelector('p.lobby-start-note');
         const bounds = note.getBoundingClientRect();
         const tour = help.querySelector('.lobby-tour-button').getBoundingClientRect();
+        const lastBaseline = element => {
+          const marker = document.createElement('span');
+          marker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+          element.append(marker);
+          const baseline = marker.getBoundingClientRect().bottom;
+          marker.remove();
+          return baseline;
+        };
+        const noteBaseline = innerWidth >= 1024 ? lastBaseline(note) : 0;
         const aligned = innerWidth >= 1024
           ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().bottom - search.bottom) <= 2
-            && Math.abs(document.querySelector('.lobby-description').getBoundingClientRect().bottom - row.bottom) <= 2
+            && Math.abs(lastBaseline(document.querySelector('.lobby-description')) - noteBaseline) <= 1
+            && Math.abs(noteBaseline - lastBaseline(help.querySelector('.lobby-guide-link .lobby-link-label'))) <= 1
             && bounds.right <= guide.left
           : bounds.top >= Math.max(tour.bottom, guide.bottom) && Math.abs(tour.top - guide.top) <= 2;
         return aligned && bounds.height > 0 && row.top >= search.bottom

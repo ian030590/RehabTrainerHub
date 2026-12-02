@@ -1199,7 +1199,9 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-welcome h1 { grid-area: 1 / 1; margin: 0; }
   .lobby-heading .module-search { grid-area: 1 / 2; }
   .lobby-description { grid-area: 2 / 1; margin: 0; }
-  .lobby-first-visit { grid-area: 2 / 2; }
+  .lobby-first-visit { grid-area: 2 / 2; align-items: last baseline; }
+  .lobby-description,
+  .lobby-first-visit { align-self: last baseline; }
   .lobby-start-note { flex: 1 1 0; min-width: 0; }
   .lobby-tour-button { display: none; }
 }
