@@ -65,10 +65,10 @@
   font-weight: 700;
 }
 
-.chip:has(input:focus-visible),
-.marker:focus-visible,
-.items button:focus-visible,
-.details h2:focus-visible {
+:where(:root:not([data-input="pointer"])) .chip:has(input:focus-visible),
+:where(:root:not([data-input="pointer"])) .marker:focus-visible,
+:where(:root:not([data-input="pointer"])) .items button:focus-visible,
+:where(:root:not([data-input="pointer"])) .details h2:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -158,10 +158,10 @@
 }
 
 .marker:enabled:not([aria-disabled="true"]):active {
-  box-shadow: inset 0 0 0 2px var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 24%, transparent);
 }
 
-.marker:focus-visible {
+:where(:root:not([data-input="pointer"])) .marker:focus-visible {
   z-index: 1;
   outline-offset: -3px;
 }

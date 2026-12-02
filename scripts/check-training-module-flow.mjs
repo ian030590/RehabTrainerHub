@@ -99,6 +99,7 @@ for (const aliasToken of ["aliases: ['movement']", "aliases: ['general']"]) {
 
 const lobbySource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/TrainingLobby.tsx'), 'utf8');
 const hubGameCatalogSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/gameCatalog.ts'), 'utf8');
+const compactCardSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/CompactGameCard.tsx'), 'utf8');
 const progressSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/progress/ProgressDashboard.tsx'), 'utf8');
 const themeStyleSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/trainingThemeStyle.ts'), 'utf8');
 const lobbyCssSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/globals.css'), 'utf8');
@@ -107,7 +108,8 @@ const developerGamesApiSource = readFileSync(resolve(repoRoot, 'apps/rehabtraine
 for (const [label, source] of [['lobby', lobbySource], ['progress', progressSource]]) {
   const themeSource = label === 'lobby' ? hubGameCatalogSource : source;
   assert.ok(themeSource.includes('GetTrainingModuleTheme'), `${label} cards must resolve their appearance from the theme registry.`);
-  assert.ok(source.includes('BuildTrainingThemeStyle'), `${label} cards must inject the resolved theme as CSS variables.`);
+  const cardSource = label === 'progress' ? compactCardSource : source;
+  assert.ok(cardSource.includes('BuildTrainingThemeStyle'), `${label} cards must inject the resolved theme as CSS variables.`);
   assert.ok(!source.includes('trainerVisuals'), `${label} must not keep a parallel trainer-specific visual registry.`);
 }
 assert.ok(themeStyleSource.includes("'--trainer-color'"), 'The shared theme style builder must inject theme CSS variables.');

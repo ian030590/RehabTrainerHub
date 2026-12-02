@@ -11,9 +11,7 @@ import {
 } from '@rehab-trainer/ui/auth/authClient';
 import {
   BuildHubTrainingHref,
-  GetTrainingModuleCategoryLabel,
   GetTrainingModuleCopy,
-  GetTrainingModuleSubcategoryLabel,
   GetTrainingModuleTheme,
   trainingCatalog,
 } from '@rehab-trainer/hub-modules/catalog';
@@ -21,7 +19,7 @@ import { useHubAuth } from '../HubNavigation';
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
 import { siteUrls } from '../siteUrls';
-import { BuildTrainingThemeStyle } from '../trainingThemeStyle';
+import { CompactGameCard } from '../CompactGameCard';
 import { TrophyIcon } from '../TrophyIcon';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -285,25 +283,13 @@ export function ProgressDashboard() {
               const moduleCopy = GetTrainingModuleCopy(module, locale);
               const theme = GetTrainingModuleTheme(module);
 
-              const categoryLabel = GetTrainingModuleCategoryLabel(module, locale);
-              const subcategoryLabel = GetTrainingModuleSubcategoryLabel(module, locale);
-
               return (
-                <article
-                  className="recent-module-card"
-                  key={module.catalogId}
-                  style={BuildTrainingThemeStyle(theme)}
-                >
-                  <div className="module-card-labels">
-                    <span className="module-category-tag">{categoryLabel}</span>
-                    <span className="module-subcategory-tag">{subcategoryLabel}</span>
-                  </div>
-                  <h3>{moduleCopy.title}</h3>
-                  <Link href={BuildHubTrainingHref(module)}>
+                <CompactGameCard key={module.catalogId} title={moduleCopy.title} imageSrc={module.imagePath} theme={theme}>
+                  <Link aria-label={copy.start + ': ' + moduleCopy.title} href={BuildHubTrainingHref(module)}>
                     {copy.start}
                     <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
                   </Link>
-                </article>
+                </CompactGameCard>
               );
             })}
           </div>

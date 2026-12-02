@@ -49,6 +49,9 @@ test('Hub beige and dark palettes cover the same roles and meet contrast thresho
         assert.ok(Contrast(linear[key], linear[surface]) >= minimum, key + ' on ' + surface);
       }
     }
+    const noteInk = css.match(/\.lobby-start-note\s*\{[^}]*color: var\(--([\w-]+)\)/)?.[1];
+    assert.equal(noteInk, 'text-muted');
+    for (const surface of ['background', 'surface']) assert.ok(Contrast(linear[noteInk], linear[surface]) >= 4.5);
     if (index % 2) assert.ok(Contrast(linear.text, linear.background) >= 7);
     assert.ok(Contrast(linear['text-on-accent'], linear.primary) >= 4.5);
     for (const key of ['success', 'error', 'gold', 'warning', 'accent-blue']) assert.ok(Contrast(linear[key], linear.surface) >= 4.5, key);
@@ -150,6 +153,8 @@ test('the header cycles device themes and the head applies the saved choice befo
 
 test('category labels and filled controls retain contrast in both Hub palettes', () => {
   const catalog = readFileSync(resolve(root, 'apps/rehabtrainerhub/games/catalog.ts'), 'utf8');
+  assert.match(css, /\.compact-game-card\s*\{[^}]*--category-fill-lift: 0%/);
+  assert.match(css, /\.compact-game-card h3\s*\{[^}]*background: var\(--trainer-color\);[^}]*color: var\(--category-ink\)/);
   const themes = [...catalog.matchAll(/colors: \{ primary: '(#[\da-f]+)', dark: '(#[\da-f]+)'/g)];
   assert.ok(themes.length >= 4);
   const rgb = hex => hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);

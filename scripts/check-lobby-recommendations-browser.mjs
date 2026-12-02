@@ -25,11 +25,13 @@ const guestHistory = [
   { gameId: 'hart-chart', playedAt: '2026-10-03T10:00:00.000Z' },
   { gameId: 'hex-schulte', playedAt: '2026-10-02T10:00:00.000Z' },
   { gameId: 'hart-chart', playedAt: '2026-10-01T10:00:00.000Z' },
+  { gameId: 'exploratory-saccade', playedAt: '2026-09-30T10:00:00.000Z' },
 ];
 const guestOnlyActivity = { gameId: 'tongue-catch', playedAt: guestHistory[0].playedAt };
 const playCounts = [
   { gameId: 'hex-schulte', count: 2, lastPlayedAt: guestHistory[0].playedAt },
   { gameId: 'hart-chart', count: 3, lastPlayedAt: guestHistory[1].playedAt },
+  { gameId: 'exploratory-saccade', count: 1, lastPlayedAt: guestHistory.at(-1).playedAt },
 ];
 const mimeTypes = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -49,7 +51,7 @@ const server = createServer(async (request, response) => {
 
 const grid = '.module-grid';
 const cards = `${grid} [data-runtime-id]`;
-const orderNote = '.lobby-continue-note';
+const continueRow = '.lobby-continue';
 const search = '#module-search-input';
 const iframe = '.hub-game-overlay-host dialog[open] iframe';
 const keyCodes = { Tab: 9, Enter: 13, Escape: 27 };
@@ -119,14 +121,20 @@ async function HandleRequest({ requestId, request, networkId }) {
     if (pathname === '/api/games') return Fulfill(requestId, 200, { games: [] });
     if (pathname === '/api/auth/me') return Fulfill(requestId, signedIn ? 200 : 401, { user });
     if (pathname === '/api/auth/session') return Fulfill(requestId, signedIn ? 200 : 401, { user, token });
-    if (pathname === '/api/training-plans/current') return Fulfill(requestId, 200, { plan: null });
+    if (pathname === '/api/training-plans/current') return Fulfill(requestId, 200, { plan: {
+      id: 'fixture', title: 'Assigned activities', note: '', assignedBy: null,
+      items: [{ id: 'item', gameId: 'hart-chart', weeklyTarget: 1, settings: null, completedThisWeek: 0 }],
+      week: { start: '2026-10-05', end: '2026-10-11', achieved: false }, achievedWeeks: 0, currentStreak: 0,
+      weeksToTitle: 6, titles: [],
+    } });
     if (pathname === '/api/progress') {
       const auth = Object.entries(request.headers).find(([name]) => name.toLowerCase() === 'authorization')?.[1];
       assert.ok(signedIn, 'Guest ordering uses device storage.');
       assert.equal(auth, `Bearer ${token}`);
       progressRequests++;
       return Fulfill(requestId, 200, {
-        recentModules: guestHistory.slice(0, 2).map(play => ({ ...play, moduleId: play.gameId })),
+        serverDate: '2026-10-05', daysSinceStart: 1, rehabilitationDays: 1, dailyTasks: [], achievements: [],
+        recentModules: playCounts.map(play => ({ moduleId: play.gameId, playedAt: play.lastPlayedAt })),
         playCounts,
       });
     }
@@ -190,6 +198,17 @@ async function Click(selector, touch) {
   }
 }
 
+async function CheckCompactScroller(selector) {
+  const row = await Evaluate(`(() => {
+    const list = document.querySelector(${JSON.stringify(selector)});
+    return { overflow: list.scrollWidth > list.clientWidth, pageFits: document.documentElement.scrollWidth <= innerWidth,
+      tops: [...list.children].map(card => card.getBoundingClientRect().top) };
+  })()`);
+  assert.ok(row.overflow && row.pageFits);
+  assert.equal(row.tops.length, 3);
+  assert.equal(new Set(row.tops).size, 1);
+}
+
 async function CheckViewport({ width, height, mobile, columns, account }) {
   signedIn = account;
   progressRequests = 0;
@@ -207,30 +226,55 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
   ` });
   try {
     await Send('Page.navigate', { url: `${origin}/?fixture=${width}-${Number(account)}` });
-    await WaitFor(`!!document.querySelector('${orderNote}')`);
+    await WaitFor(`!!document.querySelector('${continueRow}')`);
     await Evaluate(`(async () => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       await Promise.allSettled(document.getAnimations().filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime))
         .map(animation => animation.finished));
     })()`);
+    if (width <= 600) {
+      if (account) await WaitFor("!!document.querySelector('.assigned-practice-plan details:not([open])')");
+      const toggle = '.lobby-continue h2 button';
+      assert.equal(await Evaluate(`document.querySelector('${toggle}').ariaExpanded`), 'false');
+      assert.ok(await Evaluate(`(() => {
+        const first = document.querySelector('.module-grid article');
+        const preview = first.querySelector('.module-card-visual').getBoundingClientRect();
+        const title = first.querySelector('h3').getBoundingClientRect();
+        const help = document.querySelector('.lobby-first-visit');
+        const links = [...help.querySelectorAll('button, a')].map(el => el.getBoundingClientRect());
+        const plan = document.querySelector('.assigned-practice-plan');
+        if (plan) {
+          const rect = plan.getBoundingClientRect();
+          const gutter = parseFloat(getComputedStyle(document.querySelector('.lobby-heading')).paddingLeft);
+          if (Math.abs(rect.left - gutter) > 1 || rect.height > 46) return false;
+        }
+        return links.every(link => Math.abs(link.top - links[0].top) <= 1)
+          && scrollY === 0 && preview.height > 0 && preview.top >= 0 && title.bottom <= innerHeight
+          && document.querySelector('.lobby-start-note').getBoundingClientRect().height > 0;
+      })()`), 'The initial viewport includes the first catalog preview and title.');
+      await Click(toggle, true);
+      await CheckCompactScroller('.lobby-continue-list');
+    } else if (width === 1440) {
+      const columns = await Evaluate("getComputedStyle(document.querySelector('.lobby-continue-list')).gridTemplateColumns.split(' ').filter(size => parseFloat(size) > 0).length");
+      assert.equal(columns, 3);
+    }
     const layout = await Evaluate(`(() => {
       const gameGrid = document.querySelector('${grid}');
       const gridStyle = getComputedStyle(gameGrid);
-      const note = document.querySelector('${orderNote}');
+      const continued = document.querySelector('${continueRow}');
       return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth,
         hasSeparateSection: !!document.querySelector('#lobby-continue-title'),
-        noteAboveGrid: note.getBoundingClientRect().bottom <= gameGrid.getBoundingClientRect().top,
+        continuedAboveGrid: continued.getBoundingClientRect().bottom <= gameGrid.getBoundingClientRect().top,
         columns: gridStyle.gridTemplateColumns.split(' ').length,
         gridWidth: gameGrid.clientWidth - parseFloat(gridStyle.paddingLeft) - parseFloat(gridStyle.paddingRight),
         cardWidths: [...gameGrid.children].map(card => card.getBoundingClientRect().width),
         items: [...document.querySelectorAll('${cards}')].map(card => {
-          const cue = card.querySelector('.module-card-order-cue');
           const actions = card.querySelector('.official-game-actions');
           actions.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
           const bounds = actions.getBoundingClientRect();
-          return { id: card.dataset.runtimeId, title: card.querySelector('h3').textContent, cue: cue?.textContent,
-            cueOverflows: cue ? cue.scrollWidth > cue.clientWidth : false,
+          return { id: card.dataset.runtimeId, title: card.querySelector('h3').textContent,
+            hasOrderCue: !!card.querySelector('.module-card-order-cue'),
             targets: [...actions.querySelectorAll('button, a')].map(target => {
               const { width, height, left, right, top, bottom } = target.getBoundingClientRect();
               return { tag: target.tagName, href: target.getAttribute('href'), name: target.getAttribute('aria-label'),
@@ -246,17 +290,14 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
       assert.ok(cardWidth >= minimumWidth - 0.5, `Card width ${cardWidth}px falls below the ${minimumWidth}px minimum.`);
     }
     assert.equal(layout.hasSeparateSection, true);
-    assert.ok(layout.noteAboveGrid);
+    assert.ok(layout.continuedAboveGrid);
     assert.equal(layout.columns, columns);
     assert.deepEqual(layout.items.slice(0, 4).map(item => item.id), [
       'hart-chart', 'hex-schulte', 'exploratory-saccade', 'schulte-grid',
     ]);
     const [hartChart, hexSchulte, exploratorySaccade, schulteGrid] = layout.items;
-    for (const item of [hartChart, hexSchulte]) assert.equal(item.cue, account ? 'Played often' : '常玩');
-    assert.equal(exploratorySaccade.cue, account ? `Similar to ${hartChart.title}` : `與「${hartChart.title}」內容相近`);
-    assert.equal(schulteGrid.cue, account ? `Similar to ${hexSchulte.title}` : `與「${hexSchulte.title}」內容相近`);
     for (const item of layout.items) {
-      assert.equal(item.cueOverflows, false, `${item.id} cue should wrap within the card.`);
+      assert.equal(item.hasOrderCue, false, `${item.id} should omit the order cue.`);
       assert.deepEqual(item.targets.map(target => [target.tag, target.href]), [
         ['BUTTON', null], ['A', `/games/${item.id}/`],
       ], `${item.id} should have Start, Install and Details in order.`);
@@ -269,7 +310,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     assert.equal(progressRequests, account ? 1 : 0);
     const continueButton = '.lobby-continue-list button';
     assert.deepEqual(await Evaluate(`[...document.querySelectorAll('.lobby-continue-list h3')].map(el => el.textContent)`),
-      [hartChart.title, hexSchulte.title]);
+      [hartChart.title, hexSchulte.title, exploratorySaccade.title]);
     await Click(continueButton, mobile);
     await WaitFor(`!!document.querySelector('${iframe}')`);
     assert.match(new URL(await Evaluate(`document.querySelector('${iframe}').src`)).pathname, /^\/games\/hart-chart\//);
@@ -312,13 +353,18 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     const expectedMatches = [hexSchulte.id, schulteGrid.id];
     await WaitFor(`JSON.stringify([...document.querySelectorAll('${cards}')].map(card => card.dataset.runtimeId))
       === ${JSON.stringify(JSON.stringify(expectedMatches))}`, 'search results retain the relative order of the Schulte cards');
-    assert.ok(await Evaluate(`!document.querySelector('${orderNote}')`));
+    assert.ok(await Evaluate(`!document.querySelector('${continueRow}')`));
     await Click(cardButton, mobile);
     await WaitFor(`!!document.querySelector('${iframe}')`, `${selected.id} overlay from the matching catalog card`);
     assert.equal(await Evaluate(`document.querySelector('${iframe}').src`), source);
     assert.deepEqual(launched, [hartChart.id, selected.id, selected.id]);
     await Key('Escape');
     await WaitFor(`!document.querySelector('.hub-game-overlay-host')`);
+    if (account && width <= 600) {
+      await Send('Page.navigate', { url: origin + '/progress/' });
+      await WaitFor("document.querySelectorAll('.recent-module-grid .compact-game-card').length === 3");
+      await CheckCompactScroller('.recent-module-grid');
+    }
   } finally {
     await Send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   }
@@ -353,6 +399,9 @@ try {
   await Send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
 
   const sizes = [
+    { width: 360, height: 780, mobile: true, columns: 1 },
+    { width: 430, height: 932, mobile: true, columns: 1 },
+    { width: 600, height: 900, mobile: true, columns: 1 },
     { width: 390, height: 844, mobile: true, columns: 1 },
     { width: 820, height: 1180, mobile: true, columns: 2 },
     { width: 1440, height: 900, mobile: false, columns: 3 },

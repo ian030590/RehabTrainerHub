@@ -305,7 +305,7 @@ for (const language of ['en', 'zh-TW']) {
       '../HubNavigation': { useHubAuth: () => ({ user }) },
       '../i18n': { GetHubUiCopy: () => ({ progress: { dailyTaskTitles: {} } }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language, locale: language === 'en' ? 'en-US' : 'zh-TW', t: key => key }) },
-      '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, '../trainingThemeStyle': {}, '../TrophyIcon': { TrophyIcon: 'svg' },
+      '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, '../CompactGameCard': { CompactGameCard: 'article' }, '../TrophyIcon': { TrophyIcon: 'svg' },
     };
     const downloads = [];
     const { ProgressDashboard } = LoadModule('../apps/rehabtrainerhub/app/progress/ProgressDashboard.tsx', dependencies, {

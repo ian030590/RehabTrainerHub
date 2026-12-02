@@ -12,7 +12,7 @@ const siteStylesheets = [new URL('globals.css', appRoot), new URL('practicePlans
 
 function StyleRules(css, selector) {
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, selectors]) => selectors.split(',').some(value => value.trim() === selector))
+    .filter(([, selectors]) => selectors.split(',').some(value => value.trim() === (selector.includes(':focus-visible') ? ':where(:root:not([data-input="pointer"])) ' + selector : selector)))
     .map(([, , declarations]) => declarations);
 }
 
@@ -500,11 +500,10 @@ test('filled category labels use the category text token and neutral controls re
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   for (const selector of [
     '.module-theme-badge', '.filter-option:hover',
-    '.recent-module-card a',
   ]) {
     assert.match(StyleRules(css, selector).join('\n'), /(?:^|;)\s*color:\s*var\(--(?:text|heading)\);/, selector);
   }
-  for (const selector of ['.module-category-tag', '.lobby-filter-chip[style]']) {
+  for (const selector of ['.module-category-tag', '.compact-game-card h3', '.lobby-filter-chip[style]']) {
     assert.match(StyleRules(css, selector).join('\n'), /color:\s*var\(--category-ink\)/);
   }
 });
@@ -731,22 +730,20 @@ test('the developer catalog notice follows every grid card and precedes paginati
   assert.ok(elements.indexOf(notice) > elements.indexOf(Elements(grid).at(-1)), 'Every card and its actions precede the notice.');
 });
 
-test('practice note starts expanded once and remembers explicit choices across visits', async () => {
-  const values = new Map();
-  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
-  const visit = async () => {
-    const { render } = await Lobby('en', games, { storage });
-    render();
-    return render().find(node => node.props?.['aria-controls'] === 'practice-note-body').props;
-  };
-  assert.equal((await visit())['aria-expanded'], true);
-  const second = await visit();
-  assert.equal(second['aria-expanded'], false);
-  second.onClick();
-  const third = await visit();
-  assert.equal(third['aria-expanded'], true);
-  third.onClick();
-  assert.equal((await visit())['aria-expanded'], false);
+test('the search column shows help then the complete safety note on every visit', async () => {
+  for (const [language, message] of [
+    ['zh-TW', '請依自身狀況量力練習；如有疾病、受傷或疑慮，先詢問醫師或依法執業醫事人員。'],
+    ['en', 'Practice within your own limits. If you have an illness, injury, or concern, consult a physician or legally practicing healthcare professional first.'],
+  ]) {
+    const { render } = await Lobby(language);
+    const row = render().find(node => node.props.className === 'lobby-search-row');
+    const [search, help, note] = row.props.children;
+    assert.equal(search.props.className, 'module-search');
+    assert.equal(help.props.className, 'lobby-first-visit');
+    assert.equal(note.type, 'p');
+    assert.equal(note.props.hidden, undefined);
+    assert.equal(note.props.children, message);
+  }
 });
 
 for (const [language, firstVisit, startTour, readGuide, noneYet] of [
@@ -781,7 +778,7 @@ for (const [language, firstVisit, startTour, readGuide, noneYet] of [
     const guide = content.find(node => node.type === 'a' && node.props.href === '#lobby-guide');
     assert.ok(Text(guide).includes(readGuide));
     assert.ok(Elements(guide).some(node => node.props?.['aria-hidden'] === 'true' && Text(node) === 'menu_book'));
-    assert.ok(Text(content.find(node => node.type === 'aside')).includes(copy.lobby.intro));
+    assert.ok(Text(content.find(node => node.props?.className === 'lobby-start-note')) === copy.lobby.intro);
     assert.equal(elements.filter(node => node.props?.className === 'page-kicker').length, 0);
     const h1 = content.find(node => node.type === 'h1');
     assert.equal(h1.props.id, 'lobby-title');
@@ -973,9 +970,12 @@ test('the first view compacts spacing while preserving readable text and 44px he
   const heading = StyleRules(css, '.lobby-heading')[0];
   assert.match(heading, /padding:\s*0 var\(--lobby-gutter\)/);
   assert.ok(Number(heading.match(/gap:\s*(\d+)px/)[1]) <= 16, 'The heading row gap must be at most 16px.');
-  assert.ok(Number(StyleRules(css, '.lobby-search-row')[0].match(/padding-top:\s*(\d+)px/)[1]) <= 16);
-  assert.ok(Number(StyleRules(css, '.lobby-start-note')[0].match(/padding:\s*(\d+)px/)[1]) <= 16);
-  assert.match(StyleRules(css, '.lobby-start-note p')[0], /font-size:\s*var\(--type-body\);/);
+  assert.match(StyleRules(css, '.lobby-start-note')[0], /font-size:\s*var\(--type-label\)/);
+  assert.match(StyleRules(css, '.lobby-first-visit')[0], /font-size:\s*var\(--type-body\)/);
+  const continued = StyleRules(css, '.lobby-continue h2')[0];
+  assert.match(continued, /font-size:\s*var\(--type-body\)/);
+  assert.match(continued, /color:\s*var\(--text-muted\)/);
+  assert.match(continued, /font-weight:\s*[789]00/);
   for (const selector of ['.lobby-tour-button', '.lobby-guide-link']) {
     assert.match(StyleRules(css, selector).join('\n'), /min-height:\s*44px;/);
     assert.match(StyleRules(css, `${selector}:focus-visible`).join('\n'), /outline:\s*3px solid var\(/);
@@ -985,7 +985,6 @@ test('the first view compacts spacing while preserving readable text and 44px he
 test('the lobby heading and results share the responsive page gutter', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   assert.doesNotMatch(css, /\.lobby-recommendations?\b/);
-  assert.match(StyleRules(css, '.module-card-content > .module-card-order-cue').join('\n'), /overflow-wrap:\s*anywhere/);
   assert.match(StyleRules(css, '.lobby-heading').join('\n'), /padding:\s*0 var\(--lobby-gutter\)/);
   assert.match(StyleRules(css, '.module-results').join('\n'), /padding:\s*0 var\(--lobby-gutter\)/);
   assert.match(StyleRules(css, '.filter-panel').join('\n'), /margin:\s*0 0 30px var\(--lobby-gutter\)/);

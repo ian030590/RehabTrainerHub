@@ -74,8 +74,9 @@ const navigate = async (path, width = 390, height = 844) => {
   await waitFor(`document.readyState==='complete'&&!!document.querySelector('h1')`);
   await sleep(550);
 };
+const centerOf = selector => evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw new Error('Missing click target');e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
 const click = async selector => {
-  const point = await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw new Error('Missing click target');e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+  const point = await centerOf(selector);
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
 };
 const key = async (name, code, value, modifiers = 0) => {
@@ -203,13 +204,50 @@ try {
     assert.ok(await evaluate(`document.querySelector('.module-search>.material-symbols-outlined').getBoundingClientRect().width<=32`), 'The visible search icon uses the loaded icon font.');
     await writeFile(resolve(artifacts, 'lobby-phone-success.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   });
-  await check('practice disclosure survives reload and lobby entry points fit the first screen', async () => {
-    const selector = '.lobby-start-note button';
-    await evaluate(`localStorage.removeItem('rehab-hub-practice-note-seen');
-      localStorage.removeItem('rehab-hub-practice-note-collapsed')`);
+  await check('catalog previews contain the whole screenshot on desktop and phone', async () => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      await navigate('/', width, height);
+      const previews = await evaluate(`(async () => {
+        const cards = [...document.querySelectorAll('.module-grid article')].slice(0, 3);
+        const bounds = [];
+        for (const card of cards) {
+          const frame = card.querySelector('.module-card-visual');
+          const image = frame.querySelector('img');
+          image.scrollIntoView({ block: 'center', behavior: 'instant' });
+          await image.decode();
+          const box = frame.getBoundingClientRect();
+          const img = image.getBoundingClientRect();
+          bounds.push({ id: card.dataset.runtimeId, fit: getComputedStyle(image).objectFit,
+            width: img.width, height: img.height, overflow: Math.max(box.left - img.left,
+              box.top - img.top, img.right - box.right, img.bottom - box.bottom) });
+        }
+        return bounds;
+      })()`);
+      assert.equal(previews.length, 3);
+      for (const preview of previews) {
+        assert.ok(preview.width > 0 && preview.height > 0 && preview.fit === 'contain' && preview.overflow <= 1,
+          `${width}×${height} ${preview.id}: ${JSON.stringify(preview)}`);
+      }
+    }
+  });
+  await check('the safety note stays visible on repeat visits and lobby entry points fit the first screen', async () => {
+    const checkSearchColumn = async () => {
+      assert.ok(await evaluate(`(() => {
+        const search = document.querySelector('.module-search input').getBoundingClientRect();
+        const help = document.querySelector('.lobby-first-visit');
+        const row = help.getBoundingClientRect();
+        const guide = help.querySelector('.lobby-guide-link').getBoundingClientRect();
+        const note = document.querySelector('p.lobby-start-note');
+        const bounds = note.getBoundingClientRect();
+        return bounds.height > 0 && row.top >= search.bottom && bounds.top >= row.bottom
+          && Math.abs(bounds.width - search.width) <= 1 && Math.abs(bounds.left - search.left) <= 1
+          && Math.abs(guide.right - search.right) <= 2 && Math.abs(row.right - search.right) <= 2
+          && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(help).fontSize)
+          && !document.querySelector('[aria-controls="practice-note-body"], .lobby-start-note button');
+      })()`));
+    };
     await navigate('/');
-    assert.equal(await evaluate(`document.querySelector('${selector}').ariaExpanded`), 'true');
-    assert.ok(await evaluate(`document.querySelector('#practice-note-body').getBoundingClientRect().height > 0`));
+    await checkSearchColumn();
     assert.ok(await evaluate(`(() => {
       const filters = document.querySelector('.filter-mobile-trigger').getBoundingClientRect();
       const heading = document.querySelector('.result-header').getBoundingClientRect();
@@ -217,20 +255,70 @@ try {
     })()`));
     assert.ok(await evaluate(`document.querySelector('.module-grid h3').getBoundingClientRect().bottom <= innerHeight`));
     await navigate('/');
-    assert.equal(await evaluate(`document.querySelector('${selector}').ariaExpanded`), 'false');
-    await click(selector);
-    await navigate('/');
-    assert.equal(await evaluate(`document.querySelector('${selector}').ariaExpanded`), 'true');
+    await checkSearchColumn();
     for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
       for (const theme of ['light', 'dark']) {
         await navigate('/', width, height);
         await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+        await checkSearchColumn();
         const selector = width >= 1200 ? '.module-grid .official-game-actions button' : '.module-grid h3';
         assert.ok(await evaluate(`document.querySelector('${selector}').getBoundingClientRect().bottom <= innerHeight`));
         await evaluate(`document.body.style.filter = 'blur(8px)'`);
         const shot = await send('Page.captureScreenshot', { format: 'png' });
         await writeFile(resolve(artifacts, `lobby-blur-${width}-${theme}.png`), Buffer.from(shot.data, 'base64'));
       }
+    }
+  });
+  await check('pointer presses leave controls unoutlined and Tab restores the keyboard ring', async () => {
+    await navigate('/', 1440, 900);
+    const nav = '.hub-nav a[href="/progress/"]';
+    const start = '.official-game-card .official-game-actions button';
+    for (const selector of [nav, start]) {
+      const point = await centerOf(selector);
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
+      const pressed = await evaluate(`(() => {
+        const control = document.querySelector(${JSON.stringify(selector)});
+        return [document.documentElement.dataset.input, control.matches(':active'),
+          getComputedStyle(control).outlineStyle, getComputedStyle(control, '::after').content];
+      })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
+      assert.deepEqual(pressed, ['pointer', true, 'none', 'none']);
+      if (selector === nav) {
+        await waitFor(`document.querySelector('.hub-nav a[aria-current="page"]')?.pathname === '/progress/'`);
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('.hub-nav a[aria-current="page"]'), '::after').content`), 'none');
+        assert.equal(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none');
+        await key('Tab', 'Tab', 9);
+        assert.deepEqual(await evaluate(`[document.documentElement.dataset.input,
+          getComputedStyle(document.activeElement).outlineStyle, getComputedStyle(document.activeElement).outlineWidth]`),
+          ['keyboard', 'solid', '3px']);
+        await navigate('/', 1440, 900);
+      }
+    }
+    await waitFor(`!!document.querySelector('.hub-game-overlay-host')`);
+  });
+  await check('hover expands and lifts search unless reduced motion is requested', async () => {
+    await navigate('/', 1440, 900);
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    const metrics = `(() => {
+      const input = document.querySelector('.module-search input');
+      return { width: input.offsetWidth, noteWidth: document.querySelector('.lobby-start-note').offsetWidth, shadow: getComputedStyle(input).boxShadow, translate: getComputedStyle(input.parentElement).translate };
+    })()`;
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+    await sleep(220);
+    const rest = await evaluate(metrics);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...await centerOf('.module-search input') });
+    await sleep(220);
+    const hover = await evaluate(metrics);
+    assert.ok(hover.width > rest.width);
+    assert.equal(hover.noteWidth, rest.width);
+    assert.notEqual(hover.shadow, rest.shadow);
+    assert.equal(hover.translate, '0px -1px');
+    try {
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await waitFor(`getComputedStyle(document.querySelector('.module-search')).translate === 'none'`);
+      assert.equal((await evaluate(metrics)).width, rest.width);
+    } finally {
+      await send('Emulation.setEmulatedMedia', { features: [] });
     }
   });
   await check('desktop filter labels wrap between words and keyboard focus stays in the panel', async () => {

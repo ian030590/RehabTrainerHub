@@ -169,9 +169,9 @@ details[open] > summary.assigned-practice-plan-row::after {
   margin-block: 16px;
 }
 
-.practice-plan button:focus-visible,
-.practice-plan-manager :is(button, input, select, textarea):focus-visible,
-.practice-capture-notice button:focus-visible {
+:where(:root:not([data-input="pointer"])) .practice-plan button:focus-visible,
+:where(:root:not([data-input="pointer"])) .practice-plan-manager :is(button, input, select, textarea):focus-visible,
+:where(:root:not([data-input="pointer"])) .practice-capture-notice button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -205,4 +205,34 @@ details[open] > summary.assigned-practice-plan-row::after {
   .practice-plan { padding: 16px; }
   .practice-plan-items > li { flex-direction: column; align-items: flex-start; }
   .practice-capture-notice { align-items: start; }
+}
+
+@media (max-width: 600px) {
+  .practice-plan.assigned-practice-plan {
+    padding: 0 8px;
+    margin: 0 var(--lobby-gutter) 4px;
+  }
+  .assigned-practice-plan-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 6px;
+  }
+  summary.assigned-practice-plan-row > span,
+  .assigned-practice-plan .assigned-practice-plan-row p {
+    font-size: var(--type-label);
+    line-height: 1.35;
+  }
+  .assigned-practice-plan-row > h2 {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  summary.assigned-practice-plan-row > span {
+    margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

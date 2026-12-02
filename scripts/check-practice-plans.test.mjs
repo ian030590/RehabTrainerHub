@@ -205,7 +205,7 @@ test('player section is immediately after the heading; existing filters and pagi
   assert.ok(between !== undefined, 'The activity layout must follow the assigned plan.');
   assert.match(between, /^\s*(?:\{continuedGames\.length > 0 && \(\s*<section className="lobby-continue"[^>]*>[\s\S]*?<\/section>\s*\)\}\s*)?$/);
   assert.ok((between.match(/<section\b/g) ?? []).length <= 1, 'Only the continue section may intervene.');
-  assert.doesNotMatch(between, /<(?!TrainingThemeIcon\b)[A-Z]/);
+  assert.doesNotMatch(between, /<(?!CompactGameCard\b)[A-Z]/);
   assert.match(lobby, /PaginateLobbyGames\(visibleGames, page\)/);
   const source = await readFile(new URL('AssignedPracticePlan.tsx', appRoot), 'utf8');
   assert.match(source, /user\?\.role === 'patient'/);
@@ -553,4 +553,12 @@ test('dynamic official deep links render the R2 overlay with or without a local 
     assert.equal(tree.type, 'official');
     assert.deepEqual(tree.props.module, { runtimeId: game.slug, copy: module.copy });
   }
+});
+
+test('phone assigned-plan headings keep their width and long action labels truncate on one line', async () => {
+  const css = await readFile(new URL('practicePlans.css', appRoot), 'utf8');
+  const phone = css.slice(css.indexOf('@media (max-width: 600px)'));
+  assert.match(phone, /\.assigned-practice-plan-row > h2\s*\{[^}]*flex-shrink: 0;[^}]*white-space: nowrap;/);
+  assert.match(phone, /summary\.assigned-practice-plan-row > span\s*\{[^}]*min-width: 0;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
+  assert.match(phone, /\.assigned-practice-plan-row\s*\{[^}]*min-height: 44px;/);
 });

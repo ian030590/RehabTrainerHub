@@ -141,21 +141,17 @@ test('account play summaries require valid ids, counts and timestamps', async ()
   ]), [summary('valid', 4), { gameId: 'sqlite', count: 2, lastPlayedAt: '2026-01-01T01:02:03.000Z' }]);
 });
 
-test('lobby ordering dictionaries explain both cues without regulatory claims', async () => {
+test('lobby ordering dictionaries explain personal ordering without regulatory claims', async () => {
   const source = read('../../../scripts/check-repo-policies.test.mjs');
   const [, pattern, flags] = source.match(/^const strongClaims = \/(.+)\/([a-z]+);$/m);
   const strongClaims = new RegExp(pattern, flags.replace('g', ''));
   const banned = /治療|診斷|療效|改善|提升|處方|建議你|\b(?:treatment|diagnos\w*|efficacy|improv\w*|prescri\w*)\b/i;
   const { en } = await import('../apps/rehabtrainerhub/app/i18n/en.ts');
   const { zhTW } = await import('../apps/rehabtrainerhub/app/i18n/zh-TW.ts');
-  assert.equal(en.hubUi.lobby.personalOrder.note,
-    "Sorted by how often you play. This is not a personal assessment or practice advice.");
-  assert.equal(zhTW.hubUi.lobby.personalOrder.note, '依遊玩次數排序，並非個人評估或練習建議。');
-  assert.equal(en.hubUi.lobby.personalOrder.played, 'Played often');
-  assert.equal(zhTW.hubUi.lobby.personalOrder.played, '常玩');
+  assert.match(en.hubUi.lobby.guide.chooseBody, /not a personal assessment or practice advice/);
+  assert.match(zhTW.hubUi.lobby.guide.chooseBody, /並非個人評估或練習建議/);
   for (const dictionary of [en, zhTW]) {
     const copy = dictionary.hubUi.lobby.personalOrder;
-    assert.match(copy.similar, /\{activity\}/);
     for (const value of Object.values(copy)) {
       assert.doesNotMatch(value, strongClaims);
       assert.doesNotMatch(value, banned);
@@ -189,9 +185,7 @@ test('lobby cards keep their personal order and launch action during search and 
       categorySubcategories: { cognition: ['attention'] }, GetTrainerCategoryTheme: () => theme },
     '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({}) },
     './i18n': { GetHubUiCopy: () => en.hubUi },
-    './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en', locale: 'en', t: (key, values) => (
-      key === 'lobby.personalOrder.similar' ? en.hubUi.lobby.personalOrder.similar.replace('{activity}', values.activity) : key
-    ) }) },
+    './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en', locale: 'en', t: key => key }) },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
     './lobbyResults.js': lobbyResults,
     './lobbyRecommendations.js': await ranking(),
@@ -216,34 +210,36 @@ test('lobby cards keep their personal order and launch action during search and 
   }
 
   const cards = () => Find(node => node.props.className === 'module-grid').children;
-  const note = () => Find(node => node.props.className === 'lobby-continue-note')?.children;
-  const cue = () => Find(node => node.props.className === 'module-card-order-cue')?.children;
+  const continueRow = () => Find(node => node.props.className === 'lobby-continue');
+  const cue = () => Find(node => node.props.className === 'module-card-order-cue');
   const cardIds = () => cards().map(card => card.props['data-runtime-id']);
   const click = { currentTarget: { closest: () => null } };
   assert.deepEqual(cardIds(), ['d', 'a', 'b', 'c']);
-  assert.equal(note(), en.hubUi.lobby.personalOrder.note);
-  assert.equal(cue(), 'Played often');
+  assert.ok(continueRow());
+  assert.ok(!continueRow().children.some(node => node.type === 'p'));
+  assert.ok(Find(node => node.type === 'p' && node.props.children === en.hubUi.lobby.guide.chooseBody));
+  assert.equal(cue(), undefined);
   const continued = Find(node => node.props.className === 'lobby-continue-list').children;
-  assert.deepEqual(continued.map(card => card.props.children[1].props.children[0].props.children), ['Activity d', 'Activity a']);
+  assert.deepEqual(continued.map(card => card.props.title), ['Activity d', 'Activity a']);
   Find(node => node.type === 'button' && node.props['aria-label'] === en.hubUi.lobby.start + ': Activity d').onClick(click);
   assert.equal(Find(node => node.type === overlay).game, games[3]);
   assert.equal(Find(node => node.props.className === 'lobby-recommendations'), undefined);
 
   const search = () => Find(node => node.props.id === 'module-search-input');
   search().onChange({ target: { value: 'Activity' } });
-  assert.equal(note(), undefined);
+  assert.equal(continueRow(), undefined);
   assert.deepEqual(cardIds(), ['d', 'a', 'c']);
-  assert.ok(Find(node => node.props.className === 'module-card-order-cue' && node.props.children === 'Similar to Activity a'));
+  assert.equal(cue(), undefined);
   Find(node => node.type === 'button' && node.props['aria-label'] === `${en.hubUi.lobby.start}: ${games[2].title}`).onClick(click);
   assert.equal(Find(node => node.type === overlay).game, games[2]);
 
   search().onChange({ target: { value: '' } });
   Find(node => node.type === 'input' && node.props.type === 'checkbox').onChange();
-  assert.equal(note(), undefined);
+  assert.equal(continueRow(), undefined);
   assert.deepEqual(cardIds(), ['d', 'a', 'c']);
   Find(node => node.type === 'input' && node.props.type === 'checkbox').onChange();
   playCounts = [];
-  assert.equal(note(), undefined);
+  assert.equal(continueRow(), undefined);
   assert.equal(cue(), undefined);
   assert.deepEqual(cardIds(), ids(games));
 });

@@ -10,17 +10,6 @@ div.adminTabs {
   overflow-wrap: anywhere;
 }
 
-.adminTabs button:hover,
-.adminTabs button:active,
-.adminTabs button[aria-selected='true'] {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.adminTabs button:hover {
-  text-decoration-thickness: 0.15em;
-}
-
 .review,
 .validation {
   overflow-wrap: anywhere;
@@ -37,13 +26,7 @@ div.adminTabs {
   font-size: var(--type-body);
 }
 
-.picker select:hover,
-.picker select:active {
-  border-color: var(--primary);
-  text-decoration: underline;
-}
-
-.picker select:focus {
+:where(:root:not([data-input="pointer"])) .picker select:focus {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -140,17 +123,11 @@ div.adminTabs {
   gap: 6px 12px;
   font-size: var(--type-body);
   text-align: start;
-  transition: none;
 }
 
 .matchTitle {
   flex: 1 1 9rem;
   min-width: 0;
-}
-
-.match:hover .matchTitle,
-.match:active .matchTitle {
-  text-decoration: underline;
 }
 
 .score {

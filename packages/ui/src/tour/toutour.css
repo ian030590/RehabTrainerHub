@@ -185,8 +185,7 @@
 }
 
 .tt-btn:hover,
-.tt-btn:focus-visible {
-  border-color: var(--tt-accent);
+:where(:root:not([data-input="pointer"])) .tt-btn:focus-visible {
   color: var(--tt-accent);
   background: var(--tt-accent-bg);
 }
@@ -198,9 +197,8 @@
 }
 
 .tt-btn-primary:hover,
-.tt-btn-primary:focus-visible {
+:where(:root:not([data-input="pointer"])) .tt-btn-primary:focus-visible {
   background: var(--tt-accent-hover);
-  border-color: var(--tt-accent-hover);
   color: var(--tour-on-accent);
 }
 
@@ -220,7 +218,7 @@
 }
 
 .tt-skip:hover,
-.tt-skip:focus-visible {
+:where(:root:not([data-input="pointer"])) .tt-skip:focus-visible {
   color: var(--tt-text);
 }
 

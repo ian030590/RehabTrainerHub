@@ -12,6 +12,15 @@ import '@rehab-trainer/ui/components/AuthPanel.css';
 import '@rehab-trainer/ui/components/InstallAppPage.css';
 import '@rehab-trainer/ui/tour/toutour.css';
 
+const inputModalityScript = `
+  addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, true);
+  addEventListener('keydown', event => {
+    if (['Tab', 'Enter', ' ', 'Escape', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key) || event.key.startsWith('Arrow')) {
+      document.documentElement.dataset.input = 'keyboard';
+    }
+  }, true);
+`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrls.hub),
   title: {
@@ -49,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta id="hub-theme-color" name="theme-color" content="#fbf6ee" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: inputModalityScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

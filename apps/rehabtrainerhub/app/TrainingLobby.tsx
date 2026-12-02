@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { GameOverlay } from './train/GameOverlay';
+import { CompactGameCard } from './CompactGameCard';
 import { AssignedPracticePlan } from './AssignedPracticePlan';
 import { BuildHubGameCatalog, type HubGame } from './gameCatalog';
 import {
@@ -101,24 +102,7 @@ function TrainingThemeBadge({
 }
 
 export function TrainingLobby() {
-  const [noteCollapsed, setNoteCollapsed] = useState(false);
-  const noteInitialized = useRef(false);
-  useEffect(() => {
-    if (noteInitialized.current) return;
-    noteInitialized.current = true;
-    try {
-      const choice = localStorage.getItem('rehab-hub-practice-note-collapsed');
-      const seen = localStorage.getItem('rehab-hub-practice-note-seen') === 'true';
-      setNoteCollapsed(choice === null ? seen : choice === 'true');
-      if (!seen) localStorage.setItem('rehab-hub-practice-note-seen', 'true');
-    } catch { /* Storage can be unavailable in private browsing. */ }
-  }, []);
-  const TogglePracticeNote = () => {
-    setNoteCollapsed(!noteCollapsed);
-    try {
-      localStorage.setItem('rehab-hub-practice-note-collapsed', String(!noteCollapsed));
-    } catch { /* The disclosure still works for this visit. */ }
-  };
+  const [continueExpanded, setContinueExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedPurposes, setSelectedPurposes] = useState<TrainingPurposeId[]>([]);
   const [page, setPage] = useState(1);
@@ -192,8 +176,7 @@ export function TrainingLobby() {
         version: '版本',
       };
   const games = useMemo(() => BuildHubGameCatalog(trainingCatalog, publishedGames, locale), [publishedGames, locale]);
-  const gamesById = useMemo(() => new Map(games.map(game => [game.id, game])), [games]);
-  const knownIds = useMemo(() => new Set(gamesById.keys()), [gamesById]);
+  const knownIds = useMemo(() => new Set(games.map(game => game.id)), [games]);
   const playCounts = useLobbyActivityHistory(knownIds);
   const { games: orderedGames, cues } = useMemo(
     () => OrderLobbyGames(games, playCounts, featureIndex.similarityScores),
@@ -348,17 +331,6 @@ export function TrainingLobby() {
         <div className="lobby-welcome">
           <h1 id="lobby-title"><span className="sr-only">{copy.kicker} </span>{copy.title}</h1>
           <p className="lobby-description">{copy.description}</p>
-          <div className="lobby-first-visit">
-            <span>{copy.firstVisit}</span>
-            <button className="lobby-tour-button" onClick={() => StartHubTour(language, { force: true })} type="button">
-              <span className="material-symbols-outlined" aria-hidden="true">explore</span>
-              <span className="lobby-link-label">{copy.startTour}</span>
-            </button>
-            <a className="lobby-guide-link" href="#lobby-guide">
-              <span className="material-symbols-outlined" aria-hidden="true">menu_book</span>
-              <span className="lobby-link-label">{copy.readGuide}</span>
-            </a>
-          </div>
         </div>
 
         <div className="lobby-search-row">
@@ -387,31 +359,39 @@ export function TrainingLobby() {
               </button>
             )}
           </div>
+          <div className="lobby-first-visit">
+            <span>{copy.firstVisit}</span>
+            <button className="lobby-tour-button" onClick={() => StartHubTour(language, { force: true })} type="button">
+              <span className="material-symbols-outlined" aria-hidden="true">explore</span>
+              <span className="lobby-link-label">{copy.startTour}</span>
+            </button>
+            <a className="lobby-guide-link" href="#lobby-guide">
+              <span className="material-symbols-outlined" aria-hidden="true">menu_book</span>
+              <span className="lobby-link-label">{copy.readGuide}</span>
+            </a>
+          </div>
+          <p className="lobby-start-note">{copy.intro}</p>
         </div>
-        <aside className="lobby-start-note" aria-label={copy.practiceNote}>
-          <button aria-expanded={!noteCollapsed} aria-controls="practice-note-body" onClick={TogglePracticeNote} type="button">
-            <span aria-hidden="true">{noteCollapsed ? '▸' : '▾'}</span> {copy.practiceNote}
-          </button>
-          <p hidden={noteCollapsed} id="practice-note-body">{copy.intro}</p>
-        </aside>
       </section>
       <AssignedPracticePlan />
       {continuedGames.length > 0 && (
         <section className="lobby-continue" aria-labelledby="lobby-continue-title">
-          <h2 id="lobby-continue-title">{copy.personalOrder.title}</h2>
-          <p className="lobby-continue-note">{copy.personalOrder.note}</p>
-          <div className="lobby-continue-list">
+          <h2 id="lobby-continue-title">
+            <span>{copy.personalOrder.title}</span>
+            <button type="button" aria-expanded={continueExpanded} aria-controls="lobby-continue-list"
+              onClick={() => setContinueExpanded(value => !value)}>
+              {copy.personalOrder.title} ({continuedGames.length})
+              <span aria-hidden="true">{continueExpanded ? '−' : '+'}</span>
+            </button>
+          </h2>
+          <div className="lobby-continue-list" id="lobby-continue-list">
             {continuedGames.map(game => (
-              <article key={game.id} style={BuildTrainingThemeStyle(game.theme)}>
-                <TrainingThemeIcon decorative label={game.subcategoryLabel} theme={game.theme} />
-                <div>
-                  <h3>{game.title}</h3>
-                  <span className="module-category-tag">{game.categoryLabel || game.subcategoryLabel}</span>
-                </div>
-                <div className="module-card-footer">
-                  <button aria-label={copy.start + ': ' + game.title} onClick={event => LaunchGame(game, event.currentTarget)} type="button">{copy.start}</button>
-                </div>
-              </article>
+              <CompactGameCard key={game.id} title={game.title} imageSrc={game.imageSrc} theme={game.theme}>
+                <button aria-label={copy.start + ': ' + game.title} onClick={event => LaunchGame(game, event.currentTarget)} type="button">
+                  {copy.start}
+                  <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                </button>
+              </CompactGameCard>
             ))}
           </div>
         </section>
@@ -588,10 +568,6 @@ export function TrainingLobby() {
 
           <div className="module-grid" ref={gridRef}>
             {pagination.items.map((game) => {
-              const cue = cues.get(game.id);
-              const similarTo = cue?.tier === 'similar' ? gamesById.get(cue.reasonGameId) : null;
-              const orderCue = cue?.tier === 'played' ? copy.personalOrder.played
-                : similarTo ? t('lobby.personalOrder.similar', { activity: similarTo.title }) : null;
               const preload = () => {
                 if (game.launch.contract === 'catalog-v1') PreloadTrainingModule(game.launch.module);
               };
@@ -625,7 +601,6 @@ export function TrainingLobby() {
                       <TrainingThemeBadge language={language} theme={game.theme} />
                     </div>
                     <h3>{game.title}</h3>
-                    {orderCue && <p className="module-card-order-cue">{orderCue}</p>}
                     <p>{game.summary || platformCopy.summaryFallback}</p>
                     {game.launch.contract === 'package-v1' && <dl className="community-game-details">
                       <div><dt>{platformCopy.author}</dt><dd>{game.author}</dd></div>

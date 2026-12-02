@@ -501,10 +501,11 @@
   },
   {
     "id": "AG-UI-04",
-    "summary": "以 token 供 Hub 與共用 CSS 的色值。表單控制邊框 ≥3:1，聚光燈按鈕與哈特圖控制保留可見鍵盤焦點。",
+    "summary": "以 token 供 Hub 與共用 CSS 的色值。表單控制邊框 ≥3:1，聚光燈按鈕與哈特圖控制保留可見鍵盤焦點。大廳搜尋框可用無邊框陰影，指標操作隱藏焦點框，鍵盤操作仍須顯示。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-repo-policies.test.mjs","name":"Hub and shared package CSS use theme tokens for colors"},
+      {"file":"scripts/check-antislop.test.mjs","name":"Hub pointer feedback preserves keyboard focus and removes navigation bars"},
       {"file":"scripts/check-antislop.test.mjs","name":"form control borders reach 3:1 against their surfaces in the Hub and every R2 game"},
       {"file":"scripts/check-antislop.test.mjs","name":"training-panel navigation buttons keep a visible keyboard focus ring in every game"},
       {"file":"scripts/check-antislop.test.mjs","name":"hart chart decoder handle and code inputs show a focus ring, not only a tinted border"}
@@ -906,7 +907,7 @@
       {"file":"scripts/check-lobby-recommendations.test.mjs","name":"guest activity history drops malformed or unknown ids and tolerates unavailable storage"},
       {"file":"scripts/check-lobby-recommendations.test.mjs","name":"signed-in saves notify the lobby without reading or writing guest history"},
       {"file":"scripts/check-lobby-recommendations.test.mjs","name":"account play summaries require valid ids, counts and timestamps"},
-      {"file":"scripts/check-lobby-recommendations.test.mjs","name":"lobby ordering dictionaries explain both cues without regulatory claims"},
+      {"file":"scripts/check-lobby-recommendations.test.mjs","name":"lobby ordering dictionaries explain personal ordering without regulatory claims"},
       {"file":"scripts/check-lobby-recommendations.test.mjs","name":"lobby cards keep their personal order and launch action during search and purpose filtering"},
       {"file":"apps/rehabtrainerhub/functions/api/progress.test.mjs","name":"progress counts all saved plays by activity and preserves recent modules"}
     ]

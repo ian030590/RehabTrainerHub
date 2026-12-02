@@ -47,8 +47,10 @@ function CssRules(css) {
 
 test('Hub cards show the whole gameplay screenshot without cropping its controls', () => {
   const rules = CssRules(read('apps/rehabtrainerhub/app/globals.css'));
-  const image = rules.filter(rule => rule.selector === '.module-card-visual .card-image-placeholder').at(-1);
+  const image = rules.find(rule => rule.selector.split(/,\s*/).includes('.module-card-visual .card-image-placeholder') && rule.body.includes('object-fit'));
   assert.ok(image, 'Lobby previews have an image sizing rule.');
+  assert.match(image.body, /position:\s*absolute;/);
+  assert.match(image.body, /inset:\s*0;/);
   assert.match(image.body, /object-fit\s*:\s*contain\s*;/);
 });
 
@@ -103,7 +105,11 @@ test('form control borders reach 3:1 against their surfaces in the Hub and every
   assert.ok(Contrast(hubStrong, '#ffffff') >= 3 && Contrast(hubStrong, '#f6f7f9') >= 3, `Hub --border-strong ${hubStrong}`);
   const hubRules = CssRules(read('apps/rehabtrainerhub/app/globals.css'));
   const search = hubRules.find(rule => rule.selector === '.module-search input');
-  assert.match(search.body, /(?:^|;)\s*border\s*:\s*[12]px solid var\(--(?:border-strong|text|heading)\)\s*;/, 'Lobby search field needs a visible boundary.');
+  assert.match(search.body, /border:\s*0;/);
+  assert.match(search.body, /box-shadow:\s*var\(--shadow-search\)/);
+  const css = read('apps/rehabtrainerhub/app/globals.css');
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.module-search:is\(:hover, :focus-within\)\s*\{[^}]*width: 102%;[^}]*translate: 0 -1px;/);
+  assert.doesNotMatch(css, /\.lobby-search-row:has\(\.module-search/);
   const placeholder = hubRules.find(rule => rule.selector === '.module-search input::placeholder');
   assert.match(placeholder.body, /color\s*:\s*var\(--text-muted\)/, 'Search placeholder uses the 4.5:1 muted text token.');
   for (const game of r2Games) {
@@ -172,5 +178,30 @@ test('the site tour names the navigation and category labels the lobby actually 
     for (const tag of trainerCategoryTags) {
       assert.ok(filterText.includes(tag.label[language]), `${language} tour filters omit ${tag.label[language]}`);
     }
+  }
+});
+
+test('Hub pointer feedback preserves keyboard focus and removes navigation bars', () => {
+  const css = read('apps/rehabtrainerhub/app/globals.css');
+  assert.doesNotMatch(css.match(/[^{}]*\.hub-nav a[^{}]*\{/g).join(' '), /::after/);
+  assert.match(css, /:where\(:root:not\(\[data-input="pointer"\]\)\) \.module-card:focus-within/);
+  for (const path of [
+    'apps/rehabtrainerhub/app/globals.css', 'apps/rehabtrainerhub/app/practicePlans.css',
+    'apps/rehabtrainerhub/app/admin/ActivityMap.module.css', 'apps/rehabtrainerhub/app/admin/GameSimilarityReview.module.css',
+    'packages/ui/src/components/AuthPanel.css', 'packages/ui/src/components/TrainingScore.css',
+    'packages/ui/src/tour/toutour.css',
+  ]) {
+    for (const { selector, body } of CssRules(read(path))) {
+      if (!/(?:outline|border-color|box-shadow):/.test(body)) continue;
+      for (const line of selector.split('\n').filter(line => /:focus/.test(line))) {
+        if (line.includes('.module-search:focus-within') || line.includes('[data-input="pointer"] :focus')) continue;
+        assert.ok(line.includes(':root:not([data-input="pointer"])'), path + ' ' + line);
+      }
+    }
+  }
+  const nav = CssRules(css).filter(rule => rule.selector === '.hub-nav a');
+  for (const { body } of nav) {
+    const transition = body.match(/transition:([^;]+)/)?.[1];
+    if (transition) assert.ok(transition.includes('scale') && transition.includes('filter'));
   }
 });

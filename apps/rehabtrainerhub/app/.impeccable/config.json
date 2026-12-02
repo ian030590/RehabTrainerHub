@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "material symbols outlined",
+        "createdAt": "2026-12-02T02:53:15.214Z",
+        "reason": "Claude triage: icon font for nav/button glyphs (material-symbols-outlined spans in HubNavigation.tsx), not a text typeface; predates this session"
+      }
+    ]
+  }
+}

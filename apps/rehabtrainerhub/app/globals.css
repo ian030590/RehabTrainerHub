@@ -38,6 +38,8 @@
   --error: #982f29;
   --warning: #795306;
   --text-on-accent: #faf0dc;
+  --shadow-search: 0 1px 6px rgba(41, 29, 17, .18);
+  --shadow-search-active: 0 3px 12px rgba(41, 29, 17, .26);
   --shadow-sm: 0 1px 2px rgba(41, 29, 17, 0.08);
   --shadow-md: 0 8px 24px rgba(41, 29, 17, 0.12);
   --shadow-tooltip: 0 10px 32px rgba(41, 29, 17, 0.16);
@@ -78,6 +80,8 @@
   --category-lift: 55%;
   --category-fill-lift: 66%;
   --bg-overlay: rgba(22, 17, 13, 0.72);
+  --shadow-search: 0 1px 6px color-mix(in srgb, var(--focus) 24%, transparent);
+  --shadow-search-active: 0 3px 12px color-mix(in srgb, var(--focus) 36%, transparent);
   --shadow-sm: 0 1px 2px rgba(22, 17, 13, 0.24);
   --shadow-md: 0 8px 24px rgba(22, 17, 13, 0.36);
   --shadow-tooltip: 0 10px 32px rgba(22, 17, 13, 0.44);
@@ -232,6 +236,7 @@ button:disabled {
   input:is([type="button"], [type="submit"], [type="reset"]),
   label:has(> input:is([type="checkbox"], [type="radio"]))
 ):not(:disabled, [aria-disabled="true"], [data-map-marker], :has(input:disabled)) {
+  -webkit-tap-highlight-color: transparent;
   transition: scale var(--press-duration) ease-out, background-color 180ms ease, border-color 180ms ease,
     box-shadow 180ms ease, color 180ms ease, filter var(--press-duration) ease-out, opacity 180ms ease,
     text-decoration-color 180ms ease, transform 180ms ease;
@@ -331,12 +336,16 @@ h3 {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible {
+:root[data-input="pointer"] :focus {
+  outline: none;
+}
+
+:where(:root:not([data-input="pointer"])) a:focus-visible,
+:where(:root:not([data-input="pointer"])) button:focus-visible,
+:where(:root:not([data-input="pointer"])) input:focus-visible,
+:where(:root:not([data-input="pointer"])) select:focus-visible,
+:where(:root:not([data-input="pointer"])) textarea:focus-visible,
+:where(:root:not([data-input="pointer"])) summary:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -354,7 +363,7 @@ summary:focus-visible {
   transform: translateY(-150%);
 }
 
-.hub-skip-link:focus-visible {
+:where(:root:not([data-input="pointer"])) .hub-skip-link:focus-visible {
   transform: translateY(0);
 }
 
@@ -767,20 +776,7 @@ html:has(dialog.package-game-overlay[open]) {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 200ms ease, background-color 200ms ease, transform 200ms ease;
-}
 
-.hub-nav a::after {
-  position: absolute;
-  right: 18px;
-  bottom: 2px;
-  left: 18px;
-  height: 3px;
-  background: transparent;
-  content: "";
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: background-color 180ms ease, transform 180ms ease;
 }
 
 .hub-nav a:hover {
@@ -790,11 +786,6 @@ html:has(dialog.package-game-overlay[open]) {
 .hub-nav a.is-active {
   color: var(--primary);
   background: var(--primary-soft);
-}
-
-.hub-nav a.is-active::after {
-  background: var(--primary);
-  transform: scaleX(1);
 }
 
 .hub-nav-icon {
@@ -833,9 +824,8 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .hub-guide-button:hover,
-.hub-guide-button:focus-visible {
+:where(:root:not([data-input="pointer"])) .hub-guide-button:focus-visible {
   color: var(--primary);
-  border-color: var(--primary);
   background: var(--primary-soft);
 }
 
@@ -873,9 +863,9 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .hub-theme-button:hover,
-.hub-theme-button:focus-visible,
+:where(:root:not([data-input="pointer"])) .hub-theme-button:focus-visible,
 .hub-language-toggle:hover,
-.hub-language-toggle:focus-visible {
+:where(:root:not([data-input="pointer"])) .hub-language-toggle:focus-visible {
   background: var(--primary-soft);
 }
 
@@ -883,7 +873,7 @@ html:has(dialog.package-game-overlay[open]) {
   color: var(--text);
 }
 
-.hub-theme-button:focus-visible {
+:where(:root:not([data-input="pointer"])) .hub-theme-button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -1017,7 +1007,6 @@ html:has(dialog.package-game-overlay[open]) {
 
 .account-admin-link:hover,
 .account-admin-link[aria-current="page"] {
-  border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 16%, var(--surface));
 }
 
@@ -1098,12 +1087,6 @@ html:has(dialog.package-game-overlay[open]) {
   padding: 0 var(--lobby-gutter) 20px;
 }
 
-@media (min-width: 1024px) {
-  .lobby-welcome {
-    grid-row: span 2;
-    align-self: start;
-  }
-}
 
 .lobby-welcome h1 {
   margin: 4px 0 12px;
@@ -1118,6 +1101,7 @@ html:has(dialog.package-game-overlay[open]) {
 
 .lobby-first-visit {
   display: flex;
+  justify-content: flex-end;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
@@ -1149,13 +1133,8 @@ html:has(dialog.package-game-overlay[open]) {
   text-underline-offset: 4px;
 }
 
-.lobby-guide-link:hover .lobby-link-label,
-.lobby-guide-links a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.lobby-tour-button:focus-visible,
-.lobby-guide-link:focus-visible {
+:where(:root:not([data-input="pointer"])) .lobby-tour-button:focus-visible,
+:where(:root:not([data-input="pointer"])) .lobby-guide-link:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -1165,29 +1144,22 @@ html:has(dialog.package-game-overlay[open]) {
   font-size: 20px;
 }
 
-.lobby-start-note {
-  padding: 8px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-}
-
-.lobby-start-note button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  color: var(--heading);
-  background: transparent;
-  font-weight: 700;
-  cursor: pointer;
-}
 .lobby-guide p { max-width: 70ch; }
-.lobby-continue { margin: 0 var(--lobby-gutter) 24px; }
+.lobby-continue { margin: 0 var(--lobby-gutter) 12px; }
+.lobby-continue h2 {
+  margin: 0 0 4px;
+  font-size: var(--type-body);
+  color: var(--text-muted);
+  font-weight: 700;
+}
 .lobby-continue-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 12px;
 }
-.lobby-continue-list article {
+.lobby-continue h2 button { display: none; }
+.compact-game-card {
+  --category-fill-lift: 0%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1197,39 +1169,48 @@ html:has(dialog.package-game-overlay[open]) {
   border-radius: var(--radius);
   background: var(--surface);
 }
-.lobby-continue-list h3 {
-  margin: 0 0 4px;
-  font-size: var(--type-body);
-  overflow-wrap: anywhere;
+.compact-game-preview {
+  position: relative;
+  display: block;
+  width: 96px;
+  aspect-ratio: 2 / 1;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
-.lobby-continue-list .module-card-footer { margin: 0; }
+.compact-game-card h3 {
+  justify-self: start;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.compact-game-card .module-card-footer { margin: 0; }
+.compact-game-card .module-card-footer :is(button, a) { width: auto; padding-inline: 8px; }
 
 @media (min-width: 1024px) {
   .lobby-tour-button { display: none; }
 }
-.lobby-start-note button:hover { text-decoration: underline; }
 :root[data-theme="dark"] .lobby-page .module-card-footer button,
 :root[data-theme="dark"] .lobby-page input[type="checkbox"]:checked {
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
-.lobby-start-note p {
-  margin-bottom: 0;
+.lobby-start-note {
+  margin: 0;
   color: var(--text-muted);
-  font-size: var(--type-body);
+  font-size: var(--type-label);
   line-height: 1.6;
 }
 
 .lobby-search-row {
-  display: flex;
-  align-items: center;
-  padding-top: 0px;
+  width: min(97%, 560px);
 }
 
 .module-search {
   position: relative;
   display: block;
-  flex: 0 1 560px;
+  width: 100%;
   min-width: 0;
 }
 
@@ -1246,14 +1227,28 @@ html:has(dialog.package-game-overlay[open]) {
   width: 100%;
   height: 56px;
   padding: 12px 56px 12px 48px;
-  border: 2px solid var(--text);
-  border-radius: var(--radius);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-search);
+  transition: box-shadow 200ms ease-out;
   color: var(--text);
   background: var(--surface);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .module-search:is(:hover, :focus-within) {
+    width: 102%;
+    translate: 0 -1px;
+  }
+
+  .module-search {
+    transition: width 200ms ease-out, translate 200ms ease-out;
+  }
+}
+
+.module-search:hover input,
 .module-search:focus-within input {
-  border-color: var(--primary);
+  box-shadow: var(--shadow-search-active);
 }
 
 .module-search-clear {
@@ -1468,15 +1463,9 @@ html:has(dialog.package-game-overlay[open]) {
   color: var(--primary);
   background: transparent;
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration: none;
 }
 
-.filter-heading button:hover,
-.filter-header button:hover,
-.empty-results button:hover {
-  text-decoration-color: currentColor;
-}
 
 .filter-panel fieldset {
   display: grid;
@@ -1651,11 +1640,6 @@ html:has(dialog.package-game-overlay[open]) {
   margin-bottom: 0;
 }
 
-.lobby-continue-note {
-  margin-bottom: 12px;
-  color: var(--text-muted);
-  font-size: var(--type-body);
-}
 
 .result-heading p {
   color: var(--text-muted);
@@ -1732,7 +1716,7 @@ html:has(dialog.package-game-overlay[open]) {
   scroll-margin-top: 24px;
 }
 
-#result-title:focus-visible {
+:where(:root:not([data-input="pointer"])) #result-title:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -1825,12 +1809,8 @@ html:has(dialog.package-game-overlay[open]) {
   transition: border-color 200ms ease;
 }
 
-.module-card:hover,
-.module-card:focus-within {
+:where(:root:not([data-input="pointer"])) .module-card:focus-within {
   border-color: color-mix(in srgb, var(--trainer-color) 44%, var(--border));
-}
-
-.module-card:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
@@ -1851,10 +1831,16 @@ html:has(dialog.package-game-overlay[open]) {
   font-weight: 700;
 }
 
+.compact-game-preview img,
 .module-card-visual .card-image-placeholder {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.module-card-visual .card-image-placeholder {
   opacity: 1;
   transition: transform 700ms ease;
 }
@@ -1893,7 +1879,8 @@ html:has(dialog.package-game-overlay[open]) {
   flex-wrap: wrap;
 }
 
-.module-category-tag {
+.module-category-tag,
+.compact-game-card h3 {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
@@ -1903,8 +1890,9 @@ html:has(dialog.package-game-overlay[open]) {
   font-size: var(--type-label);
   font-weight: 700;
   letter-spacing: 0.02em;
-  white-space: nowrap;
 }
+
+.module-category-tag { white-space: nowrap; }
 
 .module-subcategory-tag {
   display: inline-flex;
@@ -1938,14 +1926,6 @@ html:has(dialog.package-game-overlay[open]) {
   color: var(--text-muted);
   font-size: var(--type-body);
   line-height: 1.6;
-}
-
-.module-card-content > .module-card-order-cue {
-  flex: 0 0 auto;
-  margin-bottom: 8px;
-  font-size: var(--type-label);
-  font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .module-card-content > .module-card-requirement {
@@ -1994,14 +1974,14 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .module-card:hover .module-card-action,
-.module-card:focus-within .module-card-action,
+:where(:root:not([data-input="pointer"])) .module-card:focus-within .module-card-action,
 .module-card-footer a:hover,
 .module-card-footer button:hover {
   background: var(--trainer-color-dark);
 }
 
-.module-card-footer a:focus-visible,
-.module-card-footer button:focus-visible {
+:where(:root:not([data-input="pointer"])) .module-card-footer a:focus-visible,
+:where(:root:not([data-input="pointer"])) .module-card-footer button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -2245,42 +2225,9 @@ html:has(dialog.package-game-overlay[open]) {
   gap: 14px;
 }
 
-.recent-module-card {
-  --trainer-color: var(--primary);
-  --trainer-color-dark: var(--primary-hover);
-  --trainer-surface: color-mix(in srgb, var(--trainer-color) 8%, var(--surface));
-  display: flex;
-  min-height: 154px;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--trainer-color) 30%, var(--border));
-  border-radius: var(--radius);
-  background: var(--trainer-surface);
+@media (min-width: 601px) {
+  .recent-module-grid .compact-game-card { min-height: 154px; }
 }
-
-.recent-module-card > span {
-  color: var(--text-muted);
-  font-size: var(--type-label);
-  font-weight: 700;
-}
-
-.recent-module-card h3 {
-  margin: 8px 0 18px;
-  font-size: var(--type-body);
-}
-
-.recent-module-card a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: auto;
-  color: var(--text);
-  font-size: var(--type-label);
-  font-weight: 700;
-}
-
-.recent-module-card a .material-symbols-outlined { font-size: 18px; }
 
 .recent-module-empty {
   padding: 22px;
@@ -2434,8 +2381,6 @@ html:has(dialog.package-game-overlay[open]) {
 
 .education-article-item h3 a:hover {
   color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .education-article-item h3 .material-symbols-outlined {
@@ -2674,7 +2619,6 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .admin-button-primary:hover:not(:disabled) {
-  border-color: var(--primary-hover);
   background: var(--primary-hover);
 }
 
@@ -2685,7 +2629,6 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .admin-button-secondary:hover:not(:disabled) {
-  border-color: var(--primary);
   color: var(--primary);
   background: var(--primary-soft);
 }
@@ -2710,7 +2653,6 @@ html:has(dialog.package-game-overlay[open]) {
 
 .admin-icon-button:hover:not(:disabled) {
   color: var(--primary);
-  border-color: var(--primary);
 }
 
 .admin-alert {
@@ -3135,11 +3077,6 @@ html:has(dialog.package-game-overlay[open]) {
     font-size: var(--type-label);
   }
 
-  .hub-nav a::after {
-    right: 4px;
-    left: 4px;
-  }
-
   .hub-header-actions {
     grid-column: 2;
     grid-row: 1;
@@ -3406,13 +3343,15 @@ html:has(dialog.package-game-overlay[open]) {
 
   .filter-option:has(input:checked) {
     border-color: color-mix(in srgb, var(--primary) 46%, var(--border));
-    box-shadow: inset 0 -3px 0 var(--primary);
   }
 
   .module-results {
     padding: 0 var(--lobby-gutter) 40px;
     border-left: 0;
   }
+
+  .lobby-heading { grid-template-columns: 1fr; }
+  .lobby-search-row { width: 100%; }
 }
 
 @media (max-width: 720px) {
@@ -3564,24 +3503,6 @@ html:has(dialog.package-game-overlay[open]) {
     font-size: var(--type-body);
   }
 
-  .lobby-start-note {
-    display: block;
-    padding: 0;
-    background: transparent;
-  }
-
-  .lobby-search-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .module-search {
-    flex: auto;
-  }
-
   .hub-nav {
     position: fixed;
     z-index: 90;
@@ -3609,10 +3530,6 @@ html:has(dialog.package-game-overlay[open]) {
     white-space: normal;
     overflow-wrap: anywhere;
     border-radius: var(--radius);
-  }
-
-  .hub-nav a::after {
-    display: none;
   }
 
   .hub-nav-icon {
@@ -3851,7 +3768,6 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-description { margin: 0; }
   .lobby-search-row { grid-row: 3; }
   .lobby-first-visit { gap: 0 8px; }
-  .lobby-first-visit .material-symbols-outlined { display: none; }
   .result-header { margin-bottom: 8px; }
   .module-card-visual { max-height: 112px; }
   .module-card-content { padding: 12px; }
@@ -3959,7 +3875,6 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 @media (forced-colors: active) {
-  .hub-nav a.is-active::after,
   .task-progress span {
     background: Highlight;
   }
@@ -4092,9 +4007,9 @@ html:has(dialog.package-game-overlay[open]) {
   transform: translateX(3px);
 }
 
-.developer-docs-sidebar a:focus-visible,
-.developer-external-link:focus-visible,
-.developer-prompt-output button:focus-visible {
+:where(:root:not([data-input="pointer"])) .developer-docs-sidebar a:focus-visible,
+:where(:root:not([data-input="pointer"])) .developer-external-link:focus-visible,
+:where(:root:not([data-input="pointer"])) .developer-prompt-output button:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
@@ -4306,8 +4221,8 @@ html:has(dialog.package-game-overlay[open]) {
   padding: 18px 20px 22px;
 }
 
-.developer-code-block pre:focus-visible,
-.developer-prompt-output pre:focus-visible {
+:where(:root:not([data-input="pointer"])) .developer-code-block pre:focus-visible,
+:where(:root:not([data-input="pointer"])) .developer-prompt-output pre:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: -3px;
 }
@@ -4412,8 +4327,8 @@ html:has(dialog.package-game-overlay[open]) {
   text-underline-offset: 4px;
 }
 
-.developer-reference-links a:focus-visible,
-.developer-section-link:focus-visible {
+:where(:root:not([data-input="pointer"])) .developer-reference-links a:focus-visible,
+:where(:root:not([data-input="pointer"])) .developer-section-link:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
@@ -4633,9 +4548,9 @@ html:has(dialog.package-game-overlay[open]) {
   line-height: 1.55;
 }
 
-.developer-prompt-builder input:focus,
-.developer-prompt-builder select:focus,
-.developer-prompt-builder textarea:focus {
+:where(:root:not([data-input="pointer"])) .developer-prompt-builder input:focus,
+:where(:root:not([data-input="pointer"])) .developer-prompt-builder select:focus,
+:where(:root:not([data-input="pointer"])) .developer-prompt-builder textarea:focus {
   border-color: var(--primary);
   outline: 3px solid color-mix(in srgb, var(--primary) 18%, transparent);
 }
@@ -5037,8 +4952,8 @@ html:has(dialog.package-game-overlay[open]) {
   cursor: pointer;
 }
 
-.catalog-load-notice:focus-visible,
-.catalog-load-notice button:focus-visible {
+:where(:root:not([data-input="pointer"])) .catalog-load-notice:focus-visible,
+:where(:root:not([data-input="pointer"])) .catalog-load-notice button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -5050,6 +4965,48 @@ html:has(dialog.package-game-overlay[open]) {
   border: 0;
   color: var(--text-muted);
   background: transparent;
+}
+
+@media (max-width: 600px) {
+  .lobby-heading { gap: 2px; padding-bottom: 4px; }
+  .lobby-welcome h1 { font-size: var(--type-title); }
+  .lobby-first-visit { flex-wrap: nowrap; gap: 6px; }
+  .lobby-first-visit .material-symbols-outlined { display: none; }
+  .lobby-start-note { line-height: 1.4; }
+  .lobby-continue { margin-bottom: 4px; }
+  .lobby-continue h2 { margin-bottom: 0; }
+  .module-card-visual { max-height: 88px; }
+  .lobby-continue h2 > span { display: none; }
+  .lobby-continue h2 button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .lobby-continue:has(button[aria-expanded="false"]) .lobby-continue-list { display: none; }
+  .lobby-continue-list,
+  .recent-module-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 280px);
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 5px;
+  }
+  .compact-game-card {
+    gap: 6px;
+    padding: 6px;
+    scroll-snap-align: start;
+  }
+  .compact-game-preview { width: 56px; }
+
 }
 
 @media (max-width: 600px) {
