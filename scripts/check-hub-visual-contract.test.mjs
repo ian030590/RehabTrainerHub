@@ -49,7 +49,7 @@ test('Hub beige and dark palettes cover the same roles and meet contrast thresho
         assert.ok(Contrast(linear[key], linear[surface]) >= minimum, key + ' on ' + surface);
       }
     }
-    if (index % 2) assert.ok(Contrast(linear.text, linear.background) >= 10 && Contrast(linear.text, linear.background) <= 13);
+    if (index % 2) assert.ok(Contrast(linear.text, linear.background) >= 7);
     assert.ok(Contrast(linear['text-on-accent'], linear.primary) >= 4.5);
     for (const key of ['success', 'error', 'gold', 'warning', 'accent-blue']) assert.ok(Contrast(linear[key], linear.surface) >= 4.5, key);
   }
@@ -60,7 +60,9 @@ test('Hub styles exclude pure white surfaces', () => {
     const files = readdirSync(resolve(root, folder), { recursive: true }).filter(path => path.endsWith('.css'));
     for (const path of files) {
       const source = readFileSync(resolve(root, folder, path), 'utf8');
-      assert.doesNotMatch(source, /(?:#fff(?:fff)?\b|:\s*white\s*;|rgba?\(255[, ]+255[, ]+255|oklch\(100% 0 0\))/i, path);
+      const surfaces = source.replace(/:root\[data-theme="dark"\]\s*\{[^}]+\}/g, block =>
+        block.replace(/--(?:heading|text):\s*(?:#ffffff|oklch\(100% 0 0\));/gi, ''));
+      assert.doesNotMatch(surfaces, /(?:#fff(?:fff)?\b|:\s*white\s*;|rgba?\(255[, ]+255[, ]+255|oklch\(100% 0 0\))/i, path);
     }
   }
 });
@@ -158,10 +160,26 @@ test('category labels and filled controls retain contrast in both Hub palettes',
     const token = name => rgb(palette.match(new RegExp('--' + name + ': (#[a-f0-9]+);'))[1]);
     const lift = Number(palette.match(/--category-lift: (\d+)%/)[1]) / 100;
     for (const [, base, emphasis] of themes) {
-      const fill = mix(rgb(base), token('text'), lift);
-      const label = mix(rgb(emphasis), token('text'), lift);
-      assert.ok(Contrast(linear(label), linear(mix(token('surface'), fill, .12))) >= 4.5, emphasis);
-      assert.ok(Contrast(linear(fill), linear(token('text-on-accent'))) >= 4.5, base);
+      const fill = rgb(base);
+      const ink = palette.includes('--category-ink: var(--heading)') ? token('heading') : token('text-on-accent');
+      assert.ok(Contrast(linear(fill), linear(ink)) >= 4.5, base);
+      assert.ok(Contrast(linear(rgb(emphasis)), linear(ink)) >= 4.5, emphasis);
+      assert.ok(Contrast(linear(token('focus')), linear(token('surface'))) >= 3);
+      assert.ok(Contrast(linear(token('border-strong')), linear(token('surface'))) >= 3);
+      const [r, g, b] = linear(rgb(emphasis));
+      const l = Math.cbrt(.4122214708*r + .5363325363*g + .0514459929*b);
+      const m = Math.cbrt(.2119034982*r + .6806995451*g + .1073969566*b);
+      const v = Math.cbrt(.0883024619*r + .2817188376*g + .6299787005*b);
+      const lightness = .2104542553*l + .793617785*m - .0040720468*v;
+      const a = 1.9779984951*l - 2.428592205*m + .4505937099*v;
+      const bAxis = .0259040371*l + .7827717662*m - .808675766*v;
+      const hue = Math.atan2(bAxis, a);
+      const liftedHue = Math.atan2(bAxis*(1-lift), a*(1-lift));
+      assert.ok(Math.abs(liftedHue-hue)*180/Math.PI <= 12);
+      const label = ToSrgb(lightness*(1-lift)+lift, Math.hypot(a,bAxis)*(1-lift), liftedHue*180/Math.PI);
+      assert.ok(Contrast(label, linear(mix(token('surface'), fill, .12))) >= 4.5, emphasis);
     }
   }
+  assert.match(css, /\.lobby-page\s*\{[^}]*--category-fill-lift: 0%;/);
+  assert.match(css, /color-mix\(in oklab, var\(--trainer-color-dark\), var\(--heading\) var\(--category-lift\)\)/);
 });

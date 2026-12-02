@@ -496,15 +496,17 @@ test('Hub headings wrap at the available edge instead of balancing into short li
   }
 });
 
-test('category labels and selected filters keep neutral text while icons retain category colors', async () => {
+test('filled category labels use the category text token and neutral controls retain readable text', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   for (const selector of [
-    '.module-category-tag', '.module-theme-badge', '.lobby-filter-chip', '.filter-option:hover',
+    '.module-theme-badge', '.filter-option:hover',
     '.recent-module-card a',
   ]) {
     assert.match(StyleRules(css, selector).join('\n'), /(?:^|;)\s*color:\s*var\(--(?:text|heading)\);/, selector);
   }
-  assert.match(StyleRules(css, '.module-card-meta .module-card-theme-icon').join('\n'), /color:\s*var\(--trainer-color-dark\)/);
+  for (const selector of ['.module-category-tag', '.lobby-filter-chip[style]']) {
+    assert.match(StyleRules(css, selector).join('\n'), /color:\s*var\(--category-ink\)/);
+  }
 });
 
 test('navigation icons keep one glyph of space while the webfont loads', async () => {
@@ -544,7 +546,7 @@ async function Settle() {
   for (let index = 0; index < 10; index += 1) await Promise.resolve();
 }
 
-async function Lobby(language = 'en', catalog = games, { fetchCatalog = false } = {}) {
+async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, storage } = {}) {
   const slots = [];
   const effects = [];
   const requests = [];
@@ -565,7 +567,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false } 
         const entry = { deps };
         slots[index] = entry;
         const isCatalogFetch = effect.toString().includes('FetchPublishedGames');
-        if ((deps.length || isCatalogFetch) && (!isCatalogFetch || fetchCatalog)) {
+        if ((deps.length || isCatalogFetch || (storage && effect.toString().includes('localStorage'))) && (!isCatalogFetch || fetchCatalog)) {
           effects.push(() => { previous?.cleanup?.(); entry.cleanup = effect(); });
         }
       }
@@ -611,7 +613,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false } 
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
   } }).outputText;
   const loaded = { exports: {} };
-  new Function('exports', 'require', 'document', compiled)(loaded.exports, name => dependencies[name] ?? {}, {
+  new Function('exports', 'require', 'localStorage', 'document', compiled)(loaded.exports, name => dependencies[name] ?? {}, storage, {
     activeElement: null, querySelector: () => null, head: { append() {} }, createElement: () => ({ remove() {} }),
   });
   const render = () => { cursor = 0; const tree = loaded.exports.TrainingLobby(); effects.splice(0).forEach(effect => effect()); return Elements(tree); };
@@ -729,9 +731,27 @@ test('the developer catalog notice follows every grid card and precedes paginati
   assert.ok(elements.indexOf(notice) > elements.indexOf(Elements(grid).at(-1)), 'Every card and its actions precede the notice.');
 });
 
+test('practice note starts expanded once and remembers explicit choices across visits', async () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const visit = async () => {
+    const { render } = await Lobby('en', games, { storage });
+    render();
+    return render().find(node => node.props?.['aria-controls'] === 'practice-note-body').props;
+  };
+  assert.equal((await visit())['aria-expanded'], true);
+  const second = await visit();
+  assert.equal(second['aria-expanded'], false);
+  second.onClick();
+  const third = await visit();
+  assert.equal(third['aria-expanded'], true);
+  third.onClick();
+  assert.equal((await visit())['aria-expanded'], false);
+});
+
 for (const [language, firstVisit, startTour, readGuide, noneYet] of [
-  ['zh-TW', '第一次使用？', '開始網站導覽', '閱讀練習指南', '尚無'],
-  ['en', 'First time here?', 'Start the site tour', 'Read the practice guide', 'None yet'],
+  ['zh-TW', '第一次使用？', '網站導覽', '練習指南', '尚無'],
+  ['en', 'First time here?', 'Site tour', 'Practice guide', 'None yet'],
 ]) {
   test(`${language} lobby link labels carry their underline separately from the icons`, async () => {
     const { render } = await Lobby(language);
@@ -791,8 +811,10 @@ for (const [language, firstVisit, startTour, readGuide, noneYet] of [
         const equipment = content.find(node => node.props?.className === 'module-card-requirement');
         assert.ok(equipment, 'Every card must state its equipment requirement.');
         assert.ok(Text(equipment).includes(label));
-        assert.ok(Elements(equipment).some(node => node.props?.['aria-hidden'] === 'true' &&
-          Text(node) === (requirement === 'none' ? 'check_circle' : 'info')));
+        if (requirement === 'none') assert.ok(Text(equipment).includes('check_circle'));
+        const symbols = Elements(equipment).filter(node => node.type === 'svg');
+        assert.equal(symbols.length, Number(requirement.includes('camera')) + Number(requirement.includes('microphone')));
+        assert.ok(symbols.every(node => node.props['aria-hidden'] === 'true'));
         assert.ok(content.indexOf(equipment) < content.findIndex(node => node.props?.className?.includes('module-card-footer')));
         const details = content.find(node => node.type === 'dl');
         if (index === 0) assert.equal(details, undefined, 'Official cards must omit author and version.');
@@ -911,11 +933,10 @@ test('preview alternatives identify the activity without repeating its descripti
   }
 });
 
-test('category artwork is decorative beside the visible category labels', async () => {
+test('catalog omits redundant category logos', async () => {
   const { render } = await Lobby();
   const logos = render().filter(node => node.type === 'img' && node.props.src === '/logo.svg');
-  assert.ok(logos.length > 0);
-  assert.ok(logos.every(node => node.props.alt === ''));
+  assert.equal(logos.length, 0);
 });
 
 test('lobby and guide headings omit the repeated visible eyebrow', async () => {
@@ -1124,9 +1145,9 @@ test('game actions retain their install destinations and open and close the orig
   assert.equal(render().some(node => node.props?.game), false);
 });
 
-test('lobby module cards wrap at 450px and fill narrower containers', async () => {
+test('lobby catalog fits one, two and three columns', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const [base, ...overrides] = StyleRules(css, '.module-grid');
-  assert.match(base, /grid-template-columns:\s*repeat\(auto-fill,\s*minmax\(min\(450px,\s*100%\),\s*1fr\)\);/);
-  for (const rule of overrides) assert.doesNotMatch(rule, /grid-template-columns\s*:/);
+  const rules = StyleRules(css, '.module-grid');
+  assert.match(rules[0], /grid-template-columns: minmax\(0, 1fr\)/);
+  for (const columns of [2, 3]) assert.ok(rules.some(rule => rule.includes('repeat(' + columns + ', minmax(0, 1fr))')));
 });

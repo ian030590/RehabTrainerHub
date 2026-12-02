@@ -203,6 +203,36 @@ try {
     assert.ok(await evaluate(`document.querySelector('.module-search>.material-symbols-outlined').getBoundingClientRect().width<=32`), 'The visible search icon uses the loaded icon font.');
     await writeFile(resolve(artifacts, 'lobby-phone-success.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   });
+  await check('practice disclosure survives reload and lobby entry points fit the first screen', async () => {
+    const selector = '.lobby-start-note button';
+    await evaluate(`localStorage.removeItem('rehab-hub-practice-note-seen');
+      localStorage.removeItem('rehab-hub-practice-note-collapsed')`);
+    await navigate('/');
+    assert.equal(await evaluate(`document.querySelector('${selector}').ariaExpanded`), 'true');
+    assert.ok(await evaluate(`document.querySelector('#practice-note-body').getBoundingClientRect().height > 0`));
+    assert.ok(await evaluate(`(() => {
+      const filters = document.querySelector('.filter-mobile-trigger').getBoundingClientRect();
+      const heading = document.querySelector('.result-header').getBoundingClientRect();
+      return filters.top >= heading.top && filters.bottom <= heading.bottom;
+    })()`));
+    assert.ok(await evaluate(`document.querySelector('.module-grid h3').getBoundingClientRect().bottom <= innerHeight`));
+    await navigate('/');
+    assert.equal(await evaluate(`document.querySelector('${selector}').ariaExpanded`), 'false');
+    await click(selector);
+    await navigate('/');
+    assert.equal(await evaluate(`document.querySelector('${selector}').ariaExpanded`), 'true');
+    for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
+      for (const theme of ['light', 'dark']) {
+        await navigate('/', width, height);
+        await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+        const selector = width >= 1200 ? '.module-grid .official-game-actions button' : '.module-grid h3';
+        assert.ok(await evaluate(`document.querySelector('${selector}').getBoundingClientRect().bottom <= innerHeight`));
+        await evaluate(`document.body.style.filter = 'blur(8px)'`);
+        const shot = await send('Page.captureScreenshot', { format: 'png' });
+        await writeFile(resolve(artifacts, `lobby-blur-${width}-${theme}.png`), Buffer.from(shot.data, 'base64'));
+      }
+    }
+  });
   await check('OKLCH palette is active and desktop touch controls stay large', async () => {
     await navigate('/', 768, 1024);
     assert.equal(await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--surface').trim().startsWith('oklch(')`), true);

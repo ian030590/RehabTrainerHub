@@ -90,7 +90,8 @@ export const zhTW = {
     },
     lobby: {
       personalOrder: {
-        note: '依你玩過的次數排序，之後是內容相近的活動；不是個人評估或練習建議。',
+        title: '繼續上次的活動',
+        note: '依遊玩次數排序，並非個人評估或練習建議。',
         played: '常玩',
         similar: '與「{activity}」內容相近',
       },
@@ -98,10 +99,9 @@ export const zhTW = {
       title: '訓練大廳',
       description: '選一個活動，開始今天的練習。',
       firstVisit: '第一次使用？',
-      startTour: '開始網站導覽',
-      readGuide: '閱讀練習指南',
+      startTour: '網站導覽',
+      readGuide: '練習指南',
       practiceNote: '照自己的步調，量力練習',
-      searchHint: '依名稱搜尋，或使用分類找到練習活動。',
       clearSearch: '清除搜尋',
       noneYet: '尚無',
       catalogLoading: '正在載入開發者遊戲…',

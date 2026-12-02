@@ -101,6 +101,24 @@ function TrainingThemeBadge({
 }
 
 export function TrainingLobby() {
+  const [noteCollapsed, setNoteCollapsed] = useState(false);
+  const noteInitialized = useRef(false);
+  useEffect(() => {
+    if (noteInitialized.current) return;
+    noteInitialized.current = true;
+    try {
+      const choice = localStorage.getItem('rehab-hub-practice-note-collapsed');
+      const seen = localStorage.getItem('rehab-hub-practice-note-seen') === 'true';
+      setNoteCollapsed(choice === null ? seen : choice === 'true');
+      if (!seen) localStorage.setItem('rehab-hub-practice-note-seen', 'true');
+    } catch { /* Storage can be unavailable in private browsing. */ }
+  }, []);
+  const TogglePracticeNote = () => {
+    setNoteCollapsed(!noteCollapsed);
+    try {
+      localStorage.setItem('rehab-hub-practice-note-collapsed', String(!noteCollapsed));
+    } catch { /* The disclosure still works for this visit. */ }
+  };
   const [query, setQuery] = useState('');
   const [selectedPurposes, setSelectedPurposes] = useState<TrainingPurposeId[]>([]);
   const [page, setPage] = useState(1);
@@ -118,18 +136,22 @@ export function TrainingLobby() {
   const catalogNoticeRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const previousGameIds = useRef<ReadonlySet<string>>(new Set());
-  const launchCardRef = useRef<HTMLElement | null>(null);
+  const launchButtonRef = useRef<HTMLButtonElement | null>(null);
   const handleCloseOverlay = useCallback(() => {
     TransitionGameSurface(document.querySelector('.hub-game-transition-surface'), () => {
       flushSync(() => setActiveGame(null));
-      if (launchCardRef.current?.isConnected) return launchCardRef.current;
+      const trigger = launchButtonRef.current;
+      if (trigger?.isConnected) {
+        trigger.focus({ preventScroll: true });
+        return trigger.closest('article') ?? trigger;
+      }
       resultTitleRef.current?.focus({ preventScroll: true });
       return null;
     });
   }, []);
   const LaunchGame = (game: HubGame, trigger: HTMLButtonElement) => {
-    const card = trigger.closest<HTMLElement>('[data-runtime-id]') ?? trigger;
-    launchCardRef.current = card;
+    const card = trigger.closest<HTMLElement>('article') ?? trigger;
+    launchButtonRef.current = trigger;
     TransitionGameSurface(card, () => {
       flushSync(() => setActiveGame(game));
       return document.querySelector('.hub-game-transition-surface');
@@ -158,6 +180,8 @@ export function TrainingLobby() {
     () => OrderLobbyGames(games, playCounts, featureIndex.similarityScores),
     [games, playCounts],
   );
+  const continuedGames = query.trim() || selectedPurposes.length ? []
+    : orderedGames.filter(game => cues.get(game.id)?.tier === 'played').slice(0, 3);
   const searchGames = useMemo(() => FilterLobbyGames(orderedGames, query, locale), [orderedGames, query, locale]);
 
   const purposeCounts = useMemo(() => new Map(
@@ -318,14 +342,6 @@ export function TrainingLobby() {
           </div>
         </div>
 
-        <aside className="lobby-start-note" aria-label={copy.practiceNote}>
-          <span className="material-symbols-outlined" aria-hidden="true">self_improvement</span>
-          <div>
-            <strong>{copy.practiceNote}</strong>
-            <p>{copy.intro}</p>
-          </div>
-        </aside>
-
         <div className="lobby-search-row">
           <div className="module-search">
             <label htmlFor="module-search-input" className="sr-only">{copy.searchLabel}</label>
@@ -352,36 +368,36 @@ export function TrainingLobby() {
               </button>
             )}
           </div>
-          <p className="lobby-search-hint">{copy.searchHint}</p>
         </div>
+        <aside className="lobby-start-note" aria-label={copy.practiceNote}>
+          <button aria-expanded={!noteCollapsed} aria-controls="practice-note-body" onClick={TogglePracticeNote} type="button">
+            <span aria-hidden="true">{noteCollapsed ? '▸' : '▾'}</span> {copy.practiceNote}
+          </button>
+          <p hidden={noteCollapsed} id="practice-note-body">{copy.intro}</p>
+        </aside>
       </section>
+      {continuedGames.length > 0 && (
+        <section className="lobby-continue" aria-labelledby="lobby-continue-title">
+          <h2 id="lobby-continue-title">{copy.personalOrder.title}</h2>
+          <p className="lobby-continue-note">{copy.personalOrder.note}</p>
+          <div className="lobby-continue-list">
+            {continuedGames.map(game => (
+              <article key={game.id} style={BuildTrainingThemeStyle(game.theme)}>
+                <TrainingThemeIcon decorative label={game.subcategoryLabel} theme={game.theme} />
+                <div>
+                  <h3>{game.title}</h3>
+                  <span className="module-category-tag">{game.categoryLabel || game.subcategoryLabel}</span>
+                </div>
+                <div className="module-card-footer">
+                  <button aria-label={copy.start + ': ' + game.title} onClick={event => LaunchGame(game, event.currentTarget)} type="button">{copy.start}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <AssignedPracticePlan />
       <div className="lobby-layout">
-        <div className="mobile-filter-bar">
-          <button
-            aria-controls="filter-panel"
-            aria-expanded={isMobileFilterOpen}
-            className="filter-mobile-trigger"
-            onClick={() => setIsMobileFilterOpen(true)}
-            type="button"
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">tune</span>
-            <span>{copy.filters}</span>
-            {selectedPurposes.length > 0 && (
-              <span className="filter-active-badge">{selectedPurposes.length}</span>
-            )}
-          </button>
-          {(selectedPurposes.length > 0 || query) && (
-            <button
-              className="filter-mobile-clear-btn"
-              onClick={clearFilters}
-              type="button"
-            >
-              {copy.clear}
-            </button>
-          )}
-        </div>
-
         <dialog
           aria-labelledby="filter-title"
           className="filter-panel"
@@ -499,6 +515,30 @@ export function TrainingLobby() {
               {t('lobby.moduleCount', { count: visibleGames.length })}
               {visibleGames.length > 0 && t('lobby.moduleRange', { start: pagination.start, end: pagination.end })}
             </p>
+            <div className="mobile-filter-bar">
+              <button
+                aria-controls="filter-panel"
+                aria-expanded={isMobileFilterOpen}
+                className="filter-mobile-trigger"
+                onClick={() => setIsMobileFilterOpen(true)}
+                type="button"
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">tune</span>
+                <span>{copy.filters}</span>
+                {selectedPurposes.length > 0 && (
+                  <span className="filter-active-badge">{selectedPurposes.length}</span>
+                )}
+              </button>
+              {(selectedPurposes.length > 0 || query) && (
+                <button
+                  className="filter-mobile-clear-btn"
+                  onClick={clearFilters}
+                  type="button"
+                >
+                  {copy.clear}
+                </button>
+              )}
+            </div>
           </div>
 
           {activeFilters.length > 0 && (
@@ -527,7 +567,6 @@ export function TrainingLobby() {
             </div>
           )}
 
-          {cues.size > 0 && <p className="lobby-order-note">{copy.personalOrder.note}</p>}
           <div className="module-grid" ref={gridRef}>
             {pagination.items.map((game) => {
               const cue = cues.get(game.id);
@@ -564,10 +603,7 @@ export function TrainingLobby() {
                         {game.categoryLabel && <span className="module-category-tag">{game.categoryLabel}</span>}
                         <span className="module-subcategory-tag">{game.subcategoryLabel}</span>
                       </div>
-                      <span className="module-card-theme-adornments">
-                        <TrainingThemeBadge language={language} theme={game.theme} />
-                        <TrainingThemeIcon decorative label={game.subcategoryLabel} theme={game.theme} />
-                      </span>
+                      <TrainingThemeBadge language={language} theme={game.theme} />
                     </div>
                     <h3>{game.title}</h3>
                     {orderCue && <p className="module-card-order-cue">{orderCue}</p>}
@@ -577,7 +613,17 @@ export function TrainingLobby() {
                       {game.version && <div><dt>{platformCopy.version}</dt><dd>{game.version}</dd></div>}
                     </dl>}
                     <p className="module-card-requirement">
-                      <span className="material-symbols-outlined" aria-hidden="true">{game.requirement === 'none' ? 'check_circle' : 'info'}</span>
+                      {game.requirement === 'none' && <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>}
+                      {game.requirement.includes('camera') && (
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={game.requirement === 'camera-optional' ? 'none' : 'currentColor'} stroke="currentColor" strokeWidth="2">
+                          <rect x="2" y="6" width="13" height="12" rx="2" /><path d="m15 10 6-3v10l-6-3z" />
+                        </svg>
+                      )}
+                      {game.requirement.includes('microphone') && (
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <rect x="9" y="2" width="6" height="13" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
+                        </svg>
+                      )}
                       {copy.requirements[game.requirement]}
                     </p>
                     <div className="module-card-footer official-game-actions">

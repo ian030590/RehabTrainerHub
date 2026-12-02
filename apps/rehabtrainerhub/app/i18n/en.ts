@@ -90,7 +90,8 @@ export const en = {
     },
     lobby: {
       personalOrder: {
-        note: 'Activities you played most appear first, followed by activities with similar content. This is not a personal assessment or practice advice.',
+        title: 'Continue where you left off',
+        note: 'Sorted by how often you play. This is not a personal assessment or practice advice.',
         played: 'Played often',
         similar: 'Similar to {activity}',
       },
@@ -98,10 +99,9 @@ export const en = {
       title: 'Training Lobby',
       description: 'Choose an activity. Make time for practice.',
       firstVisit: 'First time here?',
-      startTour: 'Start the site tour',
-      readGuide: 'Read the practice guide',
+      startTour: 'Site tour',
+      readGuide: 'Practice guide',
       practiceNote: 'Practice at your own pace',
-      searchHint: 'Search by name or browse activities by category.',
       clearSearch: 'Clear search',
       noneYet: 'None yet',
       catalogLoading: 'Loading developer games…',

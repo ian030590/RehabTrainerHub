@@ -49,7 +49,7 @@ const server = createServer(async (request, response) => {
 
 const grid = '.module-grid';
 const cards = `${grid} [data-runtime-id]`;
-const orderNote = '.lobby-order-note';
+const orderNote = '.lobby-continue-note';
 const search = '#module-search-input';
 const iframe = '.hub-game-overlay-host dialog[open] iframe';
 const keyCodes = { Tab: 9, Enter: 13, Escape: 27 };
@@ -219,7 +219,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
       const gridStyle = getComputedStyle(gameGrid);
       const note = document.querySelector('${orderNote}');
       return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth,
-        hasSeparateSection: !!document.querySelector('.lobby-recommendations, #lobby-recommendations-title'),
+        hasSeparateSection: !!document.querySelector('#lobby-continue-title'),
         noteAboveGrid: note.getBoundingClientRect().bottom <= gameGrid.getBoundingClientRect().top,
         columns: gridStyle.gridTemplateColumns.split(' ').length,
         gridWidth: gameGrid.clientWidth - parseFloat(gridStyle.paddingLeft) - parseFloat(gridStyle.paddingRight),
@@ -241,11 +241,11 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     })()`);
     assert.deepEqual([layout.width, layout.height], [width, height]);
     assert.ok(layout.pageWidth <= layout.width, `Page scroll width ${layout.pageWidth} exceeds ${layout.width}px.`);
-    const minimumWidth = Math.min(450, layout.gridWidth);
+    const minimumWidth = (layout.gridWidth - 24 * (columns - 1)) / columns;
     for (const cardWidth of layout.cardWidths) {
       assert.ok(cardWidth >= minimumWidth - 0.5, `Card width ${cardWidth}px falls below the ${minimumWidth}px minimum.`);
     }
-    assert.equal(layout.hasSeparateSection, false);
+    assert.equal(layout.hasSeparateSection, true);
     assert.ok(layout.noteAboveGrid);
     assert.equal(layout.columns, columns);
     assert.deepEqual(layout.items.slice(0, 4).map(item => item.id), [
@@ -267,6 +267,15 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
       }
     }
     assert.equal(progressRequests, account ? 1 : 0);
+    const continueButton = '.lobby-continue-list button';
+    assert.deepEqual(await Evaluate(`[...document.querySelectorAll('.lobby-continue-list h3')].map(el => el.textContent)`),
+      [hartChart.title, hexSchulte.title]);
+    await Click(continueButton, mobile);
+    await WaitFor(`!!document.querySelector('${iframe}')`);
+    assert.match(new URL(await Evaluate(`document.querySelector('${iframe}').src`)).pathname, /^\/games\/hart-chart\//);
+    await Key('Escape');
+    await WaitFor(`!document.querySelector('.hub-game-overlay-host')`);
+    await WaitFor(`document.activeElement === document.querySelector('${continueButton}')`, 'focus returns to Continue');
     const firstButton = `${cards}[data-runtime-id="${hartChart.id}"] .official-game-actions > button`;
     await Evaluate(`document.querySelector(${JSON.stringify(firstButton)}).focus()`);
     const tabOrder = [hartChart, hexSchulte, exploratorySaccade].flatMap(item =>
@@ -303,11 +312,11 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     const expectedMatches = [hexSchulte.id, schulteGrid.id];
     await WaitFor(`JSON.stringify([...document.querySelectorAll('${cards}')].map(card => card.dataset.runtimeId))
       === ${JSON.stringify(JSON.stringify(expectedMatches))}`, 'search results retain the relative order of the Schulte cards');
-    assert.ok(await Evaluate(`!!document.querySelector('${orderNote}')`));
+    assert.ok(await Evaluate(`!document.querySelector('${orderNote}')`));
     await Click(cardButton, mobile);
     await WaitFor(`!!document.querySelector('${iframe}')`, `${selected.id} overlay from the matching catalog card`);
     assert.equal(await Evaluate(`document.querySelector('${iframe}').src`), source);
-    assert.deepEqual(launched, [selected.id, selected.id]);
+    assert.deepEqual(launched, [hartChart.id, selected.id, selected.id]);
     await Key('Escape');
     await WaitFor(`!document.querySelector('.hub-game-overlay-host')`);
   } finally {
@@ -344,9 +353,9 @@ try {
   await Send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
 
   const sizes = [
-    { width: 360, height: 740, mobile: true, columns: 1 },
-    { width: 800, height: 900, mobile: true, columns: 1 },
-    { width: 1280, height: 800, mobile: false, columns: 2 },
+    { width: 390, height: 844, mobile: true, columns: 1 },
+    { width: 820, height: 1180, mobile: true, columns: 2 },
+    { width: 1440, height: 900, mobile: false, columns: 3 },
   ];
   for (const viewport of [false, true].flatMap(account => sizes.map(size => ({ ...size, account })))) {
     const name = `${viewport.account ? 'signed-in' : 'guest'}-${viewport.width}x${viewport.height}`;

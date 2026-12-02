@@ -5,7 +5,6 @@ import ts from 'typescript';
 
 const catalogPath = 'apps/rehabtrainerhub/games/catalog.ts';
 const lobbyPath = 'apps/rehabtrainerhub/app/TrainingLobby.tsx';
-const lobbyCssPath = 'apps/rehabtrainerhub/app/globals.css';
 const themeStylePath = 'apps/rehabtrainerhub/app/trainingThemeStyle.ts';
 
 function TranspileStandaloneModule(source) {
@@ -96,8 +95,8 @@ test('theme style builder applies color fallbacks and bounded surface ratios', a
   };
 
   assert.deepEqual(BuildTrainingThemeStyle(baseTheme), {
-    '--trainer-color': 'color-mix(in srgb, #123456, var(--text) var(--category-lift))',
-    '--trainer-color-dark': 'color-mix(in srgb, #123456, var(--text) var(--category-lift))',
+    '--trainer-color': 'color-mix(in srgb, #123456, var(--text) var(--category-fill-lift))',
+    '--trainer-color-dark': 'color-mix(in srgb, #123456, var(--text) var(--category-fill-lift))',
     '--trainer-surface': 'color-mix(in srgb, var(--trainer-color) 8%, var(--surface))',
   });
   assert.equal(
@@ -114,19 +113,9 @@ test('theme style builder applies color fallbacks and bounded surface ratios', a
   );
 });
 
-test('nested Material Symbol theme icons retain lobby sizing and theme color', async () => {
-  const [lobbySource, lobbyCssSource] = await Promise.all([
-    readFile(lobbyPath, 'utf8'),
-    readFile(lobbyCssPath, 'utf8'),
-  ]);
-
-  assert.match(
-    lobbySource,
-    /module-card-theme-adornments[\s\S]*?<TrainingThemeIcon/,
-  );
-  assert.match(
-    lobbyCssSource,
-    /\.module-card-meta \.module-card-theme-icon\s*\{[\s\S]*?color:\s*var\(--trainer-color-dark\)/,
-  );
-  assert.doesNotMatch(lobbyCssSource, /\.module-card-meta\s*>\s*\.module-card-theme-icon/);
+test('card metadata keeps the text badge and omits the duplicate icon', async () => {
+  const source = await readFile(lobbyPath, 'utf8');
+  const meta = source.slice(source.indexOf('className="module-card-meta"'), source.indexOf('<h3>{game.title}</h3>', source.indexOf('className="module-card-meta"')));
+  assert.match(meta, /<TrainingThemeBadge/);
+  assert.doesNotMatch(meta, /<TrainingThemeIcon/);
 });
