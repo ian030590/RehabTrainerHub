@@ -77,7 +77,6 @@ export const en = {
       admin: 'Administration',
       switchLanguage: 'Switch language to Traditional Chinese',
       flagLabel: 'English (United States)',
-      guideButton: 'Site Tour',
       footer: {
         hub: 'Home',
         developer: 'Developer options',
@@ -88,6 +87,7 @@ export const en = {
       },
     },
     lobby: {
+      guideButton: 'Site Tour',
       kicker: 'Rehab Trainer Hub',
       title: 'Training Lobby',
       description: 'Rehab Trainer Hub collects movement, vision, cognition and oral practice activities. Choose one to start today.',
@@ -270,7 +270,7 @@ export const en = {
         },
         guideHelp: {
           title: 'Restart Tour Anytime',
-          text: 'Select Site Tour to replay this guide.',
+          text: 'Select Site Tour below the search box to restart the tour.',
         },
       },
     },

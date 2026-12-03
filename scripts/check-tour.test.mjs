@@ -282,15 +282,15 @@ test('Hub tour step definitions and copy contain strictly NO emojis', () => {
   assert.equal(emojiRegex.test(enTourMatch[0]), false, 'en tour copy must not contain emojis');
 });
 
-test('Hub navigation guide button in globals.css contains NO gradients or neon effects', () => {
+test('Lobby guide link in globals.css contains NO gradients or neon effects', () => {
   const globalsPath = resolve(repoRoot, 'apps/rehabtrainerhub/app/globals.css');
   const globalsContent = readFileSync(globalsPath, 'utf8');
 
-  const guideBtnMatch = globalsContent.match(/\.hub-guide-button\s*\{[\s\S]*?\}\s*@media/);
-  assert.ok(guideBtnMatch, '.hub-guide-button styles must exist in globals.css');
+  const guideBtnMatch = globalsContent.match(/\.lobby-guide-link\s*\{[\s\S]*?\}/);
+  assert.ok(guideBtnMatch, '.lobby-guide-link styles must exist in globals.css');
 
-  assert.equal(gradientSyntaxRegex.test(guideBtnMatch[0]), false, '.hub-guide-button must not contain gradients');
-  assert.equal(neonKeywordsRegex.test(guideBtnMatch[0]), false, '.hub-guide-button must not contain neon or glow effects');
+  assert.equal(gradientSyntaxRegex.test(guideBtnMatch[0]), false, '.lobby-guide-link must not contain gradients');
+  assert.equal(neonKeywordsRegex.test(guideBtnMatch[0]), false, '.lobby-guide-link must not contain neon or glow effects');
 });
 
 test('tour colors and corners resolve through Hub tokens with independent fallbacks', () => {

@@ -77,7 +77,6 @@ export const zhTW = {
       admin: '管理後台',
       switchLanguage: '切換為英文',
       flagLabel: '繁體中文（台灣）',
-      guideButton: '網站導覽',
       footer: {
         hub: '首頁',
         developer: '開發者選項',
@@ -88,6 +87,7 @@ export const zhTW = {
       },
     },
     lobby: {
+      guideButton: '網站導覽',
       kicker: '居家訓練網',
       title: '訓練大廳',
       description: '居家訓練網收錄動作、視覺、認知與口腔練習活動，選一個開始今天的練習。',
@@ -270,7 +270,7 @@ export const zhTW = {
         },
         guideHelp: {
           title: '隨時重新導覽',
-          text: '需要再看一次時，點選「網站導覽」即可重新開始。',
+          text: '需要再看一次時，點選搜尋框下方的「網站導覽」即可重新開始。',
         },
       },
     },

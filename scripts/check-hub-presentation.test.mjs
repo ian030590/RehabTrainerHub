@@ -564,6 +564,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
   const slots = [];
   const effects = [];
   const requests = [];
+  const tourStarts = [];
   let cursor = 0;
   const jsx = (type, props) => typeof type === 'function' ? type(props) : ({ type, props });
   const react = {
@@ -595,6 +596,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
   const dependencies = {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-dom': { flushSync: update => update() },
+    './tour/hubTour': { StartHubTour: (...args) => tourStarts.push(args) },
     './hubMotion': { AnimateVisibleGameCards: () => () => {}, CancelHubGameTransition() {}, TransitionGameSurface: (_source, update) => update() },
     './i18n': { GetHubUiCopy: () => copy },
     './i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: key => key }) },
@@ -629,7 +631,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     activeElement: null, querySelector: () => null, head: { append() {} }, createElement: () => ({ remove() {} }),
   });
   const render = () => { cursor = 0; const tree = loaded.exports.TrainingLobby(); effects.splice(0).forEach(effect => effect()); return Elements(tree); };
-  return { render, copy, dictionary: dictionary.exports, requests,
+  return { render, copy, tourStarts, dictionary: dictionary.exports, requests,
     unmount: () => slots.forEach(slot => slot?.cleanup?.()),
   };
 }
@@ -750,8 +752,8 @@ test('the search column includes the complete safety note under the search field
   ]) {
     const { render } = await Lobby(language);
     const row = render().find(node => node.props.className === 'lobby-search-row');
-    assert.equal(row.props.children.length, 2);
-    const [search, help] = row.props.children;
+    assert.equal(row.props.children.length, 3);
+    const [search, , help] = row.props.children;
     assert.equal(search.props.className, 'module-search');
     assert.equal(help.props.className, 'lobby-first-visit');
     const note = help.props.children;
@@ -777,10 +779,23 @@ for (const [language, noneYet] of [
     assert.ok(Text(label).trim().length > 0);
   });
   test(`${language} first visit omits duplicate tour and guide controls with the safety note visible`, async () => {
-    const { render, copy } = await Lobby(language);
+    const { render, copy, tourStarts } = await Lobby(language);
     const elements = render();
     const heading = elements.find(node => node.props?.className === 'lobby-heading');
     const content = Elements(heading);
+    const openers = elements.filter(node => node.props?.id === 'hub-guide-button');
+    assert.equal(openers.length, 1);
+    const [opener] = openers;
+    const [search, next] = content.find(node => node.props?.className === 'lobby-search-row').props.children;
+    assert.equal(search.props.className, 'module-search');
+    assert.equal(next, opener);
+    opener.props.onClick();
+    assert.deepEqual(tourStarts, [[language === 'en' ? 'en' : 'zh', { force: true }]]);
+    assert.equal(opener.type, 'button');
+    assert.equal(opener.props.type, 'button');
+    assert.equal(opener.props.className, 'lobby-guide-link');
+    assert.equal(opener.props.children, language === 'en' ? 'Site Tour' : '網站導覽');
+    assert.doesNotMatch(await readFile(new URL('HubNavigation.tsx', appRoot), 'utf8'), /hub-guide-button|StartHubTour\(/);
     assert.doesNotMatch(Text(heading), /第一次使用？|First time here[?]/);
     assert.equal(Object.hasOwn(copy.lobby, 'firstVisit'), false);
     assert.ok(!content.some(node => node.props?.className === 'lobby-tour-button' || node.props?.href === '#lobby-guide'));

@@ -238,6 +238,7 @@ try {
         const search = document.querySelector('.module-search').getBoundingClientRect();
         const help = document.querySelector('.lobby-first-visit');
         const row = help.getBoundingClientRect();
+        const guide = document.querySelector('#hub-guide-button').getBoundingClientRect();
         const note = document.querySelector('p.lobby-start-note');
         const bounds = note.getBoundingClientRect();
         const lastBaseline = element => {
@@ -253,7 +254,8 @@ try {
           ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().top - document.querySelector('.lobby-heading').getBoundingClientRect().top) <= 2
             && Math.abs(lastBaseline(document.querySelector('.lobby-description')) - noteBaseline) <= 1
           : bounds.top >= search.bottom;
-        return aligned && bounds.height > 0 && row.top >= search.bottom
+        return aligned && bounds.height > 0 && guide.top >= search.bottom && guide.height >= 44
+          && Math.abs(guide.left - search.left) <= 1 && row.top >= guide.bottom
           && !help.querySelector('a, button')
           && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(help).fontSize)
           && !document.querySelector('[aria-controls="practice-note-body"], .lobby-start-note button');

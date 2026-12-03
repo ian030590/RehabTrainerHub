@@ -231,8 +231,8 @@ test('Brave Hub header actions have 44px targets at 390px', async (context) => {
     '--url', `http://127.0.0.1:${server.address().port}/`,
     '--storage', 'rehab_hub_tour_seen=1',
     '--viewportWidth', '390', '--viewportHeight', '844', '--viewportBeforeClick', 'true',
-    '--allSelectors', '.hub-guide-button,.hub-language-toggle,.account-menu-button',
-    '--browserAssertion', `['.hub-guide-button','.hub-language-toggle','.account-menu-button'].every(selector => {
+    '--allSelectors', '.hub-language-toggle,.account-menu-button',
+    '--browserAssertion', `['.hub-language-toggle','.account-menu-button'].every(selector => {
       const rect = document.querySelector(selector)?.getBoundingClientRect();
       return rect && rect.width >= 44 && rect.height >= 44;
     })`,
@@ -279,7 +279,7 @@ test('Brave keeps one Hub navigation usable at 320px, 390px, 768px, and 1024px',
             && main.getBoundingClientRect().top >= nav.closest('header').getBoundingClientRect().bottom - 2;
         }
         if (parseFloat(getComputedStyle(nav.closest('header')).paddingBottom) !== 8) return false;
-        const headerButtons = ['.hub-guide-button', '.hub-language-toggle', '.account-menu-button']
+        const headerButtons = ['.hub-language-toggle', '.account-menu-button']
           .map(selector => document.querySelector(selector));
         if (headerButtons.some(button => !button || button.getBoundingClientRect().width < 44
           || button.getBoundingClientRect().height < 44)) return false;

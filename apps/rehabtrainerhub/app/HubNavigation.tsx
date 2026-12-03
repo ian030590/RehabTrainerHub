@@ -33,7 +33,7 @@ import { hubLocalName, hubName } from './hubBrand';
 import { GetHubUiCopy } from './i18n';
 import { HubLanguageProvider, useHubLanguage } from './i18n/HubLanguage';
 import { siteUrls } from './siteUrls';
-import { StartHubTour, useHubTourAutoStart } from './tour/hubTour';
+import { useHubTourAutoStart } from './tour/hubTour';
 
 const navigationHrefs = ['/', '/progress/', '/qa/', '/download/'] as const;
 const navigationIcons = ['home', 'monitoring', 'menu_book', 'download'] as const;
@@ -193,18 +193,6 @@ function HubShellContent({ children }: { children: ReactNode }) {
 
             <div className="hub-header-actions">
               <ThemeButton labels={copy.themeLabels} />
-              <button
-                id="hub-guide-button"
-                className="hub-guide-button"
-                onClick={() => StartHubTour(language, { force: true })}
-                title={copy.guideButton}
-                aria-label={copy.guideButton}
-                type="button"
-              >
-                <span className="material-symbols-outlined" aria-hidden="true">explore</span>
-                <span>{copy.guideButton}</span>
-              </button>
-
               <button
                 aria-label={copy.switchLanguage}
                 className="hub-language-toggle"

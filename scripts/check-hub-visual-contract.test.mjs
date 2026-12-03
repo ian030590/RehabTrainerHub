@@ -76,7 +76,7 @@ test('Hub styles exclude pure white surfaces', () => {
 });
 
 test('standalone guide and prompt-copy buttons offer at least a 44px touch height', () => {
-  for (const selector of ['.hub-guide-button', '.developer-prompt-output button']) {
+  for (const selector of ['.lobby-guide-link', '.developer-prompt-output button']) {
     const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(([, selectors]) => selectors.split(',').some(value => value.trim() === selector))
       .map(([, , declarations]) => declarations).join('\n');

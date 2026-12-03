@@ -820,48 +820,6 @@ html:has(dialog.package-game-overlay[open]) {
   gap: 4px;
 }
 
-.hub-guide-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--type-body);
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
-}
-
-.hub-guide-button:hover,
-:where(:root:not([data-input="pointer"])) .hub-guide-button:focus-visible {
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.hub-guide-button .material-symbols-outlined {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-@media (max-width: 640px) {
-  .hub-guide-button span:not(.material-symbols-outlined) {
-    display: none;
-  }
-
-  .hub-guide-button {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 50%;
-  }
-}
-
 .hub-theme-button,
 .hub-language-toggle {
   display: inline-grid;
@@ -1117,6 +1075,29 @@ html:has(dialog.package-game-overlay[open]) {
   font-size: var(--type-body);
 }
 
+.lobby-guide-link {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--primary);
+  font-size: var(--type-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.lobby-guide-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+:where(:root:not([data-input="pointer"])) .lobby-guide-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .lobby-first-visit {
   display: flex;
   justify-content: flex-end;
@@ -1167,8 +1148,9 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-search-row { display: contents; }
   .lobby-welcome h1 { grid-area: 1 / 1; margin: 0; }
   .lobby-heading .module-search { grid-area: 1 / 2; }
-  .lobby-description { grid-area: 2 / 1; margin: 0; }
-  .lobby-first-visit { grid-area: 2 / 2; align-items: last baseline; }
+  .lobby-guide-link { grid-area: 2 / 2; }
+  .lobby-description { grid-area: 3 / 1; margin: 0; }
+  .lobby-first-visit { grid-area: 3 / 2; align-items: last baseline; }
   .lobby-description,
   .lobby-first-visit { align-self: last baseline; }
   .lobby-start-note { flex: 1 1 0; min-width: 0; }
@@ -3303,20 +3285,6 @@ html:has(dialog.package-game-overlay[open]) {
   .hub-nav a {
     font-size: var(--type-label);
     padding-inline: 4px;
-  }
-}
-
-@media (max-width: 1023px) {
-  .hub-guide-button {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 50%;
-  }
-
-  .hub-guide-button span:not(.material-symbols-outlined) {
-    display: none;
   }
 }
 
