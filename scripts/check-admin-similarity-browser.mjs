@@ -360,11 +360,20 @@ async function CheckViewport({ width, height, mobile }) {
   assert.notEqual(neighbor, options[1]);
   assert.ok(gameIds.includes(neighbor));
   await WaitFor(`${picker}.value === ${JSON.stringify(neighbor)} && document.activeElement === ${picker}`);
-  await CheckFocus('admin-similarity-game');
+  assert.equal(await Evaluate('document.documentElement.dataset.input'), 'pointer');
+  assert.equal(await Evaluate(`getComputedStyle(${picker}).outlineStyle`), 'none');
   const status = gameFeatures[neighbor].reviewStatus === 'confirmed' ? '已確認' : '草稿';
   assert.ok(await Evaluate(`[...document.querySelectorAll('${panelSelector} dt')].some(label =>
     label.textContent === '審閱狀態' && label.nextElementSibling.textContent === ${JSON.stringify(status)})`));
   await CheckLayout(width, height);
+  await Key('Tab');
+  assert.ok(await Evaluate(`document.activeElement.matches('${panelSelector} button[data-game-id]')`));
+  const keyboardNeighbor = await Evaluate('document.activeElement.dataset.gameId');
+  assert.notEqual(keyboardNeighbor, neighbor);
+  await Key('Enter');
+  await WaitFor(`${picker}.value === ${JSON.stringify(keyboardNeighbor)} && document.activeElement === ${picker}`);
+  assert.equal(await Evaluate('document.documentElement.dataset.input'), 'keyboard');
+  await CheckFocus('admin-similarity-game');
   await CheckActivityMap(width, height, mobile);
 }
 
