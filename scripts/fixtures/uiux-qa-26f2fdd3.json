@@ -1,0 +1,38 @@
+{
+  "en": {
+    "questions": {
+      "title": "Frequently asked questions",
+      "aboutTitle": "About this website",
+      "aboutBody": "Rehab Trainer Hub brings together motor, vision, cognitive, and oral self-practice tools. Signed-in users can save session records and view daily tasks. Results reflect only the current activity and are not medical assessments, diagnoses, or measures of treatment effectiveness.",
+      "professionalTitle": "Author background and accountability",
+      "professionalName": "Hung-En Tsai | Occupational Therapist",
+      "professionalBody": "Passed the Taiwan occupational therapist licensing examination and holds an occupational therapist certificate. Graduated from the Department of Occupational Therapy at National Taiwan University and currently pursuing a master’s degree in the same department, with experience in visual function assessment, visual rehabilitation, and clinical research. Based on clinical experience, this website was created to provide home-based practice programs via personal computers, tablets, and mobile phones. This website is not a medical institution or an occupational therapy clinic; it does not provide diagnoses, medical advice, or individualized occupational therapy, and using this website does not establish a medical or occupational therapy service relationship. Professional background verified on August 12, 2026.",
+      "professionalWebsiteLabel": "Personal website:",
+      "professionalWebsiteLink": "Visit Hung-En Tsai's personal website"
+    },
+    "educationArticles": {
+      "title": "Home Training Articles",
+      "sourceNote": "Read educational articles in Traditional Chinese on the author's blog.",
+      "blogLink": "Visit the education blog",
+      "opensInNewTab": "(opens in a new tab)"
+    }
+  },
+  "zh-TW": {
+    "questions": {
+      "title": "常見問答",
+      "aboutTitle": "關於這個網站",
+      "aboutBody": "居家訓練網整合動作、視覺、認知與口腔自主練習工具。登入後可保存練習紀錄與查看每日任務；所有結果只反映當次操作，不是醫療評估、診斷或療效指標。",
+      "professionalTitle": "作者背景與內容責任",
+      "professionalName": "蔡泓恩｜職能治療師",
+      "professionalBody": "高考職能治療師。畢業於國立臺灣大學職能治療學系，目前就讀同系碩士班，具視覺功能評估、視覺復能與臨床研究經驗。根據臨床經驗製作此網站，欲透過個人電腦、平板、手機為媒介，提供居家練習方案。本站不是醫療機構或職能治療所；不提供診斷、醫囑或個別化職能治療，使用本站也不建立醫療或職能治療服務關係。專業背景資料確認於 2026 年 8 月 12 日。",
+      "professionalWebsiteLabel": "個人網站：",
+      "professionalWebsiteLink": "前往蔡泓恩的個人網站"
+    },
+    "educationArticles": {
+      "title": "居家訓練衛教",
+      "sourceNote": "衛教文章請至作者的部落格閱讀。",
+      "blogLink": "前往衛教文章部落格",
+      "opensInNewTab": "（在新分頁開啟）"
+    }
+  }
+}

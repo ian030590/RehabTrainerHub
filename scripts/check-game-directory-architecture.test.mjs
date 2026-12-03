@@ -174,11 +174,14 @@ test('the CI matrix covers exactly the local eight gates, including every shard 
   const deploy = await readFile(resolve(repositoryRoot, '.github/workflows/deploy-cloudflare-pages.yml'), 'utf8');
   for (const trigger of ['pull_request', 'workflow_dispatch', 'workflow_call']) assert.match(workflow, new RegExp(`^  ${trigger}:`, 'm'));
   assert.doesNotMatch(workflow, /^  push:/m);
+  const codePaths = [...deploy.matchAll(/^      - "([^"]+)"/gm)].map(match => match[1]);
+  const reviewDocuments = ['AGENTS.md', 'CLAUDE.md', 'DESIGN.md', 'docs/uiux-decisions.md'];
   assert.deepEqual(
-    [...workflow.matchAll(/^      - "([^"]+)"/gm)].map(match => match[1]).filter(path => !['AGENTS.md', 'CLAUDE.md'].includes(path)),
-    [...deploy.matchAll(/^      - "([^"]+)"/gm)].map(match => match[1]),
-    'PR checks and main deployment must use the same code paths filter',
+    [...workflow.matchAll(/^      - "([^"]+)"/gm)].map(match => match[1]).sort(),
+    [...codePaths, ...reviewDocuments].sort(),
+    'PR checks cover deployment code paths and the review documents',
   );
+  assert.match(workflow, /if: matrix.name == 'trainer-entrypoints'\s+run: git fetch --unshallow --no-tags origin/);
   assert.match(workflow, /permissions:\s+contents: read/);
   assert.match(workflow, /concurrency:\s+group: "ci-\$\{\{ github\.workflow \}\}-\$\{\{ github\.ref \}\}"\s+cancel-in-progress: true/);
   assert.match(workflow, /fail-fast: false/);

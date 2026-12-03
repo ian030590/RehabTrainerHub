@@ -70,7 +70,7 @@
     "summary": "Hub UI 變更以 Brave 驗收桌機、手機、平板、鍵盤與導覽，執行前準備對應 build。",
     "enforcement": "local",
     "command": "npm run test:uiux-browser",
-    "reason": "需要 Brave 和 Hub 建置產物。"
+    "reason": "需要 Brave 和 Hub 建置產物。UX-604 的 200% 文字縮放與五種視窗寬度另依 docs/uiux-decisions.md 人工驗收。"
   },
   {
     "id": "AG-CI-08",
