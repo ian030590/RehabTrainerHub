@@ -237,7 +237,6 @@ try {
       assert.ok(await evaluate(`(() => {
         const search = document.querySelector('.module-search').getBoundingClientRect();
         const help = document.querySelector('.lobby-first-visit');
-        const row = help.getBoundingClientRect();
         const guide = document.querySelector('#hub-guide-button').getBoundingClientRect();
         const note = document.querySelector('p.lobby-start-note');
         const bounds = note.getBoundingClientRect();
@@ -249,14 +248,18 @@ try {
           marker.remove();
           return baseline;
         };
+        const range = document.createRange();
+        range.selectNodeContents(note);
+        const lastLine = Array.from(range.getClientRects()).at(-1);
         const noteBaseline = innerWidth >= 1024 ? lastBaseline(note) : 0;
         const aligned = innerWidth >= 1024
           ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().top - document.querySelector('.lobby-heading').getBoundingClientRect().top) <= 2
             && Math.abs(lastBaseline(document.querySelector('.lobby-description')) - noteBaseline) <= 1
-          : bounds.top >= search.bottom;
-        return aligned && bounds.height > 0 && guide.top >= search.bottom && guide.height >= 44
-          && Math.abs(guide.left - search.left) <= 1 && row.top >= guide.bottom
-          && !help.querySelector('a, button')
+            && Math.abs(guide.left - search.left) <= 1 && bounds.top >= guide.bottom && guide.height >= 44
+          : bounds.top >= search.bottom && guide.top < lastLine.bottom && guide.bottom > lastLine.top
+            && guide.left >= lastLine.right - 1;
+        return aligned && bounds.height > 0 && guide.top >= search.bottom
+          && help.querySelectorAll('a, button').length === 1 && help.querySelector('button#hub-guide-button')
           && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(help).fontSize)
           && !document.querySelector('[aria-controls="practice-note-body"], .lobby-start-note button');
       })()`));
@@ -377,7 +380,15 @@ try {
   await check('OKLCH palette is active and desktop touch controls stay large', async () => {
     await navigate('/', 768, 1024);
     assert.equal(await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--surface').trim().startsWith('oklch(')`), true);
-    assert.ok(await evaluate(`document.querySelector('#hub-guide-button').getBoundingClientRect().height>=44`));
+    assert.ok(await evaluate(`(() => {
+      const button = document.querySelector('#hub-guide-button');
+      const box = button.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const search = document.querySelector('.module-search').getBoundingClientRect();
+      return box.width >= 44 && y - 22 >= search.bottom
+        && [-21.9, 21.9].every(offset => document.elementFromPoint(x, y + offset) === button);
+    })()`));
     await navigate('/developer/');
     assert.ok(await evaluate(`document.querySelector('.developer-prompt-output button').getBoundingClientRect().height>=44`));
   });

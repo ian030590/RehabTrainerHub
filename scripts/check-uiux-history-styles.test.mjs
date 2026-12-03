@@ -45,20 +45,12 @@ test("UX-663 AuthPanel .auth-button padding", () => {
   CheckStyle("packages/ui/src/components/AuthPanel.css", "", ".auth-button", "padding", "calc(8px * var(--ui-font-scale, 1)) calc(14px * var(--ui-font-scale, 1))");
 });
 
-test("UX-664 AuthPanel .auth-account-form gap", () => {
-  CheckStyle("packages/ui/src/components/AuthPanel.css", "", ".auth-account-form", "gap", "16px");
-});
-
 test("UX-666 AuthPanel .auth-account-dialog width", () => {
   CheckStyle("packages/ui/src/components/AuthPanel.css", "", ".auth-account-dialog", "width", "min(calc(480px * var(--ui-font-scale, 1)), 100%)");
 });
 
 test("UX-668 AuthPanel .auth-provider-mark object-fit", () => {
   CheckStyle("packages/ui/src/components/AuthPanel.css", "", ".auth-provider-mark", "object-fit", "contain");
-});
-
-test("UX-669 AuthPanel .auth-account-form .auth-dialog-actions margin-top", () => {
-  CheckStyle("packages/ui/src/components/AuthPanel.css", "", ".auth-account-form .auth-dialog-actions", "margin-top", "8px");
 });
 
 test("UX-670 AuthPanel .auth-section-heading margin", () => {
@@ -105,10 +97,6 @@ test("UX-690 Hub styles .module-card h3 font-size", () => {
   CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".module-card h3", "font-size", "var(--type-title)");
 });
 
-test("UX-693 Hub styles .hub-footer-inner gap", () => {
-  CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".hub-footer-inner", "gap", "12px");
-});
-
 test("UX-696 Hub styles .module-theme-badge border-radius", () => {
   CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".module-theme-badge", "border-radius", "var(--radius-pill)");
 });
@@ -123,10 +111,6 @@ test("UX-700 Hub styles .hub-route-transition min-width", () => {
 
 test("UX-701 Hub styles .training-overlay-config align-items", () => {
   CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".training-overlay-config", "align-items", "center");
-});
-
-test("UX-702 Hub styles .filter-category-groups gap", () => {
-  CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".filter-category-groups", "gap", "18px");
 });
 
 test("UX-704 Hub styles .training-loading-spinner display", () => {

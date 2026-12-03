@@ -60,7 +60,7 @@
 .auth-radio-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-button);
 }
 
 .auth-button {
@@ -243,7 +243,7 @@ dialog.auth-dialog::backdrop {
 .auth-profile-grid label,
 .auth-account-form label {
   display: grid;
-  gap: 6px;
+  gap: var(--space-label-input);
   color: var(--text-primary);
   font-weight: var(--fw-bold, 700);
 }
@@ -278,7 +278,7 @@ dialog.auth-dialog::backdrop {
 .auth-profile-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-field);
   margin: 20px 0;
 }
 
@@ -289,7 +289,7 @@ dialog.auth-dialog::backdrop {
 
 .auth-account-form {
   display: grid;
-  gap: 16px;
+  gap: var(--space-field);
   margin-top: 20px;
 }
 
@@ -355,8 +355,8 @@ dialog.auth-dialog::backdrop {
 
 .auth-account-form .auth-dialog-actions {
   display: grid;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-button);
+  margin-top: calc(var(--space-helper-submit) - var(--space-field));
 }
 
 .auth-account-form .auth-button-primary {
@@ -435,4 +435,8 @@ dialog.auth-dialog::backdrop {
     background: Canvas;
     color: CanvasText;
   }
+}
+
+.auth-account-form > label + .auth-panel-note {
+  margin-top: calc(var(--space-input-helper) - var(--space-field));
 }

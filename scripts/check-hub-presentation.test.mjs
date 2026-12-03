@@ -752,11 +752,11 @@ test('the search column includes the complete safety note under the search field
   ]) {
     const { render } = await Lobby(language);
     const row = render().find(node => node.props.className === 'lobby-search-row');
-    assert.equal(row.props.children.length, 3);
-    const [search, , help] = row.props.children;
+    assert.equal(row.props.children.length, 2);
+    const [search, help] = row.props.children;
     assert.equal(search.props.className, 'module-search');
     assert.equal(help.props.className, 'lobby-first-visit');
-    const note = help.props.children;
+    const [note] = help.props.children;
     assert.equal(note.props.className, 'lobby-start-note');
     assert.equal(note.type, 'p');
     assert.equal(note.props.hidden, undefined);
@@ -788,7 +788,8 @@ for (const [language, noneYet] of [
     const [opener] = openers;
     const [search, next] = content.find(node => node.props?.className === 'lobby-search-row').props.children;
     assert.equal(search.props.className, 'module-search');
-    assert.equal(next, opener);
+    assert.equal(next.props.className, 'lobby-first-visit');
+    assert.deepEqual(Elements(next).filter(node => ['button', 'a'].includes(node.type)), [opener]);
     opener.props.onClick();
     assert.deepEqual(tourStarts, [[language === 'en' ? 'en' : 'zh', { force: true }]]);
     assert.equal(opener.type, 'button');
@@ -991,10 +992,10 @@ test('desktop lobby description, safety note share their last baseline', async (
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const desktop = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)]
     .map(match => match[1]).join('\n');
-  for (const selector of ['.lobby-description', '.lobby-first-visit']) {
+  for (const selector of ['.lobby-description', '.lobby-start-note']) {
     assert.match(StyleRules(desktop, selector).join('\n'), /align-self:\s*last baseline;/, selector);
   }
-  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /align-items:\s*last baseline;/);
+  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /display:\s*contents;/);
 });
 
 test('the first view compacts spacing while preserving readable text and compact controls', async () => {
@@ -1013,8 +1014,8 @@ test('the lobby heading and results share the responsive page gutter', async () 
   const frame = StyleRules(css, '.hub-shell:not(.hub-shell-training) main#main-content').join('\n');
   assert.match(frame, /width: min\(100%, var\(--page-max\)\)/);
   assert.match(frame, /padding: var\(--page-top\) var\(--page-gutter\)/);
-  assert.match(css, /--page-gutter: 32px;/);
-  assert.match(css, /@media \(max-width: 767px\) \{\s*:root\s*\{[^}]*--page-gutter: 18px/);
+  assert.match(css, /--page-gutter: var\(--space-inset\);/);
+  assert.match(css, /@media \(max-width: 767px\) \{\s*:root\s*\{[^}]*--space-inset: 16px/);
   assert.match(css, /main#main-content h1\s*\{\s*margin-top: 0;/);
   assert.doesNotMatch(css, /--lobby-gutter/);
   for (const rule of StyleRules(css, '.progress-metrics')) {

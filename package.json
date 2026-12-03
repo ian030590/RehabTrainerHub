@@ -57,7 +57,7 @@
     "sync:games": "node scripts/sync-games.mjs",
     "sync:team-skills": "node scripts/sync-codex-team-skills.mjs",
     "deploy:game-review-worker": "npx --yes wrangler@4 deploy --config workers/game-review-issues/wrangler.toml",
-    "test:uiux": "node --test scripts/check-auth-dialog.test.mjs scripts/check-progress-feedback.test.mjs scripts/check-hub-motion.test.mjs scripts/check-hub-visual-contract.test.mjs scripts/check-uiux-decisions.test.mjs scripts/check-uiux-history-styles.test.mjs scripts/check-uiux-ledger.test.mjs",
+    "test:uiux": "node --test scripts/check-hub-spacing.test.mjs scripts/check-auth-dialog.test.mjs scripts/check-progress-feedback.test.mjs scripts/check-hub-motion.test.mjs scripts/check-hub-visual-contract.test.mjs scripts/check-uiux-decisions.test.mjs scripts/check-uiux-history-styles.test.mjs scripts/check-uiux-ledger.test.mjs",
     "test:uiux-browser": "node scripts/run-hub-uiux-browser.mjs"
   },
   "dependencies": {

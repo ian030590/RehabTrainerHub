@@ -89,6 +89,7 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-UI-10] UI、文案、人因、行動版或註解工作讀 `antislop` 核心，再選用 `antislop-ui`、`antislop-copywriting`、`antislop-human`、`antislop-layoutmobile` 或 `antislop-code`。
 - [AG-UI-11] antislop 模式依明示的當次選擇、全域偏好、詢問順序解析。依技能規定時機公告模式與來源。未解析時先詢問再做 UI 工作。
 - [AG-UI-12] Hub 不得以純白作為背景或表面；淺色採低眩光米色系，並提供跟隨系統與可切換的深色模式；中性色不得使用灰、綠或與活動分類代表色混淆的色系。
+- [AG-UI-13] Hub 全站以 CSS 自訂屬性統一間距：桌機與平板頁緣 40px、手機 16px、內容群組 24px、標題與說明 8px、標籤與輸入 8px、欄位間 20px、輸入與提示 4px、提示與送出 24px、按鈕間 8px。
 
 ## 台灣醫療與職能治療法規文案
 

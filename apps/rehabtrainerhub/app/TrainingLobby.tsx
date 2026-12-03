@@ -355,16 +355,16 @@ export function TrainingLobby() {
               </button>
             )}
           </div>
-          <button
-            type="button"
-            id="hub-guide-button"
-            className="lobby-guide-link"
-            onClick={() => StartHubTour(language, { force: true })}
-          >
-            {copy.guideButton}
-          </button>
           <div className="lobby-first-visit">
             <p className="lobby-start-note">{copy.intro}</p>
+            <button
+              type="button"
+              id="hub-guide-button"
+              className="lobby-guide-link"
+              onClick={() => StartHubTour(language, { force: true })}
+            >
+              {copy.guideButton}
+            </button>
           </div>
         </div>
       </section>

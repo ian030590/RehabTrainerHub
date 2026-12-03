@@ -581,6 +581,12 @@
     ]
   },
   {
+    "id": "AG-UI-13",
+    "summary": "Hub 全站以 CSS 自訂屬性統一間距：桌機與平板頁緣 40px、手機 16px、內容群組 24px、標題與說明 8px、標籤與輸入 8px、欄位間 20px、輸入與提示 4px、提示與送出 24px、按鈕間 8px。",
+    "enforcement": "ci",
+    "tests": [{"file":"scripts/check-hub-spacing.test.mjs","name":"UX-862 Hub pages use responsive inset and semantic spacing tokens"}]
+  },
+  {
     "id": "AG-COPY-01",
     "summary": "品牌為「居家訓練網」，定位為「居家訓練工具與衛教資訊」。公開文案用練習、活動、當次紀錄、刺激參數、換算參考值。",
     "enforcement": "ci",

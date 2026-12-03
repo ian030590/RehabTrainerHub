@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 857 product decisions: 694 active (691 automated, 3 manual) and 163 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 860 product decisions: 691 active (688 automated, 3 manual) and 169 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -74,7 +74,9 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-057 | hub-presentation | lobby dictionaries describe activities in search, results and pagination | 2894fe82 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` lobby dictionaries describe activities in search, results and pagination |
 | UX-058 | hub-presentation | desktop lobby description, safety note share their last baseline | f30f90f8 2026-12-03, 2d21205a 2026-12-02 | active | `scripts/check-hub-presentation.test.mjs` desktop lobby description, safety note share their last baseline |
 | UX-059 | hub-presentation | the first view compacts spacing while preserving readable text and compact controls | f30f90f8 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` the first view compacts spacing while preserving readable text and compact controls |
-| UX-060 | hub-presentation | the lobby heading and results share the responsive page gutter | cfce31ff 2026-11-21 | active | `scripts/check-hub-presentation.test.mjs` the lobby heading and results share the responsive page gutter |
+| UX-060 | hub-presentation | the lobby heading and results share the responsive page gutter | cfce31ff 2026-11-21 | superseded by UX-862 at e130ee4f |  |
+| UX-862 | Shared frame and forms | Use 40px page insets (16px on phones), 24px group and helper-to-submit gaps, 20px between fields, 4px before helper text and 8px between headings and captions, labels and inputs, or adjacent buttons. | e130ee4f 2026-12-04 | active | `scripts/check-hub-spacing.test.mjs` UX-862 Hub pages use responsive inset and semantic spacing tokens |
+| UX-863 | Lobby | On phones, use the existing header margin as the single gap before page content and fit the search field and its clear control into a 44px row. | e130ee4f 2026-12-04 | active | `scripts/check-hub-spacing.test.mjs` UX-863 Phone lobby keeps the full search target and a single gap below the header |
 | UX-061 | hub-presentation | install is an underlined neutral link beside a wider primary start button | 2894fe82 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` install is an underlined neutral link beside a wider primary start button |
 | UX-062 | hub-presentation | filters use tinted selections and bold neutral labels without colored side stripes | 2894fe82 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` filters use tinted selections and bold neutral labels without colored side stripes |
 | UX-063 | hub-presentation | clearing a search returns focus to the field while keeping selected categories | 7ef7d556 2026-11-02 | active | `scripts/check-hub-presentation.test.mjs` clearing a search returns focus to the field while keeping selected categories |
@@ -142,7 +144,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-105 | tour | the navigation tour identifies the phone icons in destination order | f30f90f8 2026-12-03 | active | `scripts/check-tour.test.mjs` the navigation tour identifies the phone icons in destination order |
 | UX-106 | tour | tour activity instructions explain the camera label and the independent window link | 2894fe82 2026-11-16 | active | `scripts/check-tour.test.mjs` tour activity instructions explain the camera label and the independent window link |
 | UX-107 | tour | Hub navigation guide button in globals.css contains NO gradients or neon effects | fabfca9b 2026-09-07 | superseded by UX-861 at 9d2ff234 |  |
-| UX-861 | Lobby | Show Site Tour as small underlined text directly below the lobby search box and remove it from the header. | 9d2ff234 2026-12-03 | active | `scripts/check-tour.test.mjs` Lobby guide link in globals.css contains NO gradients or neon effects |
+| UX-861 | Lobby | Show Site Tour as small underlined text below the search box on desktop and inline after the safety note on narrow layouts. | 9d2ff234 2026-12-03 | active | `scripts/check-tour.test.mjs` Lobby guide link in globals.css contains NO gradients or neon effects |
 | UX-108 | tour | tour colors and corners resolve through Hub tokens with independent fallbacks | 2894fe82 2026-11-16 | active | `scripts/check-tour.test.mjs` tour colors and corners resolve through Hub tokens with independent fallbacks |
 
 ## auth-dialog
@@ -1270,7 +1272,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-690 | Hub styles | Use `font-size: var(--type-title)` for `.module-card h3`. | 2894fe82 2026-11-16 | active | `scripts/check-uiux-history-styles.test.mjs` UX-690 Hub styles .module-card h3 font-size |
 | UX-691 | Hub styles | Use `font-size: 1.375rem` for `.module-card h3`. | 7ef7d556 2026-11-02 | superseded by UX-690 at 2894fe82 |  |
 | UX-692 | Hub styles | Use `font-size: 1.50rem` for `.module-card h3`. | 0cefc862 2026-08-06 | superseded by UX-691 at 7ef7d556 |  |
-| UX-693 | Hub styles | Use `gap: 12px` for `.hub-footer-inner`. | 83b1d6ca 2026-08-25 | active | `scripts/check-uiux-history-styles.test.mjs` UX-693 Hub styles .hub-footer-inner gap |
+| UX-693 | Hub styles | Use `gap: 12px` for `.hub-footer-inner`. | 83b1d6ca 2026-08-25 | superseded by UX-862 at e130ee4f |  |
 | UX-694 | Hub styles | Use `gap: 20px` for `.hub-footer-inner`. | c0d8233a 2026-08-23 | superseded by UX-693 at 83b1d6ca |  |
 | UX-695 | Hub styles | Use `gap: 12px` for `.hub-footer-inner`. | dc4c043f 2026-08-21 | superseded by UX-694 at c0d8233a |  |
 | UX-696 | Hub styles | Use `border-radius: var(--radius-pill)` for `.module-theme-badge`. | 2894fe82 2026-11-16 | active | `scripts/check-uiux-history-styles.test.mjs` UX-696 Hub styles .module-theme-badge border-radius |
@@ -1279,7 +1281,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-699 | Hub styles | Use `color: var(--text-muted)` for `.lobby-guide > header > h2 + p`. | 9302ff5b 2026-08-27 | superseded by UX-698 at f30f90f8 |  |
 | UX-700 | Hub styles | Use `min-width: 0` for `.hub-route-transition`. | f67977df 2026-08-28 | active | `scripts/check-uiux-history-styles.test.mjs` UX-700 Hub styles .hub-route-transition min-width |
 | UX-701 | Hub styles | Use `align-items: center` for `.training-overlay-config`. | 9ee22594 2026-09-01 | active | `scripts/check-uiux-history-styles.test.mjs` UX-701 Hub styles .training-overlay-config align-items |
-| UX-702 | Hub styles | Use `gap: 18px` for `.filter-category-groups`. | 7ef7d556 2026-11-02 | active | `scripts/check-uiux-history-styles.test.mjs` UX-702 Hub styles .filter-category-groups gap |
+| UX-702 | Hub styles | Use `gap: 18px` for `.filter-category-groups`. | 7ef7d556 2026-11-02 | superseded by UX-862 at e130ee4f |  |
 | UX-703 | Hub styles | Use `gap: 14px` for `.filter-category-groups`. | 11974c89 2026-09-07 | superseded by UX-702 at 7ef7d556 |  |
 | UX-704 | Hub styles | Use `display: inline-block` for `.training-loading-spinner`. | 4fcc1a69 2026-09-07 | active | `scripts/check-uiux-history-styles.test.mjs` UX-704 Hub styles .training-loading-spinner display |
 | UX-706 | Hub styles | Use `overflow-y: auto` for `.training-overlay-score`. | 6523857f 2026-09-11 | active | `scripts/check-uiux-history-styles.test.mjs` UX-706 Hub styles .training-overlay-score overflow-y |
@@ -1321,12 +1323,12 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-661 | AuthPanel | Use `font-size: calc(13px * var(--ui-font-scale, 1))` for `.auth-button`. | aa9991f6 2026-07-11 | superseded by UX-660 at ad16316e |  |
 | UX-662 | AuthPanel | Use `margin: 12px 0` for `.auth-sensitive-warning`. | 363783b5 2026-07-11 | active | `scripts/check-uiux-history-styles.test.mjs` UX-662 AuthPanel .auth-sensitive-warning margin |
 | UX-663 | AuthPanel | Use `padding: calc(8px * var(--ui-font-scale, 1)) calc(14px * var(--ui-font-scale, 1))` for `.auth-button`. | 54955cec 2026-07-11 | active | `scripts/check-uiux-history-styles.test.mjs` UX-663 AuthPanel .auth-button padding |
-| UX-664 | AuthPanel | Use `gap: 16px` for `.auth-account-form`. | 9fe2a3c9 2026-07-12 | active | `scripts/check-uiux-history-styles.test.mjs` UX-664 AuthPanel .auth-account-form gap |
+| UX-664 | AuthPanel | Use `gap: 16px` for `.auth-account-form`. | 9fe2a3c9 2026-07-12 | superseded by UX-862 at e130ee4f |  |
 | UX-665 | AuthPanel | Use `gap: 14px` for `.auth-account-form`. | 9dc54dd6 2026-07-12 | superseded by UX-664 at 9fe2a3c9 |  |
 | UX-666 | AuthPanel | Use `width: min(calc(480px * var(--ui-font-scale, 1)), 100%)` for `.auth-account-dialog`. | 9fe2a3c9 2026-07-12 | active | `scripts/check-uiux-history-styles.test.mjs` UX-666 AuthPanel .auth-account-dialog width |
 | UX-667 | AuthPanel | Use `width: min(calc(680px * var(--ui-font-scale, 1)), 100%)` for `.auth-account-dialog`. | 59d4dbdc 2026-07-12 | superseded by UX-666 at 9fe2a3c9 |  |
 | UX-668 | AuthPanel | Use `object-fit: contain` for `.auth-provider-mark`. | f5439ee5 2026-07-12 | active | `scripts/check-uiux-history-styles.test.mjs` UX-668 AuthPanel .auth-provider-mark object-fit |
-| UX-669 | AuthPanel | Use `margin-top: 8px` for `.auth-account-form .auth-dialog-actions`. | c4b9720a 2026-07-12 | active | `scripts/check-uiux-history-styles.test.mjs` UX-669 AuthPanel .auth-account-form .auth-dialog-actions margin-top |
+| UX-669 | AuthPanel | Use `margin-top: 8px` for `.auth-account-form .auth-dialog-actions`. | c4b9720a 2026-07-12 | superseded by UX-862 at e130ee4f |  |
 | UX-670 | AuthPanel | Use `margin: 22px 0 0` for `.auth-section-heading`. | 5e81516f 2026-07-22 | active | `scripts/check-uiux-history-styles.test.mjs` UX-670 AuthPanel .auth-section-heading margin |
 
 ## ui history

@@ -246,7 +246,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
           const gutter = parseFloat(getComputedStyle(document.querySelector('.lobby-page')).paddingLeft);
           if (Math.abs(rect.left - gutter) > 1 || rect.height > 46) return false;
         }
-        return !help.querySelector('button, a')
+        return help.querySelectorAll('button, a').length === 1 && help.querySelector('button#hub-guide-button')
           && scrollY === 0 && preview.height > 0 && preview.top >= 0 && title.bottom <= innerHeight
           && document.querySelector('.lobby-start-note').getBoundingClientRect().height > 0;
       })()`), 'The initial viewport includes the first catalog preview and title.');

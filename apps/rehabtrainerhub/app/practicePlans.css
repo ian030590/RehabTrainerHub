@@ -73,7 +73,7 @@ details[open] > summary.assigned-practice-plan-row::after {
 
 .practice-plan-manager {
   display: grid;
-  gap: 24px;
+  gap: var(--space-group);
 }
 
 .practice-plan-manager .practice-plan {
@@ -132,7 +132,7 @@ details[open] > summary.assigned-practice-plan-row::after {
 .practice-plan-manager fieldset {
   display: grid;
   min-width: 0;
-  gap: 16px;
+  gap: var(--space-field);
 }
 
 .practice-plan-manager fieldset {
@@ -153,7 +153,7 @@ details[open] > summary.assigned-practice-plan-row::after {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 12px;
+  gap: var(--space-button);
 }
 
 .practice-plan-actions > .admin-field {

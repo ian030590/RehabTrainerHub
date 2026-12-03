@@ -51,12 +51,12 @@ div.adminTabs {
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
+  gap: var(--space-group);
 }
 
 .details {
   display: grid;
-  gap: 24px;
+  gap: var(--space-group);
   min-width: 0;
 }
 
@@ -161,7 +161,7 @@ div.adminTabs {
 @media (max-width: 700px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--space-group);
   }
 }
 
