@@ -226,7 +226,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
   ` });
   try {
     await Send('Page.navigate', { url: `${origin}/?fixture=${width}-${Number(account)}` });
-    await WaitFor(`!!document.querySelector('${continueRow}')`);
+    await WaitFor(`document.querySelector('${cards}')?.dataset.runtimeId === 'hart-chart'`);
     await Evaluate(`(async () => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -235,8 +235,6 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     })()`);
     if (width <= 600) {
       if (account) await WaitFor("!!document.querySelector('.assigned-practice-plan details:not([open])')");
-      const toggle = '.lobby-continue h2 button';
-      assert.equal(await Evaluate(`document.querySelector('${toggle}').ariaExpanded`), 'false');
       assert.ok(await Evaluate(`(() => {
         const first = document.querySelector('.module-grid article');
         const preview = first.querySelector('.module-card-visual').getBoundingClientRect();
@@ -252,19 +250,12 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
           && scrollY === 0 && preview.height > 0 && preview.top >= 0 && title.bottom <= innerHeight
           && document.querySelector('.lobby-start-note').getBoundingClientRect().height > 0;
       })()`), 'The initial viewport includes the first catalog preview and title.');
-      await Click(toggle, true);
-      await CheckCompactScroller('.lobby-continue-list');
-    } else if (width === 1440) {
-      const columns = await Evaluate("getComputedStyle(document.querySelector('.lobby-continue-list')).gridTemplateColumns.split(' ').filter(size => parseFloat(size) > 0).length");
-      assert.equal(columns, 3);
     }
     const layout = await Evaluate(`(() => {
       const gameGrid = document.querySelector('${grid}');
       const gridStyle = getComputedStyle(gameGrid);
-      const continued = document.querySelector('${continueRow}');
       return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth,
         hasSeparateSection: !!document.querySelector('#lobby-continue-title'),
-        continuedAboveGrid: continued.getBoundingClientRect().bottom <= gameGrid.getBoundingClientRect().top,
         columns: gridStyle.gridTemplateColumns.split(' ').length,
         gridWidth: gameGrid.clientWidth - parseFloat(gridStyle.paddingLeft) - parseFloat(gridStyle.paddingRight),
         cardWidths: [...gameGrid.children].map(card => card.getBoundingClientRect().width),
@@ -288,8 +279,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     for (const cardWidth of layout.cardWidths) {
       assert.ok(cardWidth >= minimumWidth - 0.5, `Card width ${cardWidth}px falls below the ${minimumWidth}px minimum.`);
     }
-    assert.equal(layout.hasSeparateSection, true);
-    assert.ok(layout.continuedAboveGrid);
+    assert.equal(layout.hasSeparateSection, false);
     assert.equal(layout.columns, columns);
     assert.deepEqual(layout.items.slice(0, 4).map(item => item.id), [
       'hart-chart', 'hex-schulte', 'exploratory-saccade', 'schulte-grid',
@@ -307,16 +297,13 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
       }
     }
     assert.equal(progressRequests, account ? 1 : 0);
-    const continueButton = '.lobby-continue-list button';
-    assert.deepEqual(await Evaluate(`[...document.querySelectorAll('.lobby-continue-list h3')].map(el => el.textContent)`),
-      [hartChart.title, hexSchulte.title, exploratorySaccade.title]);
-    await Click(continueButton, mobile);
+    const firstButton = `${cards}[data-runtime-id="${hartChart.id}"] .official-game-actions > button`;
+    await Click(firstButton, mobile);
     await WaitFor(`!!document.querySelector('${iframe}')`);
     assert.match(new URL(await Evaluate(`document.querySelector('${iframe}').src`)).pathname, /^\/games\/hart-chart\//);
     await Key('Escape');
     await WaitFor(`!document.querySelector('.hub-game-overlay-host')`);
-    await WaitFor(`document.activeElement === document.querySelector('${continueButton}')`, 'focus returns to Continue');
-    const firstButton = `${cards}[data-runtime-id="${hartChart.id}"] .official-game-actions > button`;
+    await WaitFor(`document.activeElement === document.querySelector('${firstButton}')`, 'focus returns to the catalog card');
     await Evaluate(`document.querySelector(${JSON.stringify(firstButton)}).focus()`);
     const tabOrder = [hartChart, hexSchulte, exploratorySaccade].flatMap(item =>
       item.targets.map(target => [item.id, target.tag, target.href]));

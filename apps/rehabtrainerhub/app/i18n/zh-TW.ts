@@ -88,9 +88,6 @@ export const zhTW = {
       },
     },
     lobby: {
-      personalOrder: {
-        title: '繼續上次的活動',
-      },
       kicker: '居家訓練網',
       title: '訓練大廳',
       description: '居家訓練網收錄動作、視覺、認知與口腔練習活動，選一個開始今天的練習。',
@@ -214,11 +211,14 @@ export const zhTW = {
     },
     educationArticles: {
       title: '居家訓練衛教',
+      sourceNote: '衛教文章請至作者的部落格閱讀。',
       blogLink: '前往衛教文章部落格',
       opensInNewTab: '（在新分頁開啟）',
     },
     questions: {
-      title: '衛教資訊',
+      title: '常見問答',
+      aboutTitle: '關於這個網站',
+      aboutBody: '居家訓練網整合動作、視覺、認知與口腔自主練習工具。登入後可保存練習紀錄與查看每日任務；所有結果只反映當次操作，不是醫療評估、診斷或療效指標。',
       professionalTitle: '作者背景與內容責任',
       professionalName: '蔡泓恩｜職能治療師',
       professionalBody: '高考職能治療師。畢業於國立臺灣大學職能治療學系，目前就讀同系碩士班，具視覺功能評估、視覺復能與臨床研究經驗。根據臨床經驗製作此網站，欲透過個人電腦、平板、手機為媒介，提供居家練習方案。本站不是醫療機構或職能治療所；不提供診斷、醫囑或個別化職能治療，使用本站也不建立醫療或職能治療服務關係。專業背景資料確認於 2026 年 8 月 12 日。',

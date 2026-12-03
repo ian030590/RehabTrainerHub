@@ -218,13 +218,15 @@ try {
           const box = frame.getBoundingClientRect();
           const img = image.getBoundingClientRect();
           bounds.push({ id: card.dataset.runtimeId, fit: getComputedStyle(image).objectFit,
-            width: img.width, height: img.height, overflow: Math.max(box.left - img.left,
+            width: img.width, height: img.height, frameWidth: box.width, frameHeight: box.height, overflow: Math.max(box.left - img.left,
               box.top - img.top, img.right - box.right, img.bottom - box.bottom) });
         }
         return bounds;
       })()`);
       assert.equal(previews.length, 3);
       for (const preview of previews) {
+        assert.ok(Math.abs(preview.frameWidth * 9 / 16 - preview.frameHeight) <= 1);
+        assert.ok(Math.abs(preview.width - preview.frameWidth) <= 1 && Math.abs(preview.height - preview.frameHeight) <= 1);
         assert.ok(preview.width > 0 && preview.height > 0 && preview.fit === 'contain' && preview.overflow <= 1,
           `${width}×${height} ${preview.id}: ${JSON.stringify(preview)}`);
       }

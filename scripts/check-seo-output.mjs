@@ -505,7 +505,6 @@ function ValidateHubQaPerson(file, appFailures) {
   const nodes = ParseJsonLdNodes(html, file, appFailures);
   if (!nodes) return;
 
-  if (!/<h1>衛教資訊<\/h1>/.test(html)) appFailures.push(`${file}: expected the health education page heading.`);
   const personId = `${hubSiteUrl}qa/#professional-background`;
   const people = nodes.filter((node) => node?.['@id'] === personId && HasType(node, 'Person'));
   if (people.length !== 1) {

@@ -47,6 +47,9 @@ function CssRules(css) {
 
 test('Hub cards show the whole gameplay screenshot without cropping its controls', () => {
   const rules = CssRules(read('apps/rehabtrainerhub/app/globals.css'));
+  const frames = rules.filter(rule => rule.selector === '.module-card-visual');
+  assert.ok(frames.some(rule => /aspect-ratio: 16 \/ 9;/.test(rule.body)));
+  assert.ok(frames.every(rule => !rule.body.includes('max-height')));
   const image = rules.find(rule => rule.selector.split(/,\s*/).includes('.module-card-visual .card-image-placeholder') && rule.body.includes('object-fit'));
   assert.ok(image, 'Lobby previews have an image sizing rule.');
   assert.match(image.body, /position:\s*absolute;/);

@@ -10,8 +10,8 @@ export function CompactGameCard({ title, imageSrc, theme, children }: {
 }) {
   return (
     <article className="compact-game-card" style={BuildTrainingThemeStyle(theme)}>
-      <span className="compact-game-preview" aria-hidden="true">
-        {imageSrc && <img key={imageSrc} alt="" src={imageSrc} width={96} height={48} loading="lazy"
+      <span className="module-card-visual" aria-hidden="true">
+        {imageSrc && <img className="card-image-placeholder" key={imageSrc} alt="" src={imageSrc} width={640} height={360} loading="lazy"
           onError={event => { event.currentTarget.hidden = true; }} />}
       </span>
       <h3>{title}</h3>

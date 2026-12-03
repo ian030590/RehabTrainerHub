@@ -88,9 +88,6 @@ export const en = {
       },
     },
     lobby: {
-      personalOrder: {
-        title: 'Continue where you left off',
-      },
       kicker: 'Rehab Trainer Hub',
       title: 'Training Lobby',
       description: 'Rehab Trainer Hub collects movement, vision, cognition and oral practice activities. Choose one to start today.',
@@ -214,11 +211,14 @@ export const en = {
     },
     educationArticles: {
       title: 'Home Training Articles',
+      sourceNote: "Read educational articles in Traditional Chinese on the author's blog.",
       blogLink: 'Visit the education blog',
       opensInNewTab: '(opens in a new tab)',
     },
     questions: {
-      title: 'Health education',
+      title: 'Frequently asked questions',
+      aboutTitle: 'About this website',
+      aboutBody: 'Rehab Trainer Hub brings together motor, vision, cognitive, and oral self-practice tools. Signed-in users can save session records and view daily tasks. Results reflect only the current activity and are not medical assessments, diagnoses, or measures of treatment effectiveness.',
       professionalTitle: 'Author background and accountability',
       professionalName: 'Hung-En Tsai | Occupational Therapist',
       professionalBody: 'Passed the Taiwan occupational therapist licensing examination and holds an occupational therapist certificate. Graduated from the Department of Occupational Therapy at National Taiwan University and currently pursuing a master’s degree in the same department, with experience in visual function assessment, visual rehabilitation, and clinical research. Based on clinical experience, this website was created to provide home-based practice programs via personal computers, tablets, and mobile phones. This website is not a medical institution or an occupational therapy clinic; it does not provide diagnoses, medical advice, or individualized occupational therapy, and using this website does not establish a medical or occupational therapy service relationship. Professional background verified on August 12, 2026.',

@@ -208,14 +208,10 @@ export function ProgressDashboard() {
 
       <section className="progress-metrics" aria-label={copy.statistics}>
         <article>
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M13 2c1 5-2 6-2 9-1-1-2-2-2-4-3 3-5 6-5 9a8 8 0 0 0 16 0c0-5-3-10-7-14Zm-1 18a3 3 0 0 1-3-3c0-1 .6-2 2-4 0 2 1 3 2 3 .5-.5 1-1.2 1-2 1 1 1.5 2 1.5 3A3.5 3.5 0 0 1 12 20Z" />
-          </svg>
           <strong>{visibleProgress?.rehabilitationDays ?? unavailableValue}</strong>
           <small>{copy.dayStreak}</small>
         </article>
         <article>
-          <span className="material-symbols-outlined" aria-hidden="true">checklist</span>
           <strong>{totalSessions ?? (visibleProgress ? copy.unavailableValue : unavailableValue)}</strong>
           <small>{copy.totalSessions}</small>
         </article>
@@ -276,7 +272,7 @@ export function ProgressDashboard() {
             <span className="minimal-loading-spinner" aria-hidden="true" />
           </div>
         ) : recentModules.length > 0 ? (
-          <div className="recent-module-grid">
+          <div className="recent-module-grid" role="region" tabIndex={0} aria-labelledby="recent-modules-title">
             {recentModules.map((module) => {
               const moduleCopy = GetTrainingModuleCopy(module, locale);
               const theme = GetTrainingModuleTheme(module);

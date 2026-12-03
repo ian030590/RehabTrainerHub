@@ -10,7 +10,6 @@ import {
   useState,
 } from 'react';
 import { GameOverlay } from './train/GameOverlay';
-import { CompactGameCard } from './CompactGameCard';
 import { AssignedPracticePlan } from './AssignedPracticePlan';
 import { BuildHubGameCatalog, type HubGame } from './gameCatalog';
 import {
@@ -101,7 +100,6 @@ function TrainingThemeBadge({
 }
 
 export function TrainingLobby() {
-  const [continueExpanded, setContinueExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedPurposes, setSelectedPurposes] = useState<TrainingPurposeId[]>([]);
   const [page, setPage] = useState(1);
@@ -177,12 +175,10 @@ export function TrainingLobby() {
   const games = useMemo(() => BuildHubGameCatalog(trainingCatalog, publishedGames, locale), [publishedGames, locale]);
   const knownIds = useMemo(() => new Set(games.map(game => game.id)), [games]);
   const playCounts = useLobbyActivityHistory(knownIds);
-  const { games: orderedGames, cues } = useMemo(
+  const { games: orderedGames } = useMemo(
     () => OrderLobbyGames(games, playCounts, featureIndex.similarityScores),
     [games, playCounts],
   );
-  const continuedGames = query.trim() || selectedPurposes.length ? []
-    : orderedGames.filter(game => cues.get(game.id)?.tier === 'played').slice(0, 3);
   const searchGames = useMemo(() => FilterLobbyGames(orderedGames, query, locale), [orderedGames, query, locale]);
 
   const purposeCounts = useMemo(() => new Map(
@@ -364,28 +360,6 @@ export function TrainingLobby() {
         </div>
       </section>
       <AssignedPracticePlan />
-      {continuedGames.length > 0 && (
-        <section className="lobby-continue" aria-labelledby="lobby-continue-title">
-          <h2 id="lobby-continue-title">
-            <span>{copy.personalOrder.title}</span>
-            <button type="button" aria-expanded={continueExpanded} aria-controls="lobby-continue-list"
-              onClick={() => setContinueExpanded(value => !value)}>
-              {copy.personalOrder.title} ({continuedGames.length})
-              <span aria-hidden="true">{continueExpanded ? '−' : '+'}</span>
-            </button>
-          </h2>
-          <div className="lobby-continue-list" id="lobby-continue-list">
-            {continuedGames.map(game => (
-              <CompactGameCard key={game.id} title={game.title} imageSrc={game.imageSrc} theme={game.theme}>
-                <button aria-label={copy.start + ': ' + game.title} onClick={event => LaunchGame(game, event.currentTarget)} type="button">
-                  {copy.start}
-                  <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
-                </button>
-              </CompactGameCard>
-            ))}
-          </div>
-        </section>
-      )}
       <div className="lobby-layout">
         <dialog
           aria-labelledby="filter-title"

@@ -142,22 +142,10 @@ test('account play summaries require valid ids, counts and timestamps', async ()
 });
 
 test('lobby ordering dictionaries explain personal ordering without regulatory claims', async () => {
-  const source = read('../../../scripts/check-repo-policies.test.mjs');
-  const [, pattern, flags] = source.match(/^const strongClaims = \/(.+)\/([a-z]+);$/m);
-  const strongClaims = new RegExp(pattern, flags.replace('g', ''));
-  const banned = /治療|診斷|療效|改善|提升|處方|建議你|\b(?:treatment|diagnos\w*|efficacy|improv\w*|prescri\w*)\b/i;
   const { en } = await import('../apps/rehabtrainerhub/app/i18n/en.ts');
   const { zhTW } = await import('../apps/rehabtrainerhub/app/i18n/zh-TW.ts');
   assert.match(en.hubUi.lobby.guide.chooseBody, /not a personal assessment or practice advice/);
   assert.match(zhTW.hubUi.lobby.guide.chooseBody, /並非個人評估或練習建議/);
-  for (const dictionary of [en, zhTW]) {
-    const copy = dictionary.hubUi.lobby.personalOrder;
-    for (const value of Object.values(copy)) {
-      assert.doesNotMatch(value, strongClaims);
-      assert.doesNotMatch(value, banned);
-      assert.doesNotMatch(value, /\u2014/);
-    }
-  }
 });
 
 test('lobby cards keep their personal order and launch action during search and purpose filtering', async () => {
@@ -215,12 +203,9 @@ test('lobby cards keep their personal order and launch action during search and 
   const cardIds = () => cards().map(card => card.props['data-runtime-id']);
   const click = { currentTarget: { closest: () => null } };
   assert.deepEqual(cardIds(), ['d', 'a', 'b', 'c']);
-  assert.ok(continueRow());
-  assert.ok(!continueRow().children.some(node => node.type === 'p'));
+  assert.equal(continueRow(), undefined);
   assert.ok(Find(node => node.type === 'p' && node.props.children === en.hubUi.lobby.guide.chooseBody));
   assert.equal(cue(), undefined);
-  const continued = Find(node => node.props.className === 'lobby-continue-list').children;
-  assert.deepEqual(continued.map(card => card.props.title), ['Activity d', 'Activity a']);
   Find(node => node.type === 'button' && node.props['aria-label'] === en.hubUi.lobby.start + ': Activity d').onClick(click);
   assert.equal(Find(node => node.type === overlay).game, games[3]);
   assert.equal(Find(node => node.props.className === 'lobby-recommendations'), undefined);
@@ -242,4 +227,10 @@ test('lobby cards keep their personal order and launch action during search and 
   assert.equal(continueRow(), undefined);
   assert.equal(cue(), undefined);
   assert.deepEqual(cardIds(), ids(games));
+
+  for (let i = 4; i < 15; i++) games.push({ ...games[0], id: 'extra-' + i });
+  playCounts = [summary('extra-14', 5), summary('a', 2)];
+  assert.equal(cardIds().length, 12);
+  assert.deepEqual(cardIds().slice(0, 2), ['extra-14', 'a']);
+  assert.equal(continueRow(), undefined);
 });

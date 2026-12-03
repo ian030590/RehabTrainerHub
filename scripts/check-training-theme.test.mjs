@@ -121,31 +121,29 @@ test('card metadata keeps the text badge and omits the duplicate icon', async ()
   assert.doesNotMatch(meta, /<TrainingThemeIcon/);
 });
 
-test('recent and continued games share screenshot cards and preserve their launch controls', () => {
+test('recent games use full-size previews and retain their launch links', () => {
   const readApp = file => readFileSync(new URL('../apps/rehabtrainerhub/app/' + file, import.meta.url), 'utf8');
   const lobby = readApp('TrainingLobby.tsx');
   const progress = readApp('progress/ProgressDashboard.tsx');
-  const continued = lobby.slice(lobby.indexOf('{continuedGames.map'), lobby.indexOf('<div className="lobby-layout"'));
   const recent = progress.slice(progress.indexOf('{recentModules.map'), progress.indexOf('className="achievement-section"'));
-  for (const [source, preview, action] of [
-    [continued, 'game.imageSrc', /<button[^\n]*LaunchGame\(game, event.currentTarget\)/],
-    [recent, 'module.imagePath', /<Link[^>]*href=\{BuildHubTrainingHref\(module\)\}/],
-  ]) {
-    assert.match(source, /<CompactGameCard/);
-    assert.ok(source.includes('imageSrc={' + preview + '}'));
-    assert.match(source, action);
-    assert.match(source, /play_arrow/);
-    assert.doesNotMatch(source, /TrainingThemeIcon|module-(?:sub)?category-tag/);
-  }
+  assert.match(recent, /<CompactGameCard/);
+  assert.match(recent, /imageSrc=\{module.imagePath\}/);
+  assert.match(recent, /href=\{BuildHubTrainingHref\(module\)\}/);
+  assert.match(recent, /play_arrow/);
+  assert.doesNotMatch(recent, /TrainingThemeIcon|module-(?:sub)?category-tag/);
+  assert.match(progress, /className="recent-module-grid"[^>]*tabIndex=\{0\}[^>]*aria-labelledby="recent-modules-title"/);
   const card = readApp('CompactGameCard.tsx');
   assert.match(card, /<h3>\{title\}<\/h3>/);
   assert.match(card, /loading="lazy"/);
-  assert.match(card, /width=\{96\}/);
-  assert.match(card, /height=\{48\}/);
+  assert.match(card, /width=\{640\}/);
+  assert.match(card, /height=\{360\}/);
   assert.match(card, /imageSrc && <img/);
   const css = readApp('globals.css');
-  assert.match(css, /\.compact-game-preview img,\s*\.module-card-visual \.card-image-placeholder\s*\{[^}]*object-fit: contain/);
+  assert.match(css, /\.module-card-visual \.card-image-placeholder\s*\{[^}]*object-fit: contain/);
   assert.match(css, /\.compact-game-card \.module-card-footer :is\(button, a\)\s*\{[^}]*width: auto/);
+  assert.match(card, /className="module-card-visual"/);
+  assert.match(css, /\.recent-module-grid\s*\{[^}]*grid-auto-flow: column;[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
+  assert.match(css, /\.recent-module-grid:focus-visible\s*\{[^}]*outline: 3px solid var\(--focus\)/);
   assert.match(card, /className="module-card-footer"/);
   assert.match(lobby.slice(lobby.indexOf('{pagination.items.map')), /className="module-category-tag"/);
 });

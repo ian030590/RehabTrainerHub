@@ -989,10 +989,6 @@ test('the first view compacts spacing while preserving readable text and compact
   assert.ok(Number(heading.match(/gap:\s*(\d+)px/)[1]) <= 16, 'The heading row gap must be at most 16px.');
   assert.match(StyleRules(css, '.lobby-start-note').join('\n'), /font-size:\s*var\(--type-label\)/);
   assert.match(StyleRules(css, '.lobby-first-visit')[0], /font-size:\s*var\(--type-body\)/);
-  const continued = StyleRules(css, '.lobby-continue h2')[0];
-  assert.match(continued, /font-size:\s*var\(--type-body\)/);
-  assert.match(continued, /color:\s*var\(--text-muted\)/);
-  assert.match(continued, /font-weight:\s*[789]00/);
 
 });
 

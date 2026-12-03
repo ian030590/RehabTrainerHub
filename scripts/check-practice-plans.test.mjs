@@ -203,9 +203,7 @@ test('player section is immediately after the heading; existing filters and pagi
   assert.match(lobby, /<\/section>\s*<AssignedPracticePlan\s*\/>/);
   const between = lobby.match(/<AssignedPracticePlan\s*\/>([\s\S]*?)<div className="lobby-layout"/)?.[1];
   assert.ok(between !== undefined, 'The activity layout must follow the assigned plan.');
-  assert.match(between, /^\s*(?:\{continuedGames\.length > 0 && \(\s*<section className="lobby-continue"[^>]*>[\s\S]*?<\/section>\s*\)\}\s*)?$/);
-  assert.ok((between.match(/<section\b/g) ?? []).length <= 1, 'Only the continue section may intervene.');
-  assert.doesNotMatch(between, /<(?!CompactGameCard\b)[A-Z]/);
+  assert.equal(between.trim(), '');
   assert.match(lobby, /PaginateLobbyGames\(visibleGames, page\)/);
   const source = await readFile(new URL('AssignedPracticePlan.tsx', appRoot), 'utf8');
   assert.match(source, /user\?\.role === 'patient'/);

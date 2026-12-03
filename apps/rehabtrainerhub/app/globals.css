@@ -1137,47 +1137,28 @@ html:has(dialog.package-game-overlay[open]) {
   outline-offset: 3px;
 }
 
-.lobby-continue { margin: 0 0 12px; }
-.lobby-continue h2 {
-  margin: 0 0 4px;
-  font-size: var(--type-body);
-  color: var(--text-muted);
-  font-weight: 700;
-}
-.lobby-continue-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 12px;
-}
-.lobby-continue h2 button { display: none; }
 .compact-game-card {
   --category-fill-lift: 0%;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  overflow: hidden;
+  gap: 12px;
+  padding-bottom: 12px;
+  scroll-snap-align: start;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
-.compact-game-preview {
-  position: relative;
-  display: block;
-  width: 96px;
-  aspect-ratio: 2 / 1;
-  background: var(--surface-muted);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
 .compact-game-card h3 {
   justify-self: start;
-  margin: 0;
+  align-self: start;
+  margin: 0 12px;
   min-width: 0;
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.compact-game-card .module-card-footer { margin: 0; }
+.compact-game-card .module-card-footer { margin: 0 12px; }
 .compact-game-card .module-card-footer :is(button, a) { width: auto; padding-inline: 8px; }
 
 @media (min-width: 1024px) {
@@ -1768,9 +1749,9 @@ html:has(dialog.package-game-overlay[open]) {
 .module-card-visual {
   position: relative;
   display: grid;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 9;
+  flex: none;
   width: 100%;
-  max-height: 148px;
   place-items: center;
   align-content: center;
   gap: 6px;
@@ -1781,7 +1762,6 @@ html:has(dialog.package-game-overlay[open]) {
   font-weight: 700;
 }
 
-.compact-game-preview img,
 .module-card-visual .card-image-placeholder {
   position: absolute;
   inset: 0;
@@ -2051,8 +2031,8 @@ html:has(dialog.package-game-overlay[open]) {
 .progress-metrics article {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 10px;
+  align-items: baseline;
+  column-gap: 8px;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -2060,14 +2040,9 @@ html:has(dialog.package-game-overlay[open]) {
   overflow-wrap: anywhere;
 }
 
-.progress-metrics article > :first-child {
-  grid-row: span 2;
-  color: var(--primary);
-}
-
 .progress-metrics strong {
   color: var(--heading);
-  font-size: var(--type-title);
+  font-size: var(--type-body);
   line-height: 1.2;
 }
 
@@ -2163,8 +2138,19 @@ html:has(dialog.package-game-overlay[open]) {
 
 .recent-module-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-auto-flow: column;
+  grid-auto-columns: min(80%, 340px);
+  max-width: 100%;
+  gap: 16px;
+  padding: 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+:where(:root:not([data-input="pointer"])) .recent-module-grid:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .recent-module-empty {
@@ -2260,6 +2246,16 @@ html:has(dialog.package-game-overlay[open]) {
 
 .policy-page li + li {
   margin-top: 8px;
+}
+
+.education-articles-section {
+  margin-top: 44px;
+}
+
+.education-articles-source {
+  margin: -6px 0 18px;
+  color: var(--text-subtle);
+  line-height: 1.7;
 }
 
 .education-article-list {
@@ -2917,9 +2913,6 @@ html:has(dialog.package-game-overlay[open]) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .recent-module-grid {
-    grid-template-columns: 1fr;
-  }
 
 }
 
@@ -3667,7 +3660,6 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-search-row { grid-row: 3; display: grid; gap: var(--phone-gap); }
   .module-results .result-header { gap: 4px var(--phone-gap); }
   .result-header { margin-bottom: var(--phone-section-gap); }
-  .module-card-visual { max-height: 112px; }
   .module-card-content { padding: var(--phone-section-gap); }
   .module-card-meta { margin-bottom: var(--phone-gap); }
 }
@@ -4855,39 +4847,6 @@ html:has(dialog.package-game-overlay[open]) {
 
 @media (max-width: 600px) {
   .lobby-welcome h1 { font-size: var(--type-title); }
-  .lobby-continue { margin-bottom: var(--phone-section-gap); }
-  .lobby-continue h2 { margin-bottom: 0; }
-  .module-card-visual { max-height: 88px; }
-  .lobby-continue h2 > span { display: none; }
-  .lobby-continue h2 button {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-  }
-  .lobby-continue:has(button[aria-expanded="false"]) .lobby-continue-list { display: none; }
-  .lobby-continue-list,
-  .recent-module-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(78%, 280px);
-    gap: 8px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    padding: 5px;
-  }
-  .compact-game-card {
-    gap: var(--phone-gap);
-    padding: var(--phone-gap);
-    scroll-snap-align: start;
-  }
-  .compact-game-preview { width: 56px; }
 
 }
 
@@ -4907,8 +4866,9 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .community-game-visual {
+  position: absolute;
+  inset: 0;
   display: grid;
-  min-height: 196px;
   align-content: center;
   justify-items: center;
   gap: 8px;

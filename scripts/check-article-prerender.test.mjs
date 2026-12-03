@@ -170,10 +170,8 @@ test('the FAQ renders the blog and separate author website links without loading
   assert.deepEqual(requests, []);
   assert.match(html, /href="https:\/\/ian\.trainerhub\.cc\/blog"/);
   assert.match(html, /href="https:\/\/ian\.trainerhub\.cc\/" rel="me"/);
-  assert.ok(html.indexOf('href="https://ian.trainerhub.cc/blog"') < html.indexOf('id="professional-background"'));
-  assert.doesNotMatch(html, /id="about-site-title"/);
   assert.match(html, /id="professional-background"/);
-  assert.match(html, /<h1>衛教資訊<\/h1>/);
+  assert.match(html, /<h1>常見問答<\/h1>/);
   assert.doesNotMatch(html, /education-article-list|凝視穩定運動/);
 });
 

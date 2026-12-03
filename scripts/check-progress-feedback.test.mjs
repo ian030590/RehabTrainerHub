@@ -125,6 +125,7 @@ for (const language of ['en', 'zh-TW']) {
     await Settle();
     const tree = fixture.Render();
     assert.ok(Find(tree, node => node.type === 'time' && node.props.dateTime === progress.serverDate));
+    for (const tile of Elements(Metrics(tree)).filter(node => node.type === 'article')) assert.deepEqual(tile.props.children.map(child => child.type), ['strong', 'small']);
     assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'strong').map(Text), ['7', '12']);
     for (const label of language === 'en' ? ['Day streak', 'Total sessions'] : ['連續天數', '累計練習次數']) assert.ok(Text(Metrics(tree)).includes(label));
     assert.doesNotMatch(Text(tree), /progress\.serverDate/);
