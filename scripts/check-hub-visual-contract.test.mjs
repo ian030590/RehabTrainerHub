@@ -158,8 +158,8 @@ test('the header cycles device themes and the head applies the saved choice befo
 
 test('category labels and filled controls retain contrast in both Hub palettes', () => {
   const catalog = readFileSync(resolve(root, 'apps/rehabtrainerhub/games/catalog.ts'), 'utf8');
-  assert.match(css, /\.compact-game-card\s*\{[^}]*--category-fill-lift: 0%/);
-  assert.match(css, /\.compact-game-card h3\s*\{[^}]*background: var\(--trainer-color\);[^}]*color: var\(--category-ink\)/);
+  assert.match(css, /\.recent-module-grid > \.module-card\s*\{[^}]*--category-fill-lift: 0%/);
+  assert.match(css, /\.module-category-tag\s*\{[^}]*background: var\(--trainer-color\);[^}]*color: var\(--category-ink\)/);
   const themes = [...catalog.matchAll(/colors: \{ primary: '(#[\da-f]+)', dark: '(#[\da-f]+)'/g)];
   assert.ok(themes.length >= 4);
   const rgb = hex => hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);

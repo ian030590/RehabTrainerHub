@@ -518,7 +518,7 @@ test('filled category labels use the category text token and neutral controls re
   ]) {
     assert.match(StyleRules(css, selector).join('\n'), /(?:^|;)\s*color:\s*var\(--(?:text|heading)\);/, selector);
   }
-  for (const selector of ['.module-category-tag', '.compact-game-card h3', '.lobby-filter-chip[style]']) {
+  for (const selector of ['.module-category-tag', '.lobby-filter-chip[style]']) {
     assert.match(StyleRules(css, selector).join('\n'), /color:\s*var\(--category-ink\)/);
   }
 });
@@ -622,6 +622,11 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
       GetTrainerCategoryTheme: () => ({}),
     },
   };
+  const card = await readFile(new URL('GameModuleCard.tsx', appRoot), 'utf8');
+  dependencies['./GameModuleCard'] = {};
+  new Function('exports', 'require', ts.transpileModule(card, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
+  } }).outputText)(dependencies['./GameModuleCard'], name => dependencies[name]);
   const source = await readFile(new URL('TrainingLobby.tsx', appRoot), 'utf8');
   const compiled = ts.transpileModule(source, { compilerOptions: {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
@@ -1040,7 +1045,7 @@ test('the lobby heading and results share the responsive page gutter', async () 
 
 test('install is an underlined neutral link beside a wider primary start button', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const link = StyleRules(css, '.official-game-actions > a').join('\n');
+  const link = StyleRules(css, '.official-game-actions > a:last-child').join('\n');
   assert.match(link, /text-decoration:\s*none;/);
 
   const label = StyleRules(css, '.lobby-link-label').join('\n');
@@ -1053,7 +1058,7 @@ test('install is an underlined neutral link beside a wider primary start button'
   assert.match(link, /flex:\s*0 0 auto;/);
   assert.match(link, /min-width:\s*44px;/);
   assert.match(link, /min-height:\s*44px;/);
-  assert.match(StyleRules(css, '.official-game-actions > button').join('\n'), /flex:\s*1 1 (?:0|auto);/);
+  assert.match(StyleRules(css, '.official-game-actions > :first-child').join('\n'), /flex:\s*1 1 (?:0|auto);/);
   assert.match(StyleRules(css, '.module-card-footer a:focus-visible').join('\n'), /outline:\s*3px solid var\(/);
 });
 

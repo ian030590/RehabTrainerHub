@@ -198,7 +198,7 @@ async function Click(selector, touch) {
   }
 }
 
-async function CheckCompactScroller(selector) {
+async function CheckRecentScroller(selector) {
   const row = await Evaluate(`(() => {
     const list = document.querySelector(${JSON.stringify(selector)});
     return { overflow: list.scrollWidth > list.clientWidth, pageFits: document.documentElement.scrollWidth <= innerWidth,
@@ -348,8 +348,8 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     await WaitFor(`!document.querySelector('.hub-game-overlay-host')`);
     if (account && width <= 600) {
       await Send('Page.navigate', { url: origin + '/progress/' });
-      await WaitFor("document.querySelectorAll('.recent-module-grid .compact-game-card').length === 3");
-      await CheckCompactScroller('.recent-module-grid');
+      await WaitFor("document.querySelectorAll('.recent-module-grid .module-card').length === 3");
+      await CheckRecentScroller('.recent-module-grid');
     }
   } finally {
     await Send('Page.removeScriptToEvaluateOnNewDocument', { identifier });

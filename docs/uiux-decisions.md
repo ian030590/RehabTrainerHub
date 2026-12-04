@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 860 product decisions: 691 active (688 automated, 3 manual) and 169 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 862 product decisions: 691 active (688 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -244,7 +244,8 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | ID | Area | Decision | Source and date | Status | Test file and name |
 | --- | --- | --- | --- | --- | --- |
 | UX-175 | training-theme | card metadata keeps the text badge and omits the duplicate icon | acee2fb3 2026-12-02 | active | `scripts/check-training-theme.test.mjs` card metadata keeps the text badge and omits the duplicate icon |
-| UX-176 | training-theme | Show recent activities as full preview cards in a keyboard-focusable horizontal scrolling row. | 7d98a009 2026-12-03, 22bc4e1b 2026-07-24 | active | `scripts/check-training-theme.test.mjs` recent games use full-size previews and retain their launch links |
+| UX-176 | training-theme | Show recent activities as full preview cards in a keyboard-focusable horizontal scrolling row. | 7d98a009 2026-12-03, 22bc4e1b 2026-07-24 | superseded by UX-865 at d6aa8d84 |  |
+| UX-865 | training-theme | Progress shows the full lobby card with category and subcategory tags, summary, applicable media requirement, start and install actions in a keyboard-focusable horizontal scrolling row. | d6aa8d84 2026-12-04 | active | `scripts/check-training-theme.test.mjs` recent games use full-size previews and retain their launch links |
 
 ## lobby-recommendations
 

@@ -11,15 +11,14 @@ import {
 } from '@rehab-trainer/ui/auth/authClient';
 import {
   BuildHubTrainingHref,
-  GetTrainingModuleCopy,
-  GetTrainingModuleTheme,
   trainingCatalog,
 } from '@rehab-trainer/hub-modules/catalog';
 import { useHubAuth } from '../HubNavigation';
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
 import { siteUrls } from '../siteUrls';
-import { CompactGameCard } from '../CompactGameCard';
+import { GameModuleCard } from '../GameModuleCard';
+import { BuildHubGameCatalog } from '../gameCatalog';
 import { TrophyIcon } from '../TrophyIcon';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -273,17 +272,16 @@ export function ProgressDashboard() {
           </div>
         ) : recentModules.length > 0 ? (
           <div className="recent-module-grid" role="region" tabIndex={0} aria-labelledby="recent-modules-title">
-            {recentModules.map((module) => {
-              const moduleCopy = GetTrainingModuleCopy(module, locale);
-              const theme = GetTrainingModuleTheme(module);
-
+            {BuildHubGameCatalog(recentModules, [], locale).map(game => {
+              if (game.launch.contract !== 'catalog-v1') return null;
+              const module = game.launch.module;
               return (
-                <CompactGameCard key={module.catalogId} title={moduleCopy.title} imageSrc={module.imagePath} theme={theme}>
-                  <Link aria-label={copy.start + ': ' + moduleCopy.title} href={BuildHubTrainingHref(module)}>
+                <GameModuleCard game={game} key={game.id} language={language}>
+                  <Link aria-label={copy.start + ': ' + game.title} href={BuildHubTrainingHref(module)}>
                     {copy.start}
                     <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
                   </Link>
-                </CompactGameCard>
+                </GameModuleCard>
               );
             })}
           </div>

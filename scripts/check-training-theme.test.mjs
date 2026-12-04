@@ -5,7 +5,7 @@ import test from 'node:test';
 import ts from 'typescript';
 
 const catalogPath = 'apps/rehabtrainerhub/games/catalog.ts';
-const lobbyPath = 'apps/rehabtrainerhub/app/TrainingLobby.tsx';
+const cardPath = 'apps/rehabtrainerhub/app/GameModuleCard.tsx';
 const themeStylePath = 'apps/rehabtrainerhub/app/trainingThemeStyle.ts';
 
 function TranspileStandaloneModule(source) {
@@ -115,7 +115,7 @@ test('theme style builder applies color fallbacks and bounded surface ratios', a
 });
 
 test('card metadata keeps the text badge and omits the duplicate icon', async () => {
-  const source = await readFile(lobbyPath, 'utf8');
+  const source = await readFile(cardPath, 'utf8');
   const meta = source.slice(source.indexOf('className="module-card-meta"'), source.indexOf('<h3>{game.title}</h3>', source.indexOf('className="module-card-meta"')));
   assert.match(meta, /<TrainingThemeBadge/);
   assert.doesNotMatch(meta, /<TrainingThemeIcon/);
@@ -125,25 +125,20 @@ test('recent games use full-size previews and retain their launch links', () => 
   const readApp = file => readFileSync(new URL('../apps/rehabtrainerhub/app/' + file, import.meta.url), 'utf8');
   const lobby = readApp('TrainingLobby.tsx');
   const progress = readApp('progress/ProgressDashboard.tsx');
-  const recent = progress.slice(progress.indexOf('{recentModules.map'), progress.indexOf('className="achievement-section"'));
-  assert.match(recent, /<CompactGameCard/);
-  assert.match(recent, /imageSrc=\{module.imagePath\}/);
-  assert.match(recent, /href=\{BuildHubTrainingHref\(module\)\}/);
-  assert.match(recent, /play_arrow/);
-  assert.doesNotMatch(recent, /TrainingThemeIcon|module-(?:sub)?category-tag/);
+  assert.match(lobby, /<GameModuleCard/);
+  assert.match(progress, /<GameModuleCard/);
+  assert.match(progress, /BuildHubGameCatalog\(recentModules, \[\], locale\)/);
+  assert.match(progress, /<Link aria-label=\{copy.start \+ ': ' \+ game.title\} href=\{BuildHubTrainingHref\(module\)\}/);
+  assert.match(progress, /play_arrow/);
   assert.match(progress, /className="recent-module-grid"[^>]*tabIndex=\{0\}[^>]*aria-labelledby="recent-modules-title"/);
-  const card = readApp('CompactGameCard.tsx');
-  assert.match(card, /<h3>\{title\}<\/h3>/);
+  const card = readApp('GameModuleCard.tsx');
+  assert.match(card, /className="module-category-tag"/);
+  assert.match(card, /aria-label=\{platformCopy.install \+ ': ' \+ game.title\} href=\{game.installUrl\} rel="noopener noreferrer" target="_blank"/);
   assert.match(card, /loading="lazy"/);
   assert.match(card, /width=\{640\}/);
   assert.match(card, /height=\{360\}/);
-  assert.match(card, /imageSrc && <img/);
   const css = readApp('globals.css');
   assert.match(css, /\.module-card-visual \.card-image-placeholder\s*\{[^}]*object-fit: contain/);
-  assert.match(css, /\.compact-game-card \.module-card-footer :is\(button, a\)\s*\{[^}]*width: auto/);
-  assert.match(card, /className="module-card-visual"/);
   assert.match(css, /\.recent-module-grid\s*\{[^}]*grid-auto-flow: column;[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
   assert.match(css, /\.recent-module-grid:focus-visible\s*\{[^}]*outline: 3px solid var\(--focus\)/);
-  assert.match(card, /className="module-card-footer"/);
-  assert.match(lobby.slice(lobby.indexOf('{pagination.items.map')), /className="module-category-tag"/);
 });
