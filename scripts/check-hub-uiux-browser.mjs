@@ -7,7 +7,7 @@ import { resolve, extname } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const artifacts = resolve(root, '.tmp/uiux-implementation/browser');
-const browserPath = process.env.BRAVE_BIN || 'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe';
+const browserPath = process.env.BRAVE_BIN || (process.platform === 'darwin' ? '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser' : 'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe');
 assert.ok(existsSync(browserPath), 'Install Brave or provide BRAVE_BIN for this local browser gate.');
 await mkdir(artifacts, { recursive: true });
 const output = resolve(process.env.HUB_OUTPUT_ROOT || resolve(root, 'apps/rehabtrainerhub/out'));
@@ -140,6 +140,9 @@ try {
           if (url.pathname === '/api/auth/me') return fulfill(authenticated ? 200 : 401, { user });
           return fulfill(401, {});
         }
+        if (url.pathname === '/api/admin/overview') return fulfill(200, { summary: { patientCount: 0, recordCount: 0, trainingDays: 0, latestActivityAt: null }, patients: [] });
+        if (url.pathname === '/api/admin/game-releases') return fulfill(200, { releases: [] });
+        if (url.pathname === '/api/admin/records') return fulfill(200, { records: [], pagination: { page: 1, pageSize: 20, totalPages: 1 } });
         if (url.pathname === '/api/games') return fulfill(200, { games: [] });
         if (url.pathname === '/api/training-plans/current') {
           if (!holdPlan) return fulfill(200, { plan: null });
@@ -192,6 +195,24 @@ try {
     }
   ` });
 
+  if (process.argv.includes('--concentric-radius')) {
+    const { AuditRadius } = await import('./check-hub-concentric-radius-browser.mjs');
+    await AuditRadius({ navigate, evaluate, click, waitFor, authenticate: async enabled => {
+      authenticated = enabled;
+      progressFailed = false;
+      user.role = 'admin';
+      await evaluate(enabled ? `localStorage.setItem('rehabtrainerhub.auth.token', ${JSON.stringify(token)})` :
+        "localStorage.removeItem('rehabtrainerhub.auth.token')");
+    } });
+  } else await RunUiChecks();
+
+} finally {
+  if (ws) { try { await send('Browser.close', {}, null); } catch {} ws.close(); }
+  browser.kill(); server.closeAllConnections(); await new Promise(done => server.close(done));
+}
+assert.equal(failures.length, 0, failures.join('\n'));
+
+async function RunUiChecks() {
   await check('local icon font survives blocked external services', async () => {
     await navigate('/');
     const loaded = await evaluate(`(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family.includes('Material Symbols Outlined')&&f.status==='loaded');})()`);
@@ -629,8 +650,4 @@ try {
     });
   }
   await writeFile(resolve(artifacts, 'results.json'), JSON.stringify(results, null, 2));
-} finally {
-  if (ws) { try { await send('Browser.close', {}, null); } catch {} ws.close(); }
-  browser.kill(); server.closeAllConnections(); await new Promise(done => server.close(done));
 }
-assert.equal(failures.length, 0, failures.join('\n'));

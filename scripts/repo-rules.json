@@ -587,6 +587,17 @@
     "tests": [{"file":"scripts/check-hub-spacing.test.mjs","name":"UX-862 Hub pages use responsive inset and semantic spacing tokens"}]
   },
   {
+    "id": "AG-UI-14",
+    "summary": "巢狀容器、表單與按鈕採同心圓角：內層 = 外層 - padding - border，不小於外層一半；padding ≥ 2 倍外層圓角時內層自訂。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"scripts/check-hub-concentric-radius.test.mjs","name":"concentric radius subtracts both insets until the half-radius floor or independence"},
+      {"file":"scripts/check-hub-concentric-radius.test.mjs","name":"nested Hub and shared controls derive their corner radii from their containers"}
+    ],
+    "command": "node scripts/check-hub-concentric-radius-browser.mjs",
+    "reason": "需要 Brave 和 Hub 建置產物。"
+  },
+  {
     "id": "AG-COPY-01",
     "summary": "品牌為「居家訓練網」，定位為「居家訓練工具與衛教資訊」。公開文案用練習、活動、當次紀錄、刺激參數、換算參考值。",
     "enforcement": "ci",

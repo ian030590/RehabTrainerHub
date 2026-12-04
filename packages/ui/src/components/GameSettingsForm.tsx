@@ -71,7 +71,7 @@ export function GameSettingsForm({
         onSubmit(NormalizeGameSettingsValues(definition, values));
       }}
     >
-      {!startOnly && <header className="border-b border-[var(--border)] bg-[var(--surface)] px-5 py-5 sm:px-8 sm:py-7">
+      {!startOnly && <header className="rounded-t-[max(calc(var(--radius)-1px),calc(var(--radius)/2))] border-b border-[var(--border)] bg-[var(--surface)] px-5 py-5 sm:px-8 sm:py-7">
         <p className="mb-1 text-xs font-extrabold tracking-[0.12em] text-[var(--primary)] uppercase">{copy.heading}</p>
         <h2 className="m-0 text-balance text-2xl font-black tracking-[-0.025em] text-[var(--heading)] sm:text-3xl">{title}</h2>
         <p className="mt-2 mb-0 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">{copy.intro}</p>
@@ -174,7 +174,7 @@ export function GameSettingsForm({
 
       {startOnly && noticeBlock && <div className="px-5 pt-5 sm:px-8">{noticeBlock}</div>}
 
-      <footer className="flex flex-col-reverse gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 sm:flex-row sm:justify-end sm:px-8">
+      <footer className="first:rounded-t-[max(calc(var(--radius)-1px),calc(var(--radius)/2))] rounded-b-[max(calc(var(--radius)-1px),calc(var(--radius)/2))] flex flex-col-reverse gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 sm:flex-row sm:justify-end sm:px-8">
         <Button onClick={onCancel} type="button" variant="outline">{copy.cancel}</Button>
         <Button size="lg" type="submit">
           {copy.start}

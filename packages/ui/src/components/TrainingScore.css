@@ -194,7 +194,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.28rem 0.35rem;
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: max(calc(var(--radius) - 0.9rem), calc(var(--radius) / 2));
 }
 
 .training-score-compact-list > div:hover {
@@ -357,6 +357,8 @@
 }
 
 .training-score-toolbar {
+  border-top-left-radius: max(calc(var(--radius) - 1px), calc(var(--radius) / 2));
+  border-top-right-radius: max(calc(var(--radius) - 1px), calc(var(--radius) / 2));
   position: sticky;
   z-index: 4;
   top: 0;

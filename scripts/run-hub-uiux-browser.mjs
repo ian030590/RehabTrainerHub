@@ -20,6 +20,7 @@ if (!browserPath) {
   for (const args of [
     [npmCli, 'run', 'build:hub'],
     [resolve(root, 'scripts/check-hub-uiux-browser.mjs')],
+    [resolve(root, 'scripts/check-hub-concentric-radius-browser.mjs')],
     [resolve(root, 'scripts/check-admin-similarity-browser.mjs')],
     [resolve(root, 'scripts/check-lobby-recommendations-browser.mjs')],
     [npmCli, '--prefix', 'apps/rehabtrainerhub/games/hart-chart', 'run', 'build'],

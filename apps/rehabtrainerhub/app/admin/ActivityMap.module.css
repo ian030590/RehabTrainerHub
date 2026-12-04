@@ -246,6 +246,13 @@
   text-align: start;
 }
 
+@media (width < 1200px) {
+  .items li:last-child button {
+    border-bottom-left-radius: max(calc(var(--radius-lg) - clamp(12px, 2vw, 24px) - 1px), calc(var(--radius-lg) / 2));
+    border-bottom-right-radius: max(calc(var(--radius-lg) - clamp(12px, 2vw, 24px) - 1px), calc(var(--radius-lg) / 2));
+  }
+}
+
 .items button:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
