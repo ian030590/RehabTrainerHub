@@ -145,8 +145,9 @@ test('lobby card actions move to their own line when the labels do not fit side 
   const footer = rules.filter(rule => rule.selector === '.official-game-actions');
   assert.ok(footer.some(rule => /flex-wrap\s*:\s*wrap/.test(rule.body)),
     'English labels are wider than a three-column card on 3:2 screens; the actions must wrap.');
-  const actions = rules.filter(rule => /\.official-game-actions\s*>\s*(a|button)\b/.test(rule.selector));
-  assert.ok(actions.some(rule => /white-space\s*:\s*nowrap/.test(rule.body)), 'Labels stay on one line inside each button.');
+  const actions = rules.filter(rule => /\.official-game-actions\s*>\s*(?:a|button|:first-child)\b/.test(rule.selector));
+  const primary = actions.filter(rule => /^\.official-game-actions\s*>\s*(?:a|button|:first-child)$/.test(rule.selector));
+  assert.ok(primary.some(rule => /white-space\s*:\s*nowrap/.test(rule.body)), 'Labels stay on one line inside each button.');
   for (const rule of actions) {
     assert.doesNotMatch(rule.body, /min-width\s*:\s*0/, 'A zero min-width squeezes the label instead of wrapping the button.');
   }
