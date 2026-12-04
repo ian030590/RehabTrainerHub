@@ -252,12 +252,15 @@ try {
         range.selectNodeContents(note);
         const lastLine = Array.from(range.getClientRects()).at(-1);
         const noteBaseline = innerWidth >= 1024 ? lastBaseline(note) : 0;
+        const helpBounds = help.getBoundingClientRect();
+        const sameRow = guide.top < lastLine.bottom && guide.bottom > lastLine.top && guide.left >= lastLine.right - 1;
+        const nextRow = guide.top >= lastLine.bottom - 1;
+        const rightAligned = Math.abs(guide.right - helpBounds.right) <= 1 && bounds.top >= search.bottom;
         const aligned = innerWidth >= 1024
           ? Math.abs(document.querySelector('#lobby-title').getBoundingClientRect().top - document.querySelector('.lobby-heading').getBoundingClientRect().top) <= 2
             && Math.abs(lastBaseline(document.querySelector('.lobby-description')) - noteBaseline) <= 1
-            && Math.abs(guide.left - search.left) <= 1 && bounds.top >= guide.bottom && guide.height >= 44
-          : bounds.top >= search.bottom && guide.top < lastLine.bottom && guide.bottom > lastLine.top
-            && guide.left >= lastLine.right - 1;
+            && rightAligned && sameRow && guide.height >= 44
+          : rightAligned && (sameRow || nextRow);
         return aligned && bounds.height > 0 && guide.top >= search.bottom
           && help.querySelectorAll('a, button').length === 1 && help.querySelector('button#hub-guide-button')
           && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(help).fontSize)

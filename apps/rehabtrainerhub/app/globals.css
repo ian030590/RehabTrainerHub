@@ -1084,7 +1084,7 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .lobby-guide-link {
-  justify-self: start;
+  margin-inline-start: auto;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -1107,6 +1107,10 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .lobby-first-visit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  column-gap: var(--space-button);
   font-size: var(--type-body);
 }
 
@@ -1151,10 +1155,8 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-search-row { display: contents; }
   .lobby-welcome h1 { grid-area: 1 / 1; margin: 0; }
   .lobby-heading .module-search { grid-area: 1 / 2; }
-  .lobby-guide-link { grid-area: 2 / 2; }
-  .lobby-description { grid-area: 3 / 1; margin: 0; }
-  .lobby-first-visit { display: contents; }
-  .lobby-start-note { grid-area: 3 / 2; min-width: 0; }
+  .lobby-description { grid-area: 2 / 1; margin: 0; }
+  .lobby-first-visit { grid-area: 2 / 2; min-width: 0; align-self: last baseline; }
   .lobby-description,
   .lobby-start-note { align-self: last baseline; }
 }
@@ -1164,6 +1166,8 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .lobby-start-note {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   color: var(--text-muted);
   font-size: var(--type-label);
@@ -3215,12 +3219,10 @@ html:has(dialog.package-game-overlay[open]) {
 
   .lobby-heading { grid-template-columns: 1fr; }
   .lobby-search-row { display: grid; gap: 12px; }
-  .lobby-start-note { display: inline; }
   .lobby-guide-link {
     position: relative;
     min-height: 0;
     min-width: 44px;
-    margin-inline-start: 0.25em;
   }
   .lobby-guide-link::before {
     content: "";

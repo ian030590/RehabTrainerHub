@@ -144,7 +144,8 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-105 | tour | the navigation tour identifies the phone icons in destination order | f30f90f8 2026-12-03 | active | `scripts/check-tour.test.mjs` the navigation tour identifies the phone icons in destination order |
 | UX-106 | tour | tour activity instructions explain the camera label and the independent window link | 2894fe82 2026-11-16 | active | `scripts/check-tour.test.mjs` tour activity instructions explain the camera label and the independent window link |
 | UX-107 | tour | Hub navigation guide button in globals.css contains NO gradients or neon effects | fabfca9b 2026-09-07 | superseded by UX-861 at 9d2ff234 |  |
-| UX-861 | Lobby | Show Site Tour as small underlined text below the search box on desktop and inline after the safety note on narrow layouts. | 9d2ff234 2026-12-03 | active | `scripts/check-tour.test.mjs` Lobby guide link in globals.css contains NO gradients or neon effects |
+| UX-861 | Lobby | Show Site Tour as small underlined text below the search box on desktop and inline after the safety note on narrow layouts. | 9d2ff234 2026-12-03 | superseded by UX-864 at 8017e62e |  |
+| UX-864 | Lobby | Show Site Tour right of the safety note on the same row; when the note fills the row, wrap the link to the next row aligned to the end. | 8017e62e 2026-12-04 | active | `scripts/check-hub-presentation.test.mjs` site tour sits right of the safety note and wraps right-aligned when it does not fit |
 | UX-108 | tour | tour colors and corners resolve through Hub tokens with independent fallbacks | 2894fe82 2026-11-16 | active | `scripts/check-tour.test.mjs` tour colors and corners resolve through Hub tokens with independent fallbacks |
 
 ## auth-dialog

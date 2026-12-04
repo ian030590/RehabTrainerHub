@@ -995,7 +995,22 @@ test('desktop lobby description, safety note share their last baseline', async (
   for (const selector of ['.lobby-description', '.lobby-start-note']) {
     assert.match(StyleRules(desktop, selector).join('\n'), /align-self:\s*last baseline;/, selector);
   }
-  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /display:\s*contents;/);
+  assert.doesNotMatch(StyleRules(desktop, '.lobby-first-visit').join('\n'), /display:\s*contents;/);
+  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /grid-area:\s*2 \/ 2;/);
+  assert.match(StyleRules(desktop, '.lobby-description').join('\n'), /grid-area:\s*2 \/ 1;/);
+  assert.equal(StyleRules(desktop, '.lobby-guide-link').length, 0, 'The site tour link stays inside the safety note row.');
+});
+
+test('site tour sits right of the safety note and wraps right-aligned when it does not fit', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  const row = StyleRules(css, '.lobby-first-visit').join('\n');
+  assert.match(row, /display:\s*flex;/);
+  assert.match(row, /flex-wrap:\s*wrap;/);
+  assert.match(row, /align-items:\s*last baseline;/, 'Note and link share one baseline group.');
+  assert.match(row, /column-gap:\s*var\(--space-button\);/);
+  assert.match(StyleRules(css, '.lobby-start-note').join('\n'), /flex:\s*1 1 auto;/);
+  assert.match(StyleRules(css, '.lobby-guide-link').join('\n'), /margin-inline-start:\s*auto;/);
+  assert.doesNotMatch(css, /\.lobby-start-note\s*\{\s*display:\s*inline;/);
 });
 
 test('the first view compacts spacing while preserving readable text and compact controls', async () => {
