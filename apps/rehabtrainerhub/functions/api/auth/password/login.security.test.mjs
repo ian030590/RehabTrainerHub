@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { HashPassword, VerifySignedValue } from '../../../_lib/auth.js';
+import { CreateRawDataEnvironment } from '../../../_lib/rawDataTestFixtures.mjs';
 import { onRequestPost as login } from './login.js';
 
 const email = 'victim@example.test';
@@ -9,40 +10,14 @@ const passwordHash = await HashPassword(password);
 
 function CreateFixture(t) {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-06T00:00:00Z').getTime() });
-  const rows = new Map();
-  const account = { id: 'fake-user', email, password_hash: passwordHash,
-    subject_id: '00000000-0000-4000-8000-000000000001' };
-  const env = {
-    AUTH_SESSION_SECRET: 'fake-login-test-secret-0123456789',
-    REHAB_DB: {
-      prepare(sql) {
-        let bindings = [];
-        return {
-          bind(...values) { bindings = values; return this; },
-          async first() {
-            if (/INSERT INTO rate_limits/i.test(sql)) {
-              const [key, resetAt] = bindings;
-              const row = { count: (rows.get(key)?.count || 0) + 1, reset_at: resetAt };
-              rows.set(key, row);
-              return row;
-            }
-            if (/FROM password_accounts/i.test(sql)) return bindings[0] === email ? account : null;
-            if (/SELECT subject_id FROM app_users/i.test(sql)) {
-              return bindings[0] === account.id ? { subject_id: account.subject_id } : null;
-            }
-            throw new Error('Unexpected fixture query.');
-          },
-          async run() {
-            if (/CREATE (TABLE|INDEX) IF NOT EXISTS|DELETE FROM rate_limits/i.test(sql)) {
-              return { success: true };
-            }
-            throw new Error('Unexpected fixture write.');
-          },
-        };
-      },
-    },
-  };
-  return { env, account };
+  const { env, sqlite } = CreateRawDataEnvironment();
+  t.after(() => sqlite.close());
+  const account = { id: 'fake-user' };
+  sqlite.prepare(`INSERT INTO app_users (id, email, subject_id, created_at, updated_at)
+    VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`).run(account.id, email, crypto.randomUUID());
+  sqlite.prepare(`INSERT INTO password_accounts (email, user_id, password_hash, display_name, created_at, updated_at)
+    VALUES (?, ?, ?, 'Test User', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`).run(email, account.id, passwordHash);
+  return { env, account, sqlite };
 }
 
 async function Login(fixture, ip, attemptedPassword = 'fake-wrong-password', attemptedEmail = email) {
@@ -65,12 +40,15 @@ async function TenFailedAttempts(t, fixture, ip) {
 
 test('password login succeeds from another IP after ten failed attempts against the account', async t => {
   const fixture = CreateFixture(t);
+  fixture.sqlite.prepare("UPDATE app_users SET role = 'therapist' WHERE id = ?").run(fixture.account.id);
   await TenFailedAttempts(t, fixture, '203.0.113.10');
   const response = await Login(fixture, '203.0.113.11', password);
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.user.id, fixture.account.id);
-  assert.equal((await VerifySignedValue(body.token, fixture.env.AUTH_SESSION_SECRET)).sub, fixture.account.id);
+  const claims = await VerifySignedValue(body.token, fixture.env.AUTH_SESSION_SECRET);
+  assert.equal(claims.sub, fixture.account.id);
+  assert.equal(claims.ver, 1);
   assert.match(response.headers.get('Set-Cookie'), /HttpOnly/);
 });
 
@@ -123,4 +101,25 @@ test('password login still requires Turnstile when enabled', async t => {
   const response = await Login(fixture, '203.0.113.40', password);
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: 'Human verification failed.' });
+});
+
+test('successful logins leave only the per-IP attempt counter', async t => {
+  const fixture = CreateFixture(t);
+  for (let index = 0; index < 11; index += 1) {
+    if (index === 5 || index === 10) t.mock.timers.tick(61000);
+    assert.equal((await Login(fixture, '203.0.113.51', password)).status, 200);
+  }
+  assert.deepEqual(fixture.sqlite.prepare('SELECT count FROM rate_limits ORDER BY count').all().map(row => row.count), [1, 5, 5]);
+});
+
+test('a failed login increments both account counters and a success clears them', async t => {
+  const fixture = CreateFixture(t);
+  const ip = '203.0.113.52';
+  const counts = () => fixture.sqlite.prepare('SELECT count FROM rate_limits ORDER BY count').all().map(row => row.count);
+  assert.equal((await Login(fixture, ip)).status, 401);
+  assert.deepEqual(counts(), [1, 1, 1]);
+  assert.equal((await Login(fixture, ip, password)).status, 200);
+  assert.deepEqual(counts(), [2]);
+  assert.equal((await Login(fixture, ip)).status, 401);
+  assert.deepEqual(counts(), [1, 1, 3]);
 });

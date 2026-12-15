@@ -6,6 +6,7 @@ import { authCookieName, CreateSessionForUser, GetAllowedOrigins, GetAuthBaseUrl
 const secret = '0123456789abcdef0123456789abcdef';
 const user = {
   id: 'victim-user-id',
+  session_version: 0,
   display_name: 'Victim Case',
   email: 'victim@example.test',
   profile_completed_at: '2026-07-12T00:00:00.000Z',

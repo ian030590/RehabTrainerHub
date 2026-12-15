@@ -4,8 +4,8 @@ import { onRequestGet } from './anonymous-analysis.js';
 
 const secret = '0123456789abcdef0123456789abcdef';
 const users = new Map([
-  ['admin-user', { id: 'admin-user', display_name: 'Admin', email: 'admin@example.test', role: 'admin' }],
-  ['therapist-user', { id: 'therapist-user', display_name: 'Therapist', email: 'therapist@example.test', role: 'therapist' }],
+  ['admin-user', { id: 'admin-user', session_version: 0, display_name: 'Admin', email: 'admin@example.test', role: 'admin' }],
+  ['therapist-user', { id: 'therapist-user', session_version: 0, display_name: 'Therapist', email: 'therapist@example.test', role: 'therapist' }],
 ]);
 const auditEvents = [];
 const env = { AUTH_SESSION_SECRET: secret, REHAB_DB: CreateAnalysisDb() };
@@ -98,7 +98,7 @@ function CreateAnalysisDb() {
         bind(...args) {
           return {
             async first() {
-              if (/SELECT id, display_name, email, avatar_url, role\s+FROM app_users/i.test(sql)) {
+              if (/SELECT id, display_name, email, avatar_url, role, session_version\s+FROM app_users/i.test(sql)) {
                 return users.get(args[0]) || null;
               }
               if (/COUNT\(\*\) AS record_count[\s\S]+COUNT\(DISTINCT subject_id\)/i.test(sql)) {

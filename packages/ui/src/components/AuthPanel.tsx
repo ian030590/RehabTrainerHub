@@ -564,12 +564,12 @@ export function AuthPanel({
 
   const handleLogout = () => {
     applyLoadedUser(null);
-    ClearAuthToken();
-    cancelLoadUser();
     void LogoutAuthSession(apiBase).catch((logoutError) => {
       console.warn('Unable to clear shared auth session.', logoutError);
       ClearAuthToken();
     });
+    ClearAuthToken();
+    cancelLoadUser();
   };
 
   const updateProfile = <K extends keyof RehabProfile>(key: K, value: RehabProfile[K]) => {

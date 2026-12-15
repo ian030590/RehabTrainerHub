@@ -13,6 +13,7 @@ const user = {
   email: null,
   avatar_url: null,
   role: 'patient',
+  session_version: 0,
 };
 const secondUser = {
   ...user,

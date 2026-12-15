@@ -904,6 +904,9 @@ function CreateTrainingRecordsDb(initialRows) {
               return { results: [] };
             },
             async first() {
+              if (/SELECT session_version FROM app_users/i.test(sql)) {
+                return [attacker.id, victim.id].includes(args[0]) ? { session_version: 0 } : null;
+              }
               if (/SELECT subject_id FROM app_users/i.test(sql)) {
                 if (args[0] === attacker.id) return { subject_id: signedSubjectId };
                 if (args[0] === victim.id) return { subject_id: '22222222-2222-4222-8222-222222222222' };

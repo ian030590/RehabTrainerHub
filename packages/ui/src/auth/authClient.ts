@@ -382,7 +382,9 @@ export async function FetchSharedAuthSession(
 
 export async function LogoutAuthSession(apiBase?: string): Promise<void> {
   try {
+    const token = GetAuthToken();
     await fetch(BuildApiUrl(apiBase, '/api/auth/logout'), {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       method: 'POST',
       credentials: 'include',
     });

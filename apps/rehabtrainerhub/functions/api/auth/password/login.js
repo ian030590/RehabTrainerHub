@@ -2,11 +2,14 @@ import {
   CreateSessionCookie,
   CreateSessionForUser,
   ErrorResponse,
+  GetRateLimitWindow,
+  IncrementRateLimitStatement,
   IsValidEmail,
   JsonResponse,
   NormalizeEmail,
   OptionsResponse,
   RateLimitResponse,
+  ReadRateLimitResponse,
   RejectDisallowedOrigin,
   RequireDatabase,
   ToPublicUser,
@@ -69,23 +72,20 @@ export async function onRequestPost({ request, env }) {
     return ErrorResponse(request, env, 'Invalid email or password.', 401);
   }
 
-  const accountLimit = await RateLimitResponse(request, env, 'password-login-account', {
-    identity: email,
-    limit: 10,
-    windowSeconds: 15 * 60,
-  });
-  if (accountLimit) return accountLimit;
-
-  const globalAccountLimit = await RateLimitResponse(request, env, 'password-login-account-global', {
-    identity: email,
-    identityOnly: true,
-    limit: 100,
-    windowSeconds: 60 * 60,
-  });
-  if (globalAccountLimit) return globalAccountLimit;
-
   try {
-    const account = await RequireDatabase(env)
+    const db = RequireDatabase(env);
+    const accountWindows = await Promise.all([
+      GetRateLimitWindow(request, 'password-login-account', { identity: email, limit: 10, windowSeconds: 15 * 60 }),
+      GetRateLimitWindow(request, 'password-login-account-global', {
+        identity: email, identityOnly: true, limit: 100, windowSeconds: 60 * 60,
+      }),
+    ]);
+    for (const window of accountWindows) {
+      const limited = await ReadRateLimitResponse(request, env, window);
+      if (limited) return limited;
+    }
+
+    const account = await db
       .prepare(`
         SELECT password_accounts.password_hash, app_users.*
         FROM password_accounts
@@ -100,13 +100,17 @@ export async function onRequestPost({ request, env }) {
       account?.password_hash || dummyPasswordHash,
     );
     if (!account || !passwordMatches) {
+      await db.batch(accountWindows.map(window => IncrementRateLimitStatement(db, window)));
       return ErrorResponse(request, env, 'Invalid email or password.', 401);
     }
 
+    await db.prepare('DELETE FROM rate_limits WHERE key IN (?, ?)')
+      .bind(...accountWindows.map(window => window.key))
+      .run();
     const token = await CreateSessionForUser(env, account);
     return JsonResponse(request, env, {
       token,
-      user: ToPublicUser(account, await EnsureAccountSubjectId(RequireDatabase(env), account.id)),
+      user: ToPublicUser(account, await EnsureAccountSubjectId(db, account.id)),
     }, {
       headers: {
         'Set-Cookie': CreateSessionCookie(request, token),

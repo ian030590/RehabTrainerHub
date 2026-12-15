@@ -8,18 +8,21 @@ const secret = '0123456789abcdef0123456789abcdef';
 const users = new Map([
   ['patient-user', {
     id: 'patient-user',
+    session_version: 0,
     display_name: 'Regular Patient',
     email: 'regular@example.test',
     role: 'patient',
   }],
   ['patient-assigned', {
     id: 'patient-assigned',
+    session_version: 0,
     display_name: '=SUM(1,1)',
     email: 'assigned@example.test',
     role: 'patient',
   }],
   ['therapist-user', {
     id: 'therapist-user',
+    session_version: 0,
     display_name: 'Therapist',
     email: 'therapist@example.test',
     role: 'therapist',
@@ -148,7 +151,7 @@ function CreateAdminDb() {
         bind(...args) {
           return {
             async first() {
-              if (/SELECT id, display_name, email, avatar_url, role\s+FROM app_users/i.test(sql)) {
+              if (/SELECT id, display_name, email, avatar_url, role, session_version\s+FROM app_users/i.test(sql)) {
                 return users.get(args[0]) || null;
               }
               if (/FROM therapist_patient_assignments\s+INNER JOIN app_users/i.test(sql)) {

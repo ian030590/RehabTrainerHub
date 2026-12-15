@@ -54,7 +54,6 @@ export interface TourOptions {
   storageKey?: string;
   zIndex?: number;
   labels?: TourLabels;
-  allowHTML?: boolean;
   startAt?: number;
   resumeMaxMin?: number;
   onEvent?: (name: TourEventName, data: Record<string, unknown>) => void;
@@ -420,11 +419,7 @@ function RenderStep(step: TourStep, index: number) {
   }
 
   const bodyText = ResolveCopy(step.text, currentLanguage);
-  if (state.options.allowHTML) {
-    tourElements.body.innerHTML = bodyText;
-  } else {
-    tourElements.body.textContent = bodyText;
-  }
+  tourElements.body.textContent = bodyText;
 
   tourElements.prev.style.visibility = index === 0 ? 'hidden' : 'visible';
   tourElements.prev.textContent = ResolveLabel('prev');

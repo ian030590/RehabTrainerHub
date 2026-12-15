@@ -176,7 +176,7 @@ function OfficialRecord(session, subjectId) {
 
 async function CreateFixture() {
   const sqlite = new DatabaseSync(':memory:');
-  for (const name of (await readdir(migrationsUrl)).filter(name => /^00(?:0\d|1[0-5])_.*\.sql$/.test(name)).sort()) {
+  for (const name of (await readdir(migrationsUrl)).filter(name => name.endsWith('.sql')).sort()) {
     sqlite.exec(await readFile(new URL(name, migrationsUrl), 'utf8'));
   }
   for (const id of ['account-a', 'account-b']) {

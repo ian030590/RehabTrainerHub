@@ -18,14 +18,12 @@ export async function onRequestGet({ request, env }) {
   const originError = RejectDisallowedOrigin(request, env);
   if (originError) return originError;
 
-  const session = await GetCookieSession(request, env);
-  if (!session?.payload?.sub) return ErrorResponse(request, env, 'Unauthorized.', 401);
+  const session = await GetCookieSession(request, env, GetUserById);
+  if (!session) return ErrorResponse(request, env, 'Unauthorized.', 401);
 
-  const user = await GetUserById(env, session.payload.sub);
-  if (!user) return ErrorResponse(request, env, 'Unauthorized.', 401);
-
+  const { user, token } = session;
   return JsonResponse(request, env, {
-    token: session.token,
+    token,
     user: ToPublicUser(user, await EnsureAccountSubjectId(RequireDatabase(env), user.id)),
   });
 }

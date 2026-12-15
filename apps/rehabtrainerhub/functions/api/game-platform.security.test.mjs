@@ -11,9 +11,9 @@ import { CheckGameReleaseOwner, CreateGameReviewDigest } from '../_lib/gameRevie
 
 const secret = '0123456789abcdef0123456789abcdef';
 const users = new Map([
-  ['patient-1', { id: 'patient-1', display_name: 'Patient', email: null, role: 'patient' }],
-  ['therapist-1', { id: 'therapist-1', display_name: 'Staff', email: null, role: 'therapist' }],
-  ['admin-1', { id: 'admin-1', display_name: 'Admin', email: null, role: 'admin' }],
+  ['patient-1', { id: 'patient-1', display_name: 'Patient', email: null, session_version: 0, role: 'patient' }],
+  ['therapist-1', { id: 'therapist-1', display_name: 'Staff', email: null, session_version: 0, role: 'therapist' }],
+  ['admin-1', { id: 'admin-1', display_name: 'Admin', email: null, session_version: 0, role: 'admin' }],
 ]);
 const env = {
   AUTH_SESSION_SECRET: secret,

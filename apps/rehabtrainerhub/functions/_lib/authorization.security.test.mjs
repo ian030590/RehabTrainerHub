@@ -14,18 +14,21 @@ const secret = '0123456789abcdef0123456789abcdef';
 const users = new Map([
   ['patient-1', {
     id: 'patient-1',
+    session_version: 0,
     display_name: 'Patient One',
     email: 'patient@example.test',
     role: 'patient',
   }],
   ['therapist-1', {
     id: 'therapist-1',
+    session_version: 0,
     display_name: 'Therapist One',
     email: 'therapist@example.test',
     role: 'therapist',
   }],
   ['admin-1', {
     id: 'admin-1',
+    session_version: 0,
     display_name: 'Admin One',
     email: 'admin@example.test',
     role: 'admin',

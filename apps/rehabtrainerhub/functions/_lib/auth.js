@@ -247,14 +247,34 @@ export function GetBearerToken(request) {
   return match?.[1] ?? null;
 }
 
-export async function RequireSession(request, env) {
-  const token = GetBearerToken(request);
+function GetSessionVersion(env, userId) {
+  return RequireDatabase(env)
+    .prepare('SELECT session_version FROM app_users WHERE id = ?')
+    .bind(userId)
+    .first();
+}
+
+async function ReadVerifiedSession(token, env, loadUser = GetSessionVersion) {
   if (!token) return null;
+  let payload;
   try {
-    return await VerifySignedValue(token, GetSessionSecret(env));
+    payload = await VerifySignedValue(token, GetSessionSecret(env));
   } catch {
     return null;
   }
+  if (typeof payload.sub !== 'string' || !payload.sub) return null;
+  const user = await loadUser(env, payload.sub);
+  if (!user || (payload.ver ?? 0) !== user.session_version) return null;
+  return { token, payload, user };
+}
+
+export function GetBearerSession(request, env, loadUser) {
+  return ReadVerifiedSession(GetBearerToken(request), env, loadUser);
+}
+
+export async function RequireSession(request, env) {
+  const session = await GetBearerSession(request, env);
+  return session?.payload ?? null;
 }
 
 export function GetCookieValue(request, name) {
@@ -269,17 +289,14 @@ export function GetCookieValue(request, name) {
   return null;
 }
 
-export async function GetCookieSession(request, env) {
-  const token = GetCookieValue(request, authCookieName);
-  if (!token) return null;
+export async function GetCookieSession(request, env, loadUser) {
+  let token;
   try {
-    return {
-      token,
-      payload: await VerifySignedValue(token, GetSessionSecret(env)),
-    };
+    token = GetCookieValue(request, authCookieName);
   } catch {
     return null;
   }
+  return ReadVerifiedSession(token, env, loadUser);
 }
 
 export function CreateSessionCookie(request, token) {
@@ -466,6 +483,7 @@ export async function CreateSessionForUser(env, user) {
   return CreateSignedValue(
     {
       sub: user.id,
+      ver: Number(user.session_version) || 0,
       name: user.display_name || user.email || 'Rehab Trainer Hub User',
       email: user.email || undefined,
     },
@@ -545,12 +563,29 @@ function EscapeScriptJson(value) {
 }
 
 export async function RateLimitResponse(request, env, name, options = {}) {
-  const result = await CheckRateLimit(request, env, name, options);
-  if (result.allowed) return null;
+  const window = await GetRateLimitWindow(request, name, options);
+  const db = RequireDatabase(env);
+  await EnsureRateLimitTable(db);
+  await CleanExpiredRateLimits(db, window.now);
+  const row = await IncrementRateLimitStatement(db, window).first();
+  if (Number(row?.count || 0) <= window.limit) return null;
+  return TooManyRequests(request, env, Number(row.reset_at || window.resetAt) - window.now);
+}
+
+export async function ReadRateLimitResponse(request, env, window) {
+  const row = await RequireDatabase(env)
+    .prepare('SELECT count FROM rate_limits WHERE key = ?')
+    .bind(window.key)
+    .first();
+  if (!row || row.count < window.limit) return null;
+  return TooManyRequests(request, env, window.resetAt - window.now);
+}
+
+function TooManyRequests(request, env, retryAfter) {
   return JsonResponse(request, env, { error: 'Too many requests.' }, {
     status: 429,
     headers: {
-      'Retry-After': String(result.retryAfter),
+      'Retry-After': String(Math.max(1, retryAfter)),
     },
   });
 }
@@ -592,7 +627,7 @@ function PruneTransientRateLimits(now) {
   }
 }
 
-async function CheckRateLimit(request, env, name, options = {}) {
+export async function GetRateLimitWindow(request, name, options = {}) {
   const limit = options.limit ?? 10;
   const windowSeconds = options.windowSeconds ?? 60;
   const now = Math.floor(Date.now() / 1000);
@@ -605,9 +640,10 @@ async function CheckRateLimit(request, env, name, options = {}) {
       || 'unknown';
   const identity = options.identity ? `:${options.identity}` : '';
   const key = await Sha256Base64Url(`${name}:${client}${identity}:${windowId}`);
-  const db = RequireDatabase(env);
+  return { key, limit, now, resetAt };
+}
 
-  await EnsureRateLimitTable(db);
+async function CleanExpiredRateLimits(db, now) {
   rateLimitCleanupCounter = (rateLimitCleanupCounter + 1) % rateLimitCleanupInterval;
   if (rateLimitCleanupCounter === 1) {
     await db
@@ -615,7 +651,10 @@ async function CheckRateLimit(request, env, name, options = {}) {
       .bind(now - 60 * 60)
       .run();
   }
-  const row = await db
+}
+
+export function IncrementRateLimitStatement(db, { key, resetAt, now }) {
+  return db
     .prepare(`
       INSERT INTO rate_limits (key, count, reset_at, updated_at)
       VALUES (?, 1, ?, ?)
@@ -624,13 +663,7 @@ async function CheckRateLimit(request, env, name, options = {}) {
         updated_at = excluded.updated_at
       RETURNING count, reset_at
     `)
-    .bind(key, resetAt, new Date(now * 1000).toISOString())
-    .first();
-  const count = Number(row?.count || 0);
-  return {
-    allowed: count <= limit,
-    retryAfter: Math.max(1, Number(row?.reset_at || resetAt) - now),
-  };
+    .bind(key, resetAt, new Date(now * 1000).toISOString());
 }
 
 async function EnsureRateLimitTable(db) {

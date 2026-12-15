@@ -1,7 +1,7 @@
 import {
+  GetBearerSession,
   GetCookieSession,
   RequireDatabase,
-  RequireSession,
 } from './auth.js';
 
 export const userRoles = Object.freeze({
@@ -20,29 +20,31 @@ export async function GetAuthenticatedUser(request, env) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return null;
 
-  const cookieSession = await GetCookieSession(request, env);
-  const bearerSession = !cookieSession?.payload?.sub && env.ADMIN_ALLOW_BEARER === '1'
-    ? await RequireSession(request, env)
-    : null;
-  const session = cookieSession?.payload?.sub
-    ? cookieSession.payload
-    : bearerSession;
-  if (!session?.sub) return null;
+  const cookie = await GetCookieSession(request, env, GetAuthorizationUser);
+  const session = cookie || (env.ADMIN_ALLOW_BEARER === '1'
+    ? await GetBearerSession(request, env, GetAuthorizationUser)
+    : null);
+  if (!session) return null;
 
-  const user = await RequireDatabase(env)
+  const { user } = session;
+  return {
+    id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    avatar_url: user.avatar_url,
+    role: NormalizeUserRole(user.role),
+  };
+}
+
+function GetAuthorizationUser(env, userId) {
+  return RequireDatabase(env)
     .prepare(`
-      SELECT id, display_name, email, avatar_url, role
+      SELECT id, display_name, email, avatar_url, role, session_version
       FROM app_users
       WHERE id = ?
     `)
-    .bind(session.sub)
+    .bind(userId)
     .first();
-  if (!user) return null;
-
-  return {
-    ...user,
-    role: NormalizeUserRole(user.role),
-  };
 }
 
 export function IsStaffUser(user) {

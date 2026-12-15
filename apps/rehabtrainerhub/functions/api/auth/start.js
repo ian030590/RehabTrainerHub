@@ -61,12 +61,11 @@ async function StartOAuth(request, env) {
   }
 
   try {
-    const existingSession = await GetCookieSession(request, env);
-    if (existingSession?.payload?.sub) {
-      const existingUser = await GetUserById(env, existingSession.payload.sub);
-      if (existingUser) {
-        return AuthPopupHtml(returnTo, existingSession.token, ToPublicUser(existingUser, await EnsureAccountSubjectId(RequireDatabase(env), existingUser.id)));
-      }
+    const existingSession = await GetCookieSession(request, env, GetUserById);
+    if (existingSession) {
+      const { token, user } = existingSession;
+      const subjectId = await EnsureAccountSubjectId(RequireDatabase(env), user.id);
+      return AuthPopupHtml(returnTo, token, ToPublicUser(user, subjectId));
     }
   } catch (error) {
     console.warn('Existing auth session lookup failed.', error);

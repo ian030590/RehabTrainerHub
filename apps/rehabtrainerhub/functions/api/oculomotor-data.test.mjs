@@ -34,6 +34,7 @@ function CreateEnv() {
             return {
               async run() { return { success: true }; },
               async first() {
+                if (/SELECT session_version FROM app_users/i.test(sql)) return { session_version: 0 };
                 if (/SELECT subject_id FROM app_users/i.test(sql)) return { subject_id: '33333333-3333-4333-8333-333333333333' };
                 if (!/INSERT INTO rate_limits/i.test(sql)) return null;
                 const [key, resetAt] = args;
@@ -245,6 +246,7 @@ test('official eye CSV metadata uses the signed issue date and a missing archive
     const object = fixture.env.OCULOMOTOR_DATA.objects.get(`guests/${session.subjectId}/${session.recordId}.csv`);
     assert.equal(object.customMetadata.subjectId, session.subjectId);
     assert.equal(object.customMetadata.recordedDate, GetServerDate(new Date(claims.iat * 1000), 'Asia/Taipei'));
+    fixture.sqlite.exec("INSERT INTO app_users (id, created_at, updated_at) VALUES ('archive-reader', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
     const auth = await CreateSessionForUser(fixture.env, { id: 'archive-reader' });
     assert.equal((await Get(`?recordId=${id}`, auth, fixture.env)).status, 404);
   } finally { fixture.sqlite.close(); }
