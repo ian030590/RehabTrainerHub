@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "conjunction-search",
+  "version": "1.1.3",
+  "name": "顏色與字形",
+  "description": "判斷散布的字母中有沒有中央圓圈裡的綠色目標字，其他字與目標同色或同形。十二級視覺搜尋的第 9 到 12 級。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-tS8kqSkC.js",
+      "size": 584583,
+      "sha256": "682baf6ea580cde3351ed5cffa94f8bb71d324089d242cd2653e2f0127b16219",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BFiL1Kmv.css",
+      "size": 21520,
+      "sha256": "77e18d70765d83f4b002e83c1fd3e5a8c4a3454f779afa8de0a460b5f9114ce9",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 652,
+      "sha256": "b19a1f13299084de7a44821c4e10579575c00785841edf2fbd6c974f5a00ec6e",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 405,
+      "sha256": "9dea89b6100c2dee05acc972393b0ec81b0e83b55e45f6a54b1260e414529f32",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6030,
+      "sha256": "3ef43ad298c4a54159f8f6b85cba28484944c7e86e24aa0bacc4b2da52b3337f",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "6c2c4e38ba557d363e36f635fcd38cfc38b9b03d1a1e815ca470bc666c4238ad",
+  "approvedAt": "2026-12-21T12:41:08.391Z"
+}

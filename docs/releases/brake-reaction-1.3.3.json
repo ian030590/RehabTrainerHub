@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "brake-reaction",
+  "version": "1.3.3",
+  "name": "跟車煞車反應練習",
+  "description": "在夜間道路上辨認同車道的煞車燈，記錄當次反應。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-VamsNsfj.js",
+      "size": 611946,
+      "sha256": "9b60c218ef79944f6ebfcade77bb02cb499551b2cd118ecc6d62b360dd251c78",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-yJjO4tjP.css",
+      "size": 19760,
+      "sha256": "7f6f96c7e4751fec1bba236bae159e69cc4c262cb60fb71b298b1c3ae503699d",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 467,
+      "sha256": "e66850302f376ebd332e9d379d597ee2237a5396e35b213843284e9355e28056",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 388,
+      "sha256": "d5590d368af01727d93c953981b6d576cbdc461acf5170e2332457ccfda9d62d",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 13218,
+      "sha256": "297c84a3a2b2597b52a96cc0ada8a72077c1ff785530d1eb9bc3a89181f57558",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "b3b5b5a556a044ad89240ed4cf4aa950d079143be10fbb197ffe565cbac1bd7a",
+  "approvedAt": "2026-12-21T12:37:51.783Z"
+}

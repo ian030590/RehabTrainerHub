@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "hex",
+  "version": "2.1.3",
+  "name": "Hex 連線棋",
+  "description": "與電腦輪流下棋，連出一條路接通自己的兩條邊，同時擋住電腦的路。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CG2b88ti.js",
+      "size": 572686,
+      "sha256": "a18f2b7e796d31c88354c61a301e5887c040dd3baeae3351d8fc2a4416bab838",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Dqh3xb-e.css",
+      "size": 22185,
+      "sha256": "131c0808131d2e71c1418a311466f32484d2adf26b24df688022336009b97e15",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 481,
+      "sha256": "89f3432f64a7471f8786bae8db1dfe9e9a3865f3b19b74a803c878e44ec1dde8",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 403,
+      "sha256": "26ff06e8d18421ba75547e7c1b86901a8d5343b0fc35078c039950311dbb3066",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 15636,
+      "sha256": "5fa834b98e982bff8de1517bcd788fd906402ad18795709385fe525e07c04d15",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "c623894857804341e6a971f43a7527c362cb05f52cf9024810b4597c8a226c23",
+  "approvedAt": "2026-12-21T12:59:17.430Z"
+}

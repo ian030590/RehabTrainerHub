@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "continuous-performance",
+  "version": "1.1.3",
+  "name": "連續表現作業（CPT）",
+  "description": "字母一個接一個快速出現，只有看到目標字母才按，練習在長時間等待中保持警覺。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DZD01aO9.js",
+      "size": 573347,
+      "sha256": "45d0fb5438a493500f431466140b534c80389cb3e63141085bb886c886df4fff",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Bl8l0Y-6.css",
+      "size": 20754,
+      "sha256": "45ba8a8320f48bac5e355e49979652db630454628c97a09ed9a192e5e7ad7344",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 566,
+      "sha256": "b8c6849897c5a570d16f020579e70ad850c5a7e12a81934478dc9ec54b5454d3",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 417,
+      "sha256": "fa1e6d12802ef151231778166e21166a24359c2ca48514af89b1e55970101cb0",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 3480,
+      "sha256": "2ba8573dae73d19cf9cb7dcb3dd7db00739724bc9c003b0042d9a836e61ca3cb",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "fb7e9cf4a1bc6b84d56545285446f271aa8df06eea94dd011f42cc11cb2bfc13",
+  "approvedAt": "2026-12-21T12:43:14.033Z"
+}

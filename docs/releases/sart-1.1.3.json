@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "sart",
+  "version": "1.1.3",
+  "name": "持續注意反應（SART）",
+  "description": "數字依序快速出現，看到指定數字時忍住不按，其他數字都要按，練習長時間維持專注。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BpqGk3iw.js",
+      "size": 570732,
+      "sha256": "4e409b958784265666de128d562c49c3713d20dcda780fba092519c9758f7ded",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DzYKhg5K.css",
+      "size": 20992,
+      "sha256": "914b25c75547825e17dfced7524f96e0decdd0e4f874282dec16456f537b5185",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 557,
+      "sha256": "06a9ba2691902de3a981fc7367dde60576e3fd979a73331ba06c9928e5a0ed5e",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 418,
+      "sha256": "c8cf32b95068388e6cd1481076bf5da1126ea6a8d624c8aaa6c11a343a32cc6e",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 2752,
+      "sha256": "dea12c40c04896fd56078d30d0ad4d38435f6ccf269759406689a9c7db6d5597",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "acbefe9c2b16f48c095f520b84abf62ac8b34b648fff6ddde8e75e5d0f5fd0ff",
+  "approvedAt": "2026-12-21T13:20:24.357Z"
+}

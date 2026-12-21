@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "letter-memory",
+  "version": "2.1.3",
+  "name": "字母記憶更新（Letter Memory）",
+  "description": "字母一個一個出現，長度不一定；一直記住最新的 4 個，結束後依序輸入，練習隨時更新記住的內容。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-Ts11ok4T.js",
+      "size": 574718,
+      "sha256": "283b6dd8a4772006557746d9f97058130760181c608bbedce18dcfa4a52154bc",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CYshIB1W.css",
+      "size": 21555,
+      "sha256": "3dbe8ae309ce86d29657477cf73988d93ec13830e5eb472ecb275e891c67fc77",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 625,
+      "sha256": "f5fd75a609e8a98a9f322cfeecfa1413ef8c99dec0567a1b74e27b33f4330ccb",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 427,
+      "sha256": "87fe0488987d0f666f03c2eeccdefb116e8551dac9c52903fc526372186b35cd",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 7282,
+      "sha256": "bdcd684cc622e588e44d203b144fb72fa8fda021975822ebe1db32113c5441b9",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "a502e55dd0fdff2e9666e10105e3695c01b701e6e7e14eb66575ee3017ca6f3c",
+  "approvedAt": "2026-12-21T13:01:43.945Z"
+}

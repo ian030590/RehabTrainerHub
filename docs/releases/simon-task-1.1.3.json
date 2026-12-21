@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "simon-task",
+  "version": "1.1.3",
+  "name": "Simon 作業",
+  "description": "依圖形按左或右，不管圖形出現在哪一邊，練習排開位置帶來的干擾。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CmCcleXU.js",
+      "size": 571479,
+      "sha256": "3539ef5185af6042c0a86ffb9f15a3acc844d5ab81291e459762baaff2537897",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-B35sf_Nl.css",
+      "size": 21394,
+      "sha256": "e9e4908821bcbd895e88d73dae13a107a855dfcb96a581667f4795c28ea2878b",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 496,
+      "sha256": "449c416137c29646f5224ead41de3aefa25c6bd4370d5a889d5b0c65f55cbc5d",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "0af2c5c11d1a66ce878afa1ecbed8d081b708d55678f83ea18506888ea0b55c2",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 3888,
+      "sha256": "cce4a6636f6f0e5547bb438706c792c5188c232500d60791805b42852d2397d6",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "ced849cc3419a1240c690ae9644694a0665c96013d39d0aa664c1f429eef294b",
+  "approvedAt": "2026-12-21T13:24:44.628Z"
+}

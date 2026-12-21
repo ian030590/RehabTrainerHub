@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "reading-training",
+  "version": "2.1.3",
+  "name": "閱讀訓練（RSVP）",
+  "description": "使用快速連續視覺呈現練習閱讀速度與文章理解。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-B7P9-9WB.js",
+      "size": 1190283,
+      "sha256": "89de427d9b49cb3a0107e16afdf731db3c316ef07c192d93999edc4e2bd83ac6",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Baa0NLZq.css",
+      "size": 21557,
+      "sha256": "b0f9e91330d6067baec1de53972feafd75f3740319397c0076147109147f0036",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 499,
+      "sha256": "f80da9beaa28312904c39fcf7ce6bc3193c9f2140c4dbdf2ea864aeaf860f726",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 412,
+      "sha256": "1e634e1794c9dda29ea9faaf72391f2581a946d63885c17213ccaa84cd7f2b9d",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 1990,
+      "sha256": "b61a74dcba26f8fe0435f91ad53e735351d07c5fbc45f13b2cdd0575b50673a9",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "8b4d259d6554dfea4b6ee81060748348992068dc1d465ff54149e16d76719db3",
+  "approvedAt": "2026-12-21T13:19:14.506Z"
+}

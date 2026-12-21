@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "minesweeper",
+  "version": "2.1.3",
+  "name": "踩地雷",
+  "description": "依數字線索打開安全格、插旗標出地雷，可選地雷密度與 6 × 6 到 20 × 20 的盤面。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-XqZvBOMs.js",
+      "size": 579056,
+      "sha256": "4f676d043d2261c7dbe8158e15a4ee6c259ea59649c54fd678e54bd78b520579",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BYr1TWt9.css",
+      "size": 22177,
+      "sha256": "1a9e26d45e3615e9f59f5b520ccfb6de3c5071a0b6b1b71a1c95b451c6ae9809",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 528,
+      "sha256": "dfe80539e28f4105f6bb43a7a2031b5f0769078d24bc049c934c3d67b045b13e",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 399,
+      "sha256": "940cb51a3dd1836f02713e3578e9014ccfc120d6670124f30c35ee0937bfdda3",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 8454,
+      "sha256": "356c758bc2e54b10e03106e5152907c3f0ffc8a555f07762c599985372a3b69f",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "f978f8df54fc4a4f5f0fc1928467697617339e6186c2990922fd7555f5c70568",
+  "approvedAt": "2026-12-21T13:06:11.678Z"
+}

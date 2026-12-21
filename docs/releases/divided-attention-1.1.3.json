@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "divided-attention",
+  "version": "1.1.3",
+  "name": "分配注意力",
+  "description": "一邊用滑鼠或手指跟住移動的圓點，一邊回答下方不時出現的算式，練習同時顧到兩件事。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CJjMzyC-.js",
+      "size": 574636,
+      "sha256": "fc7f0a81cbde4a656574400f511fe92fd3b6972d32dd9ccde6ba4182b0fdfe30",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DDVaZ3XG.css",
+      "size": 22082,
+      "sha256": "9db135deabca30dc613b0534bec38ef29c9809c22509c506cac2d5e2d20f3700",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 567,
+      "sha256": "0b94c75f8294919487293a6e204ac3f6b230099e563f760cb5945ea709d21a77",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 405,
+      "sha256": "27412fa32a888d4a0d066121d2753585fdfb9ce3a5d6cdda56e6fe0065e0c984",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4620,
+      "sha256": "7d9ca3045af18e7f1e8a4da98f84d3ead7bff2d94fb0f6be6b8a836790c0f5d8",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "05e88b9ada185a22465b43572374b078bb2a30fd13a16c9c696327a0075c22a9",
+  "approvedAt": "2026-12-21T12:45:23.062Z"
+}

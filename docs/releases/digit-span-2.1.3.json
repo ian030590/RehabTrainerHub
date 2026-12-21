@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "digit-span",
+  "version": "2.1.3",
+  "name": "數字廣度記憶（Digit Span）",
+  "description": "記住依序出現的數字，再照原本順序或倒過來輸入，練習短期記憶與心智操作廣度。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DqACdCQf.js",
+      "size": 577715,
+      "sha256": "4428be05fe079f6f80dd72222aa37d217776a1c844a91abbc09b848e914d4320",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CAW2yQma.css",
+      "size": 22278,
+      "sha256": "759c2da35daf70ff12315d237fc88e7b0f35229d2062e83f7e64974afe7685c7",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 576,
+      "sha256": "485444d345e6054f0d4b96d24c79cf2c6d2f61b4eb66fcb269238832ba03e2bc",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 424,
+      "sha256": "ed04cdabd6915d8482d49a73880c3ed6ee13e0233936851cde2925bc95078325",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5912,
+      "sha256": "7797433c14aa808e267be7556e35abfff4b70fa4008e8359c70c0fa072ee78d6",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "020e2c6df4707062e3409ec8e8a1115483f5a166ece0f0a79d86dad93bf509a0",
+  "approvedAt": "2026-12-21T12:44:16.620Z"
+}

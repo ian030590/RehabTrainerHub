@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "pattern-memory",
+  "version": "1.1.3",
+  "name": "圖形記憶",
+  "description": "記住九宮格裡的彩色圖形，短暫空白後判斷畫面有沒有改變，練習短時間記住看到的畫面。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-rk2EcBAO.js",
+      "size": 574076,
+      "sha256": "082607d85c4ffdc6de67ea377d9a3883ddb719b021f188c80a32520e33c36b6c",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Dsq3Z87u.css",
+      "size": 21754,
+      "sha256": "47293ac0d25f9074d9592415a9075323e0ecdc16a825ecb47c02f94354dd59d2",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 566,
+      "sha256": "bdb2bcbb7b3f84af27ab881fe318688e8cec7630212c9e79321d7dac373cbf32",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "42e406c1d5b822de3709230f163d1c47543f23da277a62189b5a825bc29fb30d",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5356,
+      "sha256": "13080dd37e7bd2cbef2c16eebb928acbb9648698905597d447043eca8657aa30",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "6a0d863c135c71ac74c7309de15563f6a48c1d310f79853ef721e02045c5dddd",
+  "approvedAt": "2026-12-21T13:14:45.673Z"
+}

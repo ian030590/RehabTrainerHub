@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "every-ball-response",
+  "version": "2.1.3",
+  "name": "有球必應",
+  "description": "依球類拍手、拍大腿或抑制反應，練習注意與反應控制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "microphone-level",
+    "pointer",
+    "pose-tracking",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-FlBg1mFx.js",
+      "size": 1145744,
+      "sha256": "d5f279a1e2384f9f9eaaf80b7b1cd08c78446cd75846c552aa6a31a1576086ad",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CE1b_oVD.css",
+      "size": 29256,
+      "sha256": "66dd5378ab080fb223487da118f314f29ff2751bdcf9c144247d67c4458b6d45",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 491,
+      "sha256": "c8a87cb214223cd56b938cb4d78134c1aadcb6a311c7b8368db441c61491fba6",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "eaf18bbcb4d512d8b1a1c2139f3a7210915a9841c5d7a5cd0bac055468f5a409",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 9404,
+      "sha256": "3c1d6d76a5d49ca37673a009688c4bbe74f8e604664ce77a2b9d9ccee2bdb399",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "a1130451c1e9682110ab4acfb148f16b14b4ca1521b584f84512829036f6dd0f",
+  "approvedAt": "2026-12-21T12:49:42.094Z"
+}

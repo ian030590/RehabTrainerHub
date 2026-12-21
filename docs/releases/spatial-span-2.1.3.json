@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "spatial-span",
+  "version": "2.1.3",
+  "name": "空間廣度記憶（Spatial Span）",
+  "description": "記住方格依序亮起的位置，再照原本順序或倒過來點回去，練習視覺空間工作記憶與路徑維持。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-fq4HwL4E.js",
+      "size": 579762,
+      "sha256": "843537016e478bae9ddb37e59a6361b90921eeca047337f04c92111b541cc885",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-B-8c1UAC.css",
+      "size": 22085,
+      "sha256": "5edbbd3a387d80609c3dd790c8ca821ee9a286f57517536744fad56b1f2dedaf",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 590,
+      "sha256": "3225ff6c471b2d53ebe5e8eafbe87bcb169c19c6a43e1bf9fe493005881719ef",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 426,
+      "sha256": "ebb63d58b4db06b1de1d48102b9a27333538b670bc0595cff09da3920c3ff12c",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 7574,
+      "sha256": "c22cf665ce790e3471785f13595641b2622836d1d2d7dcb8b5d3817a01c13321",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "51456aff676b88339e944ac83e7d93d635a8adc927cb31b4e58a041e62de0c9c",
+  "approvedAt": "2026-12-21T13:26:59.990Z"
+}

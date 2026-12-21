@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "complex-search",
+  "version": "1.1.3",
+  "name": "相似字形",
+  "description": "判斷散布的字母中有沒有中央圓圈裡的目標字，目標與其他字的形狀相近。十二級視覺搜尋的第 5 到 8 級。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BQ1khIYo.js",
+      "size": 584486,
+      "sha256": "73d2cbe47c71db6c8c4ac4a9261ae1dc8bdfda79818888cd45b204bc1c535d7e",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BFiL1Kmv.css",
+      "size": 21520,
+      "sha256": "77e18d70765d83f4b002e83c1fd3e5a8c4a3454f779afa8de0a460b5f9114ce9",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 625,
+      "sha256": "a55abc1c90df846ea9a164b24281f837b1a5f69adceb5a65cab4743a0ff59176",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "be5b392081b2768ceba1e58d7c8f5b1654f96e38c295cef744d4e9a52b1acf7f",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5236,
+      "sha256": "aafa11986b577a0e28d6619023a9448d815d79d0a5827c4d28ebf61c3ffa61f4",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "978f21b1f82358bbb2a64e388ae144ac53f75ab489be41b2480589fb35926f73",
+  "approvedAt": "2026-12-21T12:39:58.037Z"
+}
