@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { access, readFile, readdir } from 'node:fs/promises';
@@ -176,7 +177,7 @@ test('reading owns UI, dependencies, metadata and the exact original preview; th
   }
   for (const file of ['settings.json', 'score.json', 'results/ReadingResults.tsx', 'exportCsv.ts']) await assert.rejects(access(resolve(gameRoot, file)), file);
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '2.1.2');
+  assert.equal(pkg.version, '2.1.3');
   for (const name of ['react', 'react-dom', 'pixi.js', 'jspsych', '@jspsych/plugin-html-button-response', 'tone']) assert.ok(pkg.dependencies[name], name);
   assert.deepEqual(pkg.rehabTrainer.capabilities, ['audio', 'fullscreen', 'keyboard', 'pointer', 'settings-storage', 'touch']);
   const hub = JSON.parse(await readFile(resolve(root, 'apps/rehabtrainerhub/package.json'), 'utf8'));
@@ -203,7 +204,7 @@ async function LoadPlugin({ deferred = false, initiallyPaused = false } = {}) {
   const app = { ticker: { stop() {}, start() {} }, screen: { width: 390, height: 844 }, stage: { children: [], addChild(...items) { this.children.push(...items); } },
     renderer: { on: (name, fn) => listeners.set(`renderer:${name}`, fn), off: name => listeners.delete(`renderer:${name}`) } };
   const display = { isConnected: true };
-  const pool = { pixiRuntimeScopes: { reading: 'reading-training' }, CreatePixiTrialContainer: () => ({}),
+  const pool = { pixiRuntimeScopes: { reading: 'reading-training' }, wrapper: { dataset: {} }, CreatePixiTrialContainer: () => pool.wrapper,
     RunPixiTrial: (_scope, _display, callback) => { initialize = () => callback(app); if (!deferred) initialize(); },
     AttachPixiTrialCanvas() {}, CleanupPixiTrial() { pool.cleaned = (pool.cleaned ?? 0) + 1; } };
   const module = await LoadModule('pixi-reading-training.ts', {
@@ -231,10 +232,12 @@ test('real RSVP timing keeps the 3-2-1 countdown, batch size, display time and c
   const game = await LoadPlugin();
   game.start();
   assert.equal(game.text().text, '3');
+  assert.equal(game.pool.wrapper.dataset.playing, undefined);
   assert.equal(game.text().style.fill, '#000000', 'logCS 0 keeps black text.');
   game.advance(1000); assert.equal(game.text().text, '2');
   game.advance(2000); assert.equal(game.text().text, '1');
   game.advance(3000); assert.equal(game.text().text, 'one two');
+  assert.equal(game.pool.wrapper.dataset.playing, 'true');
   game.advance(3999); assert.equal(game.text().text, 'one two');
   game.advance(4000); assert.equal(game.text().text, 'three four');
   game.advance(5000); assert.equal(game.text().text, 'five', 'The last batch keeps its remaining token only.');
@@ -338,3 +341,10 @@ test('reading-training bridge binds once to the parent private port and ignores 
   module.exports.ExitGame();
   assert.deepEqual(sent.map(message => [message.type, message.sequence]), [['ready', 0], ['retry', 1], ['exit', 2]]);
 });
+
+test('reading-training routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('reading-training', 'ReadingTrainingGame', [
+    ['initialization and countdown', false, { document: { querySelector: () => null } }],
+    ['passage', true, { document: { querySelector: selectors => selectors.split(', ').includes('.reading-training-trial[data-playing]') } }],
+    ['comprehension question', true, { document: { querySelector: selectors => selectors.split(', ').includes('.reading-qa-question') } }],
+  ]));

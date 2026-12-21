@@ -102,3 +102,20 @@ test('R2 serves self-contained game files only after checking their actual diges
   corrupt = true;
   assert.equal((await HandleRequest(context)).status, 404);
 });
+
+test('official Escape negotiation and pause acknowledgments require exact private envelopes', async () => {
+  const { AcceptGameMessage } = await import('../packages/ui/src/selfContainedGame.js');
+  const state = { gameId: 'motor-cortex-rehab', version: '2.2.3', sessionNonce: 'a'.repeat(64), sequence: -1, complete: false };
+  const send = (sequence, type, payload, overrides) => AcceptGameMessage({ schema: 'trainerhub.game/v1', gameId: state.gameId,
+    version: state.version, sessionNonce: state.sessionNonce, sequence, type, payload, ...overrides }, state);
+  assert.ok(send(0, 'ready', {}));
+  assert.equal(send(1, 'escape-ack', { requestId: 1 }), false);
+  for (const payload of [{ escapeCommand: false }, { escapeCommand: true, extra: true }]) assert.equal(send(1, 'ready', payload), false);
+  assert.ok(send(1, 'ready', { escapeCommand: true }));
+  for (const payload of [{}, { requestId: 0 }, { requestId: 1.5 }, { requestId: 1, extra: 1 }]) assert.equal(send(2, 'escape-ack', payload), false);
+  assert.equal(send(2, 'escape-ack', { requestId: 1 }, { sessionNonce: 'wrong' }), false);
+  assert.ok(send(2, 'escape-ack', { requestId: 1 }));
+  assert.equal(send(2, 'escape-ack', { requestId: 1 }), false);
+  state.complete = true;
+  assert.ok(send(3, 'escape-ack', { requestId: 2 }), 'results can acknowledge a press during saving');
+});

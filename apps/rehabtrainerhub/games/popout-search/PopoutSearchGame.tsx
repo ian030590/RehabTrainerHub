@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, EstimatedSeconds, NextSettings, SymbolPx, ValidateSettings, ViewingDistanceCm, type SearchSettings } from './settings';
 import { gameDefinition, LevelLabel, levels } from './logic/levels';
@@ -14,7 +14,7 @@ import { PopoutSearchTutorial } from './rules/PopoutSearchTutorial';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, RegisterGameEscape, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
 const browserClock: RunClock = { now: () => performance.now(), set: (callback, ms) => window.setTimeout(callback, ms), clear: timer => window.clearTimeout(timer) };
@@ -27,6 +27,9 @@ export function PopoutSearchGame() {
   const title = gameDefinition.title[lang];
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const pausedRef = useRef(false), endingRef = useRef(false), restoreStopRef = useRef(false);
   const stopRef = useRef<HTMLButtonElement>(null), restStopRef = useRef<HTMLButtonElement>(null), continueRef = useRef<HTMLButtonElement>(null);
@@ -46,6 +49,12 @@ export function PopoutSearchGame() {
   const [symbolPx, setSymbolPx] = useState(24);
   const [layoutError, setLayoutError] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -83,22 +92,42 @@ export function PopoutSearchGame() {
     DisposeAudioFeedback();
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current) return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
+    setConfirmingExit(false);
     setFullscreenInterrupted(false); pausedRef.current = true; runRef.current?.pause(); DisposeAudioFeedback(); setPaused(true);
   }, []);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false; restoreStopRef.current = true; runRef.current?.resume(); setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (pausedRef.current && ['running', 'rest'].includes(phaseRef.current)) return confirmingExit ? 'confirm-exit' : 'paused';
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    return fieldRef.current?.dataset.state === 'target' ? 'playing' : 'non-play';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); rowsRef.current = []; setRows([]); setBlockIndex(0); setPhase('menu'); };
-    const fullscreenChanged = () => { if (['running', 'rest'].includes(phaseRef.current) && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
+    const fullscreenChanged = () => {
+      if (!['running', 'rest'].includes(phaseRef.current) || endingRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setFullscreenInterrupted(true);
+    };
     const keys = (event: KeyboardEvent) => {
       if (!['running', 'rest'].includes(phaseRef.current)) return;
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       const response = answers[event.key.toLowerCase()];
       if (phaseRef.current === 'running' && response !== undefined) { event.preventDefault(); if (!event.repeat) runRef.current?.respond(response); }
@@ -111,7 +140,7 @@ export function PopoutSearchGame() {
       window.removeEventListener('game:saved', saved); window.removeEventListener('game:configure', configure);
       window.removeEventListener('keydown', keys, true); window.removeEventListener('pagehide', pagehide); document.removeEventListener('fullscreenchange', fullscreenChanged); pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -251,7 +280,7 @@ export function PopoutSearchGame() {
     <div ref={jsPsychHostRef} className="search-jspsych-host" aria-hidden="true" />
     {(phase === 'menu' || phase === 'rules') && <PopoutSearchTutorial active={phase === 'rules'} ready title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
-    {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog search-phase-menu" aria-labelledby="search-settings-title" onCancel={event => { event.preventDefault(); exit(); }}>
+    {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog search-phase-menu" aria-labelledby="search-settings-title" onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="search-settings-title">{title}</h2></header>
@@ -283,7 +312,7 @@ export function PopoutSearchGame() {
     </dialog>}
     {(phase === 'running' || phase === 'rest') && <><main className="search-stage search-running" aria-label={title} inert={paused}>
       <header className="search-hud"><p ref={progressLabelRef} className="search-progress-label">{en ? 'Get ready' : '準備開始'}</p>
-        <button ref={stopRef} type="button" className="btn btn-ghost search-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button></header>
+        <button ref={stopRef} type="button" className="btn btn-ghost search-stop" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button></header>
       <div ref={fieldRef} className="search-field" data-state="lead" style={{ '--symbol-px': `${symbolPx}px` } as CSSProperties}>
         <div className="search-target-circle"><span className="search-example"><Glyph stimulus={level.target} /></span></div>
         <div className="search-items" aria-hidden="true">{trial?.items.map((item, i) => <span key={i} className="search-item" data-target={item.target}
@@ -299,12 +328,13 @@ export function PopoutSearchGame() {
         {layoutError ? <p>{en ? 'The field changed or is too small for the selected letter size. Enlarge the window or rotate the screen, then restart this block. Completed blocks are kept.' : '畫面尺寸已變更，或放不下選定大小的字形。請放大視窗或旋轉螢幕，再重做這一段。已完成的段落會保留。'}</p>
           : <p>{en ? `Block ${blockIndex}: ${percent(rest.accuracy)}. ${rest.passed ? 'Reached 85%.' : 'Below 85%.'} Continue when ready.` : `第 ${blockIndex} 段：${percent(rest.accuracy)}，${rest.passed ? '達到 85%。' : '未達 85%。'}準備好再繼續。`}</p>}
         <button ref={restButtonRef} type="button" className="btn btn-primary search-continue" onClick={() => { setLayoutError(false); setPhase('running'); }}>{en ? 'Continue' : '繼續'}</button>
-        <button ref={restStopRef} type="button" className="btn btn-ghost" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+        <button ref={restStopRef} type="button" className="btn btn-ghost" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button>
       </section>}
     </main>{paused && <div className="game-interrupt-overlay"><div className="game-interrupt-panel" role="dialog" aria-modal="true" aria-labelledby="search-pause-title"
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="search-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      {confirmingExit && <p role="status">{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -316,9 +346,9 @@ export function PopoutSearchGame() {
         <div className="score-key-metric"><p>{en ? 'Correct present: mean time' : '答對有目標題：平均時間'}</p><strong>{ms(summary.presentRtMs)}</strong></div>
       </div><p>{en ? 'A level passes when at least 2 of its 3 blocks reach 85% accuracy.' : '三段中至少兩段的正確率達到 85%，就通過這一級。'}</p></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-      {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+      {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
       <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

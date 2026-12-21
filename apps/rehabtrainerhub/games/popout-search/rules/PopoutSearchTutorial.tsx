@@ -29,7 +29,6 @@ export function PopoutSearchTutorial({ active, ready, title, settings, summaryIt
     </div>
     <div className="search-pads" aria-hidden="true"><div className="search-pad">{en ? 'Present' : '有'}<small>F / ←</small></div><div className="search-pad">{en ? 'Absent' : '沒有'}<small>J / →</small></div></div>
     {active && finished && <section className="training-panel search-tutorial-ready" role="dialog" aria-modal="true" aria-label={title} onKeyDown={event => {
-      if (event.key === 'Escape') { event.preventDefault(); onBack(); }
       if (event.key === 'Tab') { event.preventDefault(); const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button')); const i = buttons.indexOf(document.activeElement as HTMLButtonElement); buttons[(i + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus(); }
     }}><div ref={confirmationRef} className="training-config training-confirmation">
       <header className="training-config-header"><h2>{title}</h2></header>

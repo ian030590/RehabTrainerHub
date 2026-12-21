@@ -25,7 +25,7 @@ export const en = {
   noPress: 'No brake presses recorded. Timeouts count as 2.5 s.', gap: 'Starting gap',
   simulation: 'Would you stop at your average reaction time?', details: 'Round details', distance: 'Distance',
   chart: 'Reaction time by round', statistics: 'Reaction statistics', sample: 'Recorded presses', median: 'Median',
-  deviation: 'Sample standard deviation', range: 'Range', missing: 'N/A', saving: 'Saving record…',
+  deviation: 'Sample standard deviation', range: 'Range', missing: 'N/A', saving: 'Saving…',
   saved: 'Record saved', error: 'Record could not be saved.', retry: 'Retry saving',
   localRecord: 'This record is available on this screen.', dismiss: 'Leave practice', messages: 'Messages',
   noMessage: 'Waiting for a message', result: 'Outcome',

@@ -316,9 +316,10 @@ async function RenderHart(phase, settings, language, { tourFinished = false, see
         if (value === 'menu') value = phase;
         if (value?.rounds) value = settings;
         if (initial === 1) value = ChartScale(settings.chartSize);
-        if (initial === false && ++falseStates === 3 && finishTour) { finishTour = false; value = true; }
+        if (initial === false && ++falseStates === 4 && finishTour) { finishTour = false; value = true; }
         return [value, next => changes.push(next)];
       },
+      useLayoutEffect() {},
       useRef: current => ({ current }), useMemo: create => create(), useEffect: effect => { if (exerciseDock) effects.push(effect); }, useCallback: callback => callback,
     },
     'react/jsx-runtime': {
@@ -396,7 +397,7 @@ test('spotlight follows targets and resize; finishing, skipping, back and dispos
   }
 });
 
-test('Escape skips the tutorial and keeps the explanation inside a small viewport', async () => {
+test('the tutorial leaves Escape to the game and keeps the explanation inside a small viewport', async () => {
   const dom = CreateDocument();
   dom.window.innerWidth = 390;
   dom.window.innerHeight = 320;
@@ -409,8 +410,8 @@ test('Escape skips the tutorial and keeps the explanation inside a small viewpor
   assert.ok(Number.parseFloat(panel.style.left) >= 8);
   assert.ok(Number.parseFloat(panel.style.top) >= 8);
   panel.onkeydown({ key: 'Escape', preventDefault() {} });
-  assert.deepEqual(events, ['tour_skip']);
-  assert.equal(dom.listeners.size, 0);
+  assert.deepEqual(events, []);
+  assert.ok(dom.listeners.size > 0);
 });
 
 test('a tall explanation in a short viewport uses the larger free side and never covers the target', async () => {

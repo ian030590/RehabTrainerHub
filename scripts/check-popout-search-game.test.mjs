@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -282,7 +283,7 @@ test('result progression follows sending the confirmed config; source includes r
 
 test('pop-out packaging is self contained and registered as vision', async () => {
   const { gameDefinition } = await LoadLevels();
-  await CheckGamePackaging(gameId, { version: '1.1.2', component: 'PopoutSearchGame', trainer: 'vision', category: 'vision', title: gameDefinition.title.zh });
+  await CheckGamePackaging(gameId, { version: '1.1.3', component: 'PopoutSearchGame', trainer: 'vision', category: 'vision', title: gameDefinition.title.zh });
 });
 
 test('private bridge verifies parent, identity and version and restores language and settings', async () => {
@@ -298,4 +299,21 @@ test('catalogue and runtime descriptions match the reviewed copy and centre circ
   assert.equal(metadata.copy.en.description, gameDefinition.description.en);
   const source = await readFile(`${GameRoot(gameId)}/${gameId === 'popout-search' ? 'PopoutSearch' : gameId === 'complex-search' ? 'ComplexSearch' : 'ConjunctionSearch'}Game.tsx`, 'utf8');
   assert.match(source, /search-target-circle/);
+});
+
+test('popout-search routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('popout-search', 'PopoutSearchGame', [
+    ['getting ready', false, { fieldRef: { current: { dataset: { state: 'lead' } } } }],
+    ['answer feedback', false, { fieldRef: { current: { dataset: { state: 'feedback' } } } }],
+    ['between items', false, { fieldRef: { current: { dataset: { state: 'gap' } } } }],
+    ['search', true, { fieldRef: { current: { dataset: { state: 'target' } } } }],
+  ], ['rest']));
+
+test('a paused search still confirms exit if resizing sent the underlying field to the block retry screen', async () => {
+  const source = await readFile(GameRoot(gameId) + '/PopoutSearchGame.tsx', 'utf8');
+  const screen = source.match(/RegisterGameEscape\((\(\) => \{[\s\S]*?\n  \}), \{/)[1];
+  const getScreen = confirming => new Function('phaseRef', 'pausedRef', 'confirmingExit', 'return ' + screen)(
+    { current: 'rest' }, { current: true }, confirming)();
+  assert.equal(getScreen(false), 'paused');
+  assert.equal(getScreen(true), 'confirm-exit');
 });

@@ -135,6 +135,7 @@ class PixiReadingTrainingPlugin implements JsPsychPlugin<Info> {
       const showReading = () => {
         if (trialEnded) return;
         if (chunkIndex >= contentArray.length) { finish(); return; }
+        wrapper.dataset.playing = 'true';
         const count = Math.min(crowding, contentArray.length - chunkIndex);
         const content = contentArray.slice(chunkIndex, chunkIndex + count).join(' ');
         chunkIndex += count;

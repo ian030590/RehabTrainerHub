@@ -72,6 +72,33 @@ export function IsPreviewRect(value) {
     && value.x + value.width <= 1 + 1e-9 && value.y + value.height <= 1 + 1e-9;
 }
 
+// Each forwarded press has its own receipt, including presses ignored by the game's guard.
+export function CreateGameEscapeControl(port, state, fallback) {
+  let requestId = 0;
+  let timer = null;
+  return {
+    Request() {
+      if (!state.escapeCommand) { fallback(); return; }
+      this.Cancel();
+      requestId++;
+      timer = setTimeout(fallback, 2000);
+      try {
+        port.postMessage({ schema: 'trainerhub.game/v1', type: 'escape', sessionNonce: state.sessionNonce, requestId });
+      } catch {
+        this.Cancel();
+        fallback();
+      }
+    },
+    Acknowledge(id) {
+      if (id === requestId) this.Cancel();
+    },
+    Cancel() {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+    },
+  };
+}
+
 /** Called only on a port transferred to the exact sandboxed iframe window. */
 export function AcceptGameMessage(message, state) {
   if (message?.type === 'settings') return AcceptGameSettingsMessage(message, state);
@@ -82,7 +109,14 @@ export function AcceptGameMessage(message, state) {
   if (message.type === 'result') {
     if (state.complete || !IsGameResult(message.payload, state.gameId)) return false;
     state.complete = true;
-  } else if (['ready', 'active', 'exit', 'retry'].includes(message.type)) {
+  } else if (message.type === 'ready') {
+    const supportsEscape = exact(message.payload, ['escapeCommand']) && message.payload.escapeCommand === true;
+    if (state.complete || (!supportsEscape && !exact(message.payload, []))) return false;
+    state.escapeCommand = supportsEscape;
+  } else if (message.type === 'escape-ack') {
+    if (!state.escapeCommand || !exact(message.payload, ['requestId'])
+      || !Number.isSafeInteger(message.payload.requestId) || message.payload.requestId < 1) return false;
+  } else if (['active', 'exit', 'retry'].includes(message.type)) {
     if (!exact(message.payload, []) || (state.complete && !['exit', 'retry'].includes(message.type))
       || (message.type === 'retry' && !state.complete)) return false;
   } else if (['input-start', 'input-stop'].includes(message.type)) {

@@ -66,7 +66,6 @@ export function StartTour(steps: TourStep[], options: {
   next.onclick = () => { if (index === steps.length - 1) finish('tour_done'); else { index++; render(); } };
   skip.onclick = () => finish('tour_skip');
   overlay.onkeydown = event => {
-    if (event.key === 'Escape') { event.preventDefault(); finish('tour_skip'); }
     if (event.key === 'Tab') { event.preventDefault(); (document.activeElement === next ? skip : next).focus(); }
   };
   overlay.append(title, text, next, skip);

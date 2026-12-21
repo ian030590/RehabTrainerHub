@@ -86,7 +86,6 @@ export function StartTour(steps: TourStep[], options: {
   skip.onclick = () => finish('tour_skip');
   back.onclick = () => { dispose(); options.onBack(); };
   overlay.onkeydown = event => {
-    if (event.key === 'Escape') { event.preventDefault(); finish('tour_skip'); }
     if (event.key === 'Tab') {
       event.preventDefault();
       const buttons = [next, skip, back];

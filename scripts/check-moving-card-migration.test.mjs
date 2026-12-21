@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CheckGameEscape } from './check-hex-escape-contract.test.mjs';
 import { createHash } from 'node:crypto';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -78,7 +79,7 @@ test('moving card owns dependencies, UI and captured gameplay preview and is exc
   }
   for (const file of ['settings.json', 'score.json', 'exportCsv.ts', 'results/DefaultTrainingResults.tsx']) await assert.rejects(access(resolve(gameRoot, file)));
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '2.1.2');
+  assert.equal(pkg.version, '2.1.3');
   assert.deepEqual(pkg.rehabTrainer?.capabilities, ['audio', 'fullscreen', 'keyboard', 'pointer', 'settings-storage', 'touch']);
   for (const name of ['react', 'react-dom', 'pixi.js', 'jspsych']) assert.ok(pkg.dependencies[name]);
   const hub = JSON.parse(await readFile(resolve(root, 'apps/rehabtrainerhub/package.json'), 'utf8'));
@@ -110,7 +111,7 @@ async function LoadPlugin(width = 390, height = 844, initiallyPaused = false, de
     constructor(options = {}) { super(); Object.assign(this, { style: {}, ...options }); }
   }
   const app = { ticker: { stop() {}, start() {} }, stage: new Container(), screen: { width, height }, renderer: { on(name, handler) { listeners.set(name, handler); }, off(name) { listeners.delete(name); } } };
-  const wrapper = { appendChild() {} };
+  const wrapper = { dataset: {}, appendChild() {} };
   let initialize;
   const pool = { pixiRuntimeScopes: { movingCard: 'moving-card' }, CreatePixiTrialContainer: () => wrapper,
     RunPixiTrial: (_scope, _display, run) => { initialize = () => run(app); if (!deferred) initialize(); }, AttachPixiTrialCanvas() {}, CleanupPixiTrial() { app.stage.children = []; } };
@@ -142,18 +143,23 @@ async function LoadPlugin(width = 390, height = 844, initiallyPaused = false, de
   const plugin = new module.exports.default({ finishTrial: data => finished.push(data) });
   const start = (count = 18, difficulty = 'beginner') => plugin.trial({ isConnected: true }, { target_letters: 'AB', option_count: count,
     difficulty, move_interval_ms: 800, target_size_mm: 15, option_size_mm: 10, round_number: 1, total_rounds: 5, language: 'en', calibration_length_mm: 149 });
-  return { app, timers, frames, listeners, finished, start, initialize: () => initialize(), setNow: value => { now = value; },
+  return { app, timers, frames, listeners, finished, start, wrapper, initialize: () => initialize(), setNow: value => { now = value; },
     options: () => app.stage.children.at(-1).children,
     flushFeedback: () => { for (const [id, callback] of [...timers]) if (id > 1) { timers.delete(id); callback(); } } };
 }
 
 test('original moving-card gameplay keeps wrong selections retryable and times the complete search', async () => {
   const game = await LoadPlugin(); game.start();
+  assert.equal(game.wrapper.dataset.state, 'playing');
   const options = game.options(); assert.equal(options.length, 18);
   const find = letters => options.find(option => option.children[1].text === letters);
   game.setNow(100); options.find(option => option !== find('AB')).events.pointertap();
+  assert.equal(game.wrapper.dataset.state, 'feedback');
   game.flushFeedback(); assert.equal(game.finished.length, 0);
-  game.setNow(2000); find('AB').events.pointertap(); game.flushFeedback();
+  assert.equal(game.wrapper.dataset.state, 'playing');
+  game.setNow(2000); find('AB').events.pointertap();
+  assert.equal(game.wrapper.dataset.state, 'feedback');
+  game.flushFeedback();
   assert.deepEqual(game.finished, [{ rt: 2000, correct: true, attempts: 2, wrong_attempts: 1, target: 'AB', response: 'AB' }]);
   assert.equal(game.timers.size, 0); assert.equal(game.listeners.size, 0);
 });
@@ -291,4 +297,31 @@ test('mobile touch layout for moving-card', async () => {
   const css = await readFile(new URL('../apps/rehabtrainerhub/games/moving-card/game.css', import.meta.url), 'utf8');
   assert.match(css, /label:has\(> input\[type=checkbox\]\)\s*\{[^}]*min-height: 44px/);
   assert.match(css, /\.training-config input\[type=range\]\s*\{[^}]*min-height: 44px/);
+});
+
+test('moving-card dispatches Escape for every screen and waits for result saving', async () => {
+  await CheckGameEscape('moving-card', 'MovingCardGame', [
+    ...['initialization', 'feedback', 'playing'].map(state => [state, state === 'playing', {
+      rootRef: { current: { querySelector: () => state === 'initialization' ? null : { getAttribute: () => state } } },
+    }]),
+  ]);
+});
+
+test('exiting the standalone settings entry keeps its renderer available for the next start', async () => {
+  const source = await readFile(resolve(gameRoot, 'MovingCardGame.tsx'), 'utf8');
+  const tree = ts.createSourceFile('MovingCardGame.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let callback;
+  function Visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'exit') callback = node.initializer.arguments[0];
+    ts.forEachChild(node, Visit);
+  }
+  Visit(tree);
+  for (const [phase, hub, cleanup] of [['menu', false, false], ['menu', true, true], ['rules', false, true], ['running', false, true]]) {
+    let ready = true, exited = false;
+    const exit = new Function('phaseRef', 'IsHubGame', 'stopRuntime', 'ExitGame', 'return ' + callback.getText(tree))(
+      { current: phase }, () => hub, () => { ready = false; }, () => { exited = true; });
+    exit();
+    assert.ok(exited);
+    assert.equal(ready, !cleanup, phase);
+  }
 });

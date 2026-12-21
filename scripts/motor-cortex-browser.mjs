@@ -14,7 +14,17 @@ export async function CheckMotorCortex({ game, evaluate, send, gameContext, sess
   assert.equal(await evaluate('Boolean(window.handFixtureStream)'), false);
   assert.equal(await game('Boolean(document.querySelector(".game-tour"))'), false);
   assert.ok(await game('document.querySelector(".motor-cortex-stage").getBoundingClientRect().height > 100'));
-  assert.equal(await game('document.activeElement.name'), 'drill');
+  const pressEscape = async () => {
+    const key = { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 };
+    await send('Input.dispatchKeyEvent', { ...key, type: 'keyDown' }, session);
+    await send('Input.dispatchKeyEvent', { ...key, type: 'keyUp' }, session);
+  };
+  if (!standalone) {
+    assert.ok(await evaluate(`(() => {
+      const active = document.activeElement;
+      return active.tagName !== 'IFRAME' && Boolean(active.closest('dialog.training-overlay[open], dialog.package-game-overlay[open]'));
+    })()`), 'Lobby settings keep initial keyboard focus in the open Hub dialog.');
+  }
   assert.equal(await game('document.querySelectorAll(".motor-enemy").length'), 1, 'The game presents one enemy.');
   await until(() => game('[...document.querySelectorAll(".motor-enemy img,.motor-hero-hand img")].every(image=>image.complete&&[16,24].includes(image.naturalWidth))'), 'packaged CC0 pixel sprites');
   await capture('settings');
@@ -104,16 +114,28 @@ export async function CheckMotorCortex({ game, evaluate, send, gameContext, sess
   await until(() => game('Boolean(document.querySelector(".motor-cortex-rehab-phase-playing"))'), 'actual motor game started', 90000);
   await until(() => game('document.querySelector(".motor-cortex-hand-cursor").classList.contains("is-visible")'), 'real MediaPipe hand detected', 30000);
   assert.equal(await evaluate('window.nativeCameraPermissionVerified'), true);
-  assert.ok(requests.some(url => url.includes('/input/hand-tracking-1.0.0/wasm/') && url.endsWith('.wasm')));
+  assert.ok(requests.some(url => url.includes('/input/hand-tracking-1.1.0/wasm/') && url.endsWith('.wasm')));
   assert.equal(requests.some(url => /cdn\.jsdelivr|storage\.googleapis/.test(url)), false);
   assert.ok(await game('document.fullscreenElement===document.querySelector(".motor-cortex-rehab-game")'));
   assert.equal(await game(`(() => { const stop = document.querySelector('.motor-exit-button'), rect = stop.getBoundingClientRect(); return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === stop; })()`), true, 'Stop is above the running scene.');
-  await game('document.querySelector(".motor-exit-button").click()');
-  await until(() => game('Boolean(document.querySelector(".game-interrupt-panel"))'), 'motor interrupt panel');
+  await game('document.querySelector(".motor-exit-button").focus()');
+  await pressEscape();
+  await pressEscape();
+  await until(() => game('Boolean(document.querySelector(".game-interrupt-panel"))'), 'a quick double-tap leaves the game paused');
+  const confirmText = english ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲';
+  const pauseText = () => game('document.querySelector(".game-interrupt-panel").textContent');
+  assert.ok(!(await pauseText()).includes(confirmText));
+  assert.equal(await game('document.activeElement === document.querySelector(".game-interrupt-panel .btn-primary")'), true);
+  await game('document.querySelector(".game-interrupt-panel .btn-ghost").focus()');
+  await new Promise(resolve => setTimeout(resolve, 550));
+  await pressEscape();
+  await until(async () => (await pauseText()).includes(confirmText), 'a fresh Escape asks to end the activity');
   assert.equal(await game('document.activeElement === document.querySelector(".game-interrupt-panel .btn-primary")'), true);
   if (process.argv.includes('--stop')) {
-    await game('document.querySelector(".game-interrupt-panel .btn-ghost").click()');
-    await until(() => standalone ? game('Boolean(document.querySelector("form"))') : evaluate('!document.querySelector("dialog.training-overlay")'), 'ending returns to the entry');
+    await new Promise(resolve => setTimeout(resolve, 550));
+    await pressEscape();
+    await until(() => standalone ? game('Boolean(document.querySelector(".motor-cortex-rehab-phase-menu form"))')
+      : evaluate('!document.querySelector("dialog.training-overlay")'), 'confirmed Escape returns to the standalone settings or closes the Hub overlay');
     await until(() => evaluate('window.handFixtureStream.getTracks().every(track=>track.readyState==="ended")'), 'ending stops the camera');
     assert.equal(getSaveAttempts(), 0);
     assert.equal(await evaluate('document.fullscreenElement'), null);
@@ -124,8 +146,8 @@ export async function CheckMotorCortex({ game, evaluate, send, gameContext, sess
   assert.equal(await game('document.querySelector(".motor-cortex-hud").textContent'), pausedHud);
   assert.ok(await game('window.motorLaserSamples.every(sample => sample.paused)'));
   assert.equal(await evaluate('window.handFixtureStream.getTracks().some(track => track.readyState === "live")'), true);
-  await game("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
-  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Escape resumes motor');
+  await game('document.querySelector(".game-interrupt-panel .btn-primary").click()');
+  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Continue resumes motor play');
   assert.equal(await game('document.activeElement === document.querySelector(".motor-exit-button")'), true);
   if (process.argv.includes('--windowed')) {
     await game('document.exitFullscreen()');
@@ -229,10 +251,12 @@ export async function CheckMotorCortex({ game, evaluate, send, gameContext, sess
   if (standalone) {
     assert.equal(getSaveAttempts(),0);
     assert.equal(await game('document.querySelector(".score-save-status").textContent.includes(' + JSON.stringify(english ? 'Local play' : '獨立練習') + ')'),true);
-    await until(() => evaluate('(async()=>Boolean(await caches.match("/input/hand-tracking-1.0.0/hand_landmarker.task")))()'), 'motor PWA cached hand model',30000);
+    await until(() => evaluate('(async()=>Boolean(await caches.match("/input/hand-tracking-1.1.0/hand_landmarker.task")))()'), 'motor PWA cached hand model',30000);
     assert.ok((await evaluate('(async()=>(await navigator.serviceWorker.ready).scope)()')).endsWith(`/games/motor-cortex-rehab/${version}/`));
   } else {
     await until(() => game('Boolean(document.querySelector(".score-retry-button"))'), 'motor failed save retained');
+    await pressEscape();
+    await until(() => game('document.activeElement === document.querySelector(".score-retry-button")'), 'Escape on a failed result focuses retry');
     await game('document.querySelector(".score-retry-button").click()');
     await until(() => game('document.querySelector(".score-save-status").textContent').then(value => value === (english ? 'Saved' : '已保存')), 'motor save acknowledged');
     const rows=sqlite.prepare('SELECT payload_json,user_id,subject_id FROM training_records').all();

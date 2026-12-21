@@ -705,7 +705,6 @@
             unsubscribe = null;
           }
 
-          document.removeEventListener("keydown", onKeyDown);
         };
 
         const stop = () => {
@@ -716,18 +715,6 @@
           window.removeEventListener("oculomotor:resume", resumeValidation);
         };
 
-        const onKeyDown = (e) => {
-          if (e.key === "Escape") {
-            stop();
-            void exitFullscreenSafely();
-            AppState.pending = null;
-            AppState.eyeTracking.needsRecalibration = false;
-
-            post("oculomotor:abort");
-            this.jsPsych.finishTrial({ action: "validation_aborted", aborted: true });
-          }
-        };
-        document.addEventListener("keydown", onKeyDown);
         window.addEventListener("oculomotor:stop", stop);
 
         const runPoint = (idx) => {
@@ -1292,7 +1279,7 @@
         displayElement.innerHTML = `
           <section id="training-stage" class="training-stage" role="application" aria-label="${Text(`${module.code} practice in progress`, `${module.code} 練習進行中`)}">
             <div id="training-stimulus" class="stimulus"><span id="stimulus-number" class="stimulus-number"></span></div>
-            <span class="sr-only">${Text("Practice has started. Press Escape to stop.", "練習已開始，按 Esc 停止。")}</span>
+            <span class="sr-only">${Text("Practice has started. Press Escape to pause.", "練習已開始，按 Esc 暫停。")}</span>
           </section>`;
 
         const stage = displayElement.querySelector("#training-stage");
@@ -1498,11 +1485,8 @@
           if (document.visibilityState === "hidden") endTrial("visibility_hidden");
         };
 
-        const onFullscreenChange = () => {
-          if (trial.fullscreen_entered && !fullscreenElement() && !ended) endTrial("fullscreen_exit");
-        };
-
         const onViewportChange = () => {
+          if (pausedAt !== null || (trial.fullscreen_entered && !fullscreenElement())) return;
           const now = performance.now();
           if (sessionStart === null || (viewportSettlesAt !== null && now < viewportSettlesAt)) {
             refreshViewportGeometry();
@@ -1515,8 +1499,6 @@
         };
 
         document.addEventListener("visibilitychange", onVisibilityChange);
-        document.addEventListener("fullscreenchange", onFullscreenChange);
-        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
         window.addEventListener("resize", onViewportChange);
         window.addEventListener("orientationchange", onViewportChange);
         if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
@@ -1559,8 +1541,6 @@
           if (rafId !== null) cancelAnimationFrame(rafId);
           this.jsPsych.pluginAPI.clearAllTimeouts();
           document.removeEventListener("visibilitychange", onVisibilityChange);
-          document.removeEventListener("fullscreenchange", onFullscreenChange);
-          document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
           window.removeEventListener("resize", onViewportChange);
           window.removeEventListener("orientationchange", onViewportChange);
           if (window.visualViewport) window.visualViewport.removeEventListener("resize", onViewportChange);
@@ -2180,6 +2160,7 @@
 
   window.oculomotorExperiment = {
     Start: run,
+    MatchesViewport: pendingSessionGeometryIsValid,
     Stop() {
       const pending = currentRun;
       const active = Boolean(AppState.pending);

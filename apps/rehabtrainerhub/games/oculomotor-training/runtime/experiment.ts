@@ -5,7 +5,7 @@ declare global {
     OculomotorInput: { Calibrate: (x: number, y: number) => void; Reset: () => void; Stop: () => void; FaceDetected: () => boolean; Prediction: () => { x: number | null; y: number | null; sample_performance_ms?: number } | null };
     OculomotorDownload: (fileName: string, text: string) => void;
     oculomotorPaused?: boolean;
-    oculomotorExperiment: { Start: (settings: OculomotorSettings) => void; Stop: () => Promise<void> };
+    oculomotorExperiment: { MatchesViewport: () => boolean; Start: (settings: OculomotorSettings) => void; Stop: () => Promise<void> };
   }
 }
 let loading: Promise<void> | null = null;

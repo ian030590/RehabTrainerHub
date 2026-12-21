@@ -2,7 +2,7 @@ import { useT } from './i18n/useT';
 import { defaultSettings, ValidateSettings, ChartScale, type HartCharacterSet, type HartSettings } from './settings';
 import { BuildGameScore, type HartResult } from './score';
 import { ScoreAnalysis } from './ScoreAnalysis';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, IsHubGame, OnSavedSettings, RegisterGameEscape, GuardFullscreenPause, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { StartTour } from './runtime/tour';
 import { ResolveDecoderDock, type DecoderDock } from './runtime/decoderDock';
@@ -18,7 +18,7 @@ CompositionEvent as ReactCompositionEvent,
 KeyboardEvent as ReactKeyboardEvent,
 PointerEvent as ReactPointerEvent,
 } from 'react';
-import { useCallback,useEffect,useMemo,useRef,useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { HartCell,HartDecoderToken } from './logic/hartChart';
 import {
 ClampHartScale,
@@ -109,10 +109,19 @@ function HartChartGrid({
 }
 
 export function HartChartPage() {
-  return window.location.hash.startsWith('#/hart-chart/display?') ? <HartChartDisplay /> : <HartChartRuntime />;
+  const [display, setDisplay] = useState(() => window.location.hash.startsWith('#/hart-chart/display?'));
+  useEffect(() => {
+    const configure = () => setDisplay(false);
+    window.addEventListener('game:configure', configure);
+    return () => window.removeEventListener('game:configure', configure);
+  }, []);
+  return display ? <HartChartDisplay /> : <HartChartRuntime />;
 }
 
 function HartChartDisplay() {
+  useLayoutEffect(() => RegisterGameEscape(() => 'display', {
+    pause: ExitGame, confirmExit: ExitGame, focusRetry: ExitGame, exit: ExitGame,
+  }), []);
   const params = new URLSearchParams(window.location.hash.split('?')[1]);
   const [seed] = useState(() => ParseHartSeed(params.get('seed')));
   const characterSet: HartCharacterSet = params.get('characters') === 'chinese' ? 'chinese' : 'english';
@@ -133,6 +142,9 @@ function HartChartRuntime() {
   const [phase, setPhase] = useState<HartTrainingPhase>('menu');
   const [paused, setPaused] = useState(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const pausedRef = useRef(false);
   const continueRef = useRef<HTMLButtonElement>(null);
   const stopRef = useRef<HTMLButtonElement>(null);
@@ -144,12 +156,18 @@ function HartChartRuntime() {
     if (phase === 'playing' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<HartSettings>({ ...defaultSettings });
   const [tourFinished, setTourFinished] = useState(false);
   const [saveState, setSaveState] = useState<'local' | 'saving' | 'saved' | 'error'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const [seed, setSeed] = useState(CreateHartSeed);
   const [scale, setScale] = useState(1);
   const rounds = settings.rounds;
@@ -296,18 +314,6 @@ function HartChartRuntime() {
     };
   }, [qrOpen, shareUrl]);
 
-  useEffect(() => {
-    if (!qrOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setQrOpen(false);
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [qrOpen]);
-
   const exitTraining = useCallback(() => {
     generationRef.current++;
     phaseRef.current = 'menu';
@@ -317,8 +323,10 @@ function HartChartRuntime() {
     setQrOpen(false);
     void ExitGame();
   }, []);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current) return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
+    setConfirmingExit(false);
     setFullscreenInterrupted(false);
     pausedRef.current = true;
     clockRef.current.pause();
@@ -331,33 +339,46 @@ function HartChartRuntime() {
     DisposeAudioFeedback();
     setPaused(true);
   }, []);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     clockRef.current.resume();
     restoreStopRef.current = true;
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'playing') return phaseRef.current;
+    if (qrOpen) return 'qr';
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return 'playing';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit: exitTraining,
+  }), [pause, exitTraining, confirmingExit, qrOpen]);
   useEffect(() => {
     const configure = () => { setResult(null); setQrOpen(false); backToSettings(); };
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && phaseRef.current === 'playing' && !qrOpen) { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
-    };
     const fullscreenChanged = () => {
-      if (phaseRef.current === 'playing' && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); }
+      if (phaseRef.current !== 'playing' || document.fullscreenElement) return;
+      if (qrOpen) exitTraining();
+      else { pause('fullscreen'); setFullscreenInterrupted(true); }
     };
     window.addEventListener('game:configure', configure);
     window.addEventListener('game:saved', saved);
-    window.addEventListener('keydown', escape);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:configure', configure);
       window.removeEventListener('game:saved', saved);
-      window.removeEventListener('keydown', escape);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
     };
-  }, [backToSettings, pause, resume, qrOpen]);
+  }, [backToSettings, exitTraining, pause, qrOpen]);
   useEffect(() => {
     const cleanup = () => {
       generationRef.current++;
@@ -597,7 +618,6 @@ function HartChartRuntime() {
       </dialog>}
         {phase === 'rules' && tourFinished && <section className="training-panel hart-tutorial-ready" role="dialog" aria-modal="true" aria-label={t('hart.title')}
           onKeyDown={event => {
-            if (event.key === 'Escape') { event.preventDefault(); backToSettings(); }
             if (event.key === 'Tab') {
               event.preventDefault();
               const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
@@ -629,9 +649,9 @@ function HartChartRuntime() {
               <div className="score-key-metric"><p>{t('hart.results.attempts')}</p><strong>{result.attempts}</strong></div>
             </div></section>
             <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-              : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+              : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
             <div className="score-actions">
-            {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+            {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
             <button className="btn btn-primary score-return-button" type="button" onClick={exitTraining}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
             </div>
             <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>
@@ -656,7 +676,7 @@ function HartChartRuntime() {
         <main inert={phase !== 'playing' || paused} className={`hart-page ${decoderOpen ? `hart-page-decoder-open hart-decoder-dock-${decoderDock}` : ''}`} style={decoderLayout}>
           <header className="hart-topbar">
         <div className="hart-topbar-leading">
-          <button ref={stopRef} className="btn btn-ghost hart-back-button" type="button" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+          <button ref={stopRef} className="btn btn-ghost hart-back-button" type="button" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button>
           <div className="hart-title-block">
             <h1>{t('hart.title')}</h1>
             <p>{t('hart.subtitle')}</p>
@@ -830,7 +850,7 @@ function HartChartRuntime() {
           <dialog ref={qrDialogRef}
             className="hart-qr-dialog"
             aria-labelledby="hart-qr-title"
-            onCancel={event => { event.preventDefault(); setQrOpen(false); }}
+            onCancel={event => { event.preventDefault(); exitTraining(); }}
           >
             <h2 id="hart-qr-title">{t('hart.qrTitle')}</h2>
             <p>{t(chinese ? 'hart.qrDescriptionChinese' : 'hart.qrDescription')}</p>
@@ -849,6 +869,7 @@ function HartChartRuntime() {
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="hart-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
         <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
         <button className="btn btn-ghost" type="button" onClick={exitTraining}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}

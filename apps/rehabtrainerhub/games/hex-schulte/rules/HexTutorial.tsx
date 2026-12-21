@@ -34,7 +34,6 @@ export function HexTutorial({ active, ready, title, settings, summaryItems, onSt
     <HexBoard rings={rings} cells={cells} start={1} label="" centerLabel="" foundLabel="" />
     {active && finished && <section className="training-panel hex-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

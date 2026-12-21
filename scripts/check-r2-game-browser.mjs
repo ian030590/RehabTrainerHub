@@ -16,6 +16,7 @@ import { CreateSessionForUser } from '../apps/rehabtrainerhub/functions/_lib/aut
 import { CheckAsteroidShield } from './asteroid-shield-browser.mjs';
 import { CheckGestureBattler } from './gesture-battler-browser.mjs';
 import { CheckMotorCortex } from './motor-cortex-browser.mjs';
+import { PwaCacheBrowser } from './r2-pwa-cache-browser.mjs';
 import { CheckOculomotor } from './oculomotor-browser.mjs';
 import { LoadEyeCameraFixture } from './eye-camera-fixtures.mjs';
 import { CheckGaborPatching } from './gabor-patching-browser.mjs';
@@ -55,6 +56,9 @@ assert.ok(!capturePreview || !remote, 'Capture local candidates before requestin
 assert.ok(!capturePreview || !['--mobile', '--tablet', '--wide', '--full-hd', '--screen-3-2', '--windowed'].some(flag => process.argv.includes(flag)), 'Game previews use the desktop 16:9 viewport.');
 const standalone = process.argv.includes('--standalone');
 const lobby = process.argv.includes('--lobby');
+const pwaCache = process.argv.includes('--pwa-cache');
+assert.ok(!pwaCache || standalone, '--pwa-cache requires --standalone.');
+assert.ok(!pwaCache || (!remote && handGame), '--pwa-cache uses a local gesture-battler or motor-cortex-rehab fixture.');
 const sessionFailure = process.argv.includes('--session-failure');
 const signedIn = process.argv.includes('--signed-in');
 const english = process.argv.includes('--english');
@@ -64,8 +68,10 @@ const rendererFailure = process.argv.includes('--renderer-failure');
 const settingsMemory = process.argv.includes('--settings-memory');
 const output = resolve(process.env.HUB_OUTPUT_ROOT || resolve(root, 'apps/rehabtrainerhub/out'));
 const runnerOutput = resolve(process.env.RUNNER_OUTPUT_ROOT || resolve(root, 'apps/usergamerunner/dist'));
-if (handGame && !remote) assert.ok(existsSync(resolve(runnerOutput, 'input/hand-tracking-1.0.0/index.js')),
-  'Build the runner hand input first; use RUNNER_OUTPUT_ROOT for a fixed browser snapshot.');
+if (handGame && !remote) {
+  for (const file of ['index.js', 'worker.js']) assert.ok(existsSync(resolve(runnerOutput, 'input/hand-tracking-1.1.0', file)),
+    'Build the runner hand input first; use RUNNER_OUTPUT_ROOT for a fixed browser snapshot.');
+}
 if (sensorGame && !remote) for (const input of ['pose-tracking-1.0.0', 'microphone-1.0.0']) assert.ok(existsSync(resolve(runnerOutput, `input/${input}/index.js`)),
   'Build the runner sensor inputs first; use RUNNER_OUTPUT_ROOT for a fixed browser snapshot.');
 if (tongueGame && !remote) assert.ok(existsSync(resolve(runnerOutput, 'input/tongue-tracking-1.0.0/index.js')),
@@ -126,15 +132,19 @@ let browser;
 let ws;
 let hub;
 let runner;
+let cacheCheck;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const listen = server => new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`)));
-async function Respond(response, result) {
+async function Respond(response, result, transfer) {
   response.writeHead(result.status, Object.fromEntries(result.headers));
-  response.end(result.body ? Buffer.from(await result.arrayBuffer()) : undefined);
+  const body = result.body ? Buffer.from(await result.arrayBuffer()) : undefined;
+  if (transfer && transfer.verb !== 'HEAD') transfer.bytes = body?.byteLength ?? 0;
+  response.end(body);
 }
 
 try {
   runner = createServer((request, response) => {
+    const transfer = cacheCheck?.TrackTransfer(request, response);
     void HandleRequest({ request: new Request(runnerOrigin + request.url, { method: request.method }), env: { GAME_RELEASE_BUCKET: bucket }, next: async () => {
       if (handFixtures.has(request.url)) return new Response(handFixtures.get(request.url), { headers: { 'Content-Type': 'image/jpeg' } });
       const path = resolve(runnerOutput, '.' + new URL(request.url, runnerOrigin).pathname);
@@ -142,7 +152,7 @@ try {
       const bytes = await readFile(path).catch(() => null);
       return bytes ? new Response(bytes, { headers: { 'Content-Type': path.endsWith('.wasm') ? 'application/wasm' : ContentTypeForPath(path), 'Access-Control-Allow-Origin': '*' } }) : new Response('Missing', { status: 404 });
     } })
-      .then(result => Respond(response, result)).catch(error => { errors.push(String(error)); response.writeHead(500).end(); });
+      .then(result => Respond(response, result, transfer)).catch(error => { errors.push(String(error)); response.writeHead(500).end(); });
   });
   runnerOrigin = remote ? productionRunnerOrigin : await listen(runner);
   environment.GAME_RUNNER_ORIGIN = runnerOrigin;
@@ -233,6 +243,8 @@ try {
     pending.set(commandId, { resolve, reject, timer });
     ws.send(JSON.stringify({ id: commandId, method, params, ...(sessionId ? { sessionId } : {}) }));
   });
+  const standaloneUrl = `${runnerOrigin}/games/${gameId}/${manifest.version}/${english ? '?lang=en' : ''}`;
+  if (pwaCache) cacheCheck = new PwaCacheBrowser({ send, runner, standaloneUrl, manifest });
   const eyeProbe = `if (location.pathname.startsWith('/input/eye-tracking-1.1.0/')) {
  const acquire=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
  navigator.mediaDevices.getUserMedia = async () => {
@@ -253,6 +265,7 @@ try {
   };`;
   ws.addEventListener('message', event => {
     const message = JSON.parse(event.data);
+    cacheCheck?.Observe(message);
     if (message.method === 'Page.javascriptDialogOpening') {
       errors.push(`Unexpected browser dialog: ${message.params.message}`);
       void send('Page.handleJavaScriptDialog',{accept:true},message.sessionId);
@@ -289,14 +302,17 @@ try {
     }
     if (message.method === 'Target.attachedToTarget') {
       void (async () => {
-        const childSession = message.params.sessionId;
-        await Promise.all([send('Runtime.enable', {}, childSession), send('Network.enable', {}, childSession)]);
+        const { sessionId: childSession, targetInfo, waitingForDebugger } = message.params;
+        const isIframe = targetInfo.type === 'iframe';
+        if (waitingForDebugger && !isIframe) await send('Runtime.runIfWaitingForDebugger', {}, childSession);
+        await Promise.all([send('Runtime.enable', {}, childSession), send('Network.enable', {}, childSession),
+          pwaCache && isIframe && send('Page.enable', {}, childSession)]);
         if (gameId === 'oculomotor-training' && process.argv.includes('--gaze')) await send('Fetch.enable', { patterns: [{urlPattern:'*/__eye-test/*',requestStage:'Request'}] }, childSession);
         // UFOV reads touch support once when it mounts, so its paused iframe gets touch emulation before any script runs.
-        if (gameId === 'ufov' && message.params.targetInfo.type === 'iframe' && ['--mobile', '--tablet'].some(flag => process.argv.includes(flag))) {
+        if (gameId === 'ufov' && isIframe && ['--mobile', '--tablet'].some(flag => process.argv.includes(flag))) {
           await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, childSession);
         }
-        if (['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training'].includes(gameId) && message.params.targetInfo.type === 'iframe') {
+        if (['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training'].includes(gameId) && isIframe) {
           await send('Page.enable', {}, childSession);
           if (gameId === 'driving-rehab' && ['--mobile', '--tablet'].some(flag => process.argv.includes(flag))) {
             await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, childSession);
@@ -305,7 +321,7 @@ try {
             source: gameId === 'oculomotor-training' && process.argv.includes('--gaze') ? eyeProbe : pixiProbe, runImmediately: true,
           }, childSession);
         }
-        if (message.params.waitingForDebugger) await send('Runtime.runIfWaitingForDebugger', {}, childSession);
+        if (waitingForDebugger && isIframe) await send('Runtime.runIfWaitingForDebugger', {}, childSession);
       })().catch(error => {
         // A target can stop before its enable commands finish.
         if (!/Inspected target navigated or closed|Session with given id not found/.test(error.message)) errors.push(String(error));
@@ -316,13 +332,15 @@ try {
   const attached = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
   const session = attached.sessionId;
   await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: ['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training', 'ufov'].includes(gameId), flatten: true,
+    ...(pwaCache ? { filter: [{ type: 'service_worker', exclude: true }, {}] } : {}),
     ...(['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training', 'ufov'].includes(gameId) ? { filter: [{ type: 'iframe' }, { exclude: true }] } : {}),
   }, session);
   await send('Runtime.enable', {}, session);
   await send('Network.enable', {}, session);
   await send('Page.enable', {}, session);
+  if (pwaCache) await send('Target.setDiscoverTargets', { discover: true, filter: [{ type: 'service_worker' }, { exclude: true }] });
   if (handGame || sensorGame) await send('Page.addScriptToEvaluateOnNewDocument', { source: `
-    if (window === window.top) {
+    if (window === window.top && location.origin === ${JSON.stringify(standalone ? runnerOrigin : remote ? 'https://trainerhub.cc' : hubOrigin)}) {
       const fixtureImages = ${JSON.stringify(Object.fromEntries([...handFixtures].map(([path, bytes]) => [path.split('/').at(-1).replace('.jpg', ''), 'data:image/jpeg;base64,' + bytes.toString('base64')])))};
       const nativeGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       navigator.mediaDevices.getUserMedia = async () => {
@@ -346,7 +364,7 @@ try {
   if (['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training'].includes(gameId)) await send('Page.addScriptToEvaluateOnNewDocument', {
     source: gameId === 'oculomotor-training' && process.argv.includes('--gaze') ? eyeProbe : pixiProbe,
   }, session);
-  if (remote || handGame || (gameId === 'oculomotor-training' && process.argv.includes('--gaze'))) await send('Fetch.enable', { patterns: [
+  if (remote || (handGame && !pwaCache) || (gameId === 'oculomotor-training' && process.argv.includes('--gaze'))) await send('Fetch.enable', { patterns: [
     ...(remote ? [{ urlPattern: productionHub ? 'https://trainerhub.cc/api/*' : 'https://trainerhub.cc/*', requestStage: 'Request' }] : []),
     ...(handGame ? [{ urlPattern: '*/__hand-test/*', requestStage: 'Request' }] : []),
     ...(gameId === 'oculomotor-training' && process.argv.includes('--gaze') ? [{urlPattern:'*/__eye-test/*',requestStage:'Request'}] : []),
@@ -380,7 +398,8 @@ try {
     localStorage.setItem('rehabtrainerhub.subject-id.v1', ${JSON.stringify(guestSubjectId)});
     ${signedIn ? `localStorage.setItem('rehabtrainerhub.auth.token', ${JSON.stringify(accountToken)});` : ''}
   } catch {}` }, session);
-  await send('Page.navigate', { url: standalone ? `${runnerOrigin}/games/${gameId}/${manifest.version}/${english ? '?lang=en' : ''}` : (remote ? 'https://trainerhub.cc' : hubOrigin) + (lobby ? '/' : `/train/?module=${brainPurpose ? specTrainer : tongueGame ? 'mouth' : visionGame ? 'vision' : 'motor'}%3A${gameId}`) }, session);
+  cacheCheck?.Begin('1 online');
+  await send('Page.navigate', { url: standalone ? standaloneUrl : (remote ? 'https://trainerhub.cc' : hubOrigin) + (lobby ? '/' : `/train/?module=${brainPurpose ? specTrainer : tongueGame ? 'mouth' : visionGame ? 'vision' : 'motor'}%3A${gameId}`) }, session);
   await send('Target.activateTarget', { targetId: target.targetId });
   const evaluate = async (expression, context) => {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture: true, ...(context ? { contextId: context.id } : {}) }, context?.session || session);
@@ -561,7 +580,9 @@ try {
     assert.ok(state.panel.left >= 0 && state.panel.top >= 0 && state.panel.right <= state.width + 1 && state.panel.bottom <= state.height + 1, 'Tutorial controls must stay within the viewport.');
     return state;
   };
-  if (settingsMemory) {
+  if (cacheCheck) {
+    await cacheCheck.Run({ evaluate, game, findGameSettings, until, session, errors });
+  } else if (settingsMemory) {
     console.log('Settings memory check complete.');
   } else if (process.argv.includes('--revoke')) {
     revoked = true;
@@ -669,7 +690,7 @@ try {
   await game(`(() => { const select = document.querySelector('[name=gameDuration]'); select.value = 'custom'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await until(() => game('Boolean(document.querySelector("[name=customGameDurationSec]"))'), 'custom duration field');
   await game(`document.querySelector('[name=customGameDurationSec]').focus()`);
-  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 }, session);
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2, commands: ['selectAll'] }, session);
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 }, session);
   const drawingDuration = capturePreview ? '30' : '5';
   await send('Input.insertText', { text: drawingDuration }, session);
@@ -748,7 +769,10 @@ try {
   await wait(1200);
   assert.equal(await game('Boolean(document.querySelector(".drawing-defense-phase-playing"))'), true);
   await game("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
-  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Escape resumes drawing');
+  await until(() => game(`['Press Esc again to end the game', '再按一次 Esc 結束遊戲'].includes(document.querySelector('.game-interrupt-panel [role=status]')?.textContent)`), 'Escape confirms exit');
+  assert.equal(await game(`document.activeElement === document.querySelector('.game-interrupt-panel .btn-primary')`), true);
+  await game(`document.querySelector('.game-interrupt-panel .btn-primary').click()`);
+  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Continue resumes play');
   assert.equal(await game('document.activeElement === document.querySelector(".drawing-stop")'), true);
   const viewport = await game('(() => { const canvas=document.querySelector("canvas").getBoundingClientRect(); return [Math.round(canvas.width),Math.round(canvas.height),innerWidth,innerHeight]; })()');
   assert.equal(viewport[0], viewport[2]);
@@ -816,6 +840,7 @@ try {
   assert.deepEqual(errors, [], 'Preview capture must not conceal browser errors.');
   console.log(error.message);
 } finally {
+  cacheCheck?.Report();
   ws?.close();
   browser?.kill();
   hub?.closeAllConnections(); runner?.closeAllConnections();

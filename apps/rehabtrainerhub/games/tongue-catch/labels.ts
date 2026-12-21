@@ -70,7 +70,7 @@ export const copy = {
     localSave: '獨立練習，成果未保存至 Hub。',
     saved: '已保存',
     saveError: '保存失敗，請重試。',
-    saving: '保存中…',
+    saving: '正在儲存…',
     retry: '重試保存',
   },
   en: {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PrepareAudioFeedback, PlayMidiMusic, StopMidiMusic, DisposeAudioFeedback } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { useT } from './i18n/useT';
@@ -6,7 +6,7 @@ import { defaultSettings, GetActiveSettingFields, ValidateSettings, type Oculomo
 import { BuildGameScore, IsExperimentResult, type ExperimentResult } from './score';
 import { OculomotorTutorial } from './rules/OculomotorTutorial';
 import { OculomotorResults } from './OculomotorResults';
-import { ExitGame, IsHubGame, OnSavedSettings, SaveGameSettings, SendGameEvent } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, RegisterGameEscape, RetryGameSave, SendGameResult, OnSavedSettings, SaveGameSettings, SendGameEvent } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { PrepareExperiment } from './runtime/experiment';
 import { BuildOculomotorCsvRows } from './oculomotorCsvRows';
@@ -19,9 +19,15 @@ export function OculomotorTrainingGame() {
   const title = en ? 'Oculomotor practice' : '眼動練習';
   const [phase, setPhase] = useState<'menu' | 'rules' | 'running' | 'results'>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [cameraLost, setCameraLost] = useState(false);
   const pausedRef = useRef(false);
   const cameraLostRef = useRef(false);
+  const restoreFullscreenRef = useRef(false);
+  const [viewportMismatch, setViewportMismatch] = useState(false);
+  const generationRef = useRef(0);
   const reconnectingRef = useRef(false);
   const stoppedRunRef = useRef<Promise<void>>(Promise.resolve());
   const stopRef = useRef<HTMLButtonElement>(null);
@@ -39,6 +45,12 @@ export function OculomotorTrainingGame() {
   const [error, setError] = useState('');
   const [cameraState, setCameraState] = useState('idle');
   const [saveState, setSaveState] = useState('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -59,11 +71,13 @@ export function OculomotorTrainingGame() {
         ...Object.fromEntries(['screenWidthCm', 'screenHeightCm', 'viewingDistanceCm', 'eyeTrackingSource'].map(key => [key, settings[key]])) });
     } else setSettings(next);
   };
-  const stopRuntime = useCallback(() => { const stopped = window.oculomotorExperiment?.Stop(); window.OculomotorInput.Stop(); return Promise.resolve(stopped); }, []);
-  const exit = useCallback(() => { window.oculomotorPaused = false; pausedRef.current = false; cameraLostRef.current = false; reconnectingRef.current = false; setPaused(false); void stopRuntime(); void ExitGame(); }, [stopRuntime]);
+  const stopRuntime = useCallback(() => { generationRef.current++; const stopped = window.oculomotorExperiment?.Stop(); window.OculomotorInput.Stop(); return Promise.resolve(stopped); }, []);
+  const exit = useCallback(() => { phaseRef.current = 'menu'; window.oculomotorPaused = false; pausedRef.current = false; cameraLostRef.current = false; reconnectingRef.current = false; setPaused(false); void stopRuntime(); void ExitGame(); }, [stopRuntime]);
   const back = useCallback(() => { window.oculomotorPaused = false; pausedRef.current = false; setPaused(false); stopRuntime(); setCameraState('idle'); setError(''); setPhase('menu'); }, [stopRuntime]);
   const pause = useCallback(() => {
     if (phaseRef.current !== 'running' || pausedRef.current) return;
+    setConfirmingExit(false);
+    setViewportMismatch(false);
     pausedRef.current = true;
     window.oculomotorPaused = true;
     window.dispatchEvent(new Event('oculomotor:pause'));
@@ -72,6 +86,7 @@ export function OculomotorTrainingGame() {
   }, []);
   const resume = useCallback(async () => {
     if (!pausedRef.current || reconnectingRef.current) return;
+    setConfirmingExit(false);
     PrepareAudioFeedback();
     if (cameraLostRef.current) {
       reconnectingRef.current = true;
@@ -81,22 +96,48 @@ export function OculomotorTrainingGame() {
       SendGameEvent('input-start');
       return;
     }
+    if (restoreFullscreenRef.current) {
+      reconnectingRef.current = true;
+      await rootRef.current?.requestFullscreen?.().catch(() => undefined);
+      if (!reconnectingRef.current || !pausedRef.current || phaseRef.current !== 'running') return;
+      reconnectingRef.current = false;
+    }
+    if (document.getElementById('training-stage') && !window.oculomotorExperiment.MatchesViewport()) {
+      setViewportMismatch(true);
+      return;
+    }
+    setViewportMismatch(false);
+    restoreFullscreenRef.current = false;
     window.oculomotorPaused = false;
     window.dispatchEvent(new Event('oculomotor:resume'));
     pausedRef.current = false;
     restoreStopRef.current = true;
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return document.getElementById('training-stage') ? 'playing' : 'non-play';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   useEffect(() => {
-    const keys = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && phaseRef.current === 'running') {
-        event.preventDefault(); event.stopImmediatePropagation();
-        if (!event.repeat) { if (pausedRef.current) resume(); else pause(); }
-      }
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || completedRef.current || document.fullscreenElement || cameraLostRef.current) return;
+      if (!document.getElementById('training-stage')) return;
+      restoreFullscreenRef.current = true;
+      if (!pausedRef.current) GuardFullscreenPause();
+      pause();
     };
-    window.addEventListener('keydown', keys, true);
-    return () => window.removeEventListener('keydown', keys, true);
-  }, [pause, resume]);
+    document.addEventListener('fullscreenchange', fullscreenChanged);
+    return () => document.removeEventListener('fullscreenchange', fullscreenChanged);
+  }, [pause]);
   useEffect(() => {
     let cancelled = false;
     void PrepareExperiment().then(() => { if (!cancelled) setReady(true); }).catch(() => {
@@ -147,7 +188,7 @@ export function OculomotorTrainingGame() {
         }
         SendGameEvent('gaze-csv', { records: BuildOculomotorCsvRows(upload.records), metadata: upload.metadata });
       }
-      SendGameEvent('result', { config: { ...settingsRef.current, eyeTrackingSource: completed.eye_tracking_source, endReason: completed.end_reason }, score: BuildGameScore(completed) });
+      SendGameResult({ config: { ...settingsRef.current, eyeTrackingSource: completed.eye_tracking_source, endReason: completed.end_reason }, score: BuildGameScore(completed) });
       window.OculomotorInput.Stop();
       setResult(completed); setSaveState(IsHubGame() ? 'saving' : 'local');
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -172,9 +213,11 @@ export function OculomotorTrainingGame() {
   const start = async () => {
     if (!ready || phaseRef.current !== 'rules' || !ValidateSettings(settings) || (settings.eyeTrackingSource === 'webgazer' && cameraState !== 'ready')) return;
     if (backgroundMusic) PrepareAudioFeedback();
+    const generation = generationRef.current;
     completedRef.current = false;
+    restoreFullscreenRef.current = false;
     try { await rootRef.current?.requestFullscreen?.(); } catch { /* Continue with the actual window geometry. */ }
-    if (phaseRef.current !== 'rules') { if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined); return; }
+    if (generation !== generationRef.current || phaseRef.current !== 'rules') { if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined); return; }
     setPhase('running');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (phaseRef.current === 'running') { SendGameEvent('active'); window.oculomotorExperiment.Start({ ...settings, language: lang }); }
@@ -188,7 +231,7 @@ export function OculomotorTrainingGame() {
   return <div ref={rootRef} className="oculomotor-game-root">
     {(phase === 'menu' || phase === 'rules') && <OculomotorTutorial active={phase === 'rules'} language={lang} settings={settings} summaryItems={summaryItems}
       ready={ready} cameraState={cameraState} error={error} onCamera={() => { setCameraState('starting'); setError(''); SendGameEvent('input-start'); }} onStart={() => void start()} onBack={back} />}
-    {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog oculomotor-training-phase-menu" onCancel={event => { event.preventDefault(); exit(); }}>
+    {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog oculomotor-training-phase-menu" onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2>{title}</h2></header>
@@ -210,10 +253,12 @@ export function OculomotorTrainingGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="oculomotor-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{cameraLost ? (en ? 'Camera input stopped. Continuing restarts the activity; ending will not save this session.' : '相機輸入已中斷；繼續會重新開始活動，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束活動後不會保存這次紀錄。')}</p>
+      {viewportMismatch && <p role="status">{en ? 'Restore the original display size and select Continue to keep this session.' : '請恢復原本的顯示尺寸，再按「繼續」接續這次練習。'}</p>}
+      {confirmingExit && <p role="status">{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}
     {phase === 'results' && result && <OculomotorResults result={result} summaryItems={summaryItems} language={lang} saveState={saveState}
-      onRetry={() => { setSaveState('saving'); SendGameEvent('retry'); }} onExit={exit} />}
+      retryRef={retryRef} onRetry={RetryGameSave} onExit={exit} />}
   </div>;
 }

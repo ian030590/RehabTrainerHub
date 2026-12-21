@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, EstimatedSeconds, NextSettings, SymbolPx, ValidateSettings, ViewingDistanceCm, type SearchSettings } from './settings';
 import { gameDefinition, LevelLabel, levels } from './logic/levels';
@@ -14,7 +14,7 @@ import { ComplexSearchTutorial } from './rules/ComplexSearchTutorial';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { GuardFullscreenPause, RegisterGameEscape, ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
 const browserClock: RunClock = { now: () => performance.now(), set: (callback, ms) => window.setTimeout(callback, ms), clear: timer => window.clearTimeout(timer) };
@@ -46,6 +46,15 @@ export function ComplexSearchGame() {
   const [symbolPx, setSymbolPx] = useState(24);
   const [layoutError, setLayoutError] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -70,6 +79,7 @@ export function ComplexSearchGame() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
     endingRef.current = true; pausedRef.current = false; setPaused(false);
     generationRef.current++;
     cancelLayoutRef.current?.();
@@ -89,16 +99,44 @@ export function ComplexSearchGame() {
   }, []);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false; restoreStopRef.current = true; runRef.current?.resume(); setPaused(false);
   }, []);
+  useLayoutEffect(() => {
+    const getScreen = () => {
+      if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+      if (phaseRef.current !== 'running') return phaseRef.current;
+      if (!runRef.current) return 'initializing';
+      if (fieldRef.current?.dataset.state === 'feedback') return 'feedback';
+      return 'playing';
+    };
+    const unregister = RegisterGameEscape(getScreen, {
+      pause,
+      confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+      focusRetry: () => {
+        if (retryRef.current) retryRef.current.focus();
+        else focusRetryOnMount.current = true;
+      },
+      exit,
+    });
+    const fullscreen = () => {
+      if (document.fullscreenElement || endingRef.current || getScreen() !== 'playing') return;
+      GuardFullscreenPause();
+      pause();
+      setFullscreenInterrupted(true);
+    };
+    document.addEventListener('fullscreenchange', fullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', fullscreen);
+      unregister();
+    };
+  }, [confirmingExit, pause, exit]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); rowsRef.current = []; setRows([]); setBlockIndex(0); setPhase('menu'); };
-    const fullscreenChanged = () => { if (['running', 'rest'].includes(phaseRef.current) && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
     const keys = (event: KeyboardEvent) => {
       if (!['running', 'rest'].includes(phaseRef.current)) return;
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       const response = answers[event.key.toLowerCase()];
       if (phaseRef.current === 'running' && response !== undefined) { event.preventDefault(); if (!event.repeat) runRef.current?.respond(response); }
@@ -106,12 +144,11 @@ export function ComplexSearchGame() {
     const pagehide = () => { stopRuntime(); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
     window.addEventListener('game:saved', saved); window.addEventListener('game:configure', configure);
     window.addEventListener('keydown', keys, true); window.addEventListener('pagehide', pagehide);
-    document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved); window.removeEventListener('game:configure', configure);
-      window.removeEventListener('keydown', keys, true); window.removeEventListener('pagehide', pagehide); document.removeEventListener('fullscreenchange', fullscreenChanged); pagehide();
+      window.removeEventListener('keydown', keys, true); window.removeEventListener('pagehide', pagehide); pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -305,6 +342,7 @@ export function ComplexSearchGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="search-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -316,9 +354,9 @@ export function ComplexSearchGame() {
         <div className="score-key-metric"><p>{en ? 'Correct present: mean time' : '答對有目標題：平均時間'}</p><strong>{ms(summary.presentRtMs)}</strong></div>
       </div><p>{en ? 'A level passes when at least 2 of its 3 blocks reach 85% accuracy.' : '三段中至少兩段的正確率達到 85%，就通過這一級。'}</p></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-      {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+      {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
       <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

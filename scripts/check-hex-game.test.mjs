@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CheckHexEscape } from './check-hex-escape-contract.test.mjs';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, FakeClock, LoadGameModule } from './brain-r2-game-checks.mjs';
 
@@ -121,9 +122,11 @@ test('Hex results save one numeric row per move through the private channel', as
 });
 
 test('Hex owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'HexGame', category: 'higher-cognition', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'HexGame', category: 'higher-cognition', version: '2.1.3' });
 });
 
 test('Hex private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('hex dispatches Escape for every screen and waits for result saving', CheckHexEscape);

@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 862 product decisions: 691 active (688 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 865 product decisions: 694 active (691 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -61,7 +61,8 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-044 | hub-presentation | the search column includes the complete safety note under the search field on every visit | f30f90f8 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` the search column includes the complete safety note under the search field on every visit |
 | UX-045 | hub-presentation | zh-TW lobby link labels carry their underline separately from the icons | 2894fe82 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` zh-TW lobby link labels carry their underline separately from the icons |
 | UX-046 | hub-presentation | zh-TW first visit omits duplicate tour and guide controls with the safety note visible | f30f90f8 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` zh-TW first visit omits duplicate tour and guide controls with the safety note visible |
-| UX-047 | hub-presentation | Show required and optional equipment labels. Omit the no-camera line. | f30f90f8 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` zh-TW cards show equipment and keep developer attribution only on developer cards |
+| UX-047 | hub-presentation | Show required and optional equipment labels. Omit the no-camera line. From 2026-12-21, pair the labels with the local Material Symbols `videocam` and `mic` as applicable. Keep the symbols decorative and express the requirement in the visible text. | f30f90f8 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` zh-TW cards show equipment and keep developer attribution only on developer cards |
+| UX-867 | hub-presentation | Show 需要網路 / Requires internet before the card actions unless the current release declares offline play. The 2026-12-20 owner decision extends the shared lobby and recently played card introduced in the cited commit. | e4b2609e 2026-12-04 | active | `scripts/check-hub-presentation.test.mjs` UX-867 game cards show the localized internet requirement unless the game declares offline play |
 | UX-048 | hub-presentation | zh-TW search updates facets without using the purpose selection and disables empty options | 2894fe82 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` zh-TW search updates facets without using the purpose selection and disables empty options |
 | UX-049 | hub-presentation | search facets match descriptions and visible developer authors as well as titles | 63ba9b0b 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` search facets match descriptions and visible developer authors as well as titles |
 | UX-050 | hub-presentation | lobby search excludes hidden official authors while developer authors still update results and facets | 63ba9b0b 2026-11-16 | active | `scripts/check-hub-presentation.test.mjs` lobby search excludes hidden official authors while developer authors still update results and facets |
@@ -389,7 +390,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | --- | --- | --- | --- | --- | --- |
 | UX-242 | brake-reaction | spotlight follows layout changes and releases focus and listeners on every exit | 85e29d6d 2026-11-19 | active | `scripts/check-brake-reaction-tutorial.test.mjs` spotlight follows layout changes and releases focus and listeners on every exit |
 | UX-243 | brake-reaction | both languages explain brake timing, controls, rounds and pausing at real scene targets | 85e29d6d 2026-11-19 | active | `scripts/check-brake-reaction-tutorial.test.mjs` both languages explain brake timing, controls, rounds and pausing at real scene targets |
-| UX-244 | brake-reaction | confirmation has three actions, wraps focus in both directions and returns on Escape | 85e29d6d 2026-11-19, ef45f92d 2026-11-20, 5f92c905 2026-07-14 | active | `scripts/check-brake-reaction-tutorial.test.mjs` confirmation has three actions, wraps focus in both directions and returns on Escape |
+| UX-244 | brake-reaction | Confirmation offers three actions, wraps focus in both directions, and exits to the launch entry on Escape. | 85e29d6d 2026-11-19, ef45f92d 2026-11-20, 5f92c905 2026-07-14 | active | `scripts/check-brake-reaction-tutorial.test.mjs` confirmation has three actions, wraps focus in both directions and returns on Escape |
 
 ## card-sorting
 
@@ -484,7 +485,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-291 | driving-rehab | mobile touch layout for driving-rehab | 523fb106 2026-11-26 | active | `scripts/check-driving-rehab-migration.test.mjs` mobile touch layout for driving-rehab |
 | UX-292 | driving-rehab | driving spotlight teaches lane crossing, new inputs, controls and outcomes in both languages | efa2a43d 2026-10-18 | active | `scripts/check-driving-rehab-tutorial.test.mjs` driving spotlight teaches lane crossing, new inputs, controls and outcomes in both languages |
 | UX-293 | driving-rehab | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | efa2a43d 2026-10-18 | active | `scripts/check-driving-rehab-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-294 | driving-rehab | Escape skips the tutorial and keeps the explanation inside a small viewport | efa2a43d 2026-10-18 | active | `scripts/check-driving-rehab-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-294 | driving-rehab | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | efa2a43d 2026-10-18 | active | `scripts/check-driving-rehab-tutorial.test.mjs` the tutorial leaves Escape to the game and keeps the explanation inside a small viewport |
 | UX-295 | driving-rehab | a tall explanation in a short viewport uses the larger free side and never covers the target | efa2a43d 2026-10-18 | active | `scripts/check-driving-rehab-tutorial.test.mjs` a tall explanation in a short viewport uses the larger free side and never covers the target |
 
 ## every-ball-response
@@ -554,7 +555,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-341 | gabor-patching | mobile touch layout for gabor-patching | 523fb106 2026-11-26 | active | `scripts/check-gabor-patching-migration.test.mjs` mobile touch layout for gabor-patching |
 | UX-342 | gabor-patching | Gabor tutorials explain growing patches, countdown and weighted scoring in both languages | 77203f4a 2026-10-16, 036bc67c 2026-10-17 | active | `scripts/check-gabor-patching-tutorial.test.mjs` Gabor tutorials explain growing patches, countdown and weighted scoring in both languages |
 | UX-343 | gabor-patching | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | 77203f4a 2026-10-16 | active | `scripts/check-gabor-patching-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-344 | gabor-patching | Escape skips the tutorial and keeps the explanation inside a small viewport | 77203f4a 2026-10-16 | active | `scripts/check-gabor-patching-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-344 | gabor-patching | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | 77203f4a 2026-10-16 | active | `scripts/check-gabor-patching-tutorial.test.mjs` the tutorial leaves Escape to the game and keeps the explanation inside a small viewport |
 
 ## gesture-battler
 
@@ -566,7 +567,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-348 | gesture-battler | existing gesture settings and calibration remain available | e8cedc40 2026-10-09 | active | `scripts/check-gesture-battler-tutorial.test.mjs` existing gesture settings and calibration remain available |
 | UX-349 | gesture-battler | Chinese and English tutorials explain camera, all calibration steps, holds and completion | e8cedc40 2026-10-09 | active | `scripts/check-gesture-battler-tutorial.test.mjs` Chinese and English tutorials explain camera, all calibration steps, holds and completion |
 | UX-350 | gesture-battler | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | e8cedc40 2026-10-09 | active | `scripts/check-gesture-battler-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-351 | gesture-battler | Escape skips the tutorial and keeps the explanation inside a small viewport | e8cedc40 2026-10-09 | active | `scripts/check-gesture-battler-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-351 | gesture-battler | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | e8cedc40 2026-10-09 | active | `scripts/check-gesture-battler-tutorial.test.mjs` the tutorial leaves Escape to the game and keeps the explanation inside a small viewport |
 
 ## go-nogo
 
@@ -595,7 +596,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-367 | hart-chart | settings offer English letters or Chinese characters, and the choice reaches the summary | fd835611 2026-10-19 | active | `scripts/check-hart-chart-tutorial.test.mjs` settings offer English letters or Chinese characters, and the choice reaches the summary |
 | UX-368 | hart-chart | the final confirmation is painted above the inert training scene | bf91b961 2026-10-19 | active | `scripts/check-hart-chart-tutorial.test.mjs` the final confirmation is painted above the inert training scene |
 | UX-369 | hart-chart | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | f8f5ccb9 2026-10-18 | active | `scripts/check-hart-chart-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-370 | hart-chart | Escape skips the tutorial and keeps the explanation inside a small viewport | f8f5ccb9 2026-10-18 | active | `scripts/check-hart-chart-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-370 | hart-chart | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | f8f5ccb9 2026-10-18 | active | `scripts/check-hart-chart-tutorial.test.mjs` the tutorial leaves Escape to the game and keeps the explanation inside a small viewport |
 | UX-371 | hart-chart | a tall explanation in a short viewport uses the larger free side and never covers the target | f8f5ccb9 2026-10-18 | active | `scripts/check-hart-chart-tutorial.test.mjs` a tall explanation in a short viewport uses the larger free side and never covers the target |
 | UX-372 | hart-chart | the chart step constrains and scrolls its panel beside the bottom-docked chart | 6cd243dc 2026-11-17 | active | `scripts/check-hart-chart-tutorial.test.mjs` the chart step constrains and scrolls its panel beside the bottom-docked chart |
 
@@ -674,6 +675,8 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 
 ## motor-cortex
 
+UX-406 describes standalone settings. Lobby launches keep initial focus in the Hub dialog. The Hub forwards Escape to a supporting package. `scripts/motor-cortex-browser.mjs` checks the lobby and standalone exit destinations with `--stop`.
+
 | ID | Area | Decision | Source and date | Status | Test file and name |
 | --- | --- | --- | --- | --- | --- |
 | UX-406 | motor-cortex | settings focus the drill select during layout before the menu is observable | ef8ce53e 2026-11-16 | active | `scripts/check-motor-cortex-migration.test.mjs` settings focus the drill select during layout before the menu is observable |
@@ -687,7 +690,8 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-414 | motor-cortex | tutorial enemy and its health bar clear the title on the road when they fit; short stages keep fitting | 103ed0e2 2026-11-14 | active | `scripts/check-motor-cortex-migration.test.mjs` tutorial enemy and its health bar clear the title on the road when they fit; short stages keep fitting |
 | UX-415 | motor-cortex | motor tutorials explain every real target in both languages | 00f72842 2026-10-10 | active | `scripts/check-motor-cortex-tutorial.test.mjs` motor tutorials explain every real target in both languages |
 | UX-416 | motor-cortex | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | 00f72842 2026-10-10 | active | `scripts/check-motor-cortex-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-417 | motor-cortex | Escape skips the tutorial and keeps the explanation inside a small viewport | 00f72842 2026-10-10 | active | `scripts/check-motor-cortex-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-417 | motor-cortex | Keep the tutorial explanation inside a small viewport. UX-868 replaces the original Escape shortcut for skipping the tour. | 00f72842 2026-10-10 | active | `scripts/check-motor-cortex-tutorial.test.mjs` the tutorial leaves Escape to the game and keeps the explanation inside a small viewport |
+| UX-868 | Official game keyboard controls | The 2026-12-21 owner decision adds a 500 ms guard. Escape pauses play, prompts and focuses Continue on the next press, then exits on confirmation. Continue clears the prompt. Other screens exit on one press. A pending result waits for save success and focuses Retry on failure. The [per-game tests](#ux-868-game-tests) cover all official games. | ef8ce53e 2026-11-16 | active | `scripts/check-game-chrome-contract.test.mjs` official R2 bridges negotiate Escape and acknowledge each new request before handling it |
 
 ## moving-card
 
@@ -704,7 +708,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-426 | moving-card | mobile touch layout for moving-card | 523fb106 2026-11-26 | active | `scripts/check-moving-card-migration.test.mjs` mobile touch layout for moving-card |
 | UX-427 | moving-card | moving card tutorials explain target, moving options, retries and rounds in both languages | 1339f196 2026-10-10 | active | `scripts/check-moving-card-tutorial.test.mjs` moving card tutorials explain target, moving options, retries and rounds in both languages |
 | UX-428 | moving-card | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | 1339f196 2026-10-10 | active | `scripts/check-moving-card-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-429 | moving-card | Escape skips the tutorial and keeps the explanation inside a small viewport | 1339f196 2026-10-10 | active | `scripts/check-moving-card-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-429 | moving-card | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | 1339f196 2026-10-10 | active | `scripts/check-moving-card-tutorial.test.mjs` the tutorial leaves Escape to the game and keeps the explanation inside a small viewport |
 
 ## n-back
 
@@ -733,7 +737,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-440 | oculomotor | settings summary and section badges inherit the interface typeface | 033f943a 2026-11-17 | active | `scripts/check-oculomotor-tutorial.test.mjs` settings summary and section badges inherit the interface typeface |
 | UX-441 | oculomotor | Stop and the interrupt panel stay above the stimulus and validation stages | 033f943a 2026-11-17 | active | `scripts/check-oculomotor-tutorial.test.mjs` Stop and the interrupt panel stay above the stimulus and validation stages |
 | UX-442 | oculomotor | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | de9fab4d 2026-10-11 | active | `scripts/check-oculomotor-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-443 | oculomotor | Escape skips the tutorial and keeps the explanation inside a small viewport | de9fab4d 2026-10-11 | active | `scripts/check-oculomotor-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-443 | oculomotor | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | de9fab4d 2026-10-11 | active | `scripts/check-oculomotor-tutorial.test.mjs` The tutorial delegates Escape to the game and keeps the explanation inside a small viewport |
 
 ## pattern-memory
 
@@ -786,7 +790,7 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-468 | reading-training | stopping reading cancels timers and input without producing a result, even before the renderer arrives | c329c5bd 2026-10-17 | active | `scripts/check-reading-training-migration.test.mjs` stopping reading cancels timers and input without producing a result, even before the renderer arrives |
 | UX-469 | reading-training | reading tutorials explain the countdown and centre text, the configured pace and the questions in both languages | c329c5bd 2026-10-17 | active | `scripts/check-reading-training-tutorial.test.mjs` reading tutorials explain the countdown and centre text, the configured pace and the questions in both languages |
 | UX-470 | reading-training | spotlight follows targets and resize; finishing, skipping, back and disposal clean up | c329c5bd 2026-10-17 | active | `scripts/check-reading-training-tutorial.test.mjs` spotlight follows targets and resize; finishing, skipping, back and disposal clean up |
-| UX-471 | reading-training | Escape skips the tutorial and keeps the explanation inside a small viewport | c329c5bd 2026-10-17 | active | `scripts/check-reading-training-tutorial.test.mjs` Escape skips the tutorial and keeps the explanation inside a small viewport |
+| UX-471 | reading-training | The tutorial delegates Escape to the game and keeps its explanation inside a small viewport. | c329c5bd 2026-10-17 | active | `scripts/check-reading-training-tutorial.test.mjs` The tutorial delegates Escape to the game and keeps the explanation inside a small viewport |
 | UX-472 | reading-training | a tall explanation in a short viewport uses the larger free side and never covers the target | c329c5bd 2026-10-17 | active | `scripts/check-reading-training-tutorial.test.mjs` a tall explanation in a short viewport uses the larger free side and never covers the target |
 
 ## sart
@@ -1634,6 +1638,67 @@ Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must u
 | UX-858 | Home | Use a 42px square Hub SVG linked to the home page. | 39781187 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-858 The Hub home link contains its 42px brand mark |
 | UX-859 | Home | Open the activity catalog directly as the home page. | 39781187 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-859 The home page renders the training lobby |
 | UX-860 | Navigation | Offer Lobby, Progress and Questions as the three primary navigation destinations. | 39781187 2026-07-24 | superseded by UX-095 at 3080587f |  |
+
+## UX-868 game tests
+
+| Game | Test file and name |
+| --- | --- |
+| `antisaccade` | `scripts/check-antisaccade-game.test.mjs` antisaccade Escape routes each screen, guards repeated presses and waits for result saving |
+| `asteroid-shield` | `scripts/check-asteroid-shield-migration.test.mjs` asteroid-shield Escape routes each screen, guards repeated presses and waits for result saving |
+| `attention-network-task` | `scripts/check-attention-network-task-game.test.mjs` attention-network-task Escape routes each screen, guards repeated presses and waits for result saving |
+| `attentional-blink` | `scripts/check-attentional-blink-game.test.mjs` attentional-blink Escape routes each screen, guards repeated presses and waits for result saving |
+| `brake-reaction` | `scripts/check-brake-reaction-tutorial.test.mjs` brake-reaction Escape routes each screen, guards repeated presses and waits for result saving |
+| `card-sorting` | `scripts/check-card-sorting-game.test.mjs` card-sorting Escape routes each screen, guards repeated presses and waits for result saving |
+| `complex-search` | `scripts/check-complex-search-game.test.mjs` complex-search Escape routes each screen, guards repeated presses and waits for result saving |
+| `conjunction-search` | `scripts/check-conjunction-search-game.test.mjs` conjunction-search Escape routes each screen, guards repeated presses and waits for result saving |
+| `connect4` | `scripts/check-connect4-game.test.mjs` connect4 Escape routes each screen, guards repeated presses and waits for result saving |
+| `continuous-performance` | `scripts/check-continuous-performance-game.test.mjs` continuous-performance Escape routes each screen, guards repeated presses and waits for result saving |
+| `digit-span` | `scripts/check-digit-span-game.test.mjs` digit-span Escape routes each screen, guards repeated presses and waits for result saving |
+| `divided-attention` | `scripts/check-divided-attention-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `dots-and-boxes` | `scripts/check-dots-and-boxes-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `drawing-defense` | `scripts/check-drawing-defense-input.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `driving-rehab` | `scripts/check-driving-rehab-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `every-ball-response` | `scripts/check-every-ball-response-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `exploratory-saccade` | `scripts/check-exploratory-saccade-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `flanker` | `scripts/check-flanker-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `gabor-patching` | `scripts/check-gabor-patching-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `gesture-battler` | `scripts/check-gesture-battler-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `go-nogo` | `scripts/check-go-nogo-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `hart-chart` | `scripts/check-hart-chart-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `hex` | `scripts/check-hex-game.test.mjs` hex dispatches Escape for every screen and waits for result saving |
+| `hex-schulte` | `scripts/check-hex-schulte-game.test.mjs` hex-schulte dispatches Escape for every screen and waits for result saving |
+| `keep-track` | `scripts/check-keep-track-game.test.mjs` keep-track dispatches Escape for every screen and waits for result saving |
+| `letter-memory` | `scripts/check-letter-memory-game.test.mjs` letter-memory dispatches Escape for every screen and waits for result saving |
+| `lights-out` | `scripts/check-lights-out-game.test.mjs` lights-out dispatches Escape for every screen and waits for result saving |
+| `maze` | `scripts/check-maze-game.test.mjs` maze dispatches Escape for every screen and waits for result saving |
+| `memory-match` | `scripts/check-memory-match-game.test.mjs` memory-match dispatches Escape for every screen and waits for result saving |
+| `minesweeper` | `scripts/check-minesweeper-game.test.mjs` minesweeper dispatches Escape for every screen and waits for result saving |
+| `motor-cortex-rehab` | `scripts/check-motor-cortex-bridge.test.mjs` UX-868 Escape guards play, confirms exit and waits for a saved result |
+| `moving-card` | `scripts/check-moving-card-migration.test.mjs` moving-card dispatches Escape for every screen and waits for result saving |
+| `n-back` | `scripts/check-n-back-game.test.mjs` n-back dispatches Escape for every screen and waits for result saving |
+| `number-letter` | `scripts/check-number-letter-game.test.mjs` number-letter dispatches Escape for every screen and waits for result saving |
+| `oculomotor-training` | `scripts/check-oculomotor-migration.test.mjs` oculomotor Escape distinguishes camera setup and calibration from the active stimulus |
+| `pattern-memory` | `scripts/check-pattern-memory-game.test.mjs` pattern-memory routes Escape during play, interruption and result saving |
+| `plus-minus` | `scripts/check-plus-minus-game.test.mjs` plus-minus routes Escape during play, interruption and result saving |
+| `popout-search` | `scripts/check-popout-search-game.test.mjs` popout-search routes Escape during play, interruption and result saving |
+| `reaction-time` | `scripts/check-reaction-time-game.test.mjs` reaction-time routes Escape during play, interruption and result saving |
+| `reading-training` | `scripts/check-reading-training-migration.test.mjs` reading-training routes Escape during play, interruption and result saving |
+| `sart` | `scripts/check-sart-game.test.mjs` sart routes Escape during play, interruption and result saving |
+| `schulte-grid` | `scripts/check-schulte-grid-game.test.mjs` schulte-grid routes Escape during play, interruption and result saving |
+| `seagull-flight` | `scripts/check-seagull-flight-game.test.mjs` seagull Escape distinguishes initialization, calibration, feedback and flight |
+| `simon-says` | `scripts/check-simon-says-game.test.mjs` simon-says routes Escape during play, interruption and result saving |
+| `simon-task` | `scripts/check-simon-task-game.test.mjs` simon-task routes Escape during play, interruption and result saving |
+| `sliding-puzzle` | `scripts/check-sliding-puzzle-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `spatial-span` | `scripts/check-spatial-span-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `stop-signal` | `scripts/check-stop-signal-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `stroop` | `scripts/check-stroop-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `sudoku` | `scripts/check-sudoku-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `tic-tac-toe` | `scripts/check-tic-tac-toe-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `time-perception` | `scripts/check-time-perception-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `tongue-catch` | `scripts/check-tongue-catch-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `tower-of-london` | `scripts/check-tower-of-london-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `ufov` | `scripts/check-ufov-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `whack-a-mole` | `scripts/check-whack-a-mole-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
 
 ## Reviewed commits without a new decision
 

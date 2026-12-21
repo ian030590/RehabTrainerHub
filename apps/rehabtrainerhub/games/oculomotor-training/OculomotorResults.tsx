@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { BuildGameScore, scoreMetrics, type ExperimentResult } from './score';
 import { IsHubGame, SendGameEvent } from './runtime/hubBridge';
 
-export function OculomotorResults({ result, summaryItems, language, saveState, onRetry, onExit }: {
-  result: ExperimentResult; summaryItems: { label: string; value: string }[]; language: 'zh' | 'en'; saveState: string; onRetry: () => void; onExit: () => void;
+export function OculomotorResults({ result, summaryItems, language, saveState, retryRef, onRetry, onExit }: {
+  result: ExperimentResult; summaryItems: { label: string; value: string }[]; language: 'zh' | 'en'; saveState: string; retryRef: RefObject<HTMLButtonElement | null>; onRetry: () => void; onExit: () => void;
 }) {
   const en = language === 'en';
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -35,9 +35,9 @@ export function OculomotorResults({ result, summaryItems, language, saveState, o
         <p>{result.module === 'saccade' ? `${valueText(result.tff_detected_targets)} / ${valueText(result.tff_total_targets)} ${en ? 'targets detected' : '個目標偵測到首次注視'}` : (en ? 'Available for saccade practice' : '僅適用於跳視練習')}</p></div>
     </div><p className="score-accuracy-definition">{en ? 'Accuracy uses the original activity scoring phases and hit threshold. Invalid gaze is excluded from valid duration; missing data is not zero.' : 'Accuracy 沿用原程式各活動的計分階段與在標門檻。無效眼動不計入有效時間；缺測不當作零分。'}</p></section>
     <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local practice. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-      : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'CSV or result save failed. Retry with the same session.' : 'CSV 或成果保存失敗，請使用同一工作階段重試。') : (en ? 'Saving…' : '保存中…')}</p>
+      : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'CSV or result save failed. Retry with the same session.' : 'CSV 或成果保存失敗，請使用同一工作階段重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
     <div className="score-actions">
-    {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={onRetry}>{en ? 'Retry save' : '重試保存'}</button>}
+    {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={onRetry}>{en ? 'Retry save' : '重試保存'}</button>}
     <button className="btn btn-primary score-return-button" type="button" onClick={onExit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
     </div>
     <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

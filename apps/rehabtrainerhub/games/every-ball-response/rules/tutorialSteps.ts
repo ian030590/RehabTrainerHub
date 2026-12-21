@@ -19,12 +19,12 @@ export function GetEveryBallTutorialSteps(lang: string, inputMode: string, level
     { target: '.every-ball-trial-preview', title: 'One trial', text: 'Each trial starts with a short wait of 1 to 3 seconds. The ball shows for 0.9 seconds, and you have 1.8 seconds from its appearance to respond. A check or a cross follows.', place: 'bottom' },
     input,
     { target: '.every-ball-actions', title: 'Buttons work too', text: 'If clapping is hard, press Clap or Tap thigh on the screen. On a keyboard, Space is a clap and the Down arrow is a thigh tap.', place: 'top' },
-    { target: '.every-ball-hud', title: 'Progress and stop', text: 'The top bar shows the level and the trial number. Stop or Escape returns to the settings without saving this session.', place: 'bottom' },
+    { target: '.every-ball-hud', title: 'Progress and stop', text: 'The top bar shows the level and the trial number. During a trial, Stop or Esc pauses. Esc ends the session during feedback. On pause, press Esc twice to end without saving.', place: 'bottom' },
   ] : [
     { target: '.every-ball-rule-cards', ...rules, place: 'bottom' },
     { target: '.every-ball-trial-preview', title: '每一題的順序', text: '每題先等待 1 到 3 秒，接著球出現 0.9 秒。從球出現起有 1.8 秒可以反應，之後顯示打勾或打叉。', place: 'bottom' },
     input,
     { target: '.every-ball-actions', title: '也可以按按鈕', text: '拍手不方便時，可以按畫面上的「拍手」「拍大腿」。用鍵盤時，空白鍵是拍手，方向鍵下是拍大腿。', place: 'top' },
-    { target: '.every-ball-hud', title: '進度與停止', text: '上方顯示關卡和第幾題。按「停止」或 Esc 會回到設定，這次紀錄不保存。', place: 'bottom' },
+    { target: '.every-ball-hud', title: '進度與停止', text: '上方顯示關卡和第幾題。進行題目時按「停止」或 Esc 可暫停。顯示作答結果時，按 Esc 會結束。在暫停畫面按兩次 Esc 可結束，這次紀錄不會保存。', place: 'bottom' },
   ];
 }

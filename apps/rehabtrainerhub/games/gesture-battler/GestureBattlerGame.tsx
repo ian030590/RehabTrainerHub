@@ -1,13 +1,13 @@
 import { useT, type TranslationKey } from './i18n/useT';
 import { PlayGameEndSound, PlaySuccessSound, PrepareAudioFeedback, PlayMidiMusic, StopMidiMusic, DisposeAudioFeedback } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { StartHandInput, StopHandInput, SendGameEvent, SendGameResult, RetryGameSave, IsHubGame, OnSavedSettings, SaveGameSettings } from './runtime/hubBridge';
+import { StartHandInput, StopHandInput, SendGameEvent, SendGameResult, RegisterGameEscape, GuardFullscreenPause, RetryGameSave, IsHubGame, OnSavedSettings, SaveGameSettings } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import type { NormalizedLandmark, HandInputFrame } from './runtime/handInput';
 import { IsGestureConfig, defaultGestureConfig } from './config';
 import { initJsPsych } from 'jspsych';
 import { Application,Container,Graphics,type Ticker } from 'pixi.js';
-import { useCallback,useEffect,useMemo,useRef,useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Clamp,FormatTestDate } from './gameUtils';
 import { GestureBattlerTutorial } from './rules/GestureBattlerTutorial';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
@@ -154,6 +154,9 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
     const cameraLostRef = useRef(false);
     const reconnectingRef = useRef(false);
     const [paused, setPaused] = useState(false);
+    const [confirmingExit, setConfirmingExit] = useState(false);
+    const retryRef = useRef<HTMLButtonElement>(null);
+    const focusRetryOnMount = useRef(false);
     const [pauseReason, setPauseReason] = useState<'manual' | 'fullscreen' | 'camera'>('manual');
     const stopRef = useRef<HTMLButtonElement>(null);
     const continueRef = useRef<HTMLButtonElement>(null);
@@ -200,14 +203,20 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
       if (phase === 'combat' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
       return StopMidiMusic;
     }, [phase, paused]);
-    useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-    useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+    useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+    useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
     useEffect(() => DisposeAudioFeedback, []);
     const [enemyMaxHp, setEnemyMaxHp] = useState(defaultGestureConfig.enemyMaxHp);
     const [holdDuration, setHoldDuration] = useState(defaultGestureConfig.holdDurationSec);
     const [strictnessThreshold, setStrictnessThreshold] = useState(defaultGestureConfig.strictnessPercent / 100);
     const [targetMode, setTargetMode] = useState<TargetMode>(defaultGestureConfig.targetMode);
     const [saveState, setSaveState] = useState('standalone');
+    useLayoutEffect(() => {
+      if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+        focusRetryOnMount.current = false;
+        retryRef.current?.focus();
+      }
+    }, [phase, saveState]);
     const formRef = useRef<HTMLFormElement | null>(null);
     const [calibrationIndex, setCalibrationIndex] = useState(0);
     const [isCalibrationCapturing, setIsCalibrationCapturing] = useState(false);
@@ -308,6 +317,8 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
         if (reason === 'camera') cameraLostRef.current = true;
         if (reason !== 'manual' || !pausedRef.current) setPauseReason(reason);
         if (pausedRef.current) return;
+        if (reason === 'fullscreen') GuardFullscreenPause();
+        setConfirmingExit(false);
         pausedRef.current = true;
         pausedAtRef.current = performance.now();
         appRef.current?.ticker.stop();
@@ -329,6 +340,7 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
         if (holdRef.current.lastTickAt) holdRef.current.lastTickAt += gap;
         if (holdRef.current.lastValidAt) holdRef.current.lastValidAt += gap;
         lastHandSeenAtRef.current = performance.now();
+        setConfirmingExit(false);
         pausedRef.current = false;
         restoreStopRef.current = true;
         setPaused(false);
@@ -699,14 +711,30 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
         if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined).finally(onExit);
         else onExit();
     }, [onExit, stopVision]);
+    useLayoutEffect(() => RegisterGameEscape(() => {
+      if (phaseRef.current !== 'combat') return phaseRef.current;
+      if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+      if (enemyHpRef.current === 0) return 'feedback';
+      return 'playing';
+    }, {
+      pause,
+      confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+      focusRetry: () => {
+        if (retryRef.current) retryRef.current.focus();
+        else focusRetryOnMount.current = true;
+      },
+      exit: exitGame,
+    }), [pause, exitGame, confirmingExit]);
     useEffect(() => {
         if (!['initializing', 'calibration', 'combat'].includes(phase)) return;
-        const abort = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (phaseRef.current === 'combat') { if (pausedRef.current) void resume(); else pause(); } else returnToMenu(); } } };
-        const fullscreen = () => { if (!document.fullscreenElement) { if (phaseRef.current === 'combat') pause('fullscreen'); else returnToMenu(); } };
-        window.addEventListener('keydown', abort);
+        const fullscreen = () => {
+          if (document.fullscreenElement) return;
+          if (phaseRef.current === 'combat') pause('fullscreen');
+          else if (phaseRef.current === 'calibration') exitGame();
+        };
         document.addEventListener('fullscreenchange', fullscreen);
-        return () => { window.removeEventListener('keydown', abort); document.removeEventListener('fullscreenchange', fullscreen); };
-    }, [phase, pause, resume, returnToMenu]);
+        return () => document.removeEventListener('fullscreenchange', fullscreen);
+    }, [phase, pause, exitGame]);
     useEffect(() => {
         let cancelled = false;
         let initialized = false;
@@ -845,6 +873,7 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="gesture-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{pauseReason === 'camera' ? (en ? 'Camera input stopped. Ending the activity will not save this session.' : '攝影機輸入已中斷；結束活動後不會保存這次紀錄。') : pauseReason === 'fullscreen' ? (en ? 'Fullscreen ended. Ending the activity will not save this session.' : '全螢幕已結束；結束活動後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束活動後不會保存這次紀錄。')}</p>
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
         <button ref={continueRef} className="btn btn-primary" type="button" onClick={() => void resume()}>{en ? 'Continue' : '繼續'}</button>
         <button className="btn btn-ghost" type="button" onClick={exitGame}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}
@@ -931,9 +960,9 @@ export function GestureBattlerGame({ onExit }: GestureBattlerGameProps) {
                 <div className="score-key-metric"><dt>{t('gesture.results.duration')}</dt><dd>{result.Total_Duration_Seconds}<small> s</small></dd></div>
               </dl>
             </section>
-            <p className="score-save-status" role="status">{saveState === 'saved' ? (en ? 'Record saved' : '紀錄已保存') : saveState === 'saving' ? (en ? 'Saving…' : '保存中…') : saveState === 'error' ? (en ? 'Save failed. Try again.' : '保存失敗，請重試。') : (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')}</p>
+            <p className="score-save-status" role="status">{saveState === 'saved' ? (en ? 'Record saved' : '紀錄已保存') : saveState === 'saving' ? (en ? 'Saving…' : '正在儲存…') : saveState === 'error' ? (en ? 'Save failed. Try again.' : '保存失敗，請重試。') : (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')}</p>
             <div className="score-actions">
-              {saveState === 'error' && <button type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
+              {saveState === 'error' && <button ref={retryRef} type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
               <button type="button" className="btn btn-primary score-return-button" onClick={exitGame}>{IsHubGame() ? t('training.returnLobby') : t('training.back')}</button>
             </div>
             <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

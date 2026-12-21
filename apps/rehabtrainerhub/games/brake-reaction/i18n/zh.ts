@@ -27,7 +27,7 @@ export const zh: typeof en = {
   noPress: '沒有點擊紀錄。逾時以 2.5 秒計算。', gap: '起始跟車距離',
   simulation: '以當次平均反應模擬煞停', details: '各關明細', distance: '距離',
   chart: '各關反應時間', statistics: '反應統計', sample: '有點擊的關數', median: '中位數',
-  deviation: '樣本標準差', range: '範圍', missing: '無', saving: '正在保存當次紀錄…',
+  deviation: '樣本標準差', range: '範圍', missing: '無', saving: '正在儲存…',
   saved: '當次紀錄已保存', error: '無法保存當次紀錄。', retry: '重試保存',
   localRecord: '可在此畫面查看當次紀錄。', dismiss: '離開練習', messages: '訊息',
   noMessage: '等候訊息', result: '結果',

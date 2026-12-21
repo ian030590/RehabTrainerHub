@@ -10,37 +10,97 @@ let language: 'zh' | 'en' | null = null;
 let standalone = true;
 let savedSettings: Record<string, unknown> | null = null;
 
+let handleEscape: (() => void) | null = null;
+let lastAcceptedEscape = -Infinity;
+let resultSaveState: 'saving' | 'saved' | 'error' | null = null;
+type EscapeActions = { pause: () => void; confirmExit: () => void; focusRetry: () => void; exit: () => void };
+let exitAfterSave: EscapeActions | null = null;
+
+// A browser may leave fullscreen without delivering a keydown for the same press.
+export function GuardFullscreenPause() { lastAcceptedEscape = performance.now(); }
+
+export function HandleGameEscape() {
+  const now = performance.now();
+  if (now - lastAcceptedEscape < 500) return;
+  lastAcceptedEscape = now;
+  if (handleEscape) handleEscape();
+  else void ExitGame();
+}
+
+export function RegisterGameEscape(getScreen: () => string, actions: EscapeActions) {
+  const handle = () => {
+    const screen = getScreen();
+    if (screen === 'playing') actions.pause();
+    else if (screen === 'paused') actions.confirmExit();
+    else if (screen === 'results' && resultSaveState === 'saving') exitAfterSave = actions;
+    else if (screen === 'results' && resultSaveState === 'error') actions.focusRetry();
+    else actions.exit();
+  };
+  const keydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) HandleGameEscape();
+  };
+  handleEscape = handle;
+  window.addEventListener('keydown', keydown, true);
+  return () => {
+    window.removeEventListener('keydown', keydown, true);
+    if (handleEscape === handle) { handleEscape = null; exitAfterSave = null; }
+  };
+}
+
 export function InstallHubBridge() {
   if (window.parent === window) return;
   const initialize = (event: MessageEvent) => {
-    const data = event.data;
+    const message = event.data;
     const origin = new URL(document.referrer || 'https://trainerhub.cc').origin;
     if (port || event.source !== window.parent || event.origin !== origin || event.ports.length !== 1
-      || data?.schema !== schema || data.type !== 'init' || data.gameId !== gameId || data.version !== version
-      || !/^[a-f0-9]{64}$/.test(data.sessionNonce)) return;
-    port = event.ports[0]; nonce = data.sessionNonce; standalone = data.mode === 'standalone';
-    language = data.language === 'en' ? 'en' : 'zh';
-    savedSettings = data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings) ? data.settings : null;
+      || message?.schema !== schema || message.type !== 'init' || message.gameId !== gameId || message.version !== version
+      || !/^[a-f0-9]{64}$/.test(message.sessionNonce)) return;
+    port = event.ports[0]; nonce = message.sessionNonce; standalone = message.mode === 'standalone';
+    language = message.language === 'en' ? 'en' : 'zh';
+    savedSettings = message.settings && typeof message.settings === 'object' && !Array.isArray(message.settings) ? message.settings : null;
+    const supportsEscape = message.escapeCommand === true;
+    let lastEscapeId = 0;
     window.dispatchEvent(new CustomEvent('game:language', { detail: language }));
-    port.onmessage = ({ data: message }) => {
-      if (message?.sessionNonce !== nonce) return;
-      if (message.schema === schema && message.type === 'saved' && ['saving', 'saved', 'error'].includes(message.state))
-        window.dispatchEvent(new CustomEvent('game:saved', { detail: message.state }));
-      if (message.schema === schema && message.type === 'configure' && standalone) window.dispatchEvent(new Event('game:configure'));
-      if (message.schema !== 'trainerhub.input/v1' || !Number.isSafeInteger(message.sequence) || message.sequence <= inputSequence) return;
-      const payload = message.payload;
-      if (message.type === 'frame') {
+    port.onmessage = ({ data }) => {
+      if (data?.sessionNonce !== nonce) return;
+      if (data.schema === schema) {
+        if (data.type === 'escape' && supportsEscape && Object.keys(data).length === 4
+          && Number.isSafeInteger(data.requestId) && data.requestId > lastEscapeId) {
+          lastEscapeId = data.requestId;
+          SendGameEvent('escape-ack', { requestId: lastEscapeId });
+          HandleGameEscape();
+          return;
+        }
+        if (data.type === 'saved' && ['saving', 'saved', 'error'].includes(data.state) && !standalone) {
+          resultSaveState = data.state;
+          window.dispatchEvent(new CustomEvent('game:saved', { detail: data.state }));
+          if (resultSaveState !== 'saving') {
+            const pending = exitAfterSave;
+            exitAfterSave = null;
+            if (resultSaveState === 'saved') pending?.exit();
+            else pending?.focusRetry();
+          }
+        }
+        if (data.type === 'configure' && standalone) window.dispatchEvent(new Event('game:configure'));
+        return;
+      }
+      if (data.schema !== 'trainerhub.input/v1' || !Number.isSafeInteger(data.sequence) || data.sequence <= inputSequence) return;
+      const payload = data.payload;
+      if (data.type === 'frame') {
         if (!payload || Object.keys(payload).length !== 4 || typeof payload.faceDetected !== 'boolean'
           || !Number.isFinite(payload.timestamp) || payload.timestamp < 0
           || !['x', 'y'].every(key => payload[key] === null || (Number.isFinite(payload[key]) && Math.abs(payload[key]) <= 10))) return;
-      } else if (message.type === 'ready') { if (!payload || Object.keys(payload).length) return; }
-      else if (message.type === 'error') { if (!payload || Object.keys(payload).length !== 1 || !['permission', 'initialization', 'disconnected'].includes(payload.reason)) return; }
+      } else if (data.type === 'ready') { if (!payload || Object.keys(payload).length) return; }
+      else if (data.type === 'error') { if (!payload || Object.keys(payload).length !== 1 || !['permission', 'initialization', 'disconnected'].includes(payload.reason)) return; }
       else return;
-      inputSequence = message.sequence;
-      window.dispatchEvent(new CustomEvent('game:input', { detail: { type: message.type, payload } }));
+      inputSequence = data.sequence;
+      window.dispatchEvent(new CustomEvent('game:input', { detail: { type: data.type, payload } }));
     };
     port.onmessageerror = () => window.dispatchEvent(new CustomEvent('game:input', { detail: { type: 'error', payload: { reason: 'disconnected' } } }));
-    port.start(); SendGameEvent('ready');
+    port.start(); SendGameEvent('ready', supportsEscape ? { escapeCommand: true } : {});
     if (savedSettings) window.dispatchEvent(new Event('game:settings'));
     window.removeEventListener('message', initialize);
   };
@@ -48,6 +108,17 @@ export function InstallHubBridge() {
 }
 export function SendGameEvent(type: string, payload: unknown = {}) {
   port?.postMessage({ schema, gameId, version, sessionNonce: nonce, sequence: sequence++, type, payload });
+}
+export function SendGameResult(payload: { config: object; score: object }) {
+  exitAfterSave = null;
+  resultSaveState = IsHubGame() ? 'saving' : null;
+  SendGameEvent('result', payload);
+}
+export function RetryGameSave() {
+  if (resultSaveState !== 'error') return;
+  resultSaveState = 'saving';
+  window.dispatchEvent(new CustomEvent('game:saved', { detail: 'saving' }));
+  SendGameEvent('retry');
 }
 export function IsHubGame() { return port !== null && !standalone; }
 export function GetGameLanguage() { return language; }

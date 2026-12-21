@@ -35,7 +35,6 @@ export function SortingTutorial({ active, ready, title, settings, summaryItems, 
     <div className="sort-current" aria-hidden="true"><div className="sort-current-card"><CardFace card={{ color: 'green', shape: 'circle', count: 3 }} /></div></div>
     {active && finished && <section className="training-panel sort-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

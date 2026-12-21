@@ -23,7 +23,7 @@ export const copy = {
     left: '向左', flap: '拍翅', right: '向右', flaps: '拍翅次數', passRate: '穿環比例', crashLabel: '是否落海',
     maxTurn: '最大轉頭角度', maxNod: '最大點頭角度', yes: '是', no: '否',
     resultsTitle: '當次紀錄', keyResults: '飛行紀錄', sessionSettings: '當次設定', actualDuration: '實際飛行時間',
-    saving: '正在保存當次紀錄…', saved: '當次紀錄已保存。', saveError: '當次紀錄未能保存，請重試。', localSave: '此入口只顯示當次紀錄。',
+    saving: '正在儲存…', saved: '當次紀錄已保存。', saveError: '當次紀錄未能保存，請重試。', localSave: '此入口只顯示當次紀錄。',
     seconds: (value: number) => `${value} 秒`,
   },
   en: {
@@ -50,7 +50,7 @@ export const copy = {
     left: 'Left', flap: 'Flap', right: 'Right', flaps: 'Wing flaps', passRate: 'Ring pass rate', crashLabel: 'Crashed',
     maxTurn: 'Largest head turn', maxNod: 'Largest head nod', yes: 'Yes', no: 'No',
     resultsTitle: 'Session record', keyResults: 'Flight record', sessionSettings: 'Session settings', actualDuration: 'Flight duration',
-    saving: 'Saving session record…', saved: 'Session record saved.', saveError: 'The session record could not be saved. Please retry.', localSave: 'This entry shows the current session record only.',
+    saving: 'Saving…', saved: 'Session record saved.', saveError: 'The session record could not be saved. Please retry.', localSave: 'This entry shows the current session record only.',
     seconds: (value: number) => `${value} s`,
   },
 };

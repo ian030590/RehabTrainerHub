@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, EstimatedSeconds, leadInMs, rangeSettings, ValidateSettings, type SimonSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -10,7 +10,7 @@ import { SimonRun, type SimonClock, type SimonRow } from './logic/simonRun';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, RegisterGameEscape, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
 const browserClock: SimonClock = {
@@ -29,6 +29,9 @@ export function SimonTaskGame() {
   const title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const endingRef = useRef(false);
   const pausedRef = useRef(false);
@@ -46,6 +49,12 @@ export function SimonTaskGame() {
   const [settings, setSettings] = useState<SimonSettings>({ ...defaultSettings });
   const [rows, setRows] = useState<SimonRow[]>([]);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -77,29 +86,49 @@ export function SimonTaskGame() {
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'exit-training' });
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current) return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
     setFullscreenInterrupted(false);
+    setConfirmingExit(false);
     pausedRef.current = true;
     runRef.current?.pause();
     StopMidiMusic();
     setPaused(true);
   }, []);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     setPaused(false);
     runRef.current?.resume();
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return areaRef.current?.dataset.state === 'shape' ? 'playing' : 'non-play';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setRows([]); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || endingRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setFullscreenInterrupted(true);
+    };
     const keys = (event: KeyboardEvent) => {
       if (phaseRef.current !== 'running') return;
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       const side = keySides[event.key.toLowerCase()];
       if (side) { event.preventDefault(); if (!event.repeat) runRef.current?.respond(side); }
@@ -118,7 +147,7 @@ export function SimonTaskGame() {
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -220,7 +249,7 @@ export function SimonTaskGame() {
     {(phase === 'menu' || phase === 'rules') && <SimonTutorial active={phase === 'rules'} ready title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog simon-task-phase-menu" aria-labelledby="simon-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="simon-settings-title">{title}</h2></header>
@@ -243,7 +272,7 @@ export function SimonTaskGame() {
       <header className="simon-hud">
         <p ref={progressLabelRef} className="simon-progress-label" aria-live="off">{en ? 'Get ready' : '準備開始'}</p>
         <div className="simon-progress-track"><div ref={progressFillRef} className="simon-progress-fill" /></div>
-        <button ref={stopRef} type="button" className="btn btn-ghost simon-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+        <button ref={stopRef} type="button" className="btn btn-ghost simon-stop" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button>
       </header>
       <div ref={areaRef} className="simon-stimulus-area" data-state="ready">
         <p className="simon-fixation" aria-hidden="true">+</p>
@@ -260,6 +289,7 @@ export function SimonTaskGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="simon-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      {confirmingExit && <p role="status">{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -271,9 +301,9 @@ export function SimonTaskGame() {
         <div className="score-key-metric"><p>{en ? 'Mean response time' : '平均反應時間'}</p><strong>{ms(summary.meanRtMs)}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

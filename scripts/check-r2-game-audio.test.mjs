@@ -303,7 +303,12 @@ for (const gameId of gameIds) {
     const source = await readFile(resolve(root, `apps/rehabtrainerhub/games/${gameId}/${file}`), 'utf8');
     const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const effects = [];
+    let pauseCallback;
     const visit = node => {
+      if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'pause' && node.initializer
+        && ts.isCallExpression(node.initializer) && node.initializer.expression.getText(ast) === 'useCallback') {
+        pauseCallback = node.initializer.arguments[0];
+      }
       if (ts.isCallExpression(node) && node.expression.getText(ast) === 'useEffect') effects.push(node.arguments[0].getText(ast));
       ts.forEachChild(node, visit);
     };
@@ -325,11 +330,14 @@ for (const gameId of gameIds) {
       assert.deepEqual(calls.slice(before), ['stop'], 'Paused music must not start.');
     }
     if (['plus-minus', 'number-letter', 'card-sorting', 'sudoku', 'sliding-puzzle'].includes(gameId)) {
-      const body = source.match(/const pause = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[\]\);/)[1];
+      assert.ok(pauseCallback, 'The game has a pause callback.');
+      const { outputText } = ts.transpileModule(`(${pauseCallback.getText(ast)})();`, {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 },
+      });
       const calls = [];
-      new Function('pausedRef', 'setFullscreenInterrupted', 'pauseClockRef', 'runRef', 'DisposeAudioFeedback', 'setPaused', body)(
+      new Function('pausedRef', 'setFullscreenInterrupted', 'pauseClockRef', 'runRef', 'DisposeAudioFeedback', 'setPaused', 'setConfirmingExit', outputText)(
         { current: false }, () => {}, { current: { pause() {} } }, { current: { pause() {} } },
-        () => calls.push('dispose'), () => {});
+        () => calls.push('dispose'), () => {}, () => {});
       assert.deepEqual(calls, ['dispose'], 'Pause stops scheduled feedback sounds as well as music.');
     }
     if (['motor-cortex-rehab', 'drawing-defense'].includes(gameId)) {

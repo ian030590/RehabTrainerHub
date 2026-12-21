@@ -103,10 +103,6 @@ export function BrakeReactionTutorial({ title, ready, settings, sound, showDistr
     </section>
     {ready && <section className="training-panel brake-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          onBack();
-        }
         if (event.key === 'Tab') {
           const buttons = [...event.currentTarget.querySelectorAll('button')];
           const index = buttons.indexOf(document.activeElement as HTMLButtonElement);

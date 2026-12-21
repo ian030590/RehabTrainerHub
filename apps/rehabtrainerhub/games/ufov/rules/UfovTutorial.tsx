@@ -69,7 +69,6 @@ export function UfovTutorial({ active, ready, title, settings, summaryItems, onS
     </div>}
     {active && finished && <section className="training-panel ufov-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

@@ -100,7 +100,7 @@ export async function CheckSeagullFlight({ game, evaluate, send, until, standalo
   assert.ok(await game(`[...document.querySelectorAll('.seagull-controls button,.seagull-stop')].every(button=>{const rect=button.getBoundingClientRect();return rect.width>=44 && rect.height>=44 && rect.left>=0 && rect.right<=innerWidth && rect.bottom<=innerHeight;})`));
   assert.ok(await noOverflow());
   await capture('playing');
-  // Escape opens the interrupt panel; ending discards the flight.
+  await until(() => game(`!document.querySelector('.seagull-countdown, .seagull-warning')`), 'countdown ends and keyboard flight is active', 8000);
   await game(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
   await until(() => game(`Boolean(document.querySelector('.game-interrupt-panel'))`), 'Escape opens interrupt panel');
   assert.equal(await game(`document.activeElement.textContent`), english ? 'Continue' : '繼續');

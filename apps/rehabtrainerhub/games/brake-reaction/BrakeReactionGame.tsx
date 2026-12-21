@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { initJsPsych } from 'jspsych';
 import { useT } from './i18n/useT';
 import type { CopyKey } from './i18n';
@@ -6,7 +6,7 @@ import { defaultSettings, options, ValidateSettings, type Settings, type Scenari
 import { BuildGameScore } from './score';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { RegisterGameEscape, ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { DisposeAudioFeedback, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { BrakeReactionTutorial } from './rules/BrakeReactionTutorial';
@@ -36,6 +36,15 @@ export function BrakeReactionGame() {
   const [feedback, setFeedback] = useState<Row | 'early'>();
   const [attempt, setAttempt] = useState<Attempt>();
   const [saveState, setSaveState] = useState<SaveState>('saving');
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const stopRef = useRef<HTMLButtonElement>(null);
@@ -107,13 +116,14 @@ export function BrakeReactionGame() {
     }
   }, [phase, attempt]);
 
-  function Exit() {
+  const exit = useCallback(() => {
+    setConfirmingExit(false);
     runGeneration.current++;
     starting.current = false;
     jsPsychLifecycleRef.current?.abort({ reason: 'exit' });
     setPhase('menu');
     void ExitGame();
-  }
+  }, []);
 
   const confirmSettings = () => {
     if (!ready || !formRef.current?.reportValidity() || !ValidateSettings(settings)) return;
@@ -179,6 +189,7 @@ export function BrakeReactionGame() {
   }, []);
 
   const onPause = useCallback(() => {
+    setConfirmingExit(false);
     DisposeAudioFeedback();
     setPhase('paused');
   }, []);
@@ -189,8 +200,23 @@ export function BrakeReactionGame() {
     setPhase('feedback');
   }, []);
 
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phase === 'running') return 'playing';
+    if (phase === 'paused' && confirmingExit) return 'confirm-exit';
+    return phase;
+  }, {
+    pause: onPause,
+    confirmExit: () => { setConfirmingExit(true); resumeRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [phase, confirmingExit, onPause, exit]);
+
   function Resume() {
     if (document.hidden) return;
+    setConfirmingExit(false);
     restoreStopFocus.current = true;
     PrepareAudioFeedback();
     if (!demo && !document.fullscreenElement) void root.current?.requestFullscreen?.().catch(() => undefined);
@@ -239,14 +265,7 @@ export function BrakeReactionGame() {
   }
 
   const driving = phase === 'running' || phase === 'paused' || phase === 'feedback';
-  return <main id="game" ref={root} className={`${driving || phase === 'rules' || phase === 'confirm' ? 'drive-screen ' : ''}brake-reaction-phase-${phase === 'running' || phase === 'paused' ? 'playing' : phase}`}
-    onKeyDown={event => {
-      if (event.key === 'Escape' && !event.repeat && (phase === 'running' || phase === 'paused')) {
-        event.preventDefault();
-        if (phase === 'paused') Resume();
-        else onPause();
-      }
-    }}>
+  return <main id="game" ref={root} className={`${driving || phase === 'rules' || phase === 'confirm' ? 'drive-screen ' : ''}brake-reaction-phase-${phase === 'running' || phase === 'paused' ? 'playing' : phase}`}>
     <div className="jspsych-trial" ref={jsPsychDisplay} aria-hidden="true" />
     {phase === 'menu' && <>
       <div className="brake-preview" aria-hidden="true">
@@ -257,7 +276,7 @@ export function BrakeReactionGame() {
       </div>
       <dialog className="game-settings-dialog brake-reaction-phase-menu" ref={settingsDialog} aria-labelledby="title" onCancel={event => {
         event.preventDefault();
-        Exit();
+        exit();
       }}>
         <form className="training-config" ref={formRef} aria-labelledby="title" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
           onKeyDown={event => { if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) { event.preventDefault(); confirmSettings(); } }}>
@@ -278,7 +297,7 @@ export function BrakeReactionGame() {
           </div>
           <footer className="config-actions">
             <div className="training-config-navigation-buttons">
-              <button className="btn btn-ghost" type="button" onClick={Exit}>{leaveLabel}</button>
+              <button className="btn btn-ghost" type="button" onClick={exit}>{leaveLabel}</button>
               <button className="btn btn-primary" type="button" onClick={confirmSettings} disabled={!ready}>{t.confirmSettings}</button>
             </div>
           </footer>
@@ -296,7 +315,7 @@ export function BrakeReactionGame() {
     {phase === 'feedback' && feedback && <RoundFeedback feedback={feedback} settings={settings} previous={rows}
       exitLabel={demo ? t.tutorial : en ? 'End activity' : '結束活動'}
       nextLabel={feedback === 'early' ? t.tryAgain : demo ? t.skipDemo : rows.length === sessionRoundCount - 1 ? t.review : t.next}
-      onExit={demo ? () => setPhase('rules') : Exit} onNext={Continue} />}
+      onExit={demo ? () => setPhase('rules') : exit} onNext={Continue} />}
     {phase === 'paused' && <section className="training-panel game-interrupt-panel" role="dialog" aria-modal="true" aria-labelledby="title"
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
@@ -310,10 +329,11 @@ export function BrakeReactionGame() {
       }}>
       <header className="training-config-header"><h2 id="title" tabIndex={-1}>{en ? 'Paused' : '已暫停'}</h2></header>
       <div className="training-config-body">
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
         <p>{t.interrupted} {en ? 'Ending now discards this record.' : '現在結束就不會保存這次紀錄。'}</p>
       </div>
       <footer className="config-actions">
-        <button type="button" className="btn btn-ghost" onClick={demo ? () => setPhase('rules') : Exit}>{demo ? t.tutorial : en ? 'End activity' : '結束活動'}</button>
+        <button type="button" className="btn btn-ghost" onClick={demo ? () => setPhase('rules') : exit}>{demo ? t.tutorial : en ? 'End activity' : '結束活動'}</button>
         <button type="button" className="btn btn-primary" id="resume" ref={resumeRef} onClick={Resume}>{en ? 'Continue' : '繼續'}</button>
       </footer>
     </section>}
@@ -325,11 +345,8 @@ export function BrakeReactionGame() {
         </section>
         <p className="score-save-status" role="status">{IsHubGame() ? t[saveState] : t.localRecord}</p>
         <div className="score-actions">
-          {IsHubGame() && saveState === 'error' && <button className="btn btn-ghost score-retry-button" onClick={() => {
-            setSaveState('saving');
-            RetryGameSave();
-          }}>{t.retry}</button>}
-          <button className="btn btn-primary score-return-button" onClick={Exit}>{leaveLabel}</button>
+          {IsHubGame() && saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{t.retry}</button>}
+          <button className="btn btn-primary score-return-button" onClick={exit}>{leaveLabel}</button>
         </div>
         <details className="score-details">
           <summary>{en ? 'View details' : '查看詳細資料'}</summary>

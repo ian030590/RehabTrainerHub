@@ -106,7 +106,7 @@ export async function CheckGestureBattler({ game, evaluate, send, until, session
   await until(() => game('Boolean(document.querySelector(".gesture-battler-phase-calibration"))'), 'real MediaPipe initialized', 90000);
   assert.equal(await evaluate('window.nativeCameraPermissionVerified'), true, 'The trusted container must pass the browser camera permission policy.');
   await until(() => game('document.querySelector(".gesture-camera > span")?.textContent.includes(' + JSON.stringify(english ? 'tracked' : '已追蹤') + ')'), 'real MediaPipe sees the recorded hand', 30000);
-  assert.ok(requests.some(url => url.includes('/input/hand-tracking-1.0.0/wasm/') && url.endsWith('.wasm')));
+  assert.ok(requests.some(url => url.includes('/input/hand-tracking-1.1.0/wasm/') && url.endsWith('.wasm')));
   assert.ok(requests.some(url => url.endsWith('/hand_landmarker.task')));
   assert.equal(requests.some(url => /cdn\.jsdelivr|storage\.googleapis/.test(url)), false, 'No external model requests in the browser.');
   await capture('calibration');
@@ -149,7 +149,10 @@ export async function CheckGestureBattler({ game, evaluate, send, until, session
   assert.equal(await evaluate('window.handFixtureStream.getTracks().some(track => track.readyState === "live")'), true);
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, gameContext.session || session);
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, gameContext.session || session);
-  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Escape resumes');
+  await until(() => game(`['Press Esc again to end the game', '再按一次 Esc 結束遊戲'].includes(document.querySelector('.game-interrupt-panel [role=status]')?.textContent)`), 'Escape confirms exit');
+  assert.equal(await game(`document.activeElement === document.querySelector('.game-interrupt-panel .btn-primary')`), true);
+  await game(`document.querySelector('.game-interrupt-panel .btn-primary').click()`);
+  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Continue resumes play');
   assert.equal(await game('document.activeElement === document.querySelector(".gesture-stop")'), true);
   if (mobile) await send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true }, session);
   await CheckBattleLayout(game, false);
@@ -173,12 +176,12 @@ export async function CheckGestureBattler({ game, evaluate, send, until, session
   const viewport = await game('(() => {const rect=document.querySelector(".gesture-battler-stage canvas").getBoundingClientRect();return [Math.round(rect.width),Math.round(rect.height),innerWidth,innerHeight,document.documentElement.scrollWidth];})()');
   assert.equal(viewport[0], viewport[2]); assert.equal(viewport[1], viewport[3]); assert.ok(viewport[4] <= viewport[2]);
   if (standalone) {
-    await until(() => evaluate('(async () => Boolean(await caches.match("/input/hand-tracking-1.0.0/hand_landmarker.task")))()'), 'PWA precaches the actual hand model', 30000);
+    await until(() => evaluate('(async () => Boolean(await caches.match("/input/hand-tracking-1.1.0/hand_landmarker.task")))()'), 'PWA precaches the actual hand model', 30000);
     const registration = await evaluate('(async () => (await navigator.serviceWorker.ready).scope)()');
     assert.ok(registration.endsWith(`/games/gesture-battler/${version}/`));
     const cached = await evaluate('(async () => {const keys=await caches.keys();const cache=await caches.open(keys.find(key=>key.startsWith("trainerhub-game:gesture-battler:")));return (await cache.keys()).map(request=>new URL(request.url).pathname);})()');
     assert.ok(cached.some(path => path.endsWith('/vision_wasm_internal.wasm')));
-    assert.ok(cached.every(path => path.startsWith(`/games/gesture-battler/${version}/`) || path.startsWith('/runtime/') || path.startsWith('/input/hand-tracking-1.0.0/')));
+    assert.ok(cached.every(path => path.startsWith(`/games/gesture-battler/${version}/`) || path.startsWith('/runtime/') || path.startsWith('/input/hand-tracking-1.1.0/')));
     assert.match(await body(), english ? /Local play/ : /獨立練習/);
     assert.equal(getSaveAttempts(), 0);
   } else {

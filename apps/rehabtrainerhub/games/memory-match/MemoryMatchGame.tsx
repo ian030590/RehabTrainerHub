@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, difficulties, timeLimits, ValidateSettings, type Difficulty, type MemoryMatchSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -10,7 +10,7 @@ import { CardBoard, CardFaces, FormatRemaining, MoveCardFocus } from './CardBoar
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, SetSoundEnabled, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { PauseClock } from './logic/pauseClock';
 
@@ -25,6 +25,9 @@ export function MemoryMatchGame() {
   const title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const endingRef = useRef(false);
   const pausedRef = useRef(false);
@@ -37,12 +40,18 @@ export function MemoryMatchGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<MemoryMatchSettings>({ ...defaultSettings });
   useEffect(() => { SetSoundEnabled(settings.soundEnabled); }, [settings.soundEnabled]);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const [score, setScore] = useState<ReturnType<typeof BuildGameScore> | null>(null);
   const [focusCard, setFocusCard] = useState(0);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -68,6 +77,8 @@ export function MemoryMatchGame() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
+    focusRetryOnMount.current = false;
     endingRef.current = true;
     pausedRef.current = false;
     setPaused(false);
@@ -88,34 +99,49 @@ export function MemoryMatchGame() {
   }, []);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     pauseClockRef.current?.resume();
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    if (!matchRef.current) return 'initializing';
+    return matchRef.current.outcome || matchRef.current.waiting ? 'feedback' : 'playing';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, pause]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setScore(null); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
-    const keys = (event: KeyboardEvent) => {
-      if (phaseRef.current === 'running' && event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || endingRef.current || document.fullscreenElement) return;
+      if (!pausedRef.current && !GuardFullscreenPause()) return;
+      pause();
+      setFullscreenInterrupted(true);
     };
     const pagehide = () => { stopRuntime(); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
     window.addEventListener('game:saved', saved);
     window.addEventListener('game:configure', configure);
-    window.addEventListener('keydown', keys, true);
     window.addEventListener('pagehide', pagehide);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
-      window.removeEventListener('keydown', keys, true);
       window.removeEventListener('pagehide', pagehide);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -129,9 +155,10 @@ export function MemoryMatchGame() {
     matchRef.current = null;
     setScore(result);
     setSaveState(IsHubGame() ? 'saving' : 'local');
+    phaseRef.current = 'results';
+    setPhase('results');
     SendGameResult({ ...settings }, result.summary, result.rounds);
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    setPhase('results');
   }, [settings]);
   // The final board stays on screen briefly so the player sees it before the results.
   const end = useCallback((match: PairsMatch, outcome: Outcome) => {
@@ -264,7 +291,7 @@ export function MemoryMatchGame() {
     {(phase === 'menu' || phase === 'rules') && <MemoryTutorial active={phase === 'rules'} ready title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog memory-match-phase-menu" aria-labelledby="mm-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="mm-settings-title">{title}</h2></header>
@@ -313,6 +340,7 @@ export function MemoryMatchGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="mm-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -324,9 +352,9 @@ export function MemoryMatchGame() {
         <div className="score-key-metric"><p>{en ? 'Wrong pairs' : '配錯次數'}</p><strong>{summary.errors}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

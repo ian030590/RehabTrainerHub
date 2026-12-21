@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { initJsPsych } from 'jspsych';
 import { useT } from './i18n/useT';
 import { defaultSettings, numericSettings, SymbolPx, ValidateSettings, ViewingDistanceCm, type SaccadeSettings } from './settings';
@@ -6,7 +6,7 @@ import { GenerateScreen } from './logic/screens';
 import { CanRelayout, CreateLayoutRetry, WaitForField } from './logic/fieldSettle';
 import { browserClock, ScreenRun, type ScreenRecord, type ScreenState } from './logic/screenRun';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, IsHubGame, OnSavedSettings, RegisterGameEscape, GuardFullscreenPause, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
@@ -22,6 +22,9 @@ export function ExploratorySaccadeGame() {
   const { lang, t } = useT(), en = lang === 'en', title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const pausedRef = useRef(false), endingRef = useRef(false), restoreStopRef = useRef(false);
   const resizePendingRef = useRef(false), resizeRef = useRef<(() => void) | null>(null);
@@ -31,14 +34,20 @@ export function ExploratorySaccadeGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   const [settings, setSettings] = useState<SaccadeSettings>({ ...defaultSettings });
   const [screens, setScreens] = useState<ScreenRecord[]>([]);
   const [state, setState] = useState<ScreenState>(emptyState);
   const [remainingMs, setRemainingMs] = useState(settings.practiceMinutes * 60000);
   const [layoutError, setLayoutError] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null), dialogRef = useRef<HTMLDialogElement>(null), formRef = useRef<HTMLFormElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null), jsPsychHostRef = useRef<HTMLDivElement>(null);
   const lifecycleRef = useRef<JsPsychExternalLifecycle | null>(null), runRef = useRef<ScreenRun | null>(null);
@@ -55,15 +64,33 @@ export function ExploratorySaccadeGame() {
     DisposeAudioFeedback();
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current) return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
+    setConfirmingExit(false);
     setFullscreenInterrupted(false); pausedRef.current = true; runRef.current?.pause(); DisposeAudioFeedback(); setPaused(true);
   }, []);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false; restoreStopRef.current = true; runRef.current?.resume(); setPaused(false);
     if (resizePendingRef.current) { resizePendingRef.current = false; resizeRef.current?.(); }
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    if (runRef.current?.state.phase !== 'search') return 'between-screens';
+    return 'playing';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   const backToSettings = useCallback(() => {
     stopRuntime(); setLayoutError(false); setPhase('menu');
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -75,20 +102,17 @@ export function ExploratorySaccadeGame() {
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setScreens([]); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
-    const keys = (event: KeyboardEvent) => {
-      if (phaseRef.current === 'running' && event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
-    };
+    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause('fullscreen'); setFullscreenInterrupted(true); } };
     const pagehide = () => { stopRuntime(); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
     window.addEventListener('game:saved', saved); window.addEventListener('game:configure', configure);
-    window.addEventListener('keydown', keys, true); window.addEventListener('pagehide', pagehide);
+    window.addEventListener('pagehide', pagehide);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved); window.removeEventListener('game:configure', configure);
-      window.removeEventListener('keydown', keys, true); window.removeEventListener('pagehide', pagehide); document.removeEventListener('fullscreenchange', fullscreenChanged);
+      window.removeEventListener('pagehide', pagehide); document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     const dialog = dialogRef.current;
@@ -237,7 +261,7 @@ export function ExploratorySaccadeGame() {
       </form>
     </dialog>}
     {phase === 'running' && !layoutError && <RunningView state={state} en={en} remainingMs={remainingMs} fieldRef={fieldRef}
-      paused={paused} stopControl={<button ref={stopRef} type="button" className="btn btn-ghost saccade-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button>}
+      paused={paused} stopControl={<button ref={stopRef} type="button" className="btn btn-ghost saccade-stop" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button>}
       onStart={() => runRef.current?.startScreen()} onStop={pause} onInteract={(...args) => runRef.current?.interact(...args)} />}
     {phase === 'running' && layoutError && <section className="saccade-layout-error training-config" role="alert">
       <h2>{en ? 'Adjust the display settings' : '請調整顯示設定'}</h2>
@@ -249,6 +273,7 @@ export function ExploratorySaccadeGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="saccade-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}
@@ -260,9 +285,9 @@ export function ExploratorySaccadeGame() {
         <div className="score-key-metric"><p>{en ? 'Missed targets' : '漏找目標'}</p><strong>{summary.missed}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-      {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+      {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
       <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{returnLabel}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

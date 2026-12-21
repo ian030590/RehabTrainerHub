@@ -41,7 +41,7 @@ export async function CheckOculomotor({ game, evaluate, send, until, standalone,
       ['screenHeightCm', ['31.4', String(measuredHeight)]], ['viewingDistanceCm', ['60.1', String(viewingDistance)]]]) {
       for (const value of values) {
         await game(`document.querySelector('[name=${name}]').focus()`);
-        await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 }, inputSession);
+        await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2, commands: ['selectAll'] }, inputSession);
         await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 }, inputSession);
         await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 }, inputSession);
         await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 }, inputSession);

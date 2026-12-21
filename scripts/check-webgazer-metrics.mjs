@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { AssertGameResultDelivery } from './game-result-contract.mjs';
 import { BuildGameScore, IsGameScore, ParseGameScoreDefinition } from '../packages/ui/src/gameScore.ts';
 import { BuildOculomotorCsvRows } from '../apps/rehabtrainerhub/games/oculomotor-training/oculomotorCsvRows.ts';
 import { BuildGameScore as BuildEyeScore } from '../apps/rehabtrainerhub/games/oculomotor-training/score.ts';
@@ -19,7 +20,7 @@ assert.match(runtime, /gaze_records: gazeCapture\.synchronousRecords \|\| \[\]/)
 assert.match(runtime, /upload: data\.eye_tracking\.enabled && data\.gaze_records\.length > 0/);
 assert.ok(runtime.includes('config.eyeTrackingSource === EYE_SOURCE_WEBGAZER ? EYE_SOURCE_WEBGAZER : EYE_SOURCE_OFF'));
 assert.match(wrapper, /SendGameEvent\('gaze-csv'/);
-assert.match(wrapper, /SendGameEvent\('result'/);
+AssertGameResultDelivery('oculomotor-training', wrapper);
 assert.match(overlay, /await SaveOculomotorCsv/);
 assert.match(overlay, /AcceptGameMessage\(event\.data, state\)/);
 assert.doesNotMatch(wrapper, /subjectId|GetAuthToken|window\.parent\.postMessage/);

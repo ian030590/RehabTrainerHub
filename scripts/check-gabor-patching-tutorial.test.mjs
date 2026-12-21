@@ -61,7 +61,7 @@ test('spotlight follows targets and resize; finishing, skipping, back and dispos
   }
 });
 
-test('Escape skips the tutorial and keeps the explanation inside a small viewport', async () => {
+test('the tutorial leaves Escape to the game and keeps the explanation inside a small viewport', async () => {
   const dom = CreateDocument();
   dom.window.innerWidth = 390;
   dom.window.innerHeight = 320;
@@ -74,8 +74,8 @@ test('Escape skips the tutorial and keeps the explanation inside a small viewpor
   assert.ok(Number.parseFloat(panel.style.left) >= 8);
   assert.ok(Number.parseFloat(panel.style.top) >= 8);
   panel.onkeydown({ key: 'Escape', preventDefault() {} });
-  assert.deepEqual(events, ['tour_skip']);
-  assert.equal(dom.listeners.size, 0);
+  assert.deepEqual(events, []);
+  assert.ok(dom.listeners.size > 0);
 });
 
 async function LoadModule(path, dom = {}) {

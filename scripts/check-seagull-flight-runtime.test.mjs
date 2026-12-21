@@ -93,7 +93,7 @@ test('seagull: a new flight advances after ending a paused flight', async () => 
     jsPsychLifecycleRef: { current: null }, hudKeyRef: { current: '' }, crashStarted: null, animation: 0,
     performance: { now: () => now }, Math, CreateFlightSession: logic.CreateFlightSession, StepFlight: logic.StepFlight,
     CreateFlapDetector: head.CreateFlapDetector, ToPlayConfig: settings.ToPlayConfig, HeadTargetX: head.HeadTargetX,
-    setPhase: phase => { context.phaseRef.current = phase; }, setPaused() {}, setCameraLost() {}, setSensorReady() {}, setFaceVisible() {},
+    setPhase: phase => { context.phaseRef.current = phase; }, setPaused() {}, setConfirmingExit() {}, setCameraLost() {}, setSensorReady() {}, setFaceVisible() {},
     setHud() {}, setSummary() {}, SetInputPreview() {}, StopSensorInput() {}, SendGameEvent() {}, DisposeAudioFeedback() {},
     ExitContainerFullscreen: async () => {}, PlaySuccessSound() {}, PlayFailureSound() {}, PlayGameEndSound() {},
     scene: { update() {} }, preview: {}, finishRef: { current: () => assert.fail('The short test flight must not finish.') }, requestAnimationFrame: () => 1,

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CheckGameEscape } from './check-hex-escape-contract.test.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import test from 'node:test';
@@ -150,7 +151,7 @@ test('safe cells chime, a mine buzzes, and the board zooms by buttons, wheel and
 });
 
 test('Minesweeper owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'MinesweeperGame', category: 'higher-cognition', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'MinesweeperGame', category: 'higher-cognition', version: '2.1.3' });
 });
 
 test('Minesweeper private bridge accepts only its own parent and replays settings and language', async () => {
@@ -160,4 +161,12 @@ test('Minesweeper private bridge accepts only its own parent and replays setting
 test('mobile touch layout for minesweeper', async () => {
   const css = await readFile(new URL('../apps/rehabtrainerhub/games/minesweeper/game.css', import.meta.url), 'utf8');
   assert.match(css, /\.ms-cell\s*\{[^}]*font-size: max\(14px,/);
+});
+
+test('minesweeper dispatches Escape for every screen and waits for result saving', async () => {
+  await CheckGameEscape('minesweeper', 'MinesweeperGame', [
+    ['initialization', false, { fieldRef: { current: null } }],
+    ['final board feedback', false, { fieldRef: { current: { outcome: 'Victory' } } }],
+    ['board in play', true, { fieldRef: { current: { outcome: null } } }],
+  ]);
 });

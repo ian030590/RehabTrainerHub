@@ -111,7 +111,7 @@ test('hits and misses each play their own sound, and taps use the pointer-down t
 });
 
 test('Target Click owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'WhackAMoleGame', category: 'attention', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'WhackAMoleGame', category: 'attention', version: '2.1.3' });
 });
 
 test('Target Click private bridge accepts only its own parent and replays settings and language', async () => {
@@ -287,4 +287,145 @@ test('vendored pixelfx modules and licenses stay inside this game and all select
     const { meta } = await import(pathToFileURL(resolve(vendor, 'fx', `${path}.js`)));
     assert.equal(meta.loop, false, path);
   }
+});
+
+test('UX-868 handles local and forwarded Escape across the game screens and waits for result saving', async () => {
+  const directory = GameRoot(gameId);
+  const source = await readFile(`${directory}/WhackAMoleGame.tsx`, 'utf8');
+  const tree = ts.createSourceFile('game.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let registration, activePlay;
+  function Visit(node) {
+    if (ts.isCallExpression(node) && node.expression.getText(tree) === 'RegisterGameEscape') registration = node.getText(tree);
+    if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'isActivePlay') activePlay = node.initializer.arguments[0].getText(tree);
+    ts.forEachChild(node, Visit);
+  }
+  Visit(tree);
+  assert.ok(registration && activePlay, 'The component registers its screen and exit actions.');
+  for (const file of ['WhackAMoleGame.tsx', 'rules/WhackTutorial.tsx', 'runtime/tour.ts']) {
+    assert.doesNotMatch(await readFile(`${directory}/${file}`, 'utf8'), /\.key === 'Escape'/, file);
+  }
+  assert.match(source, /role="status"[^\n]*Press Esc again to end the game[^\n]*再按一次 Esc 結束遊戲/);
+  const resume = source.match(/const resume = useCallback\([\s\S]*?\n  \}, \[/)?.[0];
+  assert.match(resume, /setConfirmingExit\(false\)/);
+  assert.match(source, /ref=\{retryRef\}[^>]*score-retry-button/);
+  assert.match(source, /saveState === 'error' && focusRetryOnMount.current[\s\S]*?retryRef.current\?\.focus\(\)/);
+  const saveCopy = source;
+  for (const text of ['正在儲存…', 'Saving…']) assert.ok(saveCopy.includes(text));
+  const messages = [], actions = [];
+  let now = 0;
+  const window = new EventTarget();
+  window.parent = {};
+  const module = { exports: {} };
+  const code = ts.transpileModule(await readFile(`${directory}/runtime/hubBridge.ts`, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const dependencies = { '../package.json': { version: '1.0.0' }, './soundManager': { DisposeAudioFeedback() {} } };
+  new Function('exports', 'require', 'window', 'document', 'performance', code)(
+    module.exports, name => dependencies[name], window, { referrer: 'https://trainerhub.cc/' }, { now: () => now });
+  const bridge = module.exports;
+  bridge.InstallHubBridge();
+  const envelope = { schema: 'trainerhub.game/v1', sessionNonce: 'a'.repeat(64) };
+  const port = { start() {}, postMessage: message => messages.push(message) };
+  window.dispatchEvent(Object.assign(new Event('message'), { source: window.parent, origin: 'https://trainerhub.cc', ports: [port],
+    data: { ...envelope, type: 'init', version: '1.0.0', gameId: 'whack-a-mole', escapeCommand: true } }));
+  assert.deepEqual(messages[0].payload, { escapeCommand: true });
+  const receive = data => port.onmessage({ data: { ...envelope, ...data } });
+  const command = requestId => receive({ type: 'escape', requestId });
+  const key = (repeat = false) => {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', repeat });
+    window.dispatchEvent(event);
+    assert.ok(event.defaultPrevented);
+  };
+  receive({ type: 'escape', requestId: 1, extra: true });
+  receive({ type: 'escape', requestId: 1, sessionNonce: 'wrong' });
+  command(0);
+  assert.equal(messages.length, 1);
+  command(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(messages.slice(1).map(message => message.type), ['escape-ack', 'exit'], 'Escape before mount closes initialization');
+  const model = {
+    matchRef: { current: {} }, endedAtRef: { current: null },
+    phaseRef: { current: 'menu' }, pausedRef: { current: false }, confirmingExit: false,
+    RegisterGameEscape: bridge.RegisterGameEscape, exit: () => actions.push('exit'),
+    pause: () => { model.pausedRef.current = true; actions.push('pause'); },
+    setConfirmingExit: value => { model.confirmingExit = value; },
+    continueRef: { current: { focus: () => actions.push('continue') } },
+    retryRef: { current: { focus: () => actions.push('retry') } }, focusRetryOnMount: { current: false },
+  };
+  const register = new Function(...Object.keys(model), `const isActivePlay = ${activePlay}; return ${registration};`);
+  let unregister = register(...Object.values(model));
+  const expectExit = screen => { now += 500; key(); assert.deepEqual(actions.splice(0), ['exit'], screen); };
+  for (const phase of ['menu', 'rules']) { model.phaseRef.current = phase; expectExit(phase); }
+  model.phaseRef.current = 'running';
+  model.matchRef.current = null;
+  expectExit('initialization');
+  model.matchRef.current = {};
+  model.endedAtRef.current = 1200;
+  expectExit('final board feedback');
+  model.endedAtRef.current = null;
+  now += 500;
+  port.postMessage = message => { assert.deepEqual(actions, [], 'ack precedes the action'); messages.push(message); };
+  command(2);
+  assert.deepEqual(actions.splice(0), ['pause']);
+  now += 499;
+  command(3);
+  command(3);
+  assert.deepEqual(messages.filter(message => message.type === 'escape-ack').map(message => message.payload.requestId), [1, 2, 3]);
+  now++;
+  key(true);
+  assert.equal(model.confirmingExit, false);
+  key();
+  assert.equal(model.confirmingExit, true);
+  assert.deepEqual(actions.splice(0), ['continue']);
+  unregister();
+  unregister = register(...Object.values(model));
+  expectExit('confirmed pause');
+  now += 1000;
+  bridge.GuardFullscreenPause();
+  key();
+  assert.deepEqual(actions, [], 'fullscreen and a subsequent keydown count as one press');
+  // A browser can consume keydown when leaving fullscreen on a rest or pause screen.
+  const release = () => window.dispatchEvent(Object.assign(new Event('keyup'), { key: 'Escape' }));
+  release();
+  model.phaseRef.current = 'rules';
+  now += 500;
+  bridge.RecoverFullscreenEscapeOnRelease();
+  assert.deepEqual(actions, [], 'a fullscreen change alone cannot end the session');
+  release();
+  assert.deepEqual(actions.splice(0), ['exit']);
+  now += 500;
+  key();
+  bridge.RecoverFullscreenEscapeOnRelease();
+  now += 600;
+  release();
+  assert.deepEqual(actions.splice(0), ['exit'], 'holding the key through the fullscreen change exits only once');
+  now += 500;
+  command(4);
+  bridge.RecoverFullscreenEscapeOnRelease();
+  now += 600;
+  release();
+  assert.deepEqual(actions.splice(0), ['exit'], 'a forwarded press and a late key release also count once');
+  model.phaseRef.current = 'results';
+  for (const state of ['saved', 'error']) {
+    bridge.SendGameResult({}, {}, []);
+    now += 500;
+    const requestId = state === 'saved' ? 5 : 6;
+    command(requestId);
+    assert.deepEqual(messages.at(-1).payload, { requestId });
+    receive({ type: 'saved', state: 'saving' });
+    assert.deepEqual(actions, []);
+    receive({ type: 'saved', state });
+    assert.deepEqual(actions.splice(0), [state === 'saved' ? 'exit' : 'retry']);
+  }
+  now += 500;
+  key();
+  assert.deepEqual(actions.splice(0), ['retry']);
+  const statuses = [];
+  window.addEventListener('game:saved', event => statuses.push(event.detail));
+  bridge.RetryGameSave();
+  assert.deepEqual(statuses, ['saving']);
+  receive({ type: 'saved', state: 'saved' });
+  assert.deepEqual(actions, [], 'a failed save cancels the pending exit');
+  expectExit('saved result');
+  unregister();
 });

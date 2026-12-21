@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { copy, type Labels } from './labels';
 import { defaultSettings, rangeSettings, ToPlayConfig, ValidateSettings, type RangeKey, type SeagullSettings } from './settings';
@@ -13,7 +13,7 @@ import { CreateSeagullScene, type SeagullScene } from './scene';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitContainerFullscreen, ExitGame, IsHubGame, OnSavedSettings, RequestContainerFullscreen, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
+import { ExitContainerFullscreen, ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, RegisterGameEscape, OnSavedSettings, RequestContainerFullscreen, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
   SetInputPreview, StartSensorInput, StopSensorInput, ToPreviewRect } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
@@ -33,6 +33,9 @@ export function SeagullFlightGame() {
   const title = labels.title;
   const [phase, setPhaseState] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [cameraLost, setCameraLost] = useState(false);
   const pausedRef = useRef(false);
   const cameraLostRef = useRef(false);
@@ -58,6 +61,12 @@ export function SeagullFlightGame() {
   const [hud, setHud] = useState<Hud>({ timeLeft: defaultSettings.durationSec, passed: 0, missed: 0, altitude: 80, countdown: 3, frozen: false, crashed: false });
   const [summary, setSummary] = useState<FlightSummary | null>(null);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const phaseRef = useRef<Phase>('menu');
   const generationRef = useRef(0);
   const sensorReadyRef = useRef(false);
@@ -116,11 +125,12 @@ export function SeagullFlightGame() {
     setSummary(null);
     setPhase('menu');
   }, [setPhase, stopRun, stopSensor]);
-  const exit = useCallback(() => { stopRun(); stopSensor(); void ExitGame(); }, [stopRun, stopSensor]);
+  const exit = useCallback(() => { phaseRef.current = 'menu'; stopRun(); stopSensor(); void ExitGame(); }, [stopRun, stopSensor]);
   const pause = useCallback((lost = false) => {
     if (!['playing', 'calibration'].includes(phaseRef.current)) return;
     if (lost) { cameraLostRef.current = true; setCameraLost(true); }
     if (pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = true;
     clockRef.current.Pause(performance.now());
     keysRef.current.clear(); pointersRef.current.clear(); flapRef.current = false;
@@ -131,6 +141,7 @@ export function SeagullFlightGame() {
   const pauseManually = useCallback(() => pause(), [pause]);
   const resume = useCallback(async () => {
     if (!pausedRef.current || reconnectingRef.current) return;
+    setConfirmingExit(false);
     PrepareAudioFeedback();
     const generation = generationRef.current;
     if (cameraLostRef.current) {
@@ -143,6 +154,19 @@ export function SeagullFlightGame() {
     clockRef.current.Resume(performance.now());
     pausedRef.current = false; restoreStopRef.current = true; setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'playing') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return sessionRef.current && sessionRef.current.countdown <= 0 && !sessionRef.current.crashed && !sessionRef.current.frozen ? 'playing' : 'non-play';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   useEffect(() => OnSavedSettings(saved => {
     const restored = RestoreSettings(saved, defaultSettings, ValidateSettings);
     if (restored && phaseRef.current === 'menu') setSettings(restored);
@@ -156,17 +180,24 @@ export function SeagullFlightGame() {
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { setError(''); showConfiguration(); };
+    const fullscreenChanged = (event: Event) => {
+      if ((event as CustomEvent).detail || phaseRef.current !== 'playing' || pausedRef.current) return;
+      GuardFullscreenPause();
+      pause();
+    };
+    window.addEventListener('game:fullscreen', fullscreenChanged);
     const pagehide = () => { stopRun(); stopSensor(); void ExitContainerFullscreen(); };
     window.addEventListener('game:saved', saved);
     window.addEventListener('game:configure', configure);
     window.addEventListener('pagehide', pagehide);
     return () => {
+      window.removeEventListener('game:fullscreen', fullscreenChanged);
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
       window.removeEventListener('pagehide', pagehide);
       pagehide();
     };
-  }, [showConfiguration, stopRun, stopSensor]);
+  }, [pause, showConfiguration, stopRun, stopSensor]);
 
   const beginPlay = useCallback(() => {
     const config = ToPlayConfig(settingsRef.current);
@@ -275,11 +306,6 @@ export function SeagullFlightGame() {
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && ['initializing', 'calibration', 'playing'].includes(phaseRef.current)) {
-        event.preventDefault();
-        if (!event.repeat) { if (phaseRef.current === 'initializing') showConfiguration(); else if (pausedRef.current) void resume(); else pause(); }
-        return;
-      }
       if (pausedRef.current) return;
       if (phaseRef.current !== 'playing' || settingsRef.current.inputMode !== 'keyboard') return;
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(event.key)) return;
@@ -294,7 +320,7 @@ export function SeagullFlightGame() {
     window.addEventListener('keyup', keyup);
     window.addEventListener('blur', blur);
     return () => { window.removeEventListener('keydown', keydown, true); window.removeEventListener('keyup', keyup); window.removeEventListener('blur', blur); };
-  }, [pause, resume, showConfiguration]);
+  }, []);
   useEffect(() => {
     if (phase !== 'calibration' || !sensorReady) { SetInputPreview(null); return; }
     const view = cameraSpaceRef.current;
@@ -424,10 +450,11 @@ export function SeagullFlightGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="seagull-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{cameraLost ? (en ? 'Camera input stopped. Ending the activity will not save this session.' : '相機輸入已中斷；結束活動後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束活動後不會保存這次紀錄。')}</p>
+      {confirmingExit && <p role="status">{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={() => void resume()}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={showConfiguration}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}
-    {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog" aria-labelledby="seagull-settings-title" onCancel={event => { event.preventDefault(); exit(); }}>
+    {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog" aria-labelledby="seagull-settings-title" onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="seagull-settings-title">{title}</h2></header>
@@ -461,7 +488,7 @@ export function SeagullFlightGame() {
       </dl></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? labels.localSave : saveState === 'saved' ? labels.saved : saveState === 'error' ? labels.saveError : labels.saving}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{labels.retry}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{labels.retry}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{backLabel}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

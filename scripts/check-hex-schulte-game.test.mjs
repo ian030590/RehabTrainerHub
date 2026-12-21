@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CheckGameEscape } from './check-hex-escape-contract.test.mjs';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, FakeClock, LoadGameModule } from './brain-r2-game-checks.mjs';
 
@@ -107,9 +108,17 @@ test('hex Schulte results save bounded numeric rows through the private channel'
 });
 
 test('hex Schulte owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'HexSchulteGame', category: 'attention', version: '1.1.2' });
+  await CheckGamePackaging(gameId, { component: 'HexSchulteGame', category: 'attention', version: '1.1.3' });
 });
 
 test('hex Schulte private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
+});
+
+test('hex-schulte dispatches Escape for every screen and waits for result saving', async () => {
+  await CheckGameEscape('hex-schulte', 'HexSchulteGame', [
+    ['initialization', false, { searchRef: { current: null } }],
+    ['between rounds', false, { searchRef: { current: { done: true } } }],
+    ['number search', true, { searchRef: { current: { done: false, resume() {} } } }],
+  ]);
 });

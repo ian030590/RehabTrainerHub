@@ -1,5 +1,5 @@
 import { initJsPsych, type JsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, numericSettings, passageOptions, rangeSettings, segmentsPerDisplay, crowdingFromSegments, ValidateSettings, type ReadingSettings } from './settings';
 import { BuildGameScore, type ReadingTrial } from './score';
@@ -8,7 +8,7 @@ import { ReadingTutorial } from './rules/ReadingTutorial';
 import { DestroyPixiTrainingRuntime, WarmUpPixiTrainingRuntime } from './runtime/pixiPool';
 import { PrepareAudioFeedback, PlayMidiMusic, StopMidiMusic, DisposeAudioFeedback } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, RegisterGameEscape, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { GetStory } from './reading/stories';
 import { BuildReadingTimeline } from './timeline/readingTimeline';
@@ -20,6 +20,9 @@ export function ReadingTrainingGame() {
   const title = t('game.title');
   const [phase, setPhase] = useState<'menu' | 'rules' | 'running' | 'results'>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const pausedRef = useRef(false);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -38,6 +41,12 @@ export function ReadingTrainingGame() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -64,49 +73,63 @@ export function ReadingTrainingGame() {
     setReady(false);
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current) return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
     setFullscreenInterrupted(false);
+    setConfirmingExit(false);
     pausedRef.current = true;
     SetReadingPaused(true);
     window.dispatchEvent(new Event('game:pause'));
     DisposeAudioFeedback();
     setPaused(true);
   }, []);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     SetReadingPaused(false);
     restoreStopRef.current = true;
     window.dispatchEvent(new Event('game:resume'));
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return document.querySelector('.reading-training-trial[data-playing], .reading-qa-question') ? 'playing' : 'non-play';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { setError(false); setResults([]); setPhase('menu'); };
     const failed = () => { stopRuntime(); setError(true); setPhase('menu'); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && phaseRef.current === 'running') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
-    };
     const fullscreenChanged = () => {
-      if (phaseRef.current === 'running' && !skipFinishRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); }
+      if (phaseRef.current !== 'running' || skipFinishRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setFullscreenInterrupted(true);
     };
     window.addEventListener('game:saved', saved);
     window.addEventListener('game:configure', configure);
     window.addEventListener('game:renderer-error', failed);
-    window.addEventListener('keydown', escape, true);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
       window.removeEventListener('game:renderer-error', failed);
-      window.removeEventListener('keydown', escape, true);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       stopRuntime();
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     let cancelled = false;
@@ -184,7 +207,7 @@ export function ReadingTrainingGame() {
     {(phase === 'menu' || phase === 'rules') && <ReadingTutorial active={phase === 'rules'} ready={ready} title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog reading-training-phase-menu"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2>{title}</h2></header>
@@ -214,11 +237,12 @@ export function ReadingTrainingGame() {
       </form>
     </dialog>}
     {phase === 'running' && <><div inert={paused}><div id="jspsych-target" className="reading-training-experiment" />
-      <button ref={stopRef} type="button" className="btn btn-ghost reading-training-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button></div>
+      <button ref={stopRef} type="button" className="btn btn-ghost reading-training-stop" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button></div>
       {paused && <div className="game-interrupt-overlay"><div className="game-interrupt-panel" role="dialog" aria-modal="true" aria-labelledby="reading-pause-title"
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="reading-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+        {confirmingExit && <p role="status">{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}
         <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
         <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}</>}
@@ -230,9 +254,9 @@ export function ReadingTrainingGame() {
         <div className="score-key-metric"><p>{en ? 'Segments shown' : '已呈現片段'}</p><strong>{score.summary.presented ?? missing} / {score.summary.wordCount ?? missing}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-      {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+      {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
       <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

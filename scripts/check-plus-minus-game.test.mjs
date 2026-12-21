@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -102,9 +103,17 @@ test('Plus-Minus rows keep the original columns, add the number and answer, and 
 });
 
 test('Plus-Minus owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'PlusMinusSwitch', category: 'higher-cognition', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'PlusMinusSwitch', category: 'higher-cognition', version: '2.1.3' });
 });
 
 test('Plus-Minus private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('plus-minus routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('plus-minus', 'PlusMinusSwitch', [
+    ['before the first list', false, { step: 'ready' }],
+    ['list instructions and break', false, { step: 'intro' }],
+    ['practice feedback', false, { step: 'feedback' }],
+    ['number entry', true, { step: 'item' }],
+  ]));

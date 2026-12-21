@@ -256,9 +256,9 @@ URLs on its own origin:
 Use these exact paths. They are not CDN URLs: the runner build copies jsPsych
 from the workspace installation and the internal bridge from
 `apps/usergamerunner/runtime`, verifies their versions and sizes, and serves
-them without credentials. Each game's
-service worker precaches the runtime for offline use. A future runtime upgrade
-uses a new versioned URL so an approved game never silently changes dependency.
+them without credentials. Each game's service worker precaches the runtime for
+faster launches. Standalone games require a network connection. A future runtime
+upgrade uses a new versioned URL so an approved game never silently changes dependency.
 
 The jsPsych browser build exposes `jsPsychModule.initJsPsych`. The bridge is an ES
 module. A sandboxed module request has an opaque `Origin: null`, so the runner
@@ -335,6 +335,32 @@ approved even if the browser appears to permit a call during local testing.
 The upload scanner explicitly rejects bundled copies of jsPsych and the game
 bridge. It is only triage, not a security boundary; approval still requires human
 source review and a play test in an isolated browser profile or disposable VM.
+
+## Escape in official R2 games
+
+The Hub and the official standalone launcher offer `escapeCommand: true` in their private
+`trainerhub.game/v1` init message. A supporting game echoes `{ escapeCommand: true }` in
+its ready payload. Older games and games opened by older hosts send the original empty ready payload.
+
+For a host-focused Escape, the host sends `{ schema, sessionNonce, type: 'escape', requestId }`
+on the established port. Request IDs are positive safe integers increasing within that connection.
+Immediately acknowledge each valid new request with `escape-ack` and payload `{ requestId }`
+in the sequenced game envelope, including during result saving. Send the receipt before
+checking the guard or changing screens. The host falls back if the latest request has no
+matching receipt after two seconds. Hosts use direct exit for packages without support.
+
+Run the same action for the command and package-focused Escape. Ignore held-key repeats
+and presses less than 500 ms after the previous accepted press. Escape pauses active play.
+On pause, the next accepted Escape shows “再按一次 Esc 結束遊戲” or “Press Esc again to end the game”
+and focuses Continue. The following accepted Escape runs the existing exit cleanup.
+Continue clears the confirmation and resumes play. Settings, tutorials, final confirmation,
+rest, calibration, initialization and feedback exit on one accepted press.
+
+On a pending result, keep “正在儲存…” or “Saving…” visible and exit when the save succeeds.
+If it fails, keep the result open and focus Retry. A saved or standalone result exits immediately.
+Hub direct close waits for any in-flight upload and record write. Hub exit closes the overlay.
+Standalone exit returns to the game's settings entry.
+The uploaded-game lifecycle bridge uses its separate protocol described above.
 
 ## Activity design, interpretation, and accessibility
 

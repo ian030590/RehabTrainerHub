@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -605,7 +606,7 @@ test('head control turns the camera on windowed, then a fresh Start click enters
 test('Seagull Flight owns its 3D runtime, catalogue entry and results without Hub, camera or model code', async () => {
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.name, '@rehab-trainer/game-seagull-flight');
-  assert.equal(pkg.version, '1.1.2');
+  assert.equal(pkg.version, '1.1.3');
   for (const name of ['react', 'react-dom', 'jspsych', 'three', 'tone']) assert.ok(pkg.dependencies[name], name);
   assert.ok(pkg.devDependencies['@types/three']);
   assert.equal(pkg.dependencies['@rehab-trainer/ui'], undefined);
@@ -661,3 +662,12 @@ test('spotlights cover the flap, the glide toward the rings, the sea below and t
     assert.ok(steps.every(step => step.title && step.text && step.place));
   }
 });
+
+test('seagull Escape distinguishes initialization, calibration, feedback and flight', () =>
+  CheckGameEscape('seagull-flight', 'SeagullFlightGame', [
+    ['waiting for a session', false, { sessionRef: { current: null } }],
+    ['countdown', false, { sessionRef: { current: { countdown: 3 } } }],
+    ['crash feedback', false, { sessionRef: { current: { countdown: 0, crashed: true } } }],
+    ['lost tracking', false, { sessionRef: { current: { countdown: 0, frozen: true } } }],
+    ['active flight', true, { sessionRef: { current: { countdown: 0 } } }],
+  ], ['initializing', 'calibration']));

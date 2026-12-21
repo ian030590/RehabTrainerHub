@@ -8,7 +8,7 @@ export function GetBrakeTutorialSteps(lang: string, showDistraction: boolean) {
       { target: '.messages', title: 'Messages in the last round', text: 'In round six, click or tap an answer, or use Tab to reach it and press Enter. Keep watching your lane and brake when the lights come on, even if you haven’t answered.', place: 'bottom' },
     ] : []),
     { target: '.tutorial-round', title: 'Six rounds', text: 'After each round, the road stays in view and a card shows what happened. After six rounds, choose View session record to finish.', place: 'bottom' },
-    { target: '#stop', title: 'Pause or end', text: 'Select Stop or press Escape during a round to pause. Choose Continue or press Escape again to restart that round. End activity discards the session record.', place: 'bottom' },
+    { target: '#stop', title: 'Pause or end', text: 'Select Stop or press Escape during a round to pause. Choose Continue to restart the round, or press Esc and follow the prompt to end. End activity discards the session record.', place: 'bottom' },
   ];
 
   return [
@@ -20,6 +20,6 @@ export function GetBrakeTutorialSteps(lang: string, showDistraction: boolean) {
       { target: '.messages', title: '最後一關的訊息', text: '第六關可點選答案，或用 Tab 移到答案再按 Enter。請繼續留意自己的車道，即使還沒回答，看到煞車燈也要按煞車。', place: 'bottom' },
     ] : []),
     { target: '.tutorial-round', title: '共六關', text: '每關結束後，畫面會停在道路上，下方的卡片會顯示單關紀錄。完成六關後，選「查看當次紀錄」結束練習。', place: 'bottom' },
-    { target: '#stop', title: '暫停或結束', text: '進行中按「停止」或 Esc 可暫停。選「繼續」或再按 Esc，會重新開始這一關。選「結束活動」就不保存當次紀錄。', place: 'bottom' },
+    { target: '#stop', title: '暫停或結束', text: '進行中按「停止」或 Esc 可暫停。選「繼續」會重新開始這一關。要結束，按 Esc 看提示，再按一次確認。選「結束活動」就不保存當次紀錄。', place: 'bottom' },
   ];
 }

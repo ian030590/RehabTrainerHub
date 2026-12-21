@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { AssertGameResultDelivery } from './game-result-contract.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const moduleRoot = resolve(repoRoot, 'apps/rehabtrainerhub/games');
@@ -290,7 +291,8 @@ const implementationGroups = [
   {
     ids: ['vision:oculomotor-training'],
     files: ['oculomotor-training/OculomotorTrainingGame.tsx'],
-    tokens: ["SendGameEvent('input-start')", "window.OculomotorInput.Stop()", "setPhase('running')", "setPhase('results')", "SendGameEvent('result'", 'OculomotorResults'],
+    tokens: ["SendGameEvent('input-start')", "window.OculomotorInput.Stop()", "setPhase('running')", "setPhase('results')", 'OculomotorResults'],
+    verify: source => AssertGameResultDelivery('oculomotor-training', source),
   },
   {
     ids: ['vision:hart-chart'],
@@ -341,10 +343,11 @@ assert.deepEqual(
   'Every catalog module must be covered by exactly one executable flow implementation check.',
 );
 
-for (const { files, ids, tokens } of implementationGroups) {
+for (const { files, ids, tokens, verify } of implementationGroups) {
   const source = files.map((file) => (
     readFileSync(resolve(moduleRoot, file), 'utf8')
   )).join('\n');
+  verify?.(source);
   for (const token of tokens) {
     assert.ok(
       source.includes(token),

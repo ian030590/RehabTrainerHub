@@ -28,7 +28,7 @@ export function GetUfovTutorialSteps(lang: string, activity: number): (TourStep 
     ? { scene: 'direction', target: '.ufov-axis-button[data-tutorial-target]', title: 'Choose the outer car’s direction', text: 'The numbers appear around the center box. Choose the one in the direction where the car flashed. Both answers must be right to score a correct trial.', place: 'bottom' }
     : { scene: 'direction', target: '.ufov-axis-button[data-tutorial-target]', title: '選外圈汽車的方向', text: '中央方框周圍出現數字。請選擇汽車閃過的方向，兩個答案都正確才算答對。', place: 'bottom' });
   steps.push(en
-    ? { scene: 'fixation', target: '.ufov-tutorial .ufov-stop', title: 'Pause the activity', text: 'Stop stays in the top right throughout the activity. Press it or Escape to pause, then choose whether to continue or end the session.', place: 'bottom' }
-    : { scene: 'fixation', target: '.ufov-tutorial .ufov-stop', title: '暫停活動', text: '活動期間右上角會保留「停止」按鈕。按下它或 Esc 可暫停，再選擇繼續或結束活動。', place: 'bottom' });
+    ? { scene: 'fixation', target: '.ufov-tutorial .ufov-stop', title: 'Pause the activity', text: 'Stop stays in the top right throughout the activity. Press it or Esc to pause. Choose Continue to resume. To end without saving, press Esc twice on the pause screen, at least half a second apart.', place: 'bottom' }
+    : { scene: 'fixation', target: '.ufov-tutorial .ufov-stop', title: '暫停活動', text: '活動期間右上角會保留「停止」按鈕。按下它或 Esc 可暫停。選「繼續」可恢復。要結束且不保存，請在暫停畫面按兩次 Esc，間隔至少半秒。', place: 'bottom' });
   return steps;
 }

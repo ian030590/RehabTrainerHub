@@ -34,11 +34,11 @@ export function ExploratorySaccadeTutorial({ active, title, settings, summaryIte
     const steps = en ? [
       { target: '.saccade-target', title: 'Find every copy of this digit', text: 'The target digit changes each screen. Look across the whole field for every copy of the requested digit.', place: 'bottom' },
       { target: '.saccade-item[data-target="true"]', title: 'Move over or tap a target', text: 'Move the mouse over a target, or tap it with a finger or pen. It turns red, is underlined and beeps once. Tapping a different symbol counts as a false click.', place: 'bottom' },
-      { target: '.saccade-hud', title: 'Start each screen from the centre', text: 'Each screen begins with a central Start button. Only search time counts. A time limit outlines missed targets. Stop or Escape exits without saving.', place: 'bottom' },
+      { target: '.saccade-hud', title: 'Start each screen from the centre', text: 'Each screen begins with a central Start button. Only search time counts. A time limit outlines missed targets. While searching, Stop or Esc pauses. At the Start prompt or during feedback, Esc ends the session. On pause, press Esc twice to end without saving.', place: 'bottom' },
     ] : [
       { target: '.saccade-target', title: '找出每一個指定數字', text: '每個畫面的目標數字都會更換。請查看整個畫面，找出所有相同的數字。', place: 'bottom' },
       { target: '.saccade-item[data-target="true"]', title: '移入或點按目標', text: '以滑鼠移到目標上，或用手指、觸控筆點按。找到後會變紅、加底線並響一聲，不會重複計次。點按其他符號算一次誤點。', place: 'bottom' },
-      { target: '.saccade-hud', title: '每個畫面從中央開始', text: '每個畫面先按中央的開始鈕，等待時不計時。時間上限到時，外框會標示漏找的目標。練習時間用完後，完成目前這個畫面才結束。按停止或 Esc 離開，本次不保存。', place: 'bottom' },
+      { target: '.saccade-hud', title: '每個畫面從中央開始', text: '每個畫面先按中央的開始鈕，等待時不計時。時間上限到時，外框會標示漏找的目標。練習時間用完後，完成目前這個畫面才結束。搜尋時按「停止」或 Esc 可暫停。在開始提示或回饋畫面按 Esc 會結束。在暫停畫面按兩次 Esc 可結束，這次紀錄不會保存。', place: 'bottom' },
     ];
     return StartTour(steps, { lang, onEvent: () => setFinished(true), onBack });
   }, [active, lang, en, onBack]);
@@ -50,7 +50,6 @@ export function ExploratorySaccadeTutorial({ active, title, settings, summaryIte
     </div>
     {active && finished && <section className="training-panel saccade-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

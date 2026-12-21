@@ -212,7 +212,11 @@ export async function CheckAsteroidShield({ game, evaluate, send, until, gameCon
   assert.equal(await game('document.querySelector(".asteroid-hud time").dataset.remaining'), pausedTime);
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, gameContext.session || session);
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, gameContext.session || session);
-  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Escape resumes');
+  const exitPrompt = english ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲';
+  await until(() => game('document.querySelector(".game-interrupt-panel [role=status]")?.textContent').then(text => text === exitPrompt), 'Escape shows the exit prompt');
+  assert.equal(await game('document.activeElement === document.querySelector(".game-interrupt-panel .btn-primary")'), true);
+  await game('document.activeElement.click()');
+  await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Continue resumes');
   assert.equal(await game('document.activeElement === document.querySelector(".asteroid-stop")'), true);
   const readHud = () => game(`(() => {
     const hud = document.querySelector('.asteroid-hud'), bar = hud.querySelector('[role=progressbar]');

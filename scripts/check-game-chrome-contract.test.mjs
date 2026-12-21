@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 
 const chromeContractGames = ['brake-reaction', 'flanker', 'stroop', 'simon-task', 'go-nogo', 'sart', 'stop-signal', 'antisaccade', 'attention-network-task', 'attentional-blink', 'continuous-performance', 'divided-attention', 'reaction-time', 'schulte-grid', 'digit-span', 'keep-track', 'letter-memory', 'n-back', 'spatial-span', 'pattern-memory', 'memory-match', 'simon-says', 'hex-schulte', 'whack-a-mole', 'ufov', 'every-ball-response', 'connect4', 'dots-and-boxes', 'hex', 'lights-out', 'maze', 'minesweeper', 'card-sorting', 'number-letter', 'plus-minus', 'sliding-puzzle', 'sudoku', 'tic-tac-toe', 'time-perception', 'tower-of-london', 'complex-search', 'conjunction-search', 'popout-search', 'exploratory-saccade', 'gabor-patching', 'moving-card', 'reading-training', 'driving-rehab', 'hart-chart', 'asteroid-shield', 'drawing-defense', 'gesture-battler', 'motor-cortex-rehab', 'tongue-catch', 'seagull-flight', 'oculomotor-training'];
 const componentOverrides = { 'drawing-defense': 'DrawingTowerDefenseGame', 'hart-chart': 'HartChartPage', 'tower-of-london': 'TowerPlanning', 'go-nogo': 'GoNoGoGame', 'attention-network-task': 'AttentionNetworkGame', 'reaction-time': 'ReactionSignal', 'digit-span': 'DigitSpanRecall', 'keep-track': 'KeepTrackRecall', 'letter-memory': 'LetterMemoryRecall', 'n-back': 'NBackLetters', 'spatial-span': 'SpatialSpanRecall', 'whack-a-mole': 'WhackAMoleGame', 'every-ball-response': 'EveryBallGame', 'number-letter': 'NumberLetterSwitch', 'plus-minus': 'PlusMinusSwitch' };
@@ -62,6 +63,19 @@ test('R2 results offer one return button with a label for the launch source', ()
   }
 });
 
+test('official R2 bridges negotiate Escape and acknowledge each new request before handling it', () => {
+  for (const game of Object.keys(ReadR2GameReleases())) {
+    const bridge = read(`apps/rehabtrainerhub/games/${game}/runtime/hubBridge.ts`);
+    assert.match(bridge, /export function RegisterGameEscape\(/, game);
+    assert.match(bridge, /addEventListener\('keydown', \w+, true\)/, game);
+    assert.match(bridge, /event\.repeat/, game);
+    assert.match(bridge, /supportsEscape = message\.escapeCommand === true/, game);
+    assert.match(bridge, /SendGameEvent\('ready', supportsEscape \? \{ escapeCommand: true \} : \{\}\)/, game);
+    assert.match(bridge, /data\.type === 'escape' && supportsEscape[\s\S]*?data\.requestId > lastEscapeId/, game);
+    assert.match(bridge, /SendGameEvent\('escape-ack', \{ requestId: lastEscapeId \}\);\s*(?:HandleGameEscape\(\)|if \(handleEscape\) handleEscape\(\))/, game);
+  }
+});
+
 function ReadGameComponent(game) {
   const componentName = componentOverrides[game] ?? `${game.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')}Game`;
   return read(`apps/rehabtrainerhub/games/${game}/${componentName}.tsx`);
@@ -93,12 +107,11 @@ for (const game of chromeContractGames) {
   test(`${game}: settings and interrupt controls`, () => {
     const nav = component.split('training-config-navigation-buttons')[1].split('</footer>')[0];
     assert.ok(nav.indexOf('btn-ghost') < nav.indexOf('btn-primary'));
-    assert.match(component, /<button\b(?=[^>]*ref=\{stopRef\})(?=[^>]*onClick=\{[^}]+\})[^>]*>\{en \? 'Stop' : '停止'\}/);
+    assert.match(component, /<button\b(?=[^>]*ref=\{stopRef\})(?=[^<]*onClick=\{[^}]+\})[^<]*>\{en \? 'Stop' : '停止'\}/);
     assert.match(component, /game-interrupt-panel[\s\S]*?role="dialog"[\s\S]*?aria-modal="true"/);
     for (const text of ['已暫停', 'Paused', '繼續', 'Continue', '結束活動', 'End activity']) assert.ok(component.includes(text), text);
-    const escapeBranches = EscapeBranches(component);
-    assert.ok(escapeBranches.length, 'Escape handler exists');
-    for (const branch of escapeBranches) assert.doesNotMatch(branch, /\bexit\s*\(/);
+    assert.match(component, /RegisterGameEscape\(/);
+    assert.equal(EscapeBranches(component).length, 0, 'The bridge owns Escape dispatch.');
     assert.match(component, /stopRef\.current\?\.focus\(\)/, 'Continue restores focus to Stop');
     assert.match(component, /onSubmit=\{event => \{ event\.preventDefault\(\); confirmSettings\(\); \}\}/);
     assert.match(nav, /className="btn btn-primary" type="button" onClick=\{confirmSettings\}/);

@@ -36,7 +36,6 @@ export function GaborTutorial({ active, ready, title, settings, summaryItems, on
     </div>)}
     {active && finished && <section className="training-panel gabor-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

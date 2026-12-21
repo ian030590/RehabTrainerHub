@@ -1,5 +1,5 @@
 import { initJsPsych, type JsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, ValidateSettings, type DrivingSettings } from './settings';
 import { BuildGameScore, type DrivingTrial } from './score';
@@ -9,7 +9,7 @@ import { DrivingWheelSetup } from './input/DrivingWheelSetup';
 import { ChooseDrivingControlMode, GetDrivingControlHint, IsDrivingControlModeAvailable, IsDrivingWheelCalibrationUsable, useDrivingInputCapabilities, useDrivingLastInput, useDrivingWheelCalibration } from './input/drivingInputCapabilities';
 import { DisposeDrivingRehabRuntime } from './lifecycle/driving-runtime-lifecycle';
 import { PrepareAudioFeedback, DisposeAudioFeedback, PlayMidiMusic, StopMidiMusic } from './runtime/soundManager';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, IsHubGame, OnSavedSettings, RegisterGameEscape, GuardFullscreenPause, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { BuildDrivingRehabTimeline } from './timeline/drivingRehabTimeline';
@@ -21,6 +21,9 @@ export function DrivingRehabGame() {
   const title = en ? 'Driving Attention Simulation Practice' : '駕駛注意力模擬練習';
   const [phase, setPhase] = useState<'menu' | 'rules' | 'running' | 'results'>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const [inputAvailable, setInputAvailable] = useState(true);
   const inputAvailableRef = useRef(true);
@@ -34,8 +37,8 @@ export function DrivingRehabGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) { if (inputAvailable) continueRef.current?.focus(); else endRef.current?.focus(); } else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused, inputAvailable]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) { if (inputAvailable || confirmingExit) continueRef.current?.focus(); else endRef.current?.focus(); } else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused, inputAvailable, confirmingExit]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const capabilities = useDrivingInputCapabilities();
   const lastInput = useDrivingLastInput(phase === 'menu');
@@ -51,6 +54,12 @@ export function DrivingRehabGame() {
   const [results, setResults] = useState<DrivingTrial[]>([]);
   const [error, setError] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const calibration = useDrivingWheelCalibration(capabilities.wheelDevice);
   const ready = IsDrivingControlModeAvailable(settings.controlMode, capabilities)
     && (settings.controlMode !== 'wheel' || calibration.calibrated);
@@ -81,8 +90,10 @@ export function DrivingRehabGame() {
     DisposeAudioFeedback();
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current) return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
+    setConfirmingExit(false);
     setFullscreenInterrupted(false);
     pausedRef.current = true;
     SetDrivingPaused(true);
@@ -90,23 +101,36 @@ export function DrivingRehabGame() {
     DisposeAudioFeedback();
     setPaused(true);
   }, []);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current || !inputAvailableRef.current || document.visibilityState !== 'visible') return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     SetDrivingPaused(false);
     restoreStopRef.current = true;
     window.dispatchEvent(new Event('game:resume'));
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    if (!rootRef.current?.querySelector('.driving-rehab-root[aria-busy="false"]')) return 'initializing';
+    return 'playing';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
   const backToSettings = useCallback(() => { generationRef.current++; setPhase('menu'); }, []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setError(false); setResults([]); setPhase('menu'); };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && phaseRef.current === 'running') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
-    };
     const fullscreenChanged = () => {
-      if (phaseRef.current === 'running' && !skipFinishRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); }
+      if (phaseRef.current === 'running' && !skipFinishRef.current && !document.fullscreenElement) { pause('fullscreen'); setFullscreenInterrupted(true); }
     };
     const visibilityChanged = () => { if (phaseRef.current === 'running' && document.visibilityState !== 'visible') pause(); };
     const inputChanged = (event: Event) => {
@@ -117,7 +141,6 @@ export function DrivingRehabGame() {
     };
     window.addEventListener('game:saved', saved);
     window.addEventListener('game:configure', configure);
-    window.addEventListener('keydown', escape, true);
     window.addEventListener('game:input-availability', inputChanged);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     document.addEventListener('visibilitychange', visibilityChanged);
@@ -125,7 +148,6 @@ export function DrivingRehabGame() {
     return () => {
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
-      window.removeEventListener('keydown', escape, true);
       window.removeEventListener('game:input-availability', inputChanged);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       document.removeEventListener('visibilitychange', visibilityChanged);
@@ -133,7 +155,7 @@ export function DrivingRehabGame() {
       stopRuntime();
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -260,12 +282,13 @@ export function DrivingRehabGame() {
       </form>
     </dialog>}
     {phase === 'running' && <><div inert={paused}><div id="jspsych-target" className="driving-training-experiment" />
-      <button ref={stopRef} type="button" className="driving-training-stop btn btn-ghost" onClick={pause}>{en ? 'Stop' : '停止'}</button></div>
+      <button ref={stopRef} type="button" className="driving-training-stop btn btn-ghost" onClick={pauseManually}>{en ? 'Stop' : '停止'}</button></div>
       {paused && <div className="game-interrupt-overlay"><div className="game-interrupt-panel" role="dialog" aria-modal="true" aria-labelledby="driving-pause-title"
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'); if (buttons.length === 1) { event.preventDefault(); buttons[0].focus(); } else if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="driving-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{!inputAvailable ? (en ? 'Reconnect the calibrated wheel; ending the activity will not save this session.' : '請重新連接已校正的方向盤；結束後不會保存這次紀錄。') : fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
-        <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume} disabled={!inputAvailable}>{en ? 'Continue' : '繼續'}</button>
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
+        <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume} disabled={!inputAvailable && !confirmingExit} aria-disabled={!inputAvailable}>{en ? 'Continue' : '繼續'}</button>
         <button ref={endRef} className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}</>}
     {phase === 'results' && <div className="experiment-results">
@@ -273,9 +296,9 @@ export function DrivingRehabGame() {
       <section className="score-priority"><p className="score-complete">{en ? 'Activity complete' : '已完成本次活動'}</p><dl className="score-key-grid">
         {primary.map(key => <div className="score-key-metric" key={key}><dt>{labels[key as keyof typeof labels]}</dt><dd>{score.summary[key as keyof typeof score.summary] ?? missing}</dd></div>)}
       </dl></section>
-      <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Shown on this device; no Hub record saved.' : '成果僅在此裝置顯示，未保存至 Hub。') : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+      <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Shown on this device; no Hub record saved.' : '成果僅在此裝置顯示，未保存至 Hub。') : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button type="button" className="btn btn-primary score-return-button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

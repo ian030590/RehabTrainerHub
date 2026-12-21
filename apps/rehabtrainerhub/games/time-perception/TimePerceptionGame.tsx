@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, modes, ValidateSettings, type TimingMode, type TimingSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -11,7 +11,7 @@ import { CreateRandom, CreateTimingPlan, estimateTargets, PresentDuration, Score
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
 const browserClock: TimingClock = {
@@ -31,6 +31,9 @@ export function TimePerceptionGame() {
   const title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const pausedRef = useRef(false), endingRef = useRef(false), restoreStopRef = useRef(false);
   const pausedStepRef = useRef<Step>('intro'), trialIndexRef = useRef(0);
@@ -40,13 +43,19 @@ export function TimePerceptionGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<TimingSettings>({ ...defaultSettings });
   const [rows, setRows] = useState<TimingRow[]>([]);
   const [threshold, setThreshold] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const [step, setStep] = useState<Step>('intro');
   const [trialIndex, setTrialIndex] = useState(0);
   trialIndexRef.current = trialIndex;
@@ -83,21 +92,31 @@ export function TimePerceptionGame() {
     window.clearTimeout(timerRef.current);
   }, []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
     endingRef.current = true; pausedRef.current = false; setPaused(false);
     generationRef.current++;
     stopTimers();
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'exit-training' });
   }, [stopTimers]);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const isActivePlay = useCallback(() => !['intro', 'ready', 'feedback'].includes(stepRef.current), []);
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
+    if (reason === 'fullscreen') {
+      if (pausedRef.current || !isActivePlay()) {
+        RecoverFullscreenEscapeOnRelease();
+        return;
+      }
+      GuardFullscreenPause();
+    }
     if (pausedRef.current) return;
     setFullscreenInterrupted(false); pausedRef.current = true; pausedStepRef.current = stepRef.current;
     generationRef.current++; stopTimers(); holdStartRef.current = null;
     if (lampRef.current) lampRef.current.dataset.on = 'false';
     DisposeAudioFeedback(); setPaused(true);
-  }, [stopTimers]);
+  }, [isActivePlay, stopTimers]);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false; restoreStopRef.current = true;
     if (pausedStepRef.current !== 'intro') {
       if (rowsRef.current.length > trialIndexRef.current) {
@@ -107,6 +126,19 @@ export function TimePerceptionGame() {
     }
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return isActivePlay() ? 'playing' : 'inactive';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, isActivePlay, pause]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   const lamp = (on: boolean) => { if (lampRef.current) lampRef.current.dataset.on = String(on); };
   const later = (callback: () => void, ms: number) => {
@@ -213,10 +245,13 @@ export function TimePerceptionGame() {
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setRows([]); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || endingRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setFullscreenInterrupted(true);
+    };
     const keys = (event: KeyboardEvent) => {
       if (phaseRef.current !== 'running') return;
-      if (event.key === 'Escape') { event.preventDefault(); if (event.type === 'keydown' && !event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       if (stepRef.current === 'intro') return;
       if (event.key === ' ' || event.code === 'Space') {
@@ -244,7 +279,7 @@ export function TimePerceptionGame() {
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -319,7 +354,7 @@ export function TimePerceptionGame() {
     {(phase === 'menu' || phase === 'rules') && <TimingTutorial active={phase === 'rules'} ready title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog time-perception-phase-menu" aria-labelledby="time-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="time-settings-title">{title}</h2></header>
@@ -347,7 +382,7 @@ export function TimePerceptionGame() {
       <header className="time-hud">
         <p className="time-progress-label">{en ? `Trial ${trialIndex + 1} of ${settings.trials}` : `第 ${trialIndex + 1} 題，共 ${settings.trials} 題`}</p>
         <div className="time-progress-track"><div className="time-progress-fill" style={{ width: `${(trialIndex + 1) / settings.trials * 100}%` }} /></div>
-        <button ref={stopRef} type="button" className="btn btn-ghost time-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+        <button ref={stopRef} type="button" className="btn btn-ghost time-stop" onClick={() => pause()}>{en ? 'Stop' : '停止'}</button>
       </header>
       <div className="time-lamp-area"><span ref={lampRef} className="time-lamp" data-on="false" aria-hidden="true" /></div>
       <div className="time-controls">
@@ -373,6 +408,7 @@ export function TimePerceptionGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="time-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -384,9 +420,9 @@ export function TimePerceptionGame() {
         <div className="score-key-metric"><p>{en ? 'Estimate: right' : '估計：答對率'}</p><strong>{percent(summary.estimateAccuracyPercent)}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-      {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+      {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
       <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

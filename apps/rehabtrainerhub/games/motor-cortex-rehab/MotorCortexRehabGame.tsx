@@ -7,7 +7,7 @@ import type { GamePhase, HandState, TargetState, SessionRecord, LiveState } from
 import { useT } from './i18n/useT';
 import { MotorTutorial } from './rules/MotorTutorial';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
-import { IsHubGame, OnSavedSettings, SaveGameSettings, StartHandInput, StopHandInput, SendGameEvent, SendGameResult, RetryGameSave } from './runtime/hubBridge';
+import { GuardFullscreenPause, IsHubGame, OnSavedSettings, RegisterGameEscape, SaveGameSettings, StartHandInput, StopHandInput, SendGameEvent, SendGameResult, RetryGameSave } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { PrepareAudioFeedback, PlayMidiMusic, StopMidiMusic, DisposeAudioFeedback } from './runtime/soundManager';
 import { CreateLaserAudio } from './runtime/laserAudio';
@@ -35,6 +35,9 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
   const cameraLostRef = useRef(false);
   const reconnectingRef = useRef(false);
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [pauseReason, setPauseReason] = useState<'manual' | 'fullscreen' | 'camera'>('manual');
   const stopRef = useRef<HTMLButtonElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -63,6 +66,12 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
   const [error, setError] = useState('');
   const [handInputReady, setHandInputReady] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const [result, setResult] = useState<SessionRecord | null>(null);
   const [live, setLive] = useState<LiveState>({ timeRemaining: 60, accuracy: 0, visibility: 0, successes: 0, misses: 0,
     currentHoldPercent: 0, level: 1, targetX: 50, targetY: 42, targetRadius: 66, handX: 64, handY: 62, handVisible: false, insideTarget: false,
@@ -124,6 +133,7 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
   const pauseManually = useCallback(() => pause(), [pause]);
   const resume = useCallback(async () => {
     if (!pausedRef.current || reconnectingRef.current) return;
+    setConfirmingExit(false);
     if (cameraLostRef.current) {
       reconnectingRef.current = true;
       const generation = generationRef.current;
@@ -142,6 +152,7 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
     if (tickRef.current) animationRef.current = requestAnimationFrame(tickRef.current);
   }, [config.handChoice]);
   const showConfiguration = useCallback(() => {
+    setConfirmingExit(false);
     pausedRef.current = false; setPaused(false); cameraLostRef.current = false;
     stopInput(); jsPsychLifecycleRef.current?.abort({ abort_reason: 'configure' });
     setLive(current => ({ ...current, accuracy: 0, visibility: 0, successes: 0, misses: 0,
@@ -185,15 +196,27 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
     window.addEventListener('game:input', receive);
     return () => window.removeEventListener('game:input', receive);
   }, [labels, config.raiseLinePercent, pause, showConfiguration]);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'playing' || !pausedRef.current) return phaseRef.current;
+    return confirmingExit ? 'confirm-exit' : 'paused';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit: exitGame,
+  }), [pause, exitGame, confirmingExit]);
   useEffect(() => {
-    const abort = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && ['playing', 'initializing'].includes(phaseRef.current)) { event.preventDefault(); if (!event.repeat) { if (phaseRef.current === 'playing') { if (pausedRef.current) void resume(); else pause(); } else showConfiguration(); } }
+    const fullscreen = () => {
+      if (document.fullscreenElement || phaseRef.current !== 'playing') return;
+      if (!pausedRef.current) GuardFullscreenPause();
+      pause('fullscreen');
     };
-    const fullscreen = () => { if (!document.fullscreenElement && phaseRef.current === 'playing') pause('fullscreen'); };
-    window.addEventListener('keydown', abort);
     document.addEventListener('fullscreenchange', fullscreen);
-    return () => { window.removeEventListener('keydown', abort); document.removeEventListener('fullscreenchange', fullscreen); };
-  }, [pause, resume, showConfiguration]);
+    return () => document.removeEventListener('fullscreenchange', fullscreen);
+  }, [pause]);
   const firingLineOptions = [{ value: 80, label: labels.raiseLow }, { value: 65, label: labels.raiseMiddle }, { value: 50, label: labels.raiseHigh }];
   const summaryItems = [
     { label: labels.drill, value: labels.drillNames[config.drill] }, { label: labels.difficulty, value: labels.difficultyNames[config.difficulty] },
@@ -206,9 +229,7 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
     SaveGameSettings(config);
     setError(''); setLive(current => ({ ...current, timeRemaining: config.durationSec, targetRadius: difficulty.radius * config.targetSizePercent / 100 })); setPhase('rules');
   };
-  const cancelSettings = () => exitGame();
   const handleModalKey = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape') { event.preventDefault(); cancelSettings(); }
     if (event.key !== 'Tab') return;
     const elements = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input,select,button:not(:disabled)'));
     if (event.shiftKey && document.activeElement === elements[0]) { event.preventDefault(); elements.at(-1)?.focus(); }
@@ -352,6 +373,7 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="motor-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{pauseReason === 'camera' ? (en ? 'Camera input stopped. Ending the activity will not save this session.' : '攝影機輸入已中斷；結束活動後不會保存這次紀錄。') : pauseReason === 'fullscreen' ? (en ? 'Fullscreen ended. Ending the activity will not save this session.' : '全螢幕已結束；結束活動後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束活動後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={() => void resume()}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exitGame}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}
@@ -380,9 +402,9 @@ export function MotorCortexRehabGame({ onExit }: { onExit: () => void }) {
     {phase === 'results' && result && <div className="experiment-container motor-results-container"><section className="experiment-results">
       <header className="score-header"><h1 ref={resultHeadingRef} tabIndex={-1}>{en ? 'Session results' : '當次成果'}</h1><p>{labels.title}</p></header>
       <section className="score-priority"><p className="score-complete">{en ? 'Activity complete' : '已完成本次活動'}</p><dl className="score-key-grid">{[[labels.accuracy, `${result.Accuracy_Percent}%`], [labels.visible, `${result.Hand_Visible_Percent}%`], [labels.reps, result.Successful_Reps]].map(([label, value]) => <div className="score-key-metric" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
-      <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。') : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+      <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。') : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" onClick={exitGame}>{IsHubGame() ? (en ? 'Return to lobby' : '返回大廳') : (en ? 'Return to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

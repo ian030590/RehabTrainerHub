@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, EstimatedSeconds, leadInMs, practiceItems, rangeSettings, ValidateSettings, type StopSignalSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -15,7 +15,7 @@ import { BlockFeedback, type BlockTip, type StopSignalRow } from './logic/stopSi
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
 const browserClock: RunClock = {
@@ -42,6 +42,9 @@ export function StopSignalGame() {
   const title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const endingRef = useRef(false);
   const pausedRef = useRef(false);
@@ -53,8 +56,8 @@ export function StopSignalGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<StopSignalSettings>({ ...defaultSettings });
   const [keyMap] = useState<Side[]>(() => CreateKeyMap(CreateRandom(Date.now())));
@@ -62,6 +65,12 @@ export function StopSignalGame() {
   const [rest, setRest] = useState<RestState | null>(null);
   const [guide, setGuide] = useState(true);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -88,6 +97,7 @@ export function StopSignalGame() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
     endingRef.current = true;
     pausedRef.current = false;
     setPaused(false);
@@ -98,21 +108,44 @@ export function StopSignalGame() {
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'exit-training' });
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const isActivePlay = useCallback(() => runRef.current !== null && !restRef.current
+    && !['ready', 'feedback'].includes(areaRef.current?.dataset.state ?? 'ready'), []);
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
+    if (reason === 'fullscreen') {
+      if (pausedRef.current || !isActivePlay()) {
+        RecoverFullscreenEscapeOnRelease();
+        return;
+      }
+      GuardFullscreenPause();
+    }
     if (pausedRef.current) return;
     setFullscreenInterrupted(false);
     pausedRef.current = true;
     runRef.current?.pause();
     StopMidiMusic();
     setPaused(true);
-  }, []);
+  }, [isActivePlay]);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     setPaused(false);
     runRef.current?.resume();
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return isActivePlay() ? 'playing' : 'inactive';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, isActivePlay, pause]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   const continueAfterRest = useCallback(() => {
     const current = restRef.current;
@@ -121,10 +154,13 @@ export function StopSignalGame() {
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setRows([]); setRest(null); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || endingRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setFullscreenInterrupted(true);
+    };
     const keys = (event: KeyboardEvent) => {
       if (phaseRef.current !== 'running') return;
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       if (restRef.current) {
         if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); continueAfterRest(); }
@@ -148,7 +184,7 @@ export function StopSignalGame() {
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime, continueAfterRest]);
+  }, [pause, stopRuntime, continueAfterRest]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -320,7 +356,7 @@ export function StopSignalGame() {
     {(phase === 'menu' || phase === 'rules') && <StopSignalTutorial active={phase === 'rules'} ready title={title} keyMap={keyMap}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog stop-signal-phase-menu" aria-labelledby="stop-signal-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="stop-signal-settings-title">{title}</h2></header>
@@ -349,7 +385,7 @@ export function StopSignalGame() {
       <header className="stop-signal-hud">
         <p ref={progressLabelRef} className="stop-signal-progress-label" aria-live="off">{en ? 'Get ready' : '準備開始'}</p>
         <div className="stop-signal-progress-track"><div ref={progressFillRef} className="stop-signal-progress-fill" /></div>
-        <button ref={stopRef} type="button" className="btn btn-ghost stop-signal-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+        <button ref={stopRef} type="button" className="btn btn-ghost stop-signal-stop" onClick={() => pause()}>{en ? 'Stop' : '停止'}</button>
       </header>
       <div ref={areaRef} className="stop-signal-stimulus-area" data-state="ready" data-signal="off">
         <p className="stop-signal-fixation" aria-hidden="true">+</p>
@@ -387,6 +423,7 @@ export function StopSignalGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="stop-signal-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -398,9 +435,9 @@ export function StopSignalGame() {
         <div className="score-key-metric"><p>{en ? 'Estimated time needed to stop' : '停住所需時間（估計）'}</p><strong>{ms(summary.ssrtMs)}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

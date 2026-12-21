@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -115,9 +116,16 @@ test('correct and wrong pads each play their own sound, and number keys press th
 });
 
 test('Simon Says owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'SimonSaysGame', category: 'memory', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'SimonSaysGame', category: 'memory', version: '2.1.3' });
 });
 
 test('Simon Says private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('simon-says routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('simon-says', 'SimonSaysGame', [
+    ['before the first sequence', false, { matchRef: { current: null } }],
+    ['outcome feedback', false, { matchRef: { current: { outcome: 'Victory' } } }],
+    ['watching or repeating a sequence', true, { matchRef: { current: { outcome: null } } }],
+  ]));

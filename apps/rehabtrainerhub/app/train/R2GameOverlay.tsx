@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import trustedRunner from '@rehab-trainer/ui/trustedRunner.json';
 import releases from '@rehab-trainer/ui/officialGameReleases.json';
-import { AcceptGameMessage, IsGameSettings, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '@rehab-trainer/ui/selfContainedGame.js';
+import { AcceptGameMessage, CreateGameEscapeControl, IsGameSettings, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '@rehab-trainer/ui/selfContainedGame.js';
 import { GetAuthToken, GetAuthUserIdFromToken, SaveRemoteTrainingRecord } from '@rehab-trainer/ui/auth/authClient';
 import { PublishLobbyActivity } from '../lobbyActivityHistory.js';
 import { GetOrCreateSubjectIdForUser, IsSubjectId, SetAccountSubjectId } from '@rehab-trainer/ui/storage/subjectId';
@@ -62,12 +62,13 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
   const dialogRef = useRef<HTMLDialogElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const portRef = useRef<MessagePort | null>(null);
+  const escapeRef = useRef<ReturnType<typeof CreateGameEscapeControl> | null>(null);
   const resultRef = useRef<Result | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const lastSettings = useRef<PracticeSettings | null>(null);
   const captured = useRef(false);
   const [session, setSession] = useState<Session | null>(null);
-  const saving = useRef(false);
+  const saving = useRef<Promise<void> | null>(null);
   const saved = useRef(false);
   const [leaveGuard, setLeaveGuard] = useState(false);
   const inputRef = useRef<(HandInputBroker & Partial<EyeInputBroker>) | null>(null);
@@ -92,7 +93,15 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
   const [generation, setGeneration] = useState(0);
   const source = session ? `${release.origin}/games/${module.runtimeId}/${session.version}/package/index.html` : null;
   const [identity] = useState(() => ({ token: GetAuthToken(), subjectId: GetOrCreateSubjectIdForUser(GetAuthUserIdFromToken(GetAuthToken())) }));
+  const closing = useRef(false);
   const close = useCallback(async () => {
+    if (closing.current) return;
+    closing.current = true;
+    escapeRef.current?.Cancel();
+    if (saving.current) {
+      await saving.current;
+      if (!saved.current) { closing.current = false; return; }
+    }
     setLeaveGuard(false);
     inputRef.current?.Stop();
     sensorRef.current?.Stop();
@@ -102,13 +111,12 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
   }, [onClose]);
 
   const acknowledge = useCallback((state: string) => portRef.current?.postMessage({ schema: 'trainerhub.game/v1', sessionNonce: nonce, type: 'saved', state }), [nonce]);
-  const save = useCallback(async () => {
+  const persistResult = useCallback(async () => {
     const result = resultRef.current;
     const selected = sessionRef.current;
     const port = portRef.current;
-    if (captureSettings || !result || !selected || saving.current) return;
+    if (captureSettings || !result || !selected) return;
     if (saved.current) { acknowledge('saved'); return; }
-    saving.current = true;
     const planFollowed = selected.planSettings == null || Object.entries(selected.planSettings)
       .every(([key, value]) => lastSettings.current?.[key] === value);
     acknowledge('saving');
@@ -144,8 +152,14 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
       acknowledge('saved');
       onSaved?.();
     } catch { if (sessionRef.current === selected && portRef.current === port) acknowledge('error'); }
-    finally { if (sessionRef.current === selected) saving.current = false; }
   }, [acknowledge, identity, module.runtimeId, planLaunch, captureSettings, onSaved]);
+  const save = () => {
+    if (saving.current) return;
+    const pending = persistResult().finally(() => {
+      if (saving.current === pending) saving.current = null;
+    });
+    saving.current = pending;
+  };
 
   useEffect(() => {
     if (!leaveGuard) return;
@@ -198,6 +212,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     const fullscreenChanged = () => sensorRef.current?.FullscreenChanged();
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
+      escapeRef.current?.Cancel();
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       inputRef.current?.Stop(); sensorRef.current?.Stop(); portRef.current?.close(); void ExitFullscreenIfActive();
       rawRecorder.current?.Reset(); rawSaved.current.clear();
@@ -224,6 +239,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
           inputRef.current?.Stop();
           sensorRef.current?.Stop();
           await ExitFullscreenIfActive();
+          escapeRef.current?.Cancel();
           portRef.current?.close();
           setUnavailable(true); setReady(false); setError(true);
         }
@@ -237,11 +253,13 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
 
   const initialize = () => {
     if (!session) return;
-    if (portRef.current) { inputRef.current?.Stop(); sensorRef.current?.Stop(); void ExitFullscreenIfActive(); setError(true); setReady(false); setUnavailable(true); portRef.current.close(); return; }
+    if (portRef.current) { escapeRef.current?.Cancel(); inputRef.current?.Stop(); sensorRef.current?.Stop(); void ExitFullscreenIfActive(); setError(true); setReady(false); setUnavailable(true); portRef.current.close(); return; }
     const channel = new MessageChannel();
     portRef.current = channel.port1;
     const state = { gameId: module.runtimeId, version: session.version, sessionNonce: nonce, sequence: -1, complete: false,
       capabilities: session.capabilities ?? [] };
+    const escapeControl = CreateGameEscapeControl(channel.port1, state, close);
+    escapeRef.current = escapeControl;
     const settingsStorage = state.capabilities.includes('settings-storage') ? DeviceStorage() : null;
     const savedSettings = (planLaunch ? session.planSettings : null) ?? ReadSavedGameSettings(settingsStorage, module.runtimeId);
     const sensorInputs = (['pose', 'microphone', 'tongue', 'head'] as const).filter(input => SensorAllowed(state, input));
@@ -295,6 +313,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     channel.port1.onmessage = (event) => {
       if (!AcceptGameMessage(event.data, state)) return;
       const message = event.data;
+      if (message.type === 'escape-ack') escapeControl.Acknowledge(message.payload.requestId);
       if (message.type === 'ready') { setReady(true); setError(false); }
       if (message.type === 'settings') {
         lastSettings.current = message.payload;
@@ -339,7 +358,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     // The iframe has an opaque origin. Transfer only to its captured window;
     // the game verifies the parent's source and origin before accepting this port.
     frameRef.current?.contentWindow?.postMessage({ schema: 'trainerhub.game/v1', type: 'init',
-      gameId: module.runtimeId, version: session.version, sessionNonce: nonce, language,
+      gameId: module.runtimeId, version: session.version, sessionNonce: nonce, language, escapeCommand: true,
       ...(savedSettings ? { settings: savedSettings } : {}) }, '*', [channel.port2]);
   };
   useEffect(() => { if (cameraConsent) consentButtonRef.current?.focus(); }, [cameraConsent]);
@@ -349,9 +368,18 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     consentReply.current = null; setCameraConsent(false); reply?.(allowed);
     consentPreviousFocus.current?.focus();
   };
+  const requestEscape = () => {
+    if (ready && !error && !unavailable && escapeRef.current) escapeRef.current.Request();
+    else void close();
+  };
   return <dialog className="training-overlay training-overlay-runtime" ref={dialogRef}
     aria-label={module.copy[language === 'en' ? 'en' : 'zh-TW'].title}
-    onCancel={event => { event.preventDefault(); void close(); }}>
+    onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      if (!event.repeat) requestEscape();
+    }}
+    onCancel={event => { event.preventDefault(); requestEscape(); }}>
     {captureSettings && <div className="practice-capture-notice">
       <p>{copy.captureNotice}</p>
       <button className="admin-button admin-button-secondary" type="button" onClick={() => void close()}>{copy.cancel}</button>
@@ -361,7 +389,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         && <div ref={previewRef} className="training-input-preview" hidden />}
       {!ready && <div className="training-loading-stage" role={error ? 'alert' : 'status'}>
         <p>{error ? (language === 'en' ? 'Game could not be loaded' : '無法載入遊戲') : (language === 'en' ? 'Loading game…' : '正在載入遊戲…')}</p>
-        {error && <><button onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = false; saved.current = false; setLeaveGuard(false); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button><button onClick={() => void close()}>{language === 'en' ? 'Back to lobby' : '返回大廳'}</button></>}
+        {error && <><button onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button><button onClick={() => void close()}>{language === 'en' ? 'Back to lobby' : '返回大廳'}</button></>}
       </div>}
       {!unavailable && source && <iframe key={generation} ref={frameRef} src={source} title={release.name} onLoad={initialize}
         sandbox="allow-scripts" allow={`autoplay; fullscreen${session?.capabilities?.includes('gamepad') ? '; gamepad *' : ''}`} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}

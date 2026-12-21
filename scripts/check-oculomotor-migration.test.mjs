@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -91,4 +92,31 @@ test('spotlight instructions identify target, directions, calibration and ending
     assert.ok(steps.every(step => step.title && step.text && step.place));
   }
   assert.notEqual(GetOculomotorTutorialSteps('en', 'pursuit')[0].text, GetOculomotorTutorialSteps('en', 'saccade')[0].text);
+});
+
+test('oculomotor Escape distinguishes camera setup and calibration from the active stimulus', () =>
+  CheckGameEscape('oculomotor-training', 'OculomotorTrainingGame', [
+    ['camera setup, calibration or validation', false, { document: { getElementById: () => null } }],
+    ['active stimulus', true, { document: { getElementById: id => id === 'training-stage' }, window: { oculomotorExperiment: { MatchesViewport: () => true }, dispatchEvent() {} } }],
+  ]));
+
+test('Continue preserves the paused eye session if its calibrated viewport cannot be restored', async () => {
+  const source = await read('OculomotorTrainingGame.tsx');
+  const callback = source.match(/const resume = useCallback\((async \(\) => \{[\s\S]*?\n  \}), \[/)[1];
+  const events = [];
+  let matchesViewport = false;
+  const experiment = { MatchesViewport: () => matchesViewport };
+  const scope = {
+    pausedRef: { current: true }, reconnectingRef: { current: false }, cameraLostRef: { current: false },
+    phaseRef: { current: 'running' }, restoreFullscreenRef: { current: true }, restoreStopRef: { current: false },
+    rootRef: { current: { requestFullscreen: () => Promise.reject(new Error('unavailable')) } },
+    document: { getElementById: () => ({}) }, window: { oculomotorExperiment: experiment, dispatchEvent: event => events.push(event.type) },
+    PrepareAudioFeedback() {}, setConfirmingExit() {}, setPaused: value => events.push(value), setViewportMismatch: value => events.push(value),
+  };
+  const resume = new Function(...Object.keys(scope), 'return ' + callback)(...Object.values(scope));
+  await resume();
+  assert.equal(scope.pausedRef.current, true); assert.deepEqual(events.splice(0), [true]);
+  matchesViewport = true;
+  await resume();
+  assert.equal(scope.pausedRef.current, false); assert.deepEqual(events, [false, 'oculomotor:resume', false]);
 });

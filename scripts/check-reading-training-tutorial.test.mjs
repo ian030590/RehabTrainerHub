@@ -12,7 +12,7 @@ test('reading tutorials explain the countdown and centre text, the configured pa
     const steps = GetReadingTutorialSteps(language);
     assert.deepEqual(steps.map(step => step.target), ['.reading-preview-word', '.reading-preview-pace', '.reading-preview-question']);
     assert.match(steps[0].text, language === 'en' ? /3, 2, 1[\s\S]*centre/ : /3、2、1[\s\S]*中央/);
-    assert.match(steps[1].text, language === 'en' ? /Escape/ : /Escape/);
+    assert.match(steps[1].text, language === 'en' ? /Escape twice/ : /兩次 Esc/);
     assert.match(steps[2].text, language === 'en' ? /up to 10/ : /最多 10 題/);
     for (const step of steps) {
       assert.doesNotMatch(step.title + step.text, /治療|診斷|療效|改善|therap|diagnos|treat|improve/i, 'Player copy stays within practice wording.');
@@ -64,7 +64,7 @@ test('spotlight follows targets and resize; finishing, skipping, back and dispos
   }
 });
 
-test('Escape skips the tutorial and keeps the explanation inside a small viewport', async () => {
+test('The tutorial delegates Escape to the game and keeps the explanation inside a small viewport', async () => {
   const dom = CreateDocument();
   dom.window.innerWidth = 390;
   dom.window.innerHeight = 320;
@@ -77,8 +77,8 @@ test('Escape skips the tutorial and keeps the explanation inside a small viewpor
   assert.ok(Number.parseFloat(panel.style.left) >= 8);
   assert.ok(Number.parseFloat(panel.style.top) >= 8);
   panel.onkeydown({ key: 'Escape', preventDefault() {} });
-  assert.deepEqual(events, ['tour_skip']);
-  assert.equal(dom.listeners.size, 0);
+  assert.deepEqual(events, []);
+  assert.ok(dom.listeners.size > 0);
 });
 
 test('a tall explanation in a short viewport uses the larger free side and never covers the target', async () => {

@@ -22,10 +22,9 @@ export function OculomotorTutorial({ active, language, settings, summaryItems, r
     <div className="oculomotor-preview-directions" aria-label={en ? 'Selected directions' : '選定方位'}>
       {['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'].map((arrow, index) => <p key={arrow} className={settings[`axis${index}Enabled`] ? 'is-selected' : ''}>{arrow}</p>)}
     </div>
-    <p className="oculomotor-preview-stop">{en ? 'Escape: end current activity' : 'Esc：結束當次活動'}</p>
+    <p className="oculomotor-preview-stop">{en ? 'Escape pauses practice' : 'Esc 可暫停練習'}</p>
     {active && finished && <section className="training-panel oculomotor-tutorial-ready" role="dialog" aria-modal="true" aria-label={en ? 'Confirm settings' : '確認設定'}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           event.preventDefault(); const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
           const index = buttons.indexOf(document.activeElement as HTMLButtonElement);

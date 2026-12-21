@@ -1423,6 +1423,37 @@ export const brainGameSpecs = {
   ufov: ufovBrowserSpec,
 };
 
+// Some running screens open with instructions or a countdown. Escape there correctly exits.
+const escapePlaySelectors = {
+  antisaccade: ['.as-field[data-state="target"]'],
+  'attention-network-task': ['.ant-stimulus-area[data-state="target"]', '.ant-continue'],
+  'attentional-blink': ['.blink-stimulus-area[data-step="stream"]'],
+  'card-sorting': ['.sort-current-card'],
+  'complex-search': ['.search-field[data-state="target"]', '.search-continue'],
+  'conjunction-search': ['.search-field[data-state="target"]', '.search-continue'],
+  'continuous-performance': ['.cpt-stimulus-area[data-state="letter"]'],
+  'digit-span': ['.digit-span-running[data-state="answer"]', '.digit-span-continue'],
+  'exploratory-saccade': ['.saccade-field[data-state="search"]', '.saccade-start:not(:disabled)'],
+  flanker: ['.flanker-stimulus-area[data-state="target"]'],
+  'go-nogo': ['.go-nogo-stimulus-area[data-state="target"]'],
+  'keep-track': ['.kt-running[data-state="stream"]', '.kt-ready'],
+  'letter-memory': ['.lm-running[data-state="stream"]', '.lm-ready'],
+  'n-back': ['.n-back-stimulus-area[data-state="target"]', '.n-back-continue'],
+  'number-letter': ['.number-letter-board[data-state="target"]', '.number-letter-continue'],
+  'pattern-memory': ['.pattern-prompt[data-step="study"]'],
+  'plus-minus': ['.pm-running[data-state="item"]', '.pm-begin'],
+  'popout-search': ['.search-field[data-state="target"]', '.search-continue'],
+  'reaction-time': ['.reaction-time-panel[data-state="wait"]', '.reaction-time-panel[data-state="idle"]'],
+  sart: ['.sart-stimulus-area[data-state="digit"]'],
+  'simon-task': ['.simon-stimulus-area[data-state="shape"]'],
+  'spatial-span': ['.spatial-span-running[data-state="answer"]', '.spatial-span-continue'],
+  'stop-signal': ['.stop-signal-stimulus-area[data-state="target"]', '.stop-signal-continue'],
+  stroop: ['.stroop-stimulus-area[data-state="word"]'],
+  'time-perception': ['.time-prompt[data-step="watch"]', '.time-intro-start'],
+  'tower-of-london': ['.tower-running[data-state="play"]', '.tower-continue'],
+  ufov: ['.ufov-running .ufov-vehicle-choice'],
+};
+
 export async function CheckBrainGame(gameId, { game, evaluate, send, until, standalone, english, capture, checkSpotlight,
   sqlite, rawDataBucket, gameContext, session, getSaveAttempts, requests, errors, version, accountId, guestSubjectId }) {
   const spec = brainGameSpecs[gameId];
@@ -1514,7 +1545,17 @@ export async function CheckBrainGame(gameId, { game, evaluate, send, until, stan
   await tap('.training-confirmation .btn-primary');
   await until(() => game(`Boolean(document.querySelector(${JSON.stringify(spec.runningSelector)}))`), 'running stage');
   await until(() => game(`document.fullscreenElement === document.querySelector('.${gameId}-game-root')`), 'native fullscreen root');
+  const stopping = process.argv.includes('--stop');
+  const waitForActivePlay = async () => {
+    const [active, start] = escapePlaySelectors[gameId] ?? [spec.runningSelector];
+    await until(async () => {
+      if (await game(`Boolean(document.querySelector(${JSON.stringify(active)}))`)) return true;
+      if (start && await game(`Boolean(document.querySelector(${JSON.stringify(start)}))`)) await tap(start);
+      return false;
+    }, `${gameId} accepts input during active play`);
+  };
   if (process.argv.includes('--windowed')) {
+    if (stopping) await waitForActivePlay();
     await game(`document.exitFullscreen()`);
     if (spec.interruptPanel) {
       await until(() => game(`Boolean(document.querySelector('.game-interrupt-panel'))`), 'fullscreen interruption panel');
@@ -1524,29 +1565,30 @@ export async function CheckBrainGame(gameId, { game, evaluate, send, until, stan
   }
   assert.ok(await game(`document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight`), 'Stage fits the viewport.');
   if (tutorialStop) assert.equal(await buttonLook(spec.stopSelector), tutorialStop, 'The tutorial Stop matches the real Stop button.');
-  if (process.argv.includes('--stop')) {
-    await tap(spec.stopSelector);
-    if (spec.interruptPanel) {
-      await until(() => game(`Boolean(document.querySelector('.game-interrupt-panel'))`), 'interrupt panel', 3000);
-      assert.equal(await game(`document.querySelector('.game-interrupt-panel').getAttribute('role')`), 'dialog');
-      assert.equal(await game(`document.querySelector('.game-interrupt-panel').getAttribute('aria-modal')`), 'true');
-      await until(() => game(`document.activeElement === document.querySelector('.game-interrupt-panel .btn-primary')`), 'interrupt Continue focus', 3000);
-      assert.equal(await game(`document.querySelector(${JSON.stringify(spec.runningSelector)}).inert`), true, 'The running stage is inert while paused.');
-      await press('Escape', 'Escape', 27);
-      await until(() => game(`!document.querySelector('.game-interrupt-panel')`), 'interrupt panel closed', 3000);
-      await until(() => game(`(() => { const stage = document.querySelector(${JSON.stringify(spec.runningSelector)});
-        return Boolean(stage && !stage.inert && stage.getBoundingClientRect().width && stage.getBoundingClientRect().height && getComputedStyle(stage).visibility === 'visible' && getComputedStyle(stage).display !== 'none'); })()`), 'running stage visible after Continue', 3000);
-      await until(() => game(`document.activeElement === document.querySelector(${JSON.stringify(spec.stopSelector)})`), 'Stop focus after Continue', 3000);
-      await tap(spec.stopSelector);
-      await until(() => game(`Boolean(document.querySelector('.game-interrupt-panel'))`), 'interrupt panel reopened', 3000);
-      await tap('.game-interrupt-panel .btn-ghost');
-    }
-    await until(() => standalone ? game(`Boolean(document.querySelector('form'))`) : evaluate(`!document.querySelector('dialog iframe')`), 'stop without saving');
+  if (stopping) {
+    if (process.argv.includes('--windowed')) await new Promise(resolve => setTimeout(resolve, 550));
+    await waitForActivePlay();
+    await press('Escape', 'Escape', 27);
+    const panel = '.game-interrupt-panel';
+    const continueFocused = () => game(`Boolean(document.querySelector('${panel} .btn-primary')) && document.activeElement === document.querySelector('${panel} .btn-primary')`);
+    await until(continueFocused, 'Escape pauses play and focuses Continue', 3000);
+    assert.equal(await game(`document.querySelector('${panel}').getAttribute('role')`), 'dialog');
+    assert.equal(await game(`document.querySelector('${panel}').getAttribute('aria-modal')`), 'true');
+    assert.equal(await game(`document.querySelector(${JSON.stringify(spec.runningSelector)}).inert`), true);
+    const confirmText = english ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲';
+    assert.ok(!(await game(`document.querySelector('${panel}').textContent`)).includes(confirmText));
+    await game(`document.querySelector('${panel} .btn-ghost').focus()`);
+    await new Promise(resolve => setTimeout(resolve, 550));
+    await press('Escape', 'Escape', 27);
+    await until(() => game(`document.querySelector('${panel}')?.textContent.includes(${JSON.stringify(confirmText)})`), 'Escape shows the exit confirmation', 3000);
+    assert.ok(await continueFocused(), 'Confirmation returns focus to Continue.');
+    await new Promise(resolve => setTimeout(resolve, 550));
+    await press('Escape', 'Escape', 27);
+    await until(() => standalone ? game(`Boolean(document.querySelector('form.training-config'))`)
+      : evaluate(`!document.querySelector('dialog.training-overlay[open]')`), standalone ? 'confirmed exit returns to settings' : 'confirmed exit closes the Hub overlay');
     assert.equal(getSaveAttempts(), 0);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM training_records').get().count, 0);
     assert.deepEqual(errors, []);
-    if (spec.interruptPanel) console.log(`${gameId}: Stop opens the interrupt panel; Escape continues; End activity ends without saving.`);
-    console.log(`${gameId}: stop ends the session without saving.`);
     return;
   }
   const plan = await spec.play({ game, evaluate, send, inputSession: pointerSession, until, tap, press, hold, mobile, capture, english });

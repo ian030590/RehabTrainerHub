@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { axisKeys, defaultSettings, EnabledAxes, listSettings, rangeSettings, ValidateSettings, type RangeKey, type UfovSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -16,7 +16,7 @@ import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import {
-  CanDownloadResultFiles, ExitGame, IsHubGame, OnSavedSettings, RequestResultDownload, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
+  CanDownloadResultFiles, ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RequestResultDownload, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
 } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
@@ -38,6 +38,9 @@ export function UfovGame() {
   const title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [pauseReason, setPauseReason] = useState<'user' | 'display' | 'fullscreen'>('user');
   const pausedRef = useRef(false);
   const endingRef = useRef(false);
@@ -49,14 +52,21 @@ export function UfovGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<UfovSettings>({ ...defaultSettings });
   const [session, setSession] = useState<UfovSession | null>(null);
   const [files, setFiles] = useState<ResultFile[]>([]);
+  const promptKindRef = useRef<UfovPrompt['kind'] | 'initializing'>('initializing');
   const [prompt, setPrompt] = useState<UfovPrompt>({ kind: 'watch' });
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   // Phones and tablets cannot keep the outer ring at a known visual angle, so they run activity 1 only, as before.
   const [handheld] = useState(() => ['phone', 'tablet'].includes(DetectDisplayDeviceKind()));
   const activity = (handheld ? 1 : settings.subtestId) as Activity;
@@ -81,6 +91,7 @@ export function UfovGame() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
     endingRef.current = true;
     pausedRef.current = false;
     setPaused(false);
@@ -91,7 +102,15 @@ export function UfovGame() {
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'exit-training' });
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const isActivePlay = useCallback(() => ['watch', 'vehicle', 'direction'].includes(promptKindRef.current), []);
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
+    if (reason === 'fullscreen') {
+      if (pausedRef.current || !isActivePlay()) {
+        RecoverFullscreenEscapeOnRelease();
+        return;
+      }
+      GuardFullscreenPause();
+    }
     if (pausedRef.current) return;
     pausedRef.current = true;
     setPauseReason('user');
@@ -99,9 +118,10 @@ export function UfovGame() {
     runRef.current?.pause();
     StopMidiMusic();
     setPaused(true);
-  }, []);
+  }, [isActivePlay]);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     const pending = answerRef.current;
@@ -109,29 +129,41 @@ export function UfovGame() {
     runRef.current?.resume();
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return isActivePlay() ? 'playing' : 'inactive';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, isActivePlay, pause]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setSession(null); setFiles([]); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setPauseReason('fullscreen'); } };
-    const keys = (event: KeyboardEvent) => {
-      if (phaseRef.current === 'running' && event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || endingRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setPauseReason('fullscreen');
     };
     const pagehide = () => { stopRuntime(); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
     window.addEventListener('game:saved', saved);
     window.addEventListener('game:configure', configure);
-    window.addEventListener('keydown', keys, true);
     window.addEventListener('pagehide', pagehide);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
-      window.removeEventListener('keydown', keys, true);
       window.removeEventListener('pagehide', pagehide);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -181,6 +213,7 @@ export function UfovGame() {
         label: title,
         prompt: (next, answer) => {
           answerRef.current = answer ? { kind: next.kind, answer } : null;
+          promptKindRef.current = next.kind;
           setPrompt(next);
           if (next.kind === 'pause') { pausedRef.current = true; setPauseReason('display'); StopMidiMusic(); setPaused(true); }
         },
@@ -222,6 +255,7 @@ export function UfovGame() {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
       return;
     }
+    promptKindRef.current = 'initializing';
     setPrompt({ kind: 'watch' });
     SendGameEvent('active');
     setPhase('running');
@@ -321,7 +355,7 @@ export function UfovGame() {
     {(phase === 'menu' || phase === 'rules') && <UfovTutorial active={phase === 'rules'} ready title={title}
       settings={{ ...settings, subtestId: activity }} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog ufov-phase-menu" aria-labelledby="ufov-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="ufov-settings-title">{en ? 'Peripheral Visual Field Training Settings' : '周邊視野訓練設定'}</h2>
@@ -417,7 +451,7 @@ export function UfovGame() {
     {phase === 'running' && <><main className="ufov-stage ufov-running" aria-label={title} inert={paused}>
       <header className="ufov-hud">
         <p ref={progressRef} className="ufov-progress ufov-visually-hidden" aria-live="off">{en ? 'Get ready' : '準備開始'}</p>
-        <button ref={stopRef} type="button" className="btn btn-ghost ufov-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+        <button ref={stopRef} type="button" className="btn btn-ghost ufov-stop" onClick={() => pause()}>{en ? 'Stop' : '停止'}</button>
       </header>
       <div ref={hostRef} className="ufov-canvas-host" style={{ visibility: paused ? 'hidden' : 'visible' }} />
       {prompt.kind !== 'watch' && prompt.kind !== 'pause' && <section className="ufov-answer" aria-label={en ? 'Your answer' : '作答'}>
@@ -432,6 +466,7 @@ export function UfovGame() {
       <p>{en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。'}</p>
       {pauseReason === 'display' && <p>{en ? 'Recent trials were not counted because the display timing was unstable. Keep this page in front before continuing.' : '最近幾題因畫面更新不穩定而不計分。請讓這個頁面保持在最前方，再繼續。'}</p>}
       {pauseReason === 'fullscreen' && <p>{en ? 'Fullscreen ended.' : '已退出全螢幕。'}</p>}
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -451,9 +486,9 @@ export function UfovGame() {
         {session.aborted && <p className="score-note">{en ? 'The session stopped early. Only the finished trials are listed.' : '這次活動中途停止，只列出已完成的題目。'}</p>}
       </section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

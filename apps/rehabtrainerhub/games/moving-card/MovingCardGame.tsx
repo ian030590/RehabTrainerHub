@@ -1,5 +1,5 @@
 import { initJsPsych, type JsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, numericSettings, ValidateSettings, type MovingCardSettings } from './settings';
 import { BuildGameScore, type MovingCardTrial } from './score';
@@ -8,7 +8,7 @@ import { MovingCardTutorial } from './rules/MovingCardTutorial';
 import { DestroyPixiTrainingRuntime, WarmUpPixiTrainingRuntime } from './runtime/pixiPool';
 import { PrepareAudioFeedback, SetSoundEnabled, PlayMidiMusic, StopMidiMusic, DisposeAudioFeedback } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { BuildMovingCardTimeline } from './timeline/movingCardTimeline';
 import { SetMovingCardPaused } from './runtime/pauseState';
@@ -19,6 +19,9 @@ export function MovingCardGame() {
   const title = en ? 'Moving Card Training' : '移動卡片訓練';
   const [phase, setPhase] = useState<'menu' | 'rules' | 'running' | 'results'>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const pausedRef = useRef(false);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -29,14 +32,20 @@ export function MovingCardGame() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<MovingCardSettings>({ ...defaultSettings });
   const [results, setResults] = useState<MovingCardTrial[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -50,6 +59,8 @@ export function MovingCardGame() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
+    focusRetryOnMount.current = false;
     pausedRef.current = false;
     SetMovingCardPaused(false);
     setPaused(false);
@@ -62,7 +73,11 @@ export function MovingCardGame() {
     DestroyPixiTrainingRuntime('moving-card');
     setReady(false);
   }, []);
-  const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
+  const exit = useCallback(() => {
+    // Standalone returns to this settings instance, which owns the warmed renderer.
+    if (phaseRef.current !== 'menu' || IsHubGame()) stopRuntime();
+    void ExitGame();
+  }, [stopRuntime]);
   const pause = useCallback(() => {
     if (pausedRef.current) return;
     setFullscreenInterrupted(false);
@@ -74,38 +89,50 @@ export function MovingCardGame() {
   }, []);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     SetMovingCardPaused(false);
     restoreStopRef.current = true;
     window.dispatchEvent(new Event('game:resume'));
     setPaused(false);
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return rootRef.current?.querySelector('.moving-card-trial')?.getAttribute('data-state') ?? 'initializing';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, pause]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { setError(false); setResults([]); setPhase('menu'); };
     const failed = () => { stopRuntime(); setError(true); setPhase('menu'); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && phaseRef.current === 'running') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
-    };
     const fullscreenChanged = () => {
-      if (phaseRef.current === 'running' && !skipFinishRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); }
+      if (phaseRef.current !== 'running' || skipFinishRef.current || document.fullscreenElement) return;
+      if (!pausedRef.current && !GuardFullscreenPause()) return;
+      pause();
+      setFullscreenInterrupted(true);
     };
     window.addEventListener('game:saved', saved);
     window.addEventListener('game:configure', configure);
     window.addEventListener('game:renderer-error', failed);
-    window.addEventListener('keydown', escape, true);
     document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
       window.removeEventListener('game:renderer-error', failed);
-      window.removeEventListener('keydown', escape, true);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       stopRuntime();
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     };
-  }, [pause, resume, stopRuntime]);
+  }, [pause, stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     let cancelled = false;
@@ -129,9 +156,10 @@ export function MovingCardGame() {
       setReady(false);
       setResults(data);
       setSaveState(IsHubGame() ? 'saving' : 'local');
+      phaseRef.current = 'results';
+      setPhase('results');
       SendGameResult({ ...settings }, score.summary, score.rounds);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-      setPhase('results');
     } });
     jsPsychRef.current = jsPsych;
     SendGameEvent('active');
@@ -170,7 +198,7 @@ export function MovingCardGame() {
     {(phase === 'menu' || phase === 'rules') && <MovingCardTutorial active={phase === 'rules'} ready={ready} title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog moving-card-phase-menu"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2>{title}</h2></header>
@@ -209,6 +237,7 @@ export function MovingCardGame() {
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="moving-card-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
         <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
         <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}</>}
@@ -220,9 +249,9 @@ export function MovingCardGame() {
         <div className="score-key-metric"><p>{en ? 'Incorrect selections' : '錯誤選擇次數'}</p><strong>{score.rounds.reduce((sum, row) => sum + (row.errors ?? 0), 0)}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-      {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+      {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
       <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

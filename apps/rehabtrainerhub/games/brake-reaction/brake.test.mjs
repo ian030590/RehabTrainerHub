@@ -433,6 +433,7 @@ test('the target brake-light onset leaves the localized banner and live status u
         './src/impact': {},
         './src/physics': physics,
         './src/round': { RandomFrom, distractionRoundIndex: 5, sessionRoundCount: 6 },
+        './runtime/hubBridge': { GuardFullscreenPause() {} },
         './runtime/soundManager': { PlayBrakeCue: name => sound.push(name) },
       };
       runInNewContext(outputText, {

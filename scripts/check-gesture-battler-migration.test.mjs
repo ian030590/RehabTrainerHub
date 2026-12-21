@@ -39,11 +39,11 @@ test('paused combat ignores hand frames and removes the pause interval from cloc
   const pausedRef = { current: false }, pausedAtRef = { current: 0 }, metricsRef = { current: { startedAt: 1000 } };
   const holdRef = { current: { lastTickAt: 1900, lastValidAt: 1800 } }, lastHandSeenAtRef = { current: 1900 };
   const calls = [];
-  const create = new Function('useCallback', 'phaseRef', 'pausedRef', 'pausedAtRef', 'cameraLostRef', 'reconnectingRef', 'setPauseReason',
+  const create = new Function('useCallback', 'setConfirmingExit', 'phaseRef', 'pausedRef', 'pausedAtRef', 'cameraLostRef', 'reconnectingRef', 'setPauseReason',
     'performance', 'appRef', 'battleFeedbackRef', 'DisposeAudioFeedback', 'setPaused', 'metricsRef', 'holdRef', 'lastHandSeenAtRef', 'restoreStopRef',
     'handleCalibrationHand', 'handleCombatHand', 'handleNoHand', 'resetHold', 'showConfiguration', 'stopVision', 't',
     `${code}; return { pause, resume, processFrame };`);
-  const api = create(fn => fn, { current: 'combat' }, pausedRef, pausedAtRef, { current: false }, { current: false }, () => {},
+  const api = create(fn => fn, value => assert.equal(value, false), { current: 'combat' }, pausedRef, pausedAtRef, { current: false }, { current: false }, () => {},
     { now: () => now }, { current: { ticker: { stop: () => calls.push('stop'), start: () => calls.push('start') } } },
     { current: { clear() {} } }, () => {}, () => {}, metricsRef, holdRef, lastHandSeenAtRef, { current: false },
     () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {});
@@ -163,4 +163,100 @@ test('mobile touch layout for gesture-battler', async () => {
   const css = await readFile(new URL('../apps/rehabtrainerhub/games/gesture-battler/game.css', import.meta.url), 'utf8');
   assert.match(css, /\.gesture-mobile-back\s*\{[^}]*min-width: 44px/);
   assert.match(css, /\.gesture-camera > span\s*\{[^}]*font-size: .875rem/);
+});
+
+test('UX-868 routes local and forwarded Escape through the current screen and save state', async () => {
+  const directory = new URL('../apps/rehabtrainerhub/games/gesture-battler/', import.meta.url);
+  const component = await readFile(new URL('GestureBattlerGame.tsx', directory), 'utf8');
+  const tree = ts.createSourceFile('game.tsx', component, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let registration;
+  function Visit(node) {
+    if (ts.isCallExpression(node) && node.expression.getText(tree) === 'RegisterGameEscape'
+      && node.getText(tree).includes('confirmExit:')) registration = node.getText(tree);
+    ts.forEachChild(node, Visit);
+  }
+  Visit(tree);
+  assert.ok(registration, 'Game registers its screen and cleanup');
+  const listeners = new Map(), output = [];
+  const window = { parent: {}, dispatchEvent() {}, removeEventListener: type => listeners.delete(type),
+    addEventListener(type, fn, capture) { if (type === 'keydown') assert.equal(capture, true); listeners.set(type, fn); } };
+  let now = 0;
+  const bridge = {};
+  const source = await readFile(new URL('runtime/hubBridge.ts', directory), 'utf8');
+  new Function('exports', 'require', 'window', 'document', 'performance', ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText)(bridge, name => name.endsWith('package.json') ? { version: '1.0.0' } :
+    { AcceptHandInput: () => false, AcceptSensorInput: () => false }, window, { referrer: 'https://trainerhub.cc/' }, { now: () => now });
+  bridge.InstallHubBridge();
+  const envelope = { schema: 'trainerhub.game/v1', sessionNonce: 'a'.repeat(64) };
+  const port = { start() {}, postMessage(message) {
+    if (message.type === 'ready') assert.deepEqual(message.payload, { escapeCommand: true });
+    output.push(message.type === 'escape-ack' ? message.payload.requestId : message.type);
+  } };
+  listeners.get('message')({ source: window.parent, origin: 'https://trainerhub.cc', ports: [port],
+    data: { ...envelope, type: 'init', gameId: 'gesture-battler', version: '1.0.0', escapeCommand: true } });
+  assert.deepEqual(output.splice(0), ['ready']);
+  const send = data => port.onmessage({ data: { ...envelope, ...data } });
+  const key = (repeat = false) => listeners.get('keydown')({ key: 'Escape', repeat, preventDefault() {}, stopImmediatePropagation() {} });
+  const scope = {
+    RegisterGameEscape: bridge.RegisterGameEscape, phaseRef: { current: 'menu' }, pausedRef: { current: false }, confirmingExit: false,
+    setConfirmingExit(value) { scope.confirmingExit = value; },
+    continueRef: { current: { focus: () => output.push('continue') } }, retryRef: { current: { focus: () => output.push('retry') } },
+    focusRetryOnMount: { current: false }, pause() { scope.pausedRef.current = true; output.push('pause'); },
+    exitGame: () => output.push('exit'), enemyHpRef: { current: 1 },
+  };
+  const render = () => new Function(...Object.keys(scope), 'return ' + registration)(...Object.values(scope));
+  let unregister = render();
+  for (const phase of ['menu','rules','initializing','calibration']) {
+    scope.phaseRef.current = phase;
+    now += 500; key();
+    assert.deepEqual(output.splice(0), ['exit'], phase);
+  }
+  scope.phaseRef.current = 'combat';
+  now += 500; send({ type: 'escape', requestId: 1 });
+  assert.deepEqual(output.splice(0), [1, 'pause'], 'Acknowledge before pausing');
+  send({ type: 'escape', requestId: 1 });
+  send({ type: 'escape', requestId: 2, sessionNonce: 'wrong' });
+  send({ type: 'escape', requestId: 2, extra: true });
+  assert.deepEqual(output, [], 'Only valid new requests receive an acknowledgement');
+  now += 499; send({ type: 'escape', requestId: 2 });
+  assert.deepEqual(output.splice(0), [2], 'Guarded commands are acknowledged');
+  now++; key(true);
+  assert.deepEqual(output, [], 'A held key never advances the pause panel');
+  key();
+  assert.equal(scope.confirmingExit, true);
+  assert.deepEqual(output.splice(0), ['continue']);
+  unregister(); unregister = render();
+  now += 500; key();
+  assert.deepEqual(output.splice(0), ['exit']);
+  scope.pausedRef.current = false;
+  scope.enemyHpRef.current = 0;
+  now += 500; key();
+  assert.deepEqual(output.splice(0), ['exit'], 'Defeat feedback before results');
+
+  scope.phaseRef.current = 'results';
+  for (const state of ['saved', 'error']) {
+    bridge.SendGameResult({}, {}, []); output.length = 0;
+    now += 500; key(); send({ type: 'saved', state: 'saving' });
+    assert.deepEqual(output, []);
+    send({ type: 'saved', state });
+    assert.deepEqual(output.splice(0), [state === 'saved' ? 'exit' : 'retry']);
+  }
+  now += 500; key();
+  assert.deepEqual(output.splice(0), ['retry'], 'A failed save keeps the result open');
+  bridge.RetryGameSave(); output.length = 0;
+  send({ type: 'saved', state: 'saved' });
+  assert.deepEqual(output, []);
+  now += 500; key();
+  assert.deepEqual(output.splice(0), ['exit']);
+  unregister();
+  assert.equal(listeners.has('keydown'), false);
+  assert.doesNotMatch(component, /event\.key\s*[!=]==?\s*['"]Escape/);
+  const tour = await readFile(new URL('runtime/tour.ts', directory), 'utf8');
+  assert.doesNotMatch(tour, /event\.key\s*===\s*['"]Escape/);
+  assert.match(component, /ref=\{retryRef\}[^>]*score-retry-button/);
+  assert.match(component, /role="status">\{confirmingExit && <p>/);
+  assert.match(component, /Press Esc again to end the game/);
+  assert.match(component, /再按一次 Esc 結束遊戲/);
+  assert.match(component, /const resume = [\s\S]*?setConfirmingExit\(false\)/);
 });

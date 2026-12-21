@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, LoadGameModule } from './brain-r2-game-checks.mjs';
@@ -82,9 +83,16 @@ test('Schulte results save bounded numeric rows through the private channel', as
 });
 
 test('Schulte grid owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'SchulteGridGame', category: 'attention', version: '1.1.2' });
+  await CheckGamePackaging(gameId, { component: 'SchulteGridGame', category: 'attention', version: '1.1.3' });
 });
 
 test('Schulte grid private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('schulte-grid routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('schulte-grid', 'SchulteGridGame', [
+    ['before the grid is ready', false, { roundRef: { current: null } }],
+    ['between rounds', false, { roundRef: { current: { done: true } } }],
+    ['number grid', true, { roundRef: { current: { done: false, resume() {} } } }],
+  ]));

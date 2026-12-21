@@ -1,3 +1,6 @@
+import { runInNewContext } from 'node:vm';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, FakeClock, LoadGameModule } from './brain-r2-game-checks.mjs';
@@ -109,9 +112,150 @@ test('Antisaccade rows keep the original columns, include practice items and sav
 });
 
 test('Antisaccade owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'AntisaccadeGame', category: 'attention', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'AntisaccadeGame', category: 'attention', version: '2.1.3' });
 });
 
 test('Antisaccade private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
+});
+
+test('antisaccade Escape routes each screen, guards repeated presses and waits for result saving', async () => {
+  const read = file => readFile(new URL('../apps/rehabtrainerhub/games/antisaccade/' + file, import.meta.url), 'utf8');
+  const source = await read('AntisaccadeGame.tsx');
+  const tree = ts.createSourceFile('game.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let effect, trialScreen;
+  let retryEffect;
+  function Visit(node) {
+    if (ts.isCallExpression(node) && node.expression.getText(tree) === 'useLayoutEffect'
+      && node.arguments[0].getText(tree).includes("saveState === 'error'")) retryEffect = node.arguments[0].getText(tree);
+    if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'trialScreen') {
+      trialScreen = node.initializer.arguments[0].getText(tree);
+    }
+    if (ts.isCallExpression(node) && node.expression.getText(tree) === 'useLayoutEffect'
+      && node.arguments[0].getText(tree).includes('RegisterGameEscape(')) effect = node.arguments[0].getText(tree);
+    ts.forEachChild(node, Visit);
+  }
+  Visit(tree);
+  assert.ok(effect, 'The game registers its own Escape actions.');
+  const listeners = new Map();
+  const log = [];
+  let now = 0;
+  const window = { parent: {}, dispatchEvent() {},
+    addEventListener(type, handler, capture) {
+      if (type === 'keydown') assert.equal(capture, true);
+      listeners.set(type, handler);
+    },
+    removeEventListener: type => listeners.delete(type),
+  };
+  const document = Object.assign(new EventTarget(), { referrer: 'https://trainerhub.cc/' });
+  const bridge = {};
+  const { version } = JSON.parse(await read('package.json'));
+  const { outputText } = ts.transpileModule(await read('runtime/hubBridge.ts'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const header = { schema: 'trainerhub.game/v1', sessionNonce: 'a'.repeat(64) };
+  const port = { start() {}, postMessage: message => log.push([message.type, { ...message.payload }]) };
+  const connect = options => {
+    runInNewContext(outputText, { exports: bridge, window, document, URL, Event, CustomEvent, performance: { now: () => now },
+      require: name => name.endsWith('package.json') ? { version } : { DisposeAudioFeedback() {} },
+    });
+    bridge.InstallHubBridge();
+    listeners.get('message')({ source: window.parent, origin: 'https://trainerhub.cc', ports: [port],
+      data: { ...header, type: 'init', gameId: 'antisaccade', version, ...options } });
+  };
+  connect({ escapeCommand: true });
+  const forward = requestId => port.onmessage({ data: { ...header, type: 'escape', requestId } });
+  forward(1);
+  assert.deepEqual(log.splice(0), [['ready', { escapeCommand: true }], ['escape-ack', { requestId: 1 }], ['exit', {}]]);
+  const scope = {
+    ...bridge, document, confirmingExit: false, phaseRef: { current: 'menu' }, pausedRef: { current: false },
+    runRef: { current: {} },
+    fieldRef: { current: { dataset: { state: 'target' } } },
+    endingRef: { current: false }, setFullscreenInterrupted() {},
+    pause: () => { scope.pausedRef.current = true; log.push('pause'); },
+    exit: () => log.push('exit'), setConfirmingExit: value => { scope.confirmingExit = value; },
+    continueRef: { current: { focus: () => log.push('continue') } },
+    retryRef: { current: { focus: () => log.push('retry') } }, focusRetryOnMount: { current: false },
+  };
+  scope.trialScreen = runInNewContext('(' + trialScreen + ')', scope);
+  const unregister = runInNewContext('(' + effect + ')()', scope);
+  const key = (repeat = false) => {
+    const event = new Event('keydown', { cancelable: true });
+    Object.assign(event, { key: 'Escape', repeat });
+    listeners.get('keydown')(event);
+    assert.ok(event.defaultPrevented);
+  };
+  const phase = value => { scope.phaseRef.current = value; };
+  for (const screen of ['menu', 'rules']) {
+    phase(screen); now += 500; key();
+    assert.deepEqual(log.splice(0), ['exit'], screen);
+  }
+  phase('running');
+  for (const [target, property, value] of [
+    [scope.fieldRef.current.dataset, 'state', 'break'],
+    [scope.fieldRef.current.dataset, 'state', 'feedback'],
+    [scope.fieldRef.current.dataset, 'state', 'ready'],
+    [scope.runRef, 'current', null],
+  ]) {
+    const previous = target[property];
+    target[property] = value; now += 500; key();
+    assert.deepEqual(log.splice(0), ['exit'], String(value));
+    target[property] = previous;
+  }
+  now += 500; key(true);
+  assert.deepEqual(log, []);
+  forward(2);
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 2 }], 'pause']);
+  now += 499; forward(3); forward(3);
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 3 }]]);
+  now++; key();
+  assert.equal(scope.confirmingExit, true);
+  assert.deepEqual(log.splice(0), ['continue']);
+  now += 500; forward(4);
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 4 }], 'exit']);
+  phase('results'); scope.pausedRef.current = false;
+  bridge.SendGameResult({}, {}, []);
+  log.length = 0;
+  const saved = state => port.onmessage({ data: { ...header, type: 'saved', state } });
+  now += 500; forward(5); saved('saving');
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 5 }]]);
+  const retryButton = scope.retryRef.current;
+  scope.retryRef.current = null;
+  saved('error');
+  assert.deepEqual(log, []);
+  assert.equal(scope.focusRetryOnMount.current, true);
+  scope.retryRef.current = retryButton;
+  scope.phase = 'results';
+  scope.saveState = 'error';
+  runInNewContext('(' + retryEffect + ')()', scope);
+  assert.deepEqual(log.splice(0), ['retry']);
+  assert.equal(scope.focusRetryOnMount.current, false);
+  now += 500; key();
+  assert.deepEqual(log.splice(0), ['retry']);
+  bridge.RetryGameSave();
+  assert.deepEqual(log.splice(0), [['retry', {}]]);
+  now += 500; key();
+  assert.deepEqual(log, []);
+  saved('saved');
+  assert.deepEqual(log.splice(0), ['exit']);
+  now += 500; key();
+  assert.deepEqual(log.splice(0), ['exit']);
+  unregister();
+  assert.equal(listeners.has('keydown'), false);
+  connect({ mode: 'standalone' });
+  forward(1);
+  assert.deepEqual(log.splice(0), [['ready', {}]], 'A legacy launcher does not negotiate forwarded Esc.');
+  bridge.SendGameResult({}, {}, []);
+  log.length = 0;
+  const closeStandalone = bridge.RegisterGameEscape(() => 'results', { exit: () => log.push('exit') });
+  key();
+  assert.deepEqual(log.splice(0), ['exit'], 'A standalone result exits without a Hub save.');
+  closeStandalone();
+  assert.match(source, /role="status"[^\n]+Press Esc again to end the game[^\n]+再按一次 Esc 結束遊戲/);
+  assert.match(source, /const resume =[\s\S]*?setConfirmingExit\(false\)/);
+  assert.match(source, /saveState === 'error' && focusRetryOnMount\.current[\s\S]*?retryRef\.current\?\.focus\(\)/);
+  assert.doesNotMatch(await read('runtime/tour.ts'), /event\.key === 'Escape'/);
+  assert.doesNotMatch(await read('rules/AntisaccadeTutorial.tsx'), /event\.key === 'Escape'/);
+  assert.match(source, /ref=\{retryRef\}[^>]*score-retry-button/);
+  assert.match(source, /'Saving…' : '正在儲存…'/);
 });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { AssertGameResultDelivery } from './game-result-contract.mjs';
 import { ReadR2GameReleases } from './r2-game-releases.mjs';
 import ts from 'typescript';
 import { GetGameSettingsDefaults, NormalizeGameSettingsValues, ParseGameSettingsDefinition } from '../packages/game-settings/src/index.js';
@@ -36,8 +37,6 @@ test('every game exposes bounded grading settings and exact numeric score source
         assert.match(settings, /value >= field\.min!/);
         assert.match(settings, /value <= \(field\.max \?\? 1e9\)/);
         assert.match(settings, /value <= 1200/);
-        assert.match(source, /BuildGameScore\(completed\)/);
-        assert.match(source, /SendGameEvent\('result'/);
       } else if (id === 'driving-rehab') {
         assert.match(read(id, 'settings.ts'), /ValidateSettings/);
         assert.match(source, /ValidateSettings\(settings\)/);
@@ -92,7 +91,7 @@ test('every game exposes bounded grading settings and exact numeric score source
         assert.match(source, /minRecognitionStrictness = 10/);
         assert.match(source, /maxRecognitionStrictness = 90/);
       }
-      if (id !== 'oculomotor-training') assert.match(source, /SendGameResult/);
+      AssertGameResultDelivery(id, source);
       continue;
     }
     const settings = ParseGameSettingsDefinition(JSON.parse(read(id, 'settings.json')), id);

@@ -135,7 +135,6 @@ class PixiMovingCardPlugin implements JsPsychPlugin<Info> {
     const english = trial.language === 'en';
     let feedbackTimerId: ReturnType<typeof setTimeout> | null = null;
     const animationFrames = new Set<number>();
-    let feedbackActive = false;
     let moveTimerId: ReturnType<typeof setInterval> | null = null;
     let trialEnded = false;
     let attempts = 0;
@@ -155,7 +154,6 @@ class PixiMovingCardPlugin implements JsPsychPlugin<Info> {
       paused = false;
       attempts = 0;
       wrongAttempts = 0;
-      feedbackActive = false;
       activeApp?.ticker.start();
       if (activeApp) runWithApp(activeApp);
     };
@@ -177,6 +175,7 @@ class PixiMovingCardPlugin implements JsPsychPlugin<Info> {
       activeApp = app;
       if (paused) { app.ticker.stop(); return; }
       const wrapper = CreatePixiTrialContainer(displayElement, movingCardContainerStyle, 'moving-card-trial');
+      wrapper.dataset.state = 'playing';
       const safeAreaProbe = CreateSafeAreaProbe(wrapper);
       AttachPixiTrialCanvas(movingCardPixiScope, wrapper);
 
@@ -404,14 +403,14 @@ class PixiMovingCardPlugin implements JsPsychPlugin<Info> {
         };
 
         optContainer.on('pointerover', () => {
-          if (!feedbackActive) drawState('hover');
+          if (wrapper.dataset.state === 'playing') drawState('hover');
         });
         optContainer.on('pointerout', () => {
-          if (!feedbackActive) drawState('normal');
+          if (wrapper.dataset.state === 'playing') drawState('normal');
         });
         optContainer.on('pointertap', () => {
-          if (feedbackActive || trialEnded || paused) return;
-          feedbackActive = true;
+          if (wrapper.dataset.state !== 'playing' || trialEnded || paused) return;
+          wrapper.dataset.state = 'feedback';
           attempts += 1;
           const rt = Math.round(performance.now() - startTime);
 
@@ -425,7 +424,7 @@ class PixiMovingCardPlugin implements JsPsychPlugin<Info> {
             soundManager.playFailure();
             feedbackTimerId = setTimeout(() => {
               drawState('normal');
-              feedbackActive = false;
+              wrapper.dataset.state = 'playing';
             }, 350);
           }
         });

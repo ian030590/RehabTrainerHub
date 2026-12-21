@@ -1,13 +1,13 @@
 import { useFullscreenTrainingRoot } from './runtime/trainingLifecycle';
 import { useT } from './i18n/useT';
-import { SendGameEvent, SendGameResult, RetryGameSave, IsHubGame, OnSavedSettings, SaveGameSettings } from './runtime/hubBridge';
+import { GuardFullscreenPause, RegisterGameEscape, SendGameEvent, SendGameResult, RetryGameSave, IsHubGame, OnSavedSettings, SaveGameSettings } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { defaultSettings, BuildRuntimeConfig, BuildGameScore, ValidateSettings, type AsteroidSettings } from './settings';
 import { PlayFailureSound, PlayAsteroidFallSound, PlayGameEndSound, PlaySuccessSound, PrepareAudioFeedback, SetSoundEnabled, PlayMidiMusic, StopMidiMusic, DisposeAudioFeedback } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { initJsPsych } from 'jspsych';
 import { Application, Assets, Container, Sprite, Texture, TilingSprite, type Ticker } from 'pixi.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Clamp, FormatTestDate } from './gameUtils';
 import { AsteroidShieldTutorial } from './rules/AsteroidShieldTutorial';
 import { ScoreAnalysis } from './ScoreAnalysis';
@@ -308,6 +308,7 @@ export function AsteroidShieldGame({ onExit }: AsteroidShieldGameProps) {
     const resultHeadingRef = useRef<HTMLHeadingElement>(null);
     const restoreStopRef = useRef(false);
     const mountedRef = useRef(true);
+    const startGeneration = useRef(0);
     const resultRecordsRef = useRef<ThreatRecord[]>([]);
     const metricsRef = useRef<SessionMetrics>(CreateEmptyMetrics(defaultHp));
     const [settings, setSettings] = useState<AsteroidSettings>({ ...defaultSettings });
@@ -331,6 +332,15 @@ export function AsteroidShieldGame({ onExit }: AsteroidShieldGameProps) {
     useEffect(() => { if (phase === 'menu') DisposeAudioFeedback(); }, [phase]);
     const [result, setResult] = useState<SessionRecord | null>(null);
     const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error'>('saving');
+    const [confirmingExit, setConfirmingExit] = useState(false);
+    const retryRef = useRef<HTMLButtonElement>(null);
+    const focusRetryOnMount = useRef(false);
+    useLayoutEffect(() => {
+      if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+        focusRetryOnMount.current = false;
+        retryRef.current?.focus();
+      }
+    }, [phase, saveState]);
     const [rendererReady, setRendererReady] = useState(false);
     const [rendererError, setRendererError] = useState(false);
     useEffect(() => {
@@ -450,14 +460,23 @@ export function AsteroidShieldGame({ onExit }: AsteroidShieldGameProps) {
         setPhase('playing');
     }, [setPhase]);
     const startGame = useCallback(async () => {
-        if (!rendererReady) return;
+        if (!rendererReady || phaseRef.current !== 'rules') return;
+        const generation = ++startGeneration.current;
         SetSoundEnabled(settingsRef.current.soundEnabled);
         const fullscreenPromise = enterTrainingFullscreen();
         PrepareAudioFeedback(jsPsychRef);
         await fullscreenPromise;
-        await jsPsychLifecycleRef.current?.start({ moduleId: 'motor:asteroid-shield', onStart: beginPlaying });
+        if (!mountedRef.current || generation !== startGeneration.current) {
+          if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+          return;
+        }
+        await jsPsychLifecycleRef.current?.start({ moduleId: 'motor:asteroid-shield', onStart: () => {
+          if (mountedRef.current && generation === startGeneration.current) beginPlaying();
+        } });
     }, [beginPlaying, enterTrainingFullscreen, rendererReady]);
     const exitGame = useCallback(() => {
+        startGeneration.current++;
+        setConfirmingExit(false);
         phaseRef.current = 'menu';
         pausedRef.current = false;
         setPaused(false);
@@ -476,23 +495,43 @@ export function AsteroidShieldGame({ onExit }: AsteroidShieldGameProps) {
     }, []);
     const resume = useCallback(() => {
         if (!pausedRef.current) return;
+        setConfirmingExit(false);
         pausedRef.current = false;
         restoreStopRef.current = true;
         setFullscreenInterrupted(false);
         setPaused(false);
         appRef.current?.ticker.start();
     }, []);
+    useLayoutEffect(() => {
+      const getScreen = () => {
+        if (phaseRef.current !== 'playing') return phaseRef.current;
+        if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+        return 'playing';
+      };
+      const unregister = RegisterGameEscape(getScreen, {
+        pause,
+        confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+        focusRetry: () => {
+          if (retryRef.current) retryRef.current.focus();
+          else focusRetryOnMount.current = true;
+        },
+        exit: exitGame,
+      });
+      const fullscreen = () => {
+        if (document.fullscreenElement || getScreen() !== 'playing') return;
+        GuardFullscreenPause();
+        pause();
+        setFullscreenInterrupted(true);
+      };
+      document.addEventListener('fullscreenchange', fullscreen);
+      return () => {
+        document.removeEventListener('fullscreenchange', fullscreen);
+        unregister();
+      };
+    }, [confirmingExit, pause, exitGame]);
     useEffect(() => {
-        if (phase !== 'playing') return;
-        SendGameEvent('active');
-        const keys = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } }
-        };
-        const fullscreen = () => { if (!document.fullscreenElement && phaseRef.current === 'playing') { setFullscreenInterrupted(true); pause(); } };
-        window.addEventListener('keydown', keys);
-        document.addEventListener('fullscreenchange', fullscreen);
-        return () => { window.removeEventListener('keydown', keys); document.removeEventListener('fullscreenchange', fullscreen); };
-    }, [phase, pause, resume]);
+      if (phase === 'playing') SendGameEvent('active');
+    }, [phase]);
     useEffect(() => {
         let cancelled = false;
         const app = new Application();
@@ -620,6 +659,7 @@ export function AsteroidShieldGame({ onExit }: AsteroidShieldGameProps) {
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="asteroid-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended. Ending the activity will not save this session.' : '全螢幕已結束；結束活動後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束活動後不會保存這次紀錄。')}</p>
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
         <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
         <button className="btn btn-ghost" type="button" onClick={exitGame}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}
@@ -677,9 +717,9 @@ export function AsteroidShieldGame({ onExit }: AsteroidShieldGameProps) {
                 <div className="score-key-metric"><dt>{labels.objectsBlocked}</dt><dd>{result.Objects_Blocked}<small> / {result.Objects_Spawned}</small></dd></div>
               </dl>
             </section>
-            <p className="score-save-status" role="status">{!IsHubGame() ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。') : saveState === 'saved' ? (en ? 'Record saved' : '紀錄已保存') : saveState === 'error' ? (en ? 'Save failed' : '保存失敗') : (en ? 'Saving…' : '保存中…')}</p>
+            <p className="score-save-status" role="status">{!IsHubGame() ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。') : saveState === 'saved' ? (en ? 'Record saved' : '紀錄已保存') : saveState === 'error' ? (en ? 'Save failed' : '保存失敗') : (en ? 'Saving…' : '正在儲存…')}</p>
             <div className="score-actions">
-              {IsHubGame() && saveState === 'error' && <button type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
+              {IsHubGame() && saveState === 'error' && <button ref={retryRef} type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
               <button type="button" className="btn btn-primary score-return-button" onClick={exitGame}>{IsHubGame() ? t('training.returnLobby') : t('training.returnHome')}</button>
             </div>
             <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

@@ -2,13 +2,13 @@ import { PlayFailureSound, PlayGameEndSound, PlaySuccessSound, PrepareAudioFeedb
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { useT, type TranslationKey } from './i18n/useT';
 import { useFullscreenTrainingRoot } from './runtime/trainingLifecycle';
-import { SendGameEvent, SendGameResult, UploadSample, RetryGameSave, IsHubGame, OnSavedSettings, SaveGameSettings } from './runtime/hubBridge';
+import { SendGameEvent, SendGameResult, UploadSample, RegisterGameEscape, GuardFullscreenPause, RetryGameSave, IsHubGame, OnSavedSettings, SaveGameSettings } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { defaultSettings, ValidateSettings, type DrawingSettings } from './settings';
 import starSkyUrl from './textures/StarSky.png';
 import { initJsPsych } from 'jspsych';
 import { Application,Container,Graphics,Text,type Ticker } from 'pixi.js';
-import { useCallback,useEffect,useMemo,useRef,useState,type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,type CSSProperties } from 'react';
 import { Clamp,FormatTestDate } from './gameUtils';
 import type { TFunction } from './runtime/cognitive/types';
 import { DrawingDefenseTutorial } from './rules/DrawingDefenseTutorial';
@@ -150,6 +150,9 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
     const formRef = useRef<HTMLFormElement>(null);
     const pausedRef = useRef(false);
     const [paused, setPaused] = useState(false);
+    const [confirmingExit, setConfirmingExit] = useState(false);
+    const retryRef = useRef<HTMLButtonElement>(null);
+    const focusRetryOnMount = useRef(false);
     const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
     const stopRef = useRef<HTMLButtonElement>(null);
     const continueRef = useRef<HTMLButtonElement>(null);
@@ -171,8 +174,8 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
       if (phase === 'playing' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
       return StopMidiMusic;
     }, [phase, paused]);
-    useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-    useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+    useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+    useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
     useEffect(() => DisposeAudioFeedback, []);
 
     const [difficulty, setDifficulty] = useState<Difficulty>('Beginner');
@@ -186,6 +189,12 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
     const [backgroundColor, setBackgroundColor] = useState(defaultBackgroundColor);
     const [soundEnabled, setSoundEnabled] = useState(true);
     const [saveState, setSaveState] = useState('idle');
+    useLayoutEffect(() => {
+      if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+        focusRetryOnMount.current = false;
+        retryRef.current?.focus();
+      }
+    }, [phase, saveState]);
     useEffect(() => { SetSoundEnabled(soundEnabled); }, [soundEnabled]);
     useEffect(() => {
       const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
@@ -312,6 +321,7 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
         jsPsychLifecycleRef.current?.finish(record as unknown as Record<string, unknown>);
         setResult(record);
         setPhase('results');
+        setSaveState(IsHubGame() ? 'saving' : 'idle');
         const score = BuildGameScore(record);
         SendGameResult({ difficulty: record.Difficulty, durationSec: record.Game_Time_Seconds ?? 0,
             maxHp: record.Starting_HP, speed: record.Enemy_Speed, strictness: record.Recognition_Strictness,
@@ -490,9 +500,12 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
     const startGame = useCallback(async () => {
         PrepareAudioFeedback(jsPsychRef);
         await enterTrainingFullscreen();
+        if (phaseRef.current !== 'rules') {
+          if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+          return;
+        }
         const app = appRef.current;
-        if (!app)
-            return;
+        if (!app) return;
         await jsPsychLifecycleRef.current?.start({ moduleId: 'motor:drawing-defense', onStart: () => {
                 pausedRef.current = false;
                 setPaused(false);
@@ -517,8 +530,10 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
         jsPsychLifecycleRef.current?.abort({ abort_reason: 'exit-training' });
         onExit();
     }, [clearPixiState, onExit]);
-    const pause = useCallback(() => {
+    const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
         if (pausedRef.current || phaseRef.current !== 'playing') return;
+        if (reason === 'fullscreen') GuardFullscreenPause();
+        setConfirmingExit(false);
         pausedRef.current = true;
         setFullscreenInterrupted(false);
         clearDrawingInput();
@@ -526,14 +541,29 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
         DisposeAudioFeedback();
         setPaused(true);
     }, [clearDrawingInput]);
+    const pauseManually = () => pause();
     const resume = useCallback(() => {
         if (!pausedRef.current) return;
+        setConfirmingExit(false);
         pausedRef.current = false;
         restoreStopRef.current = true;
         setFullscreenInterrupted(false);
         setPaused(false);
         appRef.current?.ticker.start();
     }, []);
+    useLayoutEffect(() => RegisterGameEscape(() => {
+      if (phaseRef.current !== 'playing') return phaseRef.current;
+      if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+      return 'playing';
+    }, {
+      pause,
+      confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+      focusRetry: () => {
+        if (retryRef.current) retryRef.current.focus();
+        else focusRetryOnMount.current = true;
+      },
+      exit: exitGame,
+    }), [pause, exitGame, confirmingExit]);
     const handleBackgroundImageUpload = useCallback((file: File | undefined) => {
         if (!file || !file.type.startsWith('image/'))
             return;
@@ -643,12 +673,10 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
     useEffect(() => {
         if (phase !== 'playing') return;
         SendGameEvent('active');
-        const keys = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } } };
-        const fullscreen = () => { if (!document.fullscreenElement && phaseRef.current === 'playing') { pause(); setFullscreenInterrupted(true); } };
-        window.addEventListener('keydown', keys);
+        const fullscreen = () => { if (!document.fullscreenElement && phaseRef.current === 'playing') { pause('fullscreen'); setFullscreenInterrupted(true); } };
         document.addEventListener('fullscreenchange', fullscreen);
-        return () => { window.removeEventListener('keydown', keys); document.removeEventListener('fullscreenchange', fullscreen); };
-    }, [phase, pause, resume]);
+        return () => document.removeEventListener('fullscreenchange', fullscreen);
+    }, [phase, pause]);
     useEffect(() => {
         const overlay = overlayRef.current;
         if (!overlay)
@@ -698,11 +726,12 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
       <div ref={jsPsychHostRef} className="drawing-defense-jspsych-host" style={{ display: 'none' }} aria-hidden="true"/>
       <div ref={pixiHostRef} className="drawing-defense-stage" inert={paused}/>
       <div ref={overlayRef} className="drawing-defense-input" inert={paused}/>
-      {phase === 'playing' && <button ref={stopRef} className="btn btn-ghost drawing-stop" type="button" onClick={pause} inert={paused}>{en ? 'Stop' : '停止'}</button>}
+      {phase === 'playing' && <button ref={stopRef} className="btn btn-ghost drawing-stop" type="button" onClick={pauseManually} inert={paused}>{en ? 'Stop' : '停止'}</button>}
       {phase === 'playing' && paused && <div className="game-interrupt-overlay"><div className="game-interrupt-panel" role="dialog" aria-modal="true" aria-labelledby="drawing-pause-title"
         onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
         <h2 id="drawing-pause-title">{en ? 'Paused' : '已暫停'}</h2>
         <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended. Ending the activity will not save this session. Drawing samples already sent are not affected.' : '全螢幕已結束；結束後不會保存這次紀錄；已送出的畫作樣本不受影響。') : (en ? 'Ending the activity will not save this session. Drawing samples already sent are not affected.' : '結束後不會保存這次紀錄；已送出的畫作樣本不受影響。')}</p>
+        <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
         <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
         <button className="btn btn-ghost" type="button" onClick={exitGame}>{en ? 'End activity' : '結束活動'}</button>
       </div></div>}
@@ -763,9 +792,9 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
                 <div className="score-key-metric"><dt>{t('drawing.results.duration')}</dt><dd>{result.Total_Duration_Seconds}<small> s</small></dd></div>
               </dl>
             </section>
-            <p className="score-save-status" role="status">{!IsHubGame() ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。') : saveState === 'saved' ? (en ? 'Record saved' : '紀錄已保存') : saveState === 'error' ? (en ? 'Save failed' : '保存失敗') : (en ? 'Saving record…' : '正在保存紀錄…')}</p>
+            <p className="score-save-status" role="status">{!IsHubGame() ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。') : saveState === 'saved' ? (en ? 'Record saved' : '紀錄已保存') : saveState === 'error' ? (en ? 'Save failed' : '保存失敗') : (en ? 'Saving…' : '正在儲存…')}</p>
             <div className="score-actions">
-              {saveState === 'error' && <button type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry saving' : '重試保存'}</button>}
+              {saveState === 'error' && <button ref={retryRef} type="button" className="btn btn-ghost score-retry-button" onClick={RetryGameSave}>{en ? 'Retry saving' : '重試保存'}</button>}
               <button type="button" className="btn btn-primary score-return-button" onClick={exitGame}>{!IsHubGame() ? (en ? 'Back to settings' : '返回設定') : t('training.returnLobby')}</button>
             </div>
             <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

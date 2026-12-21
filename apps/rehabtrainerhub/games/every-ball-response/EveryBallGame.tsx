@@ -1,6 +1,6 @@
 import { initJsPsych } from 'jspsych';
 import { Application } from 'pixi.js';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from './i18n/useT';
 import { copy, type Labels } from './labels';
 import { defaultSettings, LevelFromDifficulty, listSettings, rangeSettings, ValidateSettings, type EveryBallSettings } from './settings';
@@ -16,7 +16,7 @@ import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import {
-  ExitContainerFullscreen, ExitGame, IsHubGame, OnSavedSettings, RequestContainerFullscreen, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
+  ExitContainerFullscreen, ExitGame, IsHubGame, OnSavedSettings, RequestContainerFullscreen, RegisterGameEscape, GuardFullscreenPause, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
   SetInputPreview, StartSensorInput, StopSensorInput, ToPreviewRect,
 } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
@@ -49,6 +49,9 @@ export function EveryBallGame() {
   const title = t('game.title');
   const [phase, setPhaseState] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const pausedRef = useRef(false);
   const endingRef = useRef(false);
@@ -63,8 +66,8 @@ export function EveryBallGame() {
     if (phase === 'playing' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<EveryBallSettings>({ ...defaultSettings });
   const [error, setError] = useState('');
@@ -73,6 +76,12 @@ export function EveryBallGame() {
   const [visual, setVisual] = useState<EveryBallVisual>({ phase: 'idle' });
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const [hole, setHole] = useState<Hole | null>(null);
   const [responses] = useState(() => CreateResponseWindow({
     now: () => performance.now(), setTimeout: (callback, milliseconds) => window.setTimeout(callback, milliseconds), clearTimeout: timer => window.clearTimeout(timer),
@@ -142,8 +151,10 @@ export function EveryBallGame() {
     appRef.current?.ticker.start();
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'stop' });
   }, [responses]);
-  const pause = useCallback(() => {
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
     if (pausedRef.current || phaseRef.current !== 'playing') return;
+    if (reason === 'fullscreen') GuardFullscreenPause();
+    setConfirmingExit(false);
     pausedRef.current = true;
     setFullscreenInterrupted(false);
     interruptRef.current.pause();
@@ -154,8 +165,10 @@ export function EveryBallGame() {
     drawVisual({ phase: 'idle' });
     setPaused(true);
   }, [drawVisual, responses]);
+  const pauseManually = () => pause();
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     cameraDetectorRef.current = CreateCameraGestureDetector();
@@ -174,6 +187,20 @@ export function EveryBallGame() {
     setPhase('menu');
   }, [drawVisual, setPhase, stopRun, stopSensor]);
   const exit = useCallback(() => { stopRun(); stopSensor(); void ExitGame(); }, [stopRun, stopSensor]);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'playing') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    if (visualRef.current.phase === 'feedback' || visualRef.current.phase === 'idle') return visualRef.current.phase;
+    return 'playing';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [pause, exit, confirmingExit]);
 
   useEffect(() => OnSavedSettings(saved => {
     const restored = RestoreSettings(saved, defaultSettings, ValidateSettings);
@@ -262,22 +289,21 @@ export function EveryBallGame() {
     if (phaseRef.current === 'playing' && !pausedRef.current) responses.Emit(action, source);
   }, [responses]);
   useEffect(() => {
-    if (phase !== 'playing' && phase !== 'initializing') return;
+    if (phase !== 'playing') return;
     const keys = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (phase === 'playing') { if (pausedRef.current) resume(); else pause(); } else showConfiguration(); } return; }
       if (phase !== 'playing' || pausedRef.current || event.repeat) return;
       if (event.code === 'Space') { event.preventDefault(); respond('clap', 'keyboard'); }
       if (event.key === 'ArrowDown') { event.preventDefault(); respond('thigh', 'keyboard'); }
     };
     window.addEventListener('keydown', keys, true);
     return () => window.removeEventListener('keydown', keys, true);
-  }, [phase, respond, showConfiguration, pause, resume]);
+  }, [phase, respond]);
   useEffect(() => {
     const changed = (event: Event) => {
       const active = (event as CustomEvent<boolean>).detail;
       const lost = containerFullscreenRef.current && !active;
       containerFullscreenRef.current = active;
-      if (lost && phaseRef.current === 'playing' && !endingRef.current) { pause(); setFullscreenInterrupted(true); }
+      if (lost && phaseRef.current === 'playing' && !endingRef.current) { pause('fullscreen'); setFullscreenInterrupted(true); }
     };
     window.addEventListener('game:fullscreen', changed);
     return () => window.removeEventListener('game:fullscreen', changed);
@@ -441,7 +467,7 @@ export function EveryBallGame() {
         <p className="every-ball-hud-item"><span>{labels.progress}</span><strong>{labels.trial(Math.max(1, visual.trialNumber ?? 1), settings.rounds)}</strong></p>
         <p className="every-ball-hud-item every-ball-hud-status" aria-live="polite"><span>{labels.inputMode}</span><strong>{hudStatus}</strong></p>
         {microphone && <div className="every-ball-meter" role="img" aria-label={labels.meter}><span ref={meterRef} className="every-ball-meter-level" /></div>}
-        <button ref={stopRef} type="button" className="btn btn-ghost every-ball-stop" onClick={phase === 'playing' ? pause : showConfiguration}>{en ? 'Stop' : '停止'}</button>
+        <button ref={stopRef} type="button" className="btn btn-ghost every-ball-stop" onClick={phase === 'playing' ? pauseManually : showConfiguration}>{en ? 'Stop' : '停止'}</button>
       </header>
       {!microphone && <div className={`every-ball-camera${previewing ? ' is-live' : ''}`}>
         <div ref={cameraViewRef} className="every-ball-camera-view">
@@ -463,6 +489,7 @@ export function EveryBallGame() {
       <h2 id="every-ball-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{en ? 'Ending the activity will return to settings without saving this session.' : '結束後會返回設定，不會保存這次紀錄。'}</p>
       {fullscreenInterrupted && <p>{en ? 'Fullscreen ended.' : '已退出全螢幕。'}</p>}
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={showConfiguration}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}
@@ -503,7 +530,7 @@ export function EveryBallGame() {
       </section>
       <p className="score-save-status" role="status">{saveState === 'local' ? labels.localSave : saveState === 'saved' ? labels.saved : saveState === 'error' ? labels.saveError : labels.saving}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{labels.retry}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{labels.retry}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{backLabel}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, FakeClock, LoadGameModule } from './brain-r2-game-checks.mjs';
@@ -101,9 +102,18 @@ test('pattern memory results save bounded numeric rows through the private chann
 });
 
 test('pattern memory owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'PatternMemoryGame', category: 'memory', version: '1.1.2' });
+  await CheckGamePackaging(gameId, { component: 'PatternMemoryGame', category: 'memory', version: '1.1.3' });
 });
 
 test('pattern memory private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('pattern-memory routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('pattern-memory', 'PatternMemoryGame', [
+    ['ready', false, { stepRef: { current: 'ready' } }],
+    ['answer feedback', false, { stepRef: { current: 'feedback' } }],
+    ['memorizing', true, { stepRef: { current: 'study' } }],
+    ['retention interval', true, { stepRef: { current: 'blank' } }],
+    ['answer', true, { stepRef: { current: 'test' } }],
+  ]));

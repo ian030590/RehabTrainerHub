@@ -77,7 +77,6 @@ export function MovingCardTutorial({ active, ready, title, settings, summaryItem
     </div>
     {active && finished && <section className="training-panel moving-card-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

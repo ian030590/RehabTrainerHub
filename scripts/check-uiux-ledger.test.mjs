@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
+import { ReadR2GameReleases } from './r2-game-releases.mjs';
 
 const root = new URL('../', import.meta.url);
 const Read = path => readFileSync(new URL(path, root), 'utf8');
@@ -73,6 +74,14 @@ test('UX-000 UI decision ledger resolves test names and indexes every UX-ID test
   const targets = new Set();
   const ids = new Set();
   const files = new Map();
+  function CheckEvidence(id, evidence) {
+    const [, path, name] = /^`([^`]+)` (.+)$/.exec(evidence) ?? [];
+    assert.ok(path && name, id);
+    if (!files.has(path)) files.set(path, TestNames(path, Read(path)));
+    assert.ok(files.get(path).has(name), id + ' missing ' + name);
+    if (/^UX-\d+/.test(name)) assert.ok(name.startsWith(id + ' '), id);
+    targets.add(path + '\n' + name);
+  }
   for (const row of rows) {
     const [id, area, decision, source, status, evidence] = row.slice(1, -1).split('|').map(cell => cell.trim());
     assert.match(id, /^UX-\d{3,}$/);
@@ -98,13 +107,18 @@ test('UX-000 UI decision ledger resolves test names and indexes every UX-ID test
       assert.ok(evidence.slice(8).trim());
       continue;
     }
-    const [, path, name] = /^`([^`]+)` (.+)$/.exec(evidence) ?? [];
-    assert.ok(path && name, id);
-    if (!files.has(path)) files.set(path, TestNames(path, Read(path)));
-    assert.ok(files.get(path).has(name), id + ' missing ' + name);
-    if (/^UX-\d+/.test(name)) assert.ok(name.startsWith(id + ' '), id);
-    targets.add(path + '\n' + name);
+    CheckEvidence(id, evidence);
   }
+  const escapeTable = ledger.split('## UX-868 game tests\n')[1]?.split('\n## ')[0];
+  assert.ok(escapeTable, 'Missing UX-868 game tests');
+  const games = [];
+  for (const line of escapeTable.split('\n').filter(line => line.startsWith('| `'))) {
+    const [, game, evidence] = line.slice(2, -2).match(/^`([a-z0-9-]+)` \| (.+)$/) ?? [];
+    assert.ok(game && evidence, line);
+    games.push(game);
+    CheckEvidence('UX-868', evidence);
+  }
+  assert.deepEqual(games.sort(), Object.keys(ReadR2GameReleases()).sort(), 'One Escape test per official game');
   for (const match of ledger.matchAll(/superseded by (UX-\d+) at/g)) assert.ok(ids.has(match[1]), match[1]);
   const appendix = ledger.split('## Reviewed commits without a new decision')[1] ?? '';
   for (const line of appendix.split('\n').filter(line => line.startsWith('| ') && !/^\| (?:Commit|---)/.test(line))) {

@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from './i18n/useT';
 import { boardSizes, defaultSettings, EstimatedSeconds, practiceItems, rangeSettings, ValidateSettings, type SpatialSpanSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -10,7 +10,7 @@ import { SummarizeSpatialSpan, type SpatialSpanRow } from './logic/spatialSpanSc
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 import { PauseClock } from './logic/pauseClock';
 
@@ -32,6 +32,9 @@ export function SpatialSpanRecall() {
   const title = t('game.title');
   const [phase, setPhase] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [fullscreenInterrupted, setFullscreenInterrupted] = useState(false);
   const endingRef = useRef(false);
   const pausedRef = useRef(false);
@@ -44,7 +47,7 @@ export function SpatialSpanRecall() {
     if (phase === 'running' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<SpatialSpanSettings>({ ...defaultSettings });
   const [rows, setRows] = useState<SpatialSpanRow[]>([]);
@@ -53,6 +56,12 @@ export function SpatialSpanRecall() {
   const [entryCount, setEntryCount] = useState(0);
   const [answering, setAnswering] = useState(false);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -69,7 +78,7 @@ export function SpatialSpanRecall() {
   const runSegmentRef = useRef<((index: number) => void) | null>(null);
   const introRef = useRef(intro);
   introRef.current = intro;
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; if (introRef.current) continueButtonRef.current?.focus(); else stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; if (introRef.current) continueButtonRef.current?.focus(); else stopRef.current?.focus(); } }, [paused]);
   const generationRef = useRef(0);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -81,6 +90,7 @@ export function SpatialSpanRecall() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
     endingRef.current = true;
     pausedRef.current = false;
     setPaused(false);
@@ -92,21 +102,44 @@ export function SpatialSpanRecall() {
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'exit-training' });
   }, []);
   const exit = useCallback(() => { stopRuntime(); void ExitGame(); }, [stopRuntime]);
-  const pause = useCallback(() => {
+  const isActivePlay = useCallback(() => runSegmentRef.current !== null && !introRef.current
+    && !['ready', 'feedback'].includes(stageRef.current?.dataset.state ?? 'ready'), []);
+  const pause = useCallback((reason: 'manual' | 'fullscreen' = 'manual') => {
+    if (reason === 'fullscreen') {
+      if (pausedRef.current || !isActivePlay()) {
+        RecoverFullscreenEscapeOnRelease();
+        return;
+      }
+      GuardFullscreenPause();
+    }
     if (pausedRef.current) return;
     setFullscreenInterrupted(false);
     pausedRef.current = true;
     pauseClockRef.current?.pause();
     StopMidiMusic();
     setPaused(true);
-  }, []);
+  }, [isActivePlay]);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     setPaused(false);
     pauseClockRef.current?.resume();
   }, []);
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    if (phaseRef.current !== 'running') return phaseRef.current;
+    if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    return isActivePlay() ? 'playing' : 'inactive';
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, isActivePlay, pause]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   const startNextPart = useCallback(() => {
     const current = introRef.current;
@@ -115,10 +148,13 @@ export function SpatialSpanRecall() {
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setRows([]); setIntro(null); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
+    const fullscreenChanged = () => {
+      if (phaseRef.current !== 'running' || endingRef.current || document.fullscreenElement) return;
+      pause('fullscreen');
+      setFullscreenInterrupted(true);
+    };
     const keys = (event: KeyboardEvent) => {
       if (phaseRef.current !== 'running') return;
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       if (introRef.current) {
         if ((event.key === 'Enter' || event.key === ' ') && !event.repeat && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); startNextPart(); }
@@ -146,7 +182,7 @@ export function SpatialSpanRecall() {
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime, startNextPart]);
+  }, [pause, stopRuntime, startNextPart]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -361,7 +397,7 @@ export function SpatialSpanRecall() {
     {(phase === 'menu' || phase === 'rules') && <SpatialSpanTutorial active={phase === 'rules'} ready title={title}
       settings={settings} summaryItems={summaryItems} onStart={startTraining} onBack={backToSettings} />}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog spatial-span-phase-menu" aria-labelledby="spatial-span-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="spatial-span-settings-title">{title}</h2></header>
@@ -393,7 +429,7 @@ export function SpatialSpanRecall() {
         <p ref={progressLabelRef} className="spatial-span-progress-label" aria-live="off">{en ? 'Get ready' : '準備開始'}</p>
         <p className="spatial-span-direction">{DirectionLabel(reverse, en)}</p>
         <div className="spatial-span-progress-track"><div ref={progressFillRef} className="spatial-span-progress-fill" /></div>
-        <button ref={stopRef} type="button" className="btn btn-ghost spatial-span-stop" onClick={pause}>{en ? 'Stop' : '停止'}</button>
+        <button ref={stopRef} type="button" className="btn btn-ghost spatial-span-stop" onClick={() => pause()}>{en ? 'Stop' : '停止'}</button>
       </header>
       <p ref={messageRef} className="spatial-span-message" role="status" />
       <div className="spatial-span-board-wrap">
@@ -432,6 +468,7 @@ export function SpatialSpanRecall() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="spatial-span-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -443,9 +480,9 @@ export function SpatialSpanRecall() {
         <div className="score-key-metric"><p>{en ? 'Correct' : '正確率'}</p><strong>{percent(summary.accuracy)}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

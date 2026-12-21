@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -166,7 +167,7 @@ test('SART results save bounded numeric rows through the private channel', async
 test('SART owns its runtime, catalogue entry and results without Hub dependencies', async () => {
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.name, '@rehab-trainer/game-sart');
-  assert.equal(pkg.version, '1.1.2');
+  assert.equal(pkg.version, '1.1.3');
   for (const name of ['react', 'react-dom', 'jspsych', 'tone']) assert.ok(pkg.dependencies[name], name);
   for (const capability of ['settings-storage', 'keyboard', 'touch', 'fullscreen']) assert.ok(pkg.rehabTrainer.capabilities.includes(capability), capability);
   for (const file of await readdir(gameRoot, { recursive: true })) {
@@ -213,3 +214,10 @@ test('SART private bridge accepts only its own parent and replays settings and l
   api.SaveGameSettings(restored); await api.ExitGame();
   assert.deepEqual(sent.map(message => message.type), ['ready', 'settings', 'exit']);
 });
+
+test('sart routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('sart', 'SartGame', [
+    ['before the first digit', false, { areaRef: { current: { dataset: { state: 'ready' } } } }],
+    ['digit visible', true, { areaRef: { current: { dataset: { state: 'digit' } } } }],
+    ['response mask', true, { areaRef: { current: { dataset: { state: 'mask' } } } }],
+  ]));

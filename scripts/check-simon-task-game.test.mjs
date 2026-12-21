@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, FakeClock, LoadGameModule } from './brain-r2-game-checks.mjs';
@@ -121,9 +122,16 @@ test('Simon results save bounded numeric rows through the private channel', asyn
 });
 
 test('Simon owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'SimonTaskGame', category: 'attention', version: '1.1.2' });
+  await CheckGamePackaging(gameId, { component: 'SimonTaskGame', category: 'attention', version: '1.1.3' });
 });
 
 test('Simon private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('simon-task routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('simon-task', 'SimonTaskGame', [
+    ['before the first shape', false, { areaRef: { current: { dataset: { state: 'ready' } } } }],
+    ['between-trial feedback', false, { areaRef: { current: { dataset: { state: 'gap' } } } }],
+    ['shape visible', true, { areaRef: { current: { dataset: { state: 'shape' } } } }],
+  ]));

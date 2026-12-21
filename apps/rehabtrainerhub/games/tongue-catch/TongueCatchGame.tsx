@@ -1,6 +1,6 @@
 import { initJsPsych } from 'jspsych';
 import { Application, Texture, type Ticker } from 'pixi.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { copy, type Labels } from './labels';
 import { defaultSettings, rangeSettings, ToPlayConfig, ValidateSettings, type RangeKey, type TongueSettings } from './settings';
@@ -18,7 +18,7 @@ import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic, PlaySuccessSound, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import {
-  ExitContainerFullscreen, ExitGame, IsHubGame, OnSavedSettings, RequestContainerFullscreen, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
+  ExitContainerFullscreen, ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RequestContainerFullscreen, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult,
   SetInputCapture, SetInputPreview, StartSensorInput, StopSensorInput, ToPreviewRect,
 } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
@@ -58,6 +58,9 @@ export function TongueCatchGame() {
   const title = t('game.title');
   const [phase, setPhaseState] = useState<Phase>('menu');
   const [paused, setPaused] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
   const [cameraLost, setCameraLost] = useState(false);
   const pausedRef = useRef(false);
   const pausedAtRef = useRef(0);
@@ -72,8 +75,8 @@ export function TongueCatchGame() {
     if (phase === 'playing' && !paused && backgroundMusic) void PlayMidiMusic(backgroundMusic, backgroundMusicOptions).catch(error => console.warn('Music unavailable.', error));
     return StopMidiMusic;
   }, [phase, paused]);
-  useEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
-  useEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
+  useLayoutEffect(() => { if (paused) continueRef.current?.focus(); else if (restoreStopRef.current) { restoreStopRef.current = false; stopRef.current?.focus(); } }, [paused]);
+  useLayoutEffect(() => { if (phase === 'results') resultHeadingRef.current?.focus(); }, [phase]);
   useEffect(() => DisposeAudioFeedback, []);
   const [settings, setSettings] = useState<TongueSettings>({ ...defaultSettings });
   const [error, setError] = useState('');
@@ -83,6 +86,12 @@ export function TongueCatchGame() {
   const [hud, setHud] = useState<Hud>({ timeLeft: defaultSettings.durationSec, caught: 0, missed: 0 });
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -137,12 +146,12 @@ export function TongueCatchGame() {
     setFaceState(false);
   }, [sendPreview, setFaceState]);
   const stopRun = useCallback(() => {
+    setConfirmingExit(false);
     generationRef.current++;
     pausedRef.current = false; cameraLostRef.current = false; resumeAfterCalibrationRef.current = false; setPaused(false); setCameraLost(false);
     clearPlay();
     jsPsychLifecycleRef.current?.abort({ abort_reason: 'stop' });
   }, [clearPlay]);
-  // Stop, Cancel, Escape, a lost camera and the container's configure request all return to the settings form.
   const showConfiguration = useCallback(() => {
     stopRun();
     stopSensor();
@@ -167,6 +176,7 @@ export function TongueCatchGame() {
   const pauseManually = useCallback(() => pause(), [pause]);
   const resume = useCallback(async () => {
     if (!pausedRef.current || reconnectingRef.current) return;
+    setConfirmingExit(false);
     PrepareAudioFeedback();
     const generation = generationRef.current;
     if (cameraLostRef.current) {
@@ -338,17 +348,33 @@ export function TongueCatchGame() {
     return () => window.removeEventListener('game:input', receive);
   }, [beginPlay, pause, setFaceState, showConfiguration]);
 
+  useLayoutEffect(() => RegisterGameEscape(() => {
+    const screen = phaseRef.current;
+    if ((screen === 'playing' || screen === 'calibration') && pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+    if (screen === 'playing' && !sessionRef.current) return 'initializing';
+    return screen;
+  }, {
+    pause,
+    confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+    focusRetry: () => {
+      if (retryRef.current) retryRef.current.focus();
+      else focusRetryOnMount.current = true;
+    },
+    exit,
+  }), [confirmingExit, exit, pause]);
   useEffect(() => {
-    if (phase !== 'initializing' && phase !== 'calibration' && phase !== 'playing') return;
-    const keys = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        if (!event.repeat) { if (phaseRef.current === 'initializing') showConfiguration(); else if (pausedRef.current) void resume(); else pause(); }
+    const fullscreenChanged = (event: Event) => {
+      if ((event as CustomEvent).detail !== false || !['calibration', 'playing'].includes(phaseRef.current)) return;
+      if (phaseRef.current === 'calibration' || pausedRef.current || !sessionRef.current) {
+        RecoverFullscreenEscapeOnRelease();
+        return;
       }
+      GuardFullscreenPause();
+      pause();
     };
-    window.addEventListener('keydown', keys, true);
-    return () => window.removeEventListener('keydown', keys, true);
-  }, [phase, pause, resume, showConfiguration]);
+    window.addEventListener('game:fullscreen', fullscreenChanged);
+    return () => window.removeEventListener('game:fullscreen', fullscreenChanged);
+  }, [pause]);
 
   // The container shows the camera behind the whole game, or only in the calibration area while calibrating.
   useEffect(() => {
@@ -509,11 +535,12 @@ export function TongueCatchGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="tongue-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{cameraLost ? (en ? 'Camera input stopped. Continuing requires calibration; ending will not save this session.' : '相機輸入已中斷；繼續前需重新校正，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束活動後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={() => void resume()}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={showConfiguration}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}
     {phase === 'menu' && <dialog ref={dialogRef} className="game-settings-dialog" aria-labelledby="tongue-settings-title"
-      onCancel={event => { event.preventDefault(); exit(); }}>
+      onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
         <header className="training-config-header"><h2 id="tongue-settings-title">{title}</h2></header>
@@ -550,7 +577,7 @@ export function TongueCatchGame() {
       </section>
       <p className="score-save-status" role="status">{saveState === 'local' ? labels.localSave : saveState === 'saved' ? labels.saved : saveState === 'error' ? labels.saveError : labels.saving}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{labels.retry}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{labels.retry}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{backLabel}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

@@ -279,7 +279,7 @@ test('regeneration clears captured data and uploaded-kind state; closing clears 
   overlay.renderer.Unmount();
 });
 
-test('closing during an upload never saves the abandoned session summary', async () => {
+test('closing during an upload waits for raw files and the session summary', async () => {
   const overlay = await CreateOverlay();
   Frames(overlay);
   let finish;
@@ -287,8 +287,11 @@ test('closing during an upload never saves the abandoned session summary', async
   await overlay.Result();
   overlay.renderer.Find(node => node.type === 'dialog').props.onCancel({ preventDefault() {} });
   await overlay.renderer.Flush();
-  finish(); await overlay.renderer.Flush();
+  assert.equal(overlay.Closed(), 0);
   assert.equal(overlay.actions.some(action => action.type === 'record'), false);
+  finish(); await overlay.renderer.Flush();
+  assert.deepEqual(overlay.actions.map(action => action.type), ['raw', 'raw', 'record']);
+  assert.equal(overlay.Closed(), 1);
   assert.deepEqual(overlay.recorders[0].Files(), []);
   overlay.renderer.Unmount();
 });
@@ -306,6 +309,7 @@ for (const language of ['en', 'zh-TW']) {
       '../i18n': { GetHubUiCopy: () => ({ progress: { dailyTaskTitles: {} } }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language, locale: language === 'en' ? 'en-US' : 'zh-TW', t: key => key }) },
       '../gameCatalog': { BuildHubGameCatalog: () => [] },
+      '../publishedGames': { FetchPublishedGames: async () => [] },
       '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, '../GameModuleCard': { GameModuleCard: 'article' }, '../TrophyIcon': { TrophyIcon: 'svg' },
     };
     const downloads = [];

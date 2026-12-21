@@ -1,3 +1,4 @@
+import { CheckGameEscape } from './check-seagull-flight-escape.test.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, LoadGameModule } from './brain-r2-game-checks.mjs';
@@ -98,9 +99,18 @@ test('reaction rows keep the original columns, add the planned wait and save thr
 });
 
 test('Reaction time owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'ReactionSignal', category: 'attention', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'ReactionSignal', category: 'attention', version: '2.1.3' });
 });
 
 test('Reaction time private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
 });
+
+test('reaction-time routes Escape during play, interruption and result saving', () =>
+  CheckGameEscape('reaction-time', 'ReactionSignal', [
+    ['before a round', false, { session: { status: 'idle' } }],
+    ['early press feedback', false, { session: { status: 'early' } }],
+    ['round feedback', false, { session: { status: 'result' } }],
+    ['waiting for the signal', true, { session: { status: 'wait' } }],
+    ['signal visible', true, { session: { status: 'go' } }],
+  ]));

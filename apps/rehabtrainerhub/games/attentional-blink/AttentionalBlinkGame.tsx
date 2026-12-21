@@ -1,5 +1,5 @@
 import { initJsPsych } from 'jspsych';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, EstimatedSeconds, feedbackMs, fixationMs, rangeSettings, ValidateSettings, type BlinkSettings } from './settings';
 import { BuildGameScore } from './score';
@@ -9,7 +9,7 @@ import { answerDigits, BlinkRun, CreateBlinkTrials, CreateRandom, lags, type Bli
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
 import { backgroundMusic, backgroundMusicOptions } from './music';
-import { ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
+import { GuardFullscreenPause, RegisterGameEscape, ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
 
 const browserClock: StreamClock = {
@@ -44,6 +44,15 @@ export function AttentionalBlinkGame() {
   const [settings, setSettings] = useState<BlinkSettings>({ ...defaultSettings });
   const [rows, setRows] = useState<BlinkRow[]>([]);
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | 'local'>('local');
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const focusRetryOnMount = useRef(false);
+  useLayoutEffect(() => {
+    if (phase === 'results' && saveState === 'error' && focusRetryOnMount.current) {
+      focusRetryOnMount.current = false;
+      retryRef.current?.focus();
+    }
+  }, [phase, saveState]);
   const [step, setStep] = useState<Step>('fixation');
   const [trialIndex, setTrialIndex] = useState(0);
   const [lastRow, setLastRow] = useState<BlinkRow | null>(null);
@@ -63,6 +72,7 @@ export function AttentionalBlinkGame() {
     if (restored && phaseRef.current === 'menu') setSettings(restored);
   }), []);
   const stopRuntime = useCallback(() => {
+    setConfirmingExit(false);
     endingRef.current = true;
     pausedRef.current = false;
     setPaused(false);
@@ -81,11 +91,41 @@ export function AttentionalBlinkGame() {
   }, []);
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
+    setConfirmingExit(false);
     pausedRef.current = false;
     restoreStopRef.current = true;
     setPaused(false);
     runRef.current?.resume();
   }, []);
+  useLayoutEffect(() => {
+    const getScreen = () => {
+      if (phaseRef.current !== 'running') return phaseRef.current;
+      if (pausedRef.current) return confirmingExit ? 'confirm-exit' : 'paused';
+      if (!runRef.current) return 'initializing';
+      if (step === 'feedback') return 'feedback';
+      return 'playing';
+    };
+    const unregister = RegisterGameEscape(getScreen, {
+      pause,
+      confirmExit: () => { setConfirmingExit(true); continueRef.current?.focus(); },
+      focusRetry: () => {
+        if (retryRef.current) retryRef.current.focus();
+        else focusRetryOnMount.current = true;
+      },
+      exit,
+    });
+    const fullscreen = () => {
+      if (document.fullscreenElement || endingRef.current || getScreen() !== 'playing') return;
+      GuardFullscreenPause();
+      pause();
+      setFullscreenInterrupted(true);
+    };
+    document.addEventListener('fullscreenchange', fullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', fullscreen);
+      unregister();
+    };
+  }, [confirmingExit, pause, exit, step]);
   const backToSettings = useCallback(() => setPhase('menu'), []);
   const finish = useCallback((completed: BlinkRow[]) => {
     endingRef.current = true;
@@ -101,10 +141,8 @@ export function AttentionalBlinkGame() {
   useEffect(() => {
     const saved = (event: Event) => setSaveState((event as CustomEvent).detail);
     const configure = () => { stopRuntime(); setRows([]); setPhase('menu'); };
-    const fullscreenChanged = () => { if (phaseRef.current === 'running' && !endingRef.current && !document.fullscreenElement) { pause(); setFullscreenInterrupted(true); } };
     const keys = (event: KeyboardEvent) => {
       if (phaseRef.current !== 'running') return;
-      if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) { if (pausedRef.current) resume(); else pause(); } return; }
       if (pausedRef.current) return;
       const digit = Number(event.key);
       if (answerDigits.includes(digit)) { event.preventDefault(); if (!event.repeat) runRef.current?.answer(digit); }
@@ -114,16 +152,14 @@ export function AttentionalBlinkGame() {
     window.addEventListener('game:configure', configure);
     window.addEventListener('keydown', keys, true);
     window.addEventListener('pagehide', pagehide);
-    document.addEventListener('fullscreenchange', fullscreenChanged);
     return () => {
       window.removeEventListener('game:saved', saved);
       window.removeEventListener('game:configure', configure);
       window.removeEventListener('keydown', keys, true);
       window.removeEventListener('pagehide', pagehide);
-      document.removeEventListener('fullscreenchange', fullscreenChanged);
       pagehide();
     };
-  }, [pause, resume, stopRuntime]);
+  }, [stopRuntime]);
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
@@ -246,6 +282,7 @@ export function AttentionalBlinkGame() {
       onKeyDown={event => { if (event.key === 'Tab') { const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button'); if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); } else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); } } }}>
       <h2 id="blink-pause-title">{en ? 'Paused' : '已暫停'}</h2>
       <p>{fullscreenInterrupted ? (en ? 'Fullscreen ended; ending the activity will not save this session.' : '已退出全螢幕，結束後不會保存這次紀錄。') : (en ? 'Ending the activity will not save this session.' : '結束後不會保存這次紀錄。')}</p>
+      <div role="status">{confirmingExit && <p>{en ? 'Press Esc again to end the game' : '再按一次 Esc 結束遊戲'}</p>}</div>
       <button ref={continueRef} className="btn btn-primary" type="button" onClick={resume}>{en ? 'Continue' : '繼續'}</button>
       <button className="btn btn-ghost" type="button" onClick={exit}>{en ? 'End activity' : '結束活動'}</button>
     </div></div>}</>}
@@ -257,9 +294,9 @@ export function AttentionalBlinkGame() {
         <div className="score-key-metric"><p>{en ? 'Dip at short gaps' : '短間隔的下降幅度'}</p><strong>{summary.blinkDepthPercent === null ? missing : `${summary.blinkDepthPercent}%`}</strong></div>
       </div></section>
       <p className="score-save-status" role="status">{saveState === 'local' ? (en ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub。')
-        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '保存中…')}</p>
+        : saveState === 'saved' ? (en ? 'Saved' : '已保存') : saveState === 'error' ? (en ? 'Save failed. Please retry.' : '保存失敗，請重試。') : (en ? 'Saving…' : '正在儲存…')}</p>
       <div className="score-actions">
-        {saveState === 'error' && <button className="btn btn-ghost score-retry-button" type="button" onClick={() => { setSaveState('saving'); RetryGameSave(); }}>{en ? 'Retry save' : '重試保存'}</button>}
+        {saveState === 'error' && <button ref={retryRef} className="btn btn-ghost score-retry-button" type="button" onClick={RetryGameSave}>{en ? 'Retry save' : '重試保存'}</button>}
         <button className="btn btn-primary score-return-button" type="button" onClick={exit}>{IsHubGame() ? (en ? 'Back to lobby' : '返回大廳') : (en ? 'Back to entry' : '返回入口')}</button>
       </div>
       <details className="score-details"><summary>{en ? 'View details' : '查看詳細資料'}</summary>

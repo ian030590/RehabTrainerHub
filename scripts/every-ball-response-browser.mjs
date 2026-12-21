@@ -274,7 +274,10 @@ export async function CheckEveryBall({ game, evaluate, send, until, standalone, 
         await until(() => game(`document.activeElement === document.querySelector('.game-interrupt-panel .btn-primary')`), 'Continue receives focus');
         assert.equal(await game(`document.querySelector('.every-ball-stage').inert`), true);
         await press('Escape', 'Escape', 27);
-        await until(() => game(`!document.querySelector('.game-interrupt-panel')`), 'Escape continues');
+        await until(() => game(`['Press Esc again to end the game', '再按一次 Esc 結束遊戲'].includes(document.querySelector('.game-interrupt-panel [role=status]')?.textContent)`), 'Escape confirms exit');
+        assert.equal(await game(`document.activeElement === document.querySelector('.game-interrupt-panel .btn-primary')`), true);
+        await game(`document.querySelector('.game-interrupt-panel .btn-primary').click()`);
+        await until(() => game(`!document.querySelector('.game-interrupt-panel')`), 'Continue resumes play');
         await until(() => game(`document.activeElement === document.querySelector('.every-ball-stop')`), 'Stop receives focus');
         await tap('.every-ball-stop');
         await until(() => game(`Boolean(document.querySelector('.game-interrupt-panel'))`), 'interrupt panel reopened');

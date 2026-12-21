@@ -235,6 +235,7 @@ test('Hub closes every R2 game only after fullscreen and camera cleanup', async 
   const fullscreen = Deferred();
   const actions = [];
   const close = await LoadFunction('apps/rehabtrainerhub/app/train/R2GameOverlay.tsx', 'close', {
+    closing: { current: false }, saving: { current: null }, escapeRef: { current: { Cancel: () => actions.push('clear-escape-timeout') } },
     setLeaveGuard: value => actions.push(value ? 'guard-on' : 'release-leave-guard'),
     inputRef: { current: { Stop: () => actions.push('stop-camera') } },
     sensorRef: { current: { Stop: () => actions.push('stop-sensors') } },
@@ -245,7 +246,8 @@ test('Hub closes every R2 game only after fullscreen and camera cleanup', async 
     onClose: () => actions.push('close'),
   });
   const pending = close();
-  assert.deepEqual(actions, ['release-leave-guard', 'stop-camera', 'stop-sensors', 'reset-raw', 'clear-raw-saves', 'exit-fullscreen']);
+  await close();
+  assert.deepEqual(actions, ['clear-escape-timeout', 'release-leave-guard', 'stop-camera', 'stop-sensors', 'reset-raw', 'clear-raw-saves', 'exit-fullscreen']);
   fullscreen.resolve();
   await pending;
   assert.equal(actions.at(-1), 'close');

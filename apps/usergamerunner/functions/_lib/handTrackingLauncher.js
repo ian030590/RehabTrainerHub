@@ -1,6 +1,7 @@
-import { AcceptGameMessage, AcceptGameSettingsMessage, CameraSensorAllowed, IsGameResult, IsGameSettings, IsPreviewRect, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '../../../../packages/ui/src/selfContainedGame.js';
+import { AcceptGameMessage, AcceptGameSettingsMessage, CreateGameEscapeControl, CameraSensorAllowed, IsGameResult, IsGameSettings, IsPreviewRect, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '../../../../packages/ui/src/selfContainedGame.js';
 import { DownloadResultFile, IsUfovResultFile, IsUfovResultFileName, ResultFileMimeType, StageResultFile, ufovTrialColumns } from '../../../../packages/ui/src/resultFiles.js';
 import { EscapeHtml } from './render.js';
+import { handWorkerFile } from './release.js';
 
 // Consent copy for each sensor proxy: what runs on the device and the only data the game receives.
 const sensorConsent = {
@@ -14,6 +15,7 @@ export function RenderHandTrackingLauncher(release, basePath, cspNonce) {
   // Official standalone launcher: camera input brokers when the game uses them, and the game's saved settings.
   const eyeTracking = release.capabilities.includes('eye-tracking');
   const camera = eyeTracking || release.capabilities.includes('hand-tracking');
+  const workerAttribute = camera && !eyeTracking ? ` data-worker-url="${basePath}${handWorkerFile}"` : '';
   // Sensor proxies for the reviewed games; the release validator already tied each capability to its game.
   const sensors = [['pose', 'pose-tracking', 'pose-tracking-1.0.0', 'TrainerHubPoseTracking'],
     ['microphone', 'microphone-level', 'microphone-1.0.0', 'TrainerHubMicrophone'],
@@ -39,7 +41,7 @@ export function RenderHandTrackingLauncher(release, basePath, cspNonce) {
       #game-shell { position:fixed;inset:0;background:var(--surface); } #game-shell iframe { position:absolute;inset:0;background:transparent;color-scheme:light; }
       #input-preview { position:absolute;overflow:hidden; } #input-preview[hidden] { display:none; }
     </style>
-    ${camera ? `<script nonce="${cspNonce}" src="/input/${eyeTracking ? 'eye-tracking-1.1.0' : 'hand-tracking-1.0.0'}/index.js"></script>` : ''}
+    ${camera ? `<script nonce="${cspNonce}" src="/input/${eyeTracking ? 'eye-tracking-1.1.0' : 'hand-tracking-1.1.0'}/index.js"${workerAttribute}></script>` : ''}
     ${sensors.map(([, , directory]) => `<script nonce="${cspNonce}" src="/input/${directory}/index.js"></script>`).join('')}
     <script nonce="${cspNonce}">
     document.addEventListener('DOMContentLoaded', () => {
@@ -54,6 +56,7 @@ export function RenderHandTrackingLauncher(release, basePath, cspNonce) {
       const metrics = value => plain(value) && Object.keys(value).length <= 12 && Object.entries(value).every(([key,item]) => /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(key) && !sensitiveKey.test(key) && (item === null || (typeof item === 'number' && Number.isFinite(item) && Math.abs(item) <= 1e12)));
       const IsGameSettings = ${IsGameSettings.toString()};
       const IsGameResult = ${IsGameResult.toString()};
+      const CreateGameEscapeControl = ${CreateGameEscapeControl.toString()};
       const AcceptGameSettingsMessage = ${AcceptGameSettingsMessage.toString()};
       const ReadSavedGameSettings = ${ReadSavedGameSettings.toString()};
       const WriteSavedGameSettings = ${WriteSavedGameSettings.toString()};
@@ -66,7 +69,10 @@ ${release.capabilities.includes('result-files') ? `      const ufovTrialColumns 
       const ResultFileMimeType = ${ResultFileMimeType.toString()};
       const DownloadResultFile = ${DownloadResultFile.toString()};
       const StageResultFile = ${StageResultFile.toString()};
-` : ''}      const accept = ${eyeTracking ? 'TrainerHubEyeTracking.AcceptGameMessage' : AcceptGameMessage.toString()};
+` : ''}      const acceptGameMessage = ${AcceptGameMessage.toString()};
+      // A cached eye runtime can predate Escape negotiation.
+      const accept = ${eyeTracking ? `(data, state) => ['ready', 'escape-ack'].includes(data?.type)
+        ? acceptGameMessage(data, state) : TrainerHubEyeTracking.AcceptGameMessage(data, state)` : 'acceptGameMessage'};
       let storage = null;
       try { storage = window.localStorage; } catch { /* Blocked storage only means defaults next time. */ }
       let port = null; let initialized = false; let consentReply = null; let previousFocus = null;
@@ -95,14 +101,25 @@ ${release.capabilities.includes('result-files') ? `      const ufovTrialColumns 
       document.getElementById('camera-enable').onclick=() => answer(true);
       document.getElementById('camera-cancel').onclick=() => answer(false);
       consent.onkeydown=event => { if(event.key==='Escape') {event.preventDefault();answer(false);} if(event.key==='Tab') {event.preventDefault();(document.activeElement.id==='camera-enable'?document.getElementById('camera-cancel'):document.getElementById('camera-enable')).focus();} };
-      const stop = () => { broker.Stop(); stopSensors(); port?.close(); port=null; };
+      let escapeControl = null;
+      const stop = () => { escapeControl?.Cancel(); escapeControl=null; broker.Stop(); stopSensors(); port?.close(); port=null; };
+      const returnToEntry = () => { stop(); location.reload(); };
+      window.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (escapeControl) escapeControl.Request();
+        else returnToEntry();
+      });
       frame.addEventListener('load', () => {
         if(initialized) {stop();frame.remove();document.getElementById('runner-error').hidden=false;return;}
         initialized=true;
         const channel=new MessageChannel(); port=channel.port1;
+        escapeControl=CreateGameEscapeControl(port,state,returnToEntry);
         port.onmessage=({data}) => {
           if(data?.type==='settings') { if(AcceptGameSettingsMessage(data,state))WriteSavedGameSettings(storage,config.gameId,data.payload); return; }
           if(!accept(data,state))return;
+          if(data.type==='escape-ack')escapeControl?.Acknowledge(data.payload.requestId);
           if(data.type==='result') { broker.Stop(); stopSensors(); }
           if(data.type==='input-start' && data.payload.input) { Object.entries(sensors).forEach(([input, sensor]) => { if(input!==data.payload.input)sensor.Stop(); }); void sensors[data.payload.input]?.Start(data.payload.input); }
           else if(data.type==='input-start')void broker.Start(data.payload.hand);
@@ -117,11 +134,11 @@ ${release.capabilities.includes('result-files') ? `      const ufovTrialColumns 
           if(data.type==='csv-download' && csv)TrainerHubEyeTracking.DownloadCsv(csv);
           if(data.type==='result-file')StageResultFile(resultFiles,data.payload);
           if(data.type==='result-file-download' && resultFiles.has(data.payload.fileName))DownloadResultFile(data.payload.fileName,resultFiles.get(data.payload.fileName));
-          if(data.type==='exit') { broker.Stop(); stopSensors(); csv=null;resultFiles.clear();state.complete=false;port.postMessage({schema:'trainerhub.game/v1',type:'configure',sessionNonce:nonce}); }
+          if(data.type==='exit') { escapeControl?.Cancel(); broker.Stop(); stopSensors(); csv=null;resultFiles.clear();state.complete=false;port.postMessage({schema:'trainerhub.game/v1',type:'configure',sessionNonce:nonce}); }
         };
         port.onmessageerror=stop;port.start();
         const settings=config.capabilities.includes('settings-storage')?ReadSavedGameSettings(storage,config.gameId):null;
-        frame.contentWindow.postMessage({schema:'trainerhub.game/v1',type:'init',gameId:config.gameId,version:config.version,sessionNonce:nonce,language:new URLSearchParams(location.search).get('lang')==='en'?'en':'zh',mode:'standalone',...(settings?{settings}:{})},'*',[channel.port2]);
+        frame.contentWindow.postMessage({schema:'trainerhub.game/v1',type:'init',gameId:config.gameId,version:config.version,sessionNonce:nonce,language:new URLSearchParams(location.search).get('lang')==='en'?'en':'zh',mode:'standalone',escapeCommand:true,...(settings?{settings}:{})},'*',[channel.port2]);
       });
       window.addEventListener('pagehide',stop);
       if(shell)document.addEventListener('fullscreenchange',() => port?.postMessage({schema:'trainerhub.game/v1',type:'fullscreen',sessionNonce:nonce,active:document.fullscreenElement===shell}));

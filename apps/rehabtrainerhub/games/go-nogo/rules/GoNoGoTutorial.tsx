@@ -37,7 +37,6 @@ export function GoNoGoTutorial({ active, ready, title, settings, summaryItems, o
     <div className="go-nogo-pad" aria-hidden="true">{en ? 'Press' : '按'}<small>{en ? 'or Space bar' : '或空白鍵'}</small></div>
     {active && finished && <section className="training-panel go-nogo-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={event => {
-        if (event.key === 'Escape') { event.preventDefault(); onBack(); }
         if (event.key === 'Tab') {
           const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
           event.preventDefault();

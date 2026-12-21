@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CheckGameEscape } from './check-hex-escape-contract.test.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import test from 'node:test';
@@ -136,9 +137,18 @@ test('a found pair and a wrong pair each play their own sound, as in the origina
 });
 
 test('Memory Match owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'MemoryMatchGame', category: 'memory', version: '2.1.2' });
+  await CheckGamePackaging(gameId, { component: 'MemoryMatchGame', category: 'memory', version: '2.1.3' });
 });
 
 test('Memory Match private bridge accepts only its own parent and replays settings and language', async () => {
   await CheckGameBridge(gameId);
+});
+
+test('memory-match dispatches Escape for every screen and waits for result saving', async () => {
+  await CheckGameEscape('memory-match', 'MemoryMatchGame', [
+    ['initialization', false, { matchRef: { current: null } }],
+    ['final board feedback', false, { matchRef: { current: { outcome: 'Victory' } } }],
+    ['mismatched pair feedback', false, { matchRef: { current: { waiting: true } } }],
+    ['board in play', true, { matchRef: { current: { outcome: null } } }],
+  ]);
 });

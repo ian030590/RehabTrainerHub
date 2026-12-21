@@ -7,6 +7,7 @@ import { ModelFor, Severity, Simulate, step } from './src/physics';
 import { distractionRoundIndex, Judge, RandomFrom, sessionRoundCount, type MakeRound } from './src/round';
 import type { Row } from './src/score';
 import type { Settings, Scenario } from './settings';
+import { GuardFullscreenPause } from './runtime/hubBridge';
 import { PlayBrakeCue, PlayTyreScreech, PrepareAudioFeedback, SetSoundEnabled } from './runtime/soundManager';
 
 export function RunningView({ round, settings, scenario, index, demo, paused, frozen, falseStarts, lastBrakeInput,
@@ -206,7 +207,10 @@ export function RunningView({ round, settings, scenario, index, demo, paused, fr
     let enteredFullscreen = Boolean(document.fullscreenElement);
     document.addEventListener('fullscreenchange', () => {
       if (document.fullscreenElement) enteredFullscreen = true;
-      else if (enteredFullscreen) Pause();
+      else if (enteredFullscreen && status !== 'done') {
+        GuardFullscreenPause();
+        Pause();
+      }
     }, listeners);
     window.addEventListener('pagehide', Finish, listeners);
     document.addEventListener('visibilitychange', () => { if (document.hidden) Pause(); }, listeners);

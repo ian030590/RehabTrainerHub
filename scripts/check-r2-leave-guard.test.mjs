@@ -145,7 +145,7 @@ async function CreateOverlay(context, options = {}) {
       sessionNonce: init.sessionNonce, sequence: sequence++, type, payload, ...overrides } });
     await renderer.Flush();
   };
-  return { renderer, page, control, records, outbound, Send, Initialize, Closed: () => closed,
+  return { renderer, page, control, records, outbound, initialized, Send, Initialize, Closed: () => closed,
     Result: () => Send('result', { config: {}, score: { schema: 'rehab-trainer.game-score/v1', gameId, summary: { total: 7 }, rounds: [] } }),
   };
 }
@@ -191,6 +191,32 @@ test('the leave guard stays installed while a result is saving', async context =
   await overlay.renderer.Flush();
   assert.equal(overlay.outbound.at(-1).state, 'saved');
   AssertProtected(overlay, false);
+});
+
+test('Hub direct close waits for the complete save and keeps a failed result available to retry', async context => {
+  for (const failSave of [false, true]) {
+    const overlay = await CreateOverlay(context);
+    await overlay.Send('ready');
+    await overlay.Send('active');
+    let finish;
+    overlay.control.saveGate = new Promise(resolve => { finish = resolve; });
+    overlay.control.failSave = failSave;
+    await overlay.Result();
+    overlay.renderer.Find(node => node.type === 'dialog').props.onCancel({ preventDefault() {} });
+    await overlay.renderer.Flush();
+    assert.equal(overlay.Closed(), 0);
+    AssertProtected(overlay, true);
+    finish();
+    await overlay.renderer.Flush();
+    assert.equal(overlay.outbound.at(-1).state, failSave ? 'error' : 'saved');
+    assert.equal(overlay.Closed(), failSave ? 0 : 1);
+    if (failSave) {
+      overlay.control.failSave = false;
+      await overlay.Send('retry');
+      await overlay.Send('exit');
+      assert.equal(overlay.Closed(), 1);
+    }
+  }
 });
 
 test('a failed save keeps the leave guard until retry succeeds', async context => {
@@ -270,4 +296,54 @@ test('error retry releases the leave guard until a new active message', async co
   AssertProtected(overlay, false);
   await overlay.Send('active');
   AssertProtected(overlay, true);
+});
+
+test('Hub Escape forwards only to a ready supporting package and falls back on missing replies', async context => {
+  const cancel = overlay => overlay.renderer.Find(node => node.type === 'dialog').props.onCancel({ preventDefault() {} });
+  for (const stage of ['loading', 'legacy', 'failed']) {
+    const overlay = await CreateOverlay(context);
+    if (stage === 'legacy') await overlay.Send('ready');
+    if (stage === 'failed') { await overlay.Send('ready', { escapeCommand: true }); await overlay.Initialize(); }
+    cancel(overlay);
+    await overlay.renderer.Flush();
+    assert.equal(overlay.Closed(), 1, stage);
+    assert.equal(overlay.outbound.length, 0, stage);
+  }
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const overlay = await CreateOverlay(context);
+  await overlay.Send('ready', { escapeCommand: true });
+  cancel(overlay);
+  assert.equal(overlay.initialized[0].escapeCommand, true);
+  const dialog = overlay.renderer.Find(node => node.type === 'dialog');
+  dialog.props.onKeyDown({ key: 'Escape', repeat: true, preventDefault() {} });
+  assert.equal(overlay.outbound.length, 1, 'A held Escape has no second action.');
+  const first = overlay.outbound.at(-1);
+  assert.equal(first?.type, 'escape');
+  await overlay.Send('escape-ack', { requestId: first.requestId });
+  context.mock.timers.tick(2000);
+  assert.equal(overlay.Closed(), 0);
+  cancel(overlay);
+  assert.ok(overlay.outbound.at(-1).requestId > first.requestId);
+  await overlay.Send('escape-ack', { requestId: first.requestId });
+  context.mock.timers.tick(1999);
+  await overlay.renderer.Flush();
+  assert.equal(overlay.Closed(), 0);
+  context.mock.timers.tick(1);
+  await overlay.renderer.Flush();
+  assert.equal(overlay.Closed(), 1);
+});
+
+test('a package exit or an unmount cancels the Hub Escape deadline', async context => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const action of ['exit', 'unmount']) {
+    const overlay = await CreateOverlay(context);
+    await overlay.Send('ready', { escapeCommand: true });
+    overlay.renderer.Find(node => node.type === 'dialog').props.onCancel({ preventDefault() {} });
+    assert.equal(overlay.outbound.at(-1)?.type, 'escape');
+    if (action === 'exit') await overlay.Send('exit');
+    else overlay.renderer.Unmount();
+    context.mock.timers.tick(2000);
+    await overlay.renderer.Flush();
+    assert.equal(overlay.Closed(), action === 'exit' ? 1 : 0);
+  }
 });

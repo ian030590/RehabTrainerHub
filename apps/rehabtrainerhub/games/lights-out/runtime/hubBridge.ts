@@ -10,6 +10,49 @@ let standalone = false;
 let savedSettings: Record<string, unknown> | null = null;
 let gameLanguage: 'zh' | 'en' | null = null;
 
+type EscapeActions = { pause: () => void; confirmExit: () => void; focusRetry: () => void; exit: () => void };
+let gameEscape: { getScreen: () => string; actions: EscapeActions } | null = null;
+let lastAcceptedEscape = -Infinity;
+let resultSaveState: 'saving' | 'saved' | 'error' | null = null;
+let exitAfterSave: EscapeActions | null = null;
+
+// Some browsers consume Escape when leaving fullscreen without sending a keydown.
+export function GuardFullscreenPause() {
+  if (gameEscape?.getScreen() !== 'playing') return false;
+  lastAcceptedEscape = performance.now();
+  return true;
+}
+
+export function HandleGameEscape() {
+  const now = performance.now();
+  if (now - lastAcceptedEscape < 500) return;
+  lastAcceptedEscape = now;
+  if (!gameEscape) { void ExitGame(); return; }
+  const { getScreen, actions } = gameEscape;
+  const screen = getScreen();
+  if (screen === 'playing') actions.pause();
+  else if (screen === 'paused') actions.confirmExit();
+  else if (screen === 'results' && resultSaveState === 'saving') exitAfterSave = actions;
+  else if (screen === 'results' && resultSaveState === 'error') actions.focusRetry();
+  else actions.exit();
+}
+
+export function RegisterGameEscape(getScreen: () => string, actions: EscapeActions) {
+  const registration = { getScreen, actions };
+  const keydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) HandleGameEscape();
+  };
+  gameEscape = registration;
+  window.addEventListener('keydown', keydown, true);
+  return () => {
+    window.removeEventListener('keydown', keydown, true);
+    if (gameEscape === registration) { gameEscape = null; exitAfterSave = null; }
+  };
+}
+
 export function InstallHubBridge() {
   if (window.parent === window) return;
   const initialize = (event: MessageEvent) => {
@@ -22,18 +65,34 @@ export function InstallHubBridge() {
     nonce = message.sessionNonce;
     port = event.ports[0];
     standalone = message.mode === 'standalone';
+    const supportsEscape = message.escapeCommand === true;
+    let lastEscapeId = 0;
     savedSettings = message.settings && typeof message.settings === 'object' && !Array.isArray(message.settings) ? message.settings : null;
     gameLanguage = message.language === 'en' ? 'en' : 'zh';
     window.dispatchEvent(new CustomEvent('game:language', { detail: gameLanguage }));
     port.onmessage = ({ data }) => {
       if (data?.schema !== schema || data.sessionNonce !== nonce) return;
+      if (data.type === 'escape' && supportsEscape && Object.keys(data).length === 4
+        && Number.isSafeInteger(data.requestId) && data.requestId > lastEscapeId) {
+        lastEscapeId = data.requestId;
+        SendGameEvent('escape-ack', { requestId: lastEscapeId });
+        HandleGameEscape();
+        return;
+      }
       if (data.type === 'saved' && ['saving', 'saved', 'error'].includes(data.state) && !standalone) {
+        resultSaveState = data.state;
         window.dispatchEvent(new CustomEvent('game:saved', { detail: data.state }));
+        if (resultSaveState !== 'saving') {
+          const pending = exitAfterSave;
+          exitAfterSave = null;
+          if (resultSaveState === 'saved') pending?.exit();
+          else pending?.focusRetry();
+        }
       }
       if (data.type === 'configure' && standalone) window.dispatchEvent(new Event('game:configure'));
     };
     port.start();
-    SendGameEvent('ready');
+    SendGameEvent('ready', supportsEscape ? { escapeCommand: true } : {});
     if (savedSettings) window.dispatchEvent(new Event('game:settings'));
     if (resultPayload) SendGameEvent('result', resultPayload);
     window.removeEventListener('message', initialize);
@@ -45,10 +104,17 @@ export function SendGameEvent(type: string, payload: unknown = {}) {
   port?.postMessage({ schema, gameId, version, sessionNonce: nonce, sequence: sequence++, type, payload });
 }
 export function SendGameResult(config: Record<string, string | number | boolean>, summary: Record<string, number | null>, rounds: Record<string, number | null>[]) {
+  exitAfterSave = null;
+  resultSaveState = IsHubGame() ? 'saving' : null;
   resultPayload = { config, score: { schema: 'rehab-trainer.game-score/v1', gameId, summary, rounds } };
   SendGameEvent('result', resultPayload);
 }
-export function RetryGameSave() { SendGameEvent('retry'); }
+export function RetryGameSave() {
+  if (resultSaveState !== 'error') return;
+  resultSaveState = 'saving';
+  window.dispatchEvent(new CustomEvent('game:saved', { detail: 'saving' }));
+  SendGameEvent('retry');
+}
 export function IsHubGame() { return port !== null && !standalone; }
 export function GetGameLanguage() { return gameLanguage; }
 export async function ExitGame() {

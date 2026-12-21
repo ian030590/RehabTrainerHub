@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { access, readFile, readdir } from 'node:fs/promises';
@@ -382,7 +383,7 @@ test('asteroid release owns UI, dependencies, metadata and the captured gameplay
   }
   for (const file of ['settings.json', 'score.json']) await assert.rejects(access(resolve(gameRoot, file)));
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '2.1.3');
+  assert.equal(pkg.version, '2.1.4');
   for (const dependency of ['react', 'react-dom', 'pixi.js', 'jspsych']) assert.ok(pkg.dependencies[dependency]);
   const hub = JSON.parse(await readFile(resolve(root, 'apps/rehabtrainerhub/package.json'), 'utf8'));
   assert.equal(hub.dependencies[pkg.name], undefined);
@@ -535,4 +536,158 @@ test('spotlight panel clears asteroid images in a short desktop viewport', async
   assert.ok(top >= 176 || top + 248 <= target.top, `panel overlaps asteroid images at top ${top}`);
   assert.ok(top >= 8 && top + 248 <= 455 - 8);
   assert.ok(left >= 8 && left + 480 <= 736 - 8);
+});
+
+test('asteroid-shield Escape routes each screen, guards repeated presses and waits for result saving', async () => {
+  const read = file => readFile(new URL('../apps/rehabtrainerhub/games/asteroid-shield/' + file, import.meta.url), 'utf8');
+  const source = await read('AsteroidShieldGame.tsx');
+  const tree = ts.createSourceFile('game.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let effect;
+  let retryEffect;
+  function Visit(node) {
+    if (ts.isCallExpression(node) && node.expression.getText(tree) === 'useLayoutEffect'
+      && node.arguments[0].getText(tree).includes("saveState === 'error'")) retryEffect = node.arguments[0].getText(tree);
+    if (ts.isCallExpression(node) && node.expression.getText(tree) === 'useLayoutEffect'
+      && node.arguments[0].getText(tree).includes('RegisterGameEscape(')) effect = node.arguments[0].getText(tree);
+    ts.forEachChild(node, Visit);
+  }
+  Visit(tree);
+  assert.ok(effect, 'The game registers its own Escape actions.');
+  const listeners = new Map();
+  const log = [];
+  let now = 0;
+  const window = { parent: {}, dispatchEvent() {},
+    addEventListener(type, handler, capture) {
+      if (type === 'keydown') assert.equal(capture, true);
+      listeners.set(type, handler);
+    },
+    removeEventListener: type => listeners.delete(type),
+  };
+  const document = Object.assign(new EventTarget(), { referrer: 'https://trainerhub.cc/' });
+  const bridge = {};
+  const { version } = JSON.parse(await read('package.json'));
+  const { outputText } = ts.transpileModule(await read('runtime/hubBridge.ts'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const header = { schema: 'trainerhub.game/v1', sessionNonce: 'a'.repeat(64) };
+  const port = { start() {}, postMessage: message => log.push([message.type, { ...message.payload }]) };
+  const connect = options => {
+    runInNewContext(outputText, { exports: bridge, window, document, URL, Event, CustomEvent, performance: { now: () => now },
+      require: name => name.endsWith('package.json') ? { version } : { DisposeAudioFeedback() {} },
+    });
+    bridge.InstallHubBridge();
+    listeners.get('message')({ source: window.parent, origin: 'https://trainerhub.cc', ports: [port],
+      data: { ...header, type: 'init', gameId: 'asteroid-shield', version, ...options } });
+  };
+  connect({ escapeCommand: true });
+  const forward = requestId => port.onmessage({ data: { ...header, type: 'escape', requestId } });
+  forward(1);
+  assert.deepEqual(log.splice(0), [['ready', { escapeCommand: true }], ['escape-ack', { requestId: 1 }], ['exit', {}]]);
+  const scope = {
+    ...bridge, document, confirmingExit: false, phaseRef: { current: 'menu' }, pausedRef: { current: false },
+    setFullscreenInterrupted() {},
+    pause: () => { scope.pausedRef.current = true; log.push('pause'); },
+    exitGame: () => log.push('exit'), setConfirmingExit: value => { scope.confirmingExit = value; },
+    continueRef: { current: { focus: () => log.push('continue') } },
+    retryRef: { current: { focus: () => log.push('retry') } }, focusRetryOnMount: { current: false },
+  };
+  const unregister = runInNewContext('(' + effect + ')()', scope);
+  const key = (repeat = false) => {
+    const event = new Event('keydown', { cancelable: true });
+    Object.assign(event, { key: 'Escape', repeat });
+    listeners.get('keydown')(event);
+    assert.ok(event.defaultPrevented);
+  };
+  const phase = value => { scope.phaseRef.current = value; };
+  for (const screen of ['menu', 'rules', 'initializing']) {
+    phase(screen); now += 500; key();
+    assert.deepEqual(log.splice(0), ['exit'], screen);
+  }
+  phase('playing');
+  now += 500; key(true);
+  assert.deepEqual(log, []);
+  forward(2);
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 2 }], 'pause']);
+  now += 499; forward(3); forward(3);
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 3 }]]);
+  now++; key();
+  assert.equal(scope.confirmingExit, true);
+  assert.deepEqual(log.splice(0), ['continue']);
+  now += 500; forward(4);
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 4 }], 'exit']);
+  phase('results'); scope.pausedRef.current = false;
+  bridge.SendGameResult({}, {}, []);
+  log.length = 0;
+  const saved = state => port.onmessage({ data: { ...header, type: 'saved', state } });
+  now += 500; forward(5); saved('saving');
+  assert.deepEqual(log.splice(0), [['escape-ack', { requestId: 5 }]]);
+  const retryButton = scope.retryRef.current;
+  scope.retryRef.current = null;
+  saved('error');
+  assert.deepEqual(log, []);
+  assert.equal(scope.focusRetryOnMount.current, true);
+  scope.retryRef.current = retryButton;
+  scope.phase = 'results';
+  scope.saveState = 'error';
+  runInNewContext('(' + retryEffect + ')()', scope);
+  assert.deepEqual(log.splice(0), ['retry']);
+  assert.equal(scope.focusRetryOnMount.current, false);
+  now += 500; key();
+  assert.deepEqual(log.splice(0), ['retry']);
+  bridge.RetryGameSave();
+  assert.deepEqual(log.splice(0), [['retry', {}]]);
+  now += 500; key();
+  assert.deepEqual(log, []);
+  saved('saved');
+  assert.deepEqual(log.splice(0), ['exit']);
+  now += 500; key();
+  assert.deepEqual(log.splice(0), ['exit']);
+  unregister();
+  assert.equal(listeners.has('keydown'), false);
+  connect({ mode: 'standalone' });
+  forward(1);
+  assert.deepEqual(log.splice(0), [['ready', {}]], 'A legacy launcher does not negotiate forwarded Esc.');
+  bridge.SendGameResult({}, {}, []);
+  log.length = 0;
+  const closeStandalone = bridge.RegisterGameEscape(() => 'results', { exit: () => log.push('exit') });
+  key();
+  assert.deepEqual(log.splice(0), ['exit'], 'A standalone result exits without a Hub save.');
+  closeStandalone();
+  assert.match(source, /role="status"[^\n]+Press Esc again to end the game[^\n]+再按一次 Esc 結束遊戲/);
+  assert.match(source, /const resume =[\s\S]*?setConfirmingExit\(false\)/);
+  assert.match(source, /saveState === 'error' && focusRetryOnMount\.current[\s\S]*?retryRef\.current\?\.focus\(\)/);
+  assert.doesNotMatch(await read('runtime/tour.ts'), /event\.key === 'Escape'/);
+  assert.doesNotMatch(await read('rules/AsteroidShieldTutorial.tsx'), /event\.key === 'Escape'/);
+  assert.match(source, /ref=\{retryRef\}[^>]*score-retry-button/);
+  assert.match(source, /'Saving…' : '正在儲存…'/);
+});
+
+test('exiting during Asteroid Shield startup cancels a late fullscreen request', async () => {
+  const source = await readFile(resolve(gameRoot, 'AsteroidShieldGame.tsx'), 'utf8');
+  const tree = ts.createSourceFile('game.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const declarations = [];
+  function Visit(node) {
+    if (ts.isVariableDeclaration(node) && ['startGame', 'exitGame'].includes(node.name.getText(tree))) {
+      declarations.push('const ' + node.getText(tree) + ';');
+    }
+    ts.forEachChild(node, Visit);
+  }
+  Visit(tree);
+  let resolveFullscreen;
+  const fullscreen = new Promise(resolve => { resolveFullscreen = resolve; });
+  const calls = [];
+  const document = { fullscreenElement: null, exitFullscreen: async () => calls.push('leave fullscreen') };
+  const scope = { useCallback: fn => fn, rendererReady: true, mountedRef: { current: true }, startGeneration: { current: 0 },
+    phaseRef: { current: 'rules' }, settingsRef: { current: {} }, pausedRef: {}, jsPsychRef: {}, effectsRef: {}, appRef: {},
+    jsPsychLifecycleRef: { current: { start: () => calls.push('start'), abort() {} } },
+    beginPlaying() {}, enterTrainingFullscreen: () => fullscreen, SetSoundEnabled() {}, PrepareAudioFeedback() {},
+    setPaused() {}, setConfirmingExit() {}, onExit: () => calls.push('exit'), document,
+  };
+  const [start, exit] = runInNewContext(declarations.join('\n') + '\n[startGame, exitGame]', scope);
+  const pending = start();
+  exit();
+  document.fullscreenElement = {};
+  resolveFullscreen();
+  await pending;
+  assert.deepEqual(calls, ['exit', 'leave fullscreen']);
 });
