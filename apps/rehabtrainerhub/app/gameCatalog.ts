@@ -17,6 +17,7 @@ export interface HubGame {
   summary: string;
   author: string;
   version?: string;
+  offline?: true;
   requirement: TrainingCatalogModule['mediaPermission'] | 'camera-and-microphone' | 'microphone';
   purpose: TrainingPurposeId | null;
   categoryLabel: string;
@@ -40,6 +41,7 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
       id: module.runtimeId, title: copy.title, summary: copy.description,
       author: approved?.developerName ?? (locale === 'en' ? hubName : hubLocalName),
       version: approved?.release.version, purpose: launchModule.purpose,
+      offline: approved?.offline,
       requirement: launchModule.mediaPermission,
       categoryLabel: GetTrainingModuleCategoryLabel(launchModule, locale),
       subcategoryLabel: GetTrainingModuleSubcategoryLabel(launchModule, locale),
@@ -53,6 +55,7 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
     return {
       id: game.slug, title: copy?.[locale].title ?? game.title, summary: copy?.[locale].description ?? game.summary, author: game.developerName,
       version: game.release.version, purpose: GetTrainingThemeId(game.category),
+      offline: game.offline,
       requirement: GetPackageRequirement(game.release.capabilities),
       categoryLabel: GetPublishedGameCategoryLabel(game.category, locale),
       subcategoryLabel: GetPublishedGameSubcategoryLabel(game.category, locale),

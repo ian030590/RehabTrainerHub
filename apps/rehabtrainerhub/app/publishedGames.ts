@@ -29,6 +29,7 @@ export interface PublishedGame {
   updatedAt: string;
   copy?: TrainingCatalogModule['copy'];
   previewUrl?: string;
+  offline?: true;
   release: PublishedGameRelease;
 }
 
@@ -50,6 +51,7 @@ function IsPublishedGame(value: unknown): value is PublishedGame {
     && typeof game.slug === 'string'
     && typeof game.title === 'string'
     && typeof game.summary === 'string'
+    && (game.offline === undefined || (game.offline === true && game.release?.presentation === 'game'))
     && IsTrainerCategoryId(game.trainer)
     && typeof game.category === 'string'
     && typeof game.developerName === 'string'

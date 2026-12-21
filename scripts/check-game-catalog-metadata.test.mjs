@@ -111,3 +111,13 @@ test('game catalog metadata rejects incompatible tags and previews outside the r
     assert.throws(() => ParseGameCatalogMetadata({ ...value, ...patch }, 'drawing-defense', paths));
   }
 });
+
+test('game catalog metadata accepts only an explicit boolean true for offline play', async () => {
+  const { ParseGameCatalogMetadata } = await import('../apps/rehabtrainerhub/games/gameCatalogMetadata.js');
+  const metadata = JSON.parse(await readFile(new URL('public/game.json', gameRoot), 'utf8'));
+  delete metadata.offline;
+  const parse = fields => ParseGameCatalogMetadata({ ...metadata, ...fields }, metadata.gameId, new Set([metadata.preview]));
+  assert.equal(parse({}).offline, undefined);
+  assert.equal(parse({ offline: true }).offline, true);
+  for (const offline of [false, 'true', 1, null, {}]) assert.throws(() => parse({ offline }));
+});

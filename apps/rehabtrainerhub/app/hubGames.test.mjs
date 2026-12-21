@@ -71,6 +71,22 @@ test('published catalog accepts game-owned metadata and rejects previews outside
   }
 });
 
+test('only the approved current release can declare offline play for a Hub card', async context => {
+  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
+  const { FetchPublishedGames } = await ImportHubModule('./publishedGames.ts');
+  const release = CurrentGame();
+  const module = { runtimeId: release.slug, copy: release.copy, purpose: release.category };
+  context.mock.method(globalThis, 'fetch', async () => Response.json({ games: [release] }));
+  for (const modules of [[], [module]]) {
+    delete release.offline;
+    assert.notEqual(BuildHubGameCatalog(modules, await FetchPublishedGames(), 'en')[0].offline, true);
+    release.offline = true;
+    assert.equal(BuildHubGameCatalog(modules, await FetchPublishedGames(), 'en')[0].offline, true);
+  }
+  release.offline = 'true';
+  assert.deepEqual(await FetchPublishedGames(), []);
+});
+
 test('older releases load the game-owned compatibility preview on the current Hub origin', async () => {
   const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
   const module = { runtimeId: 'drawing-defense', trainer: 'motor', category: 'motor', purpose: 'upper-limb',

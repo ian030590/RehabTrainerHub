@@ -641,6 +641,23 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
   };
 }
 
+test('UX-867 game cards show the localized internet requirement unless the game declares offline play', async () => {
+  for (const [language, label] of [['zh-TW', '需要網路'], ['en', 'Requires internet']]) {
+    const { render } = await Lobby(language, [games[0], { ...games[1], offline: true }]);
+    const cards = render().filter(node => node.type === 'article');
+    assert.equal(cards.length, 2);
+    const requirement = Elements(cards[0]).find(node => node.props?.className === 'module-network-requirement');
+    assert.ok(requirement, label);
+    assert.ok(Text(requirement).includes(label));
+    const icon = Elements(requirement).find(node => node.type === 'span'
+      && node.props.className?.split(' ').includes('material-symbols-outlined'));
+    assert.equal(Text(icon), 'wifi');
+    assert.equal(icon.props['aria-hidden'], 'true');
+    for (const card of cards) assert.doesNotMatch(Text(card), /\p{Extended_Pictographic}/u);
+    assert.ok(!Text(cards[1]).includes(label));
+  }
+});
+
 for (const [language, loading, unavailable, retryLabel] of [
   ['zh-TW', '正在載入開發者遊戲…', '部分遊戲目前無法載入，已顯示的遊戲仍可開始。', '重新載入'],
   ['en', 'Loading developer games…', 'Some games could not be loaded. Available games can still be played.', 'Try again'],
@@ -817,28 +834,33 @@ for (const [language, noneYet] of [
   });
 
   test(`${language} cards show equipment and keep developer attribution only on developer cards`, async () => {
-    const requirementCopy = language === 'en' ? {
-      none: 'No camera needed', camera: 'Camera required', 'camera-optional': 'Camera optional',
-      'camera-or-microphone': 'Camera or microphone required', 'camera-and-microphone': 'Camera and microphone required',
-      microphone: 'Microphone required',
-    } : {
-      none: '不需攝影機', camera: '需要攝影機', 'camera-optional': '可選用攝影機',
-      'camera-or-microphone': '需要攝影機或麥克風', 'camera-and-microphone': '需要攝影機和麥克風', microphone: '需要麥克風',
-    };
-    for (const [requirement, label] of Object.entries(requirementCopy)) {
+    const requirements = [
+      ['none', '不需攝影機', 'No camera needed', []],
+      ['camera', '需要攝影機', 'Camera required', ['videocam']],
+      ['camera-optional', '可選用攝影機', 'Camera optional', ['videocam']],
+      ['camera-or-microphone', '需要攝影機或麥克風', 'Camera or microphone required', ['videocam', 'mic']],
+      ['camera-and-microphone', '需要攝影機和麥克風', 'Camera and microphone required', ['videocam', 'mic']],
+      ['microphone', '需要麥克風', 'Microphone required', ['mic']],
+    ];
+    for (const [requirement, zh, en, expectedSymbols] of requirements) {
       const official = { ...games[0], requirement };
       const developer = { ...games[1], requirement, launch: { contract: 'package-v1', game: {} } };
       const { render } = await Lobby(language, [official, developer]);
       const cards = render().filter(node => node.type === 'article');
+      assert.equal(cards.length, 2);
       for (const [index, card] of cards.entries()) {
+        assert.doesNotMatch(Text(card), /\p{Extended_Pictographic}/u);
         const content = Elements(card);
         const equipment = content.find(node => node.props?.className === 'module-card-requirement');
         if (requirement === 'none') assert.equal(equipment, undefined);
         else {
-          assert.ok(Text(equipment).includes(label));
-          const symbols = Elements(equipment).filter(node => node.type === 'svg');
-          assert.equal(symbols.length, Number(requirement.includes('camera')) + Number(requirement.includes('microphone')));
+          assert.ok(Text(equipment).includes(language === 'en' ? en : zh));
+          const elements = Elements(equipment);
+          const symbols = elements.filter(node => node.type === 'span'
+            && node.props.className?.split(' ').includes('material-symbols-outlined'));
+          assert.deepEqual(symbols.map(Text), expectedSymbols);
           assert.ok(symbols.every(node => node.props['aria-hidden'] === 'true'));
+          assert.ok(!elements.some(node => node.type === 'svg'));
           assert.ok(content.indexOf(equipment) < content.findIndex(node => node.props?.className?.includes('module-card-footer')));
         }
         const details = content.find(node => node.type === 'dl');

@@ -60,12 +60,14 @@ export function GameModuleCard({ game, language, children, ...articleProps }: Co
     ? {
         author: 'Author',
         install: 'Install game',
+        requiresInternet: 'Requires internet',
         summaryFallback: 'A home-practice activity.',
         version: 'Version',
       }
     : {
         author: '作者',
         install: '安裝遊戲',
+        requiresInternet: '需要網路',
         summaryFallback: '居家練習活動。',
         version: '版本',
       };
@@ -103,17 +105,19 @@ export function GameModuleCard({ game, language, children, ...articleProps }: Co
         </dl>}
         {game.requirement !== 'none' && <p className="module-card-requirement">
           {game.requirement.includes('camera') && (
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={game.requirement === 'camera-optional' ? 'none' : 'currentColor'} stroke="currentColor" strokeWidth="2">
-              <rect x="2" y="6" width="13" height="12" rx="2" /><path d="m15 10 6-3v10l-6-3z" />
-            </svg>
+            <span aria-hidden="true" className="material-symbols-outlined module-card-requirement-icon">videocam</span>
           )}
           {game.requirement.includes('microphone') && (
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="9" y="2" width="6" height="13" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
-            </svg>
+            <span aria-hidden="true" className="material-symbols-outlined module-card-requirement-icon">mic</span>
           )}
           {copy.requirements[game.requirement]}
         </p>}
+        {game.offline !== true && (
+          <span className="module-network-requirement">
+            <span aria-hidden="true" className="material-symbols-outlined module-network-requirement-icon">wifi</span>
+            {platformCopy.requiresInternet}
+          </span>
+        )}
         <div className="module-card-footer official-game-actions">
           {children}
           <a aria-label={platformCopy.install + ': ' + game.title} href={game.installUrl} rel="noopener noreferrer" target="_blank">

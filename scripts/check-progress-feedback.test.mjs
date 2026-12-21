@@ -55,12 +55,13 @@ async function Load(file, dependencies) {
   return loaded.exports;
 }
 
-async function Fixture(language = 'en') {
+async function Fixture(language = 'en', modules = []) {
   const dictionary = await Load(`i18n/${language}.ts`, {});
   const copy = (dictionary.en ?? dictionary.zhTW).hubUi;
   const hooks = Hooks();
   let user = { id: 'patient-1', role: 'patient' };
   const progressRequests = [], csvRequests = [], planRequests = [];
+  const catalogRequest = Deferred();
   const dependencies = {
     react: hooks.react, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
     'next/link': { default: 'a' },
@@ -69,7 +70,7 @@ async function Fixture(language = 'en') {
       GetAuthToken: () => user?.id ?? null,
       FetchRehabProgress: () => { const request = Deferred(); progressRequests.push(request); return request.promise; },
     },
-    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: [] },
+    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules, BuildHubTrainingHref: module => '/train/' + module.runtimeId },
     '@rehab-trainer/ui/officialGameReleases.json': {},
     '../HubNavigation': { useHubAuth: () => ({ user }) },
     './HubNavigation': { useHubAuth: () => ({ user }) },
@@ -77,6 +78,12 @@ async function Fixture(language = 'en') {
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: key => key }) },
     './i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: key => key }) },
     '../siteUrls': { siteUrls: { hub: 'https://hub.example' } },
+    '../publishedGames': { FetchPublishedGames: () => catalogRequest.promise },
+    '../GameModuleCard': { GameModuleCard: 'game-card' },
+    '../gameCatalog': { BuildHubGameCatalog: (recent, releases) => recent.map(module => ({
+      id: module.runtimeId, offline: releases.find(game => game.slug === module.runtimeId)?.offline,
+      launch: { contract: 'catalog-v1', module },
+    })) },
     './gameCatalog': { BuildHubGameCatalog: () => [{ id: 'reading-training', title: 'Reading' }] },
     './PracticePlanDetails': { PracticePlanDetails: 'plan-details' }, './train/GameOverlay': { GameOverlay: 'game-overlay' },
     './practicePlans': { FetchAssignedPracticePlan: () => { const request = Deferred(); planRequests.push(request); return request.promise; } },
@@ -86,7 +93,7 @@ async function Fixture(language = 'en') {
   const { AssignedPracticePlan } = await Load('AssignedPracticePlan.tsx', dependencies);
   let component = ProgressDashboard;
   return {
-    copy, progressRequests, csvRequests, planRequests,
+    copy, progressRequests, csvRequests, planRequests, catalogRequest,
     UsePlan() { component = AssignedPracticePlan; },
     SetUser(next) { user = next; },
     Render() {
@@ -106,6 +113,19 @@ const progress = {
 const Metrics = tree => Find(tree, node => node.props?.className === 'progress-metrics');
 const Csv = tree => Find(tree, node => node.props?.['aria-labelledby'] === 'gaze-files-title');
 const Retry = (tree, label) => Find(tree, node => node.type === 'button' && Text(node) === label);
+
+test('recently played cards pick up the offline declaration from the published catalog', async () => {
+  const fixture = await Fixture('en', [{ runtimeId: 'drawing-defense' }]);
+  fixture.Render(); fixture.Flush();
+  fixture.progressRequests[0].resolve({ ...progress, recentModules: [{ moduleId: 'drawing-defense' }] });
+  await Settle();
+  const recentCard = () => Find(fixture.Render(), node => node.type === 'game-card').props.game;
+  assert.notEqual(recentCard().offline, true);
+  fixture.Flush();
+  fixture.catalogRequest.resolve([{ slug: 'drawing-defense', offline: true }]);
+  await Settle();
+  assert.equal(recentCard().offline, true);
+});
 
 for (const language of ['en', 'zh-TW']) {
   test(`${language}: an empty CSV list omits the storage and archival notice`, async () => {

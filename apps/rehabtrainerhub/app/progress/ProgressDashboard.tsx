@@ -19,6 +19,7 @@ import { useHubLanguage } from '../i18n/HubLanguage';
 import { siteUrls } from '../siteUrls';
 import { GameModuleCard } from '../GameModuleCard';
 import { BuildHubGameCatalog } from '../gameCatalog';
+import { FetchPublishedGames, type PublishedGame } from '../publishedGames';
 import { TrophyIcon } from '../TrophyIcon';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -38,6 +39,7 @@ export function ProgressDashboard() {
   const [progressOwnerId, setProgressOwnerId] = useState<string | null>(null);
   const [status, setStatus] = useState<LoadStatus>('idle');
   const [refresh, setRefresh] = useState(0);
+  const [publishedGames, setPublishedGames] = useState<PublishedGame[]>([]);
   const [gazeFiles, setGazeFiles] = useState<GazeFile[]>([]);
   const [gazeCursor, setGazeCursor] = useState<string | null>(null);
   const [gazeOwnerId, setGazeOwnerId] = useState<string | null>(null);
@@ -176,6 +178,18 @@ export function ProgressDashboard() {
   const recentModules = (visibleProgress?.recentModules ?? [])
     .map((recentModule) => trainingCatalog.find((module) => module.runtimeId === recentModule.moduleId))
     .filter((module): module is (typeof trainingCatalog)[number] => Boolean(module));
+  const hasRecentModules = recentModules.length > 0;
+  useEffect(() => {
+    if (!hasRecentModules) return;
+    const controller = new AbortController();
+    void FetchPublishedGames(controller.signal).then(games => {
+      if (!controller.signal.aborted) setPublishedGames(games);
+    }).catch(() => {
+      if (!controller.signal.aborted) setPublishedGames([]);
+    });
+    return () => controller.abort();
+  }, [hasRecentModules]);
+  const recentReleases = publishedGames.filter(game => recentModules.some(module => module.runtimeId === game.slug));
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',
@@ -272,7 +286,7 @@ export function ProgressDashboard() {
           </div>
         ) : recentModules.length > 0 ? (
           <div className="recent-module-grid" role="region" tabIndex={0} aria-labelledby="recent-modules-title">
-            {BuildHubGameCatalog(recentModules, [], locale).map(game => {
+            {BuildHubGameCatalog(recentModules, recentReleases, locale).map(game => {
               if (game.launch.contract !== 'catalog-v1') return null;
               const module = game.launch.module;
               return (

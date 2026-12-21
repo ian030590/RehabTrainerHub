@@ -34,9 +34,10 @@ export async function ReadOfficialCatalogEntry(bucket, gameId) {
   const catalog = await ReadReleasedGameCatalog(bucket, release);
   if (!catalog) return null;
   const { version, contentSha256, capabilities, approvedAt, presentation } = release;
-  const { trainer, category, author, copy } = catalog.metadata;
+  const { trainer, category, author, copy, offline } = catalog.metadata;
   return { version, contentSha256, capabilities, approvedAt: approvedAt ?? null, presentation,
-    metadata: { trainer, category, author, preview: catalog.preview, copy } };
+    metadata: { trainer, category, author, preview: catalog.preview, copy,
+      ...(catalog.preview !== null && offline === true ? { offline: true } : {}) } };
 }
 
 function HasKeys(value, keys) {
@@ -54,7 +55,9 @@ function ValidEntry(gameId, row) {
     || !(entry.approvedAt === null || (typeof entry.approvedAt === 'string' && Number.isFinite(Date.parse(entry.approvedAt))))
     || !Array.isArray(entry.capabilities)) return false;
   const meta = entry.metadata;
-  if (!HasKeys(meta, ['trainer', 'category', 'author', 'preview', 'copy']) || !HasKeys(meta.copy, ['zh-TW', 'en'])
+  const keys = ['trainer', 'category', 'author', 'preview', 'copy'];
+  if (meta?.offline === true && meta.preview !== null) keys.push('offline');
+  if (!HasKeys(meta, keys) || !HasKeys(meta.copy, ['zh-TW', 'en'])
     || Object.values(meta.copy).some(copy => !HasKeys(copy, ['title', 'description']))) return false;
   const preview = meta.preview === null ? 'preview.webp' : meta.preview;
   try {

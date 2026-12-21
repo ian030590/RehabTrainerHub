@@ -8,7 +8,7 @@ import { onRequestPost } from './official-game-sessions.js';
 import { onRequest as launch } from '../../../usergamerunner/functions/[[path]].js';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-function Fixture(gameId = 'drawing-defense', version = '2.0.3') {
+function Fixture(gameId = 'drawing-defense', version = '2.0.3', catalogFields = {}) {
   const metadata = { schemaVersion: 1, gameId, trainer: 'motor', category: 'upper-limb',
     author: 'Game author', preview: 'preview.webp', copy: {
       'zh-TW': { title: '畫畫塔防', description: '上肢動作練習。' },
@@ -28,7 +28,7 @@ function Fixture(gameId = 'drawing-defense', version = '2.0.3') {
     en: { title: 'Moving Card Training', description: 'Find targets among moving cards to practise visual search and dynamic attention.' },
   } });
   if (gameId === 'hart-chart') Object.assign(metadata, JSON.parse(readFileSync(new URL('../../games/hart-chart/public/game.json', import.meta.url), 'utf8')));
-  const bytes = Buffer.from(JSON.stringify(metadata));
+  const bytes = Buffer.from(JSON.stringify({ ...metadata, ...catalogFields }));
   const manifest = { schemaVersion: 1, status: 'approved', gameId, version,
     name: 'Drawing defense', runtime: { name: 'native', major: 1 }, presentation: 'game', entry: 'index.html',
     contentSha256: 'a'.repeat(64), capabilities: ['pointer'], approvedAt: '2026-10-08T00:00:00Z',
@@ -392,6 +392,22 @@ test('registered catalog matches source response bytes with one get and one list
   assert.equal(bucket.list.mock.callCount(), 1);
 });
 
+test('verified game bytes and the official catalog index both expose declared offline play', async t => {
+  const id = 'drawing-defense';
+  const fixture = AggregateFixture([id]);
+  const source = Fixture(id, '2.0.3', { offline: true });
+  for (const [key, bytes] of source.objects) fixture.objects.set(key, bytes);
+  assert.equal((await List(fixture)).find(game => game.slug === id).offline, true);
+
+  fixture.games[id].entry.metadata.offline = true;
+  fixture.objects.set(aggregateKey, Buffer.from(JSON.stringify({ schemaVersion: 1, games: fixture.games })));
+  const bucket = fixture.env.GAME_RELEASE_BUCKET;
+  bucket.list = () => ({ objects: fixture.listed, truncated: false });
+  const get = t.mock.method(bucket, 'get');
+  assert.equal((await List(fixture)).find(game => game.slug === id).offline, true);
+  assert.deepEqual(get.mock.calls.map(call => call.arguments[0]), [aggregateKey]);
+});
+
 test('aggregate listing fallbacks preserve source results', async t => {
   for (const failure of ['new', 'rollback', 'absent', 'hostile', 'missing-entry', 'invalid', 'get', 'list', 'missing', 'cursor', 'repeat', 'pages']) {
     const fixture = AggregateFixture(['drawing-defense', 'moving-card']);
@@ -444,6 +460,8 @@ test('invalid display fields fall back independently to verified source bytes', 
     row => { row.entry.metadata.preview = 'https://hostile.example/x.webp'; },
     row => { row.entry.metadata.category = 'memory'; },
     row => { row.entry.metadata.author = 'a'.repeat(121); },
+    row => { row.entry.metadata.offline = 'true'; },
+    row => { Object.assign(row.entry.metadata, { preview: null, offline: true }); },
     row => { row.entry.metadata.copy.en.title = ''; },
     row => { row.entry.metadata.copy.en.origin = 'https://hostile.example'; },
   ]) {

@@ -127,7 +127,7 @@ test('recent games use full-size previews and retain their launch links', () => 
   const progress = readApp('progress/ProgressDashboard.tsx');
   assert.match(lobby, /<GameModuleCard/);
   assert.match(progress, /<GameModuleCard/);
-  assert.match(progress, /BuildHubGameCatalog\(recentModules, \[\], locale\)/);
+  assert.match(progress, /BuildHubGameCatalog\(recentModules, recentReleases, locale\)/);
   assert.match(progress, /<Link aria-label=\{copy.start \+ ': ' \+ game.title\} href=\{BuildHubTrainingHref\(module\)\}/);
   assert.match(progress, /play_arrow/);
   assert.match(progress, /className="recent-module-grid"[^>]*tabIndex=\{0\}[^>]*aria-labelledby="recent-modules-title"/);

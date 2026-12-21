@@ -153,6 +153,7 @@ async function ReadOfficialGames(bucket, runnerOrigin, timings) {
     return { id: gameId, slug: gameId, title: metadata.copy['zh-TW'].title,
       summary: metadata.copy['zh-TW'].description, trainer: metadata.trainer, category: metadata.category,
       developerName: metadata.author, updatedAt: release.approvedAt ?? undefined, copy: metadata.copy,
+      ...(metadata.offline === true ? { offline: true } : {}),
       ...(preview ? { previewUrl: `${runnerOrigin}${releasePath}package/${EncodePackagePath(preview)}` } : {}),
       release: { id: `${gameId}@${release.version}`, version: release.version, contentSha256: release.contentSha256,
         capabilities: release.capabilities, approvedAt: release.approvedAt ?? undefined, presentation: release.presentation,

@@ -1836,9 +1836,22 @@ html:has(dialog.package-game-overlay[open]) {
   font-size: var(--type-body);
 }
 
-.module-card-requirement .material-symbols-outlined {
-  flex-shrink: 0;
-  font-size: 20px;
+.module-card-requirement-icon {
+  font-size: var(--type-body);
+}
+
+.module-network-requirement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-input-helper);
+  margin-bottom: var(--space-heading-caption);
+  color: var(--text-muted);
+  font-size: var(--type-label);
+  font-weight: 700;
+}
+
+.module-network-requirement-icon {
+  font-size: var(--type-label);
 }
 
 .module-card-footer {
