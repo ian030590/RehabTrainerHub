@@ -4,6 +4,16 @@
   <img src="apps/rehabtrainerhub/public/rehabtrainerhub.svg" alt="Rehab Trainer Hub logo" width="160" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/ian030590/RehabTrainerHub/actions/workflows/ci.yml"><img src="https://github.com/ian030590/RehabTrainerHub/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/ian030590/RehabTrainerHub/actions/workflows/deploy-cloudflare-pages.yml"><img src="https://github.com/ian030590/RehabTrainerHub/actions/workflows/deploy-cloudflare-pages.yml/badge.svg?branch=main" alt="Deploy Cloudflare Workers" /></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" alt="License: AGPL-3.0-only" /></a>
+  <img src="https://img.shields.io/badge/node-26-339933?logo=node.js&logoColor=white" alt="Node 26" />
+  <img src="https://img.shields.io/badge/Next.js-App%20Router-000000?logo=next.js" alt="Next.js App Router" />
+  <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Workers" />
+  <a href="https://trainerhub.cc"><img src="https://img.shields.io/website?url=https%3A%2F%2Ftrainerhub.cc&label=trainerhub.cc" alt="trainerhub.cc" /></a>
+</p>
+
 ## 中文
 
 居家訓練網是居家練習工具與衛教資訊的整合入口，同時提供 Steam 式遊戲平台，供經審核的開發者上傳 HTML/ZIP 居家練習遊戲：
@@ -12,7 +22,7 @@
 - 視覺練習：移動卡片、眼動、蓋伯斑塊、閱讀、哈特圖與駕駛注意力模擬活動
 - 認知練習：注意、記憶與思考活動
 - 口腔練習：口說、理解與口腔動作活動
-- 遊戲平台：開發者可上傳 jsPsych 8 HTML/ZIP 居家練習遊戲，經人工審核後在隔離域名安全執行，並支援單一遊戲 PWA 安裝
+- 遊戲平台：開發者可上傳原生 HTML/ZIP 或相容 jsPsych 8 的居家練習遊戲，經人工審核後在隔離域名安全執行，並支援單一遊戲 PWA 安裝
 
 ## English
 
@@ -22,7 +32,7 @@ Rehab Trainer Hub brings together home-practice tools, educational information, 
 - Visual Practice: moving-card, eye-movement, Gabor-patch, reading, Hart-chart, and driving-attention activities
 - Cognitive Practice: attention, memory, and thinking activities
 - Oral Practice: speech, comprehension, and oral-movement activities
-- Game Platform: developers upload jsPsych 8 HTML/ZIP games; after human review, games run in an isolated domain with per-game PWA install support
+- Game Platform: developers upload native HTML/ZIP or legacy jsPsych 8 games; after human review, games run in an isolated domain with per-game PWA install support
 
 ## 資料夾結構 / Folder Structure
 
@@ -30,16 +40,20 @@ Rehab Trainer Hub brings together home-practice tools, educational information, 
 .
 |-- apps/
 |   |-- rehabtrainerhub/   # 入口網站、遊戲平台與官方遊戲 / Hub, Game Platform, and official games
+|   |   |-- app/           # Next.js App Router
+|   |   |-- functions/     # Hub Worker 後端 API / Hub Worker API
 |   |   `-- games/
-|   |       `-- <game-id>/ # 每款遊戲的獨立根目錄與 settings.json / Per-game root and settings.json
+|   |       `-- <game-id>/ # 每款遊戲獨立的 Vite workspace 與 public/game.json / Per-game Vite workspace and public/game.json
 |   `-- usergamerunner/    # 隔離遊戲執行環境 / Isolated game runner (trainerhubgames.rainbowh9490.workers.dev)
 |-- packages/
-|   |-- ui/                # 共用介面、auth、gamePlatform 型別 / Shared UI, auth, gamePlatform types
-|   |-- game-settings/     # settings.json schema 與驗證器 / settings.json schema and validator
-|   |-- config-eslint/     # 共用 ESLint 設定 / Shared ESLint config
-|   `-- config-tailwind/   # 共用 Tailwind 設定 / Shared Tailwind config
-|-- docs/                  # 文件 / Documentation
-|-- scripts/               # 腳本 / Scripts
+|   |-- ui/                # 共用介面、auth、storage、設定與導覽 / Shared UI, auth, storage, settings, navigation
+|   `-- game-settings/     # 第三方 settings.json schema 與驗證器 / Third-party settings.json schema and validator
+|-- workers/
+|   |-- game-review-issues/ # 投稿審核 Issue Worker / Submission review Issue Worker
+|   `-- raw-data-sync/     # 原始資料同步至 pCloud 的 Cron Worker / Raw data to pCloud Cron Worker
+|-- design/                # 遊戲設計文件 GDD / Game design documents
+|-- docs/                  # 文件與發布收據 / Documentation and release receipts
+|-- scripts/               # 建置、測試與發布腳本 / Build, test, and publish scripts
 |-- package-lock.json
 |-- package.json
 `-- turbo.json
@@ -55,9 +69,9 @@ Rehab Trainer Hub brings together home-practice tools, educational information, 
 npm install
 ```
 
-七項 gate 由 GitHub Actions 的 `.github/workflows/ci.yml` 以九個 matrix job 並行執行，遊戲架構分為 types／tests／games；部署 workflow 透過 `workflow_call` 重用，build 與驗證並行，全部通過且需部署時才下載 artifact 部署 Workers。本機可用 `npm run test:ci` 執行完整檢查。`npm run test:uiux-browser` 需要 Brave 與相應 build，請在本機手動執行；安裝套件不設定 Git hook。
+八項 gate 由 GitHub Actions 的 `.github/workflows/ci.yml` 以十個 matrix job 並行執行，遊戲架構分為 types／tests／games；部署 workflow 透過 `workflow_call` 重用，build 與驗證並行，全部通過且需部署時才下載 artifact 部署 Workers。本機可用 `npm run test:ci` 執行完整檢查。`npm run test:uiux-browser` 需要 Brave 與相應 build，請在本機手動執行；安裝套件不設定 Git hook。
 
-GitHub Actions runs all seven gates in nine matrix jobs in `.github/workflows/ci.yml`, with types, tests and games shards for game architecture. Builds run alongside verification; deployment waits for verification, scope and build, then downloads the artifact to deploy Workers. Run `npm run test:ci` for the complete local checks. Run `npm run test:uiux-browser` manually with local Brave and the required builds. Dependency installation does not configure Git hooks.
+GitHub Actions runs all eight gates in ten matrix jobs on Node 26 in `.github/workflows/ci.yml`, with types, tests and games shards for game architecture. Builds run alongside verification; deployment waits for verification, scope and build, then downloads the artifact to deploy Workers. Run `npm run test:ci` for the complete local checks. Run `npm run test:uiux-browser` manually with local Brave and the required builds. Dependency installation does not configure Git hooks.
 
 > [!NOTE]
 > **雲端硬碟 / 無 Symlink 支援環境注意事項（例如 Windows pCloud、網路磁碟等）**：
@@ -82,14 +96,16 @@ GitHub Actions runs all seven gates in nine matrix jobs in `.github/workflows/ci
 
 | 測試指令 / Command | 驗證項目 |
 | --- | --- |
-| `npm run test:ci` | 本機執行與 GitHub Actions 相同的完整七組測試：命名、PWA、遊戲架構、Hub Functions、runner、入口流程及部署檢查 |
+| `npm run test:ci` | 本機執行與 GitHub Actions 相同的完整八組測試：命名、PWA、遊戲架構、Hub Functions、runner、入口流程、推薦流程及部署檢查 |
 | `npm run test:entrypoints` | 驗證入口流程、白畫面防護、訓練流程、jsPsych 生命週期與 i18n 字典完整性 |
 | `npm run test:hub-functions` | 驗證 Hub Cloudflare Functions 後端 API 與安全防護測試 |
 | `npm run test:gamerunner` | 驗證隔離遊戲執行器路由、沙盒隔離與安全性標頭 |
 | `npm run test:game-platform` | 驗證第三方遊戲套件安全掃描器與平台通訊契約 |
-| `npm run test:game-architecture` | 驗證逐遊戲目錄、settings schema、統一 config UI、iframe 與 postMessage 架構契約 |
+| `npm run test:game-architecture` | 驗證逐遊戲 workspace、`game.json`、設定 UI、iframe 與 MessageChannel 架構契約 |
 | `npm run test:game-architecture:built` | 驗證 Hub 建置產物只有獨立 `/games/{gameId}/`，且沒有 `/runtimes/*` |
-| `npm run test:game-architecture:browser` | 使用本機 Brave 驗證大廳可開啟由 `settings.json` 生成的統一 config UI |
+| `npm run test:game-architecture:browser` | 使用本機 Brave 驗證大廳與遊戲設定流程 |
+| `npm run test:recommendation` | 驗證 `apps/rehabtrainerhub/recommendation/gameFeatures.json` 分類與推薦排序 |
+| `npm run test:cloudflare-deploy` | 驗證 Workers 部署設定與 artifact 檢查 |
 | `npm run test:uiux-browser` | 需要本機 Brave 與相應 build 的手動 UI／遊戲流程驗收，不在 GitHub CI 執行 |
 | `npm run test:pwa` | 驗證 Hub 及各練習模組的 PWA Manifest 與 Assets |
 | `npm run test:naming` | 檢查程式碼命名規範與保留字元衝突 |
@@ -135,6 +151,10 @@ This project provides general information and self-practice tools. It is not a m
 - [管理後台與 Cloudflare 擴充設定](docs/admin-cloudflare-setup.md)
 - [遊戲平台部署指引 / Game Platform Deployment](docs/game-platform-deployment.md)
 - [開發者遊戲套件規格與指引 / Developer Game Packages](docs/developer-game-packages.md)
+- [官方遊戲 R2 遷移計畫 / R2 Game Migration Plan](docs/r2-game-migration-plan.md)
+- [發布收據 / Release Receipts](docs/releases/)
+- [Workers 遷移報告 / Workers Migration Report](docs/workers-migration-report.md)
+- [投稿審核部署指引 / Game Review Rollout](docs/hub-game-review-rollout.md)
 
 ### Cloudflare 資源清單 / Cloudflare Resources
 
@@ -146,6 +166,8 @@ This project provides general information and self-practice tools. It is not a m
 | R2 Bucket | `rehab-storage` (`ASSET_BUCKET`) | 一般後台靜態資產 |
 | R2 Bucket | `rehab-game-quarantine` (`GAME_QUARANTINE_BUCKET`) | 開發者上傳待審遊戲隔離暫存區 |
 | R2 Bucket | `rehab-game-releases` (`GAME_RELEASE_BUCKET`) | 已核准遊戲不可變發布版本 |
+| R2 Bucket | `rehab-raw-data` (`RAW_DATA`) | 私人逐回合原始資料，匿名鍵且不可覆寫 |
+| R2 Bucket | `oculomotor-data` (`OCULOMOTOR_DATA`) | 私人眼動感測資料 |
 | KV Namespace | `ARTICLE_CACHE` | 已停用（舊衛教文章快取，保留資料；衛教文章改連結作者個人網站） |
 
 ## 授權 / License
@@ -153,10 +175,6 @@ This project provides general information and self-practice tools. It is not a m
 本 repository 的原始碼以 GNU Affero General Public License v3.0 授權，SPDX identifier 為 `AGPL-3.0-only`。完整條款請見 [LICENSE.md](LICENSE.md)。
 
 The original source code in this repository is licensed under the GNU Affero General Public License v3.0, SPDX identifier `AGPL-3.0-only`. See [LICENSE.md](LICENSE.md) for the full license text.
-
-GitHub 會依 repository 根目錄的 license 檔案偵測授權。若公開 repository 尚未顯示 AGPL-3.0，請先確認本次新增的 `LICENSE.md` 已推送到預設分支。
-
-GitHub detects repository licenses from the license file in the repository root. If the public repository does not yet show AGPL-3.0, confirm that this `LICENSE.md` file has been pushed to the default branch.
 
 ## 第三方參考 / Third-Party References
 
