@@ -1,4 +1,4 @@
-import { EncodePackagePath } from './release.js';
+import { EncodePackagePath, handWorkerFile } from './release.js';
 import { RenderHandTrackingLauncher } from './handTrackingLauncher.js';
 import {
   platformRuntimeContract,
@@ -11,9 +11,11 @@ const maximumAggregateResultPayloadBytes = 16_000;
 const maximumResultPayloadBytes = 64 * 1024;
 const maximumResultTrialCount = 100_000;
 const releaseHealthCheckIntervalMs = 60 * 1000;
-const runnerCacheRevision = '2026-10-10-self-contained-games-v5';
+const runnerCacheRevision = '2026-12-20-cache-first-v6';
 // The two MediaPipe builds a browser may pick; the module build is not used by the input proxies.
 const mediaPipeWasm = ['wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm', 'wasm/vision_wasm_nosimd_internal.js', 'wasm/vision_wasm_nosimd_internal.wasm'];
+const handRuntimePaths = ['index.js', 'worker.js', 'hand_landmarker.task', ...mediaPipeWasm]
+  .map(path => '/input/hand-tracking-1.1.0/' + path);
 
 export function UsesOfficialLauncher(release) {
   return release.presentation === 'game' && ['hand-tracking', 'eye-tracking', 'pose-tracking', 'microphone-level', 'tongue-tracking', 'head-tracking', 'settings-storage', 'result-files']
@@ -487,7 +489,9 @@ export function RenderManifest(release, basePath) {
 }
 
 export async function RenderServiceWorker(release, basePath) {
-  const cacheFingerprint = await CreateReleaseFingerprint(release);
+  const handInputPaths = release.capabilities.includes('hand-tracking') ? [...handRuntimePaths] : [];
+  if (handInputPaths.length && release.presentation === 'game') handInputPaths.push(basePath + handWorkerFile);
+  const cacheFingerprint = await CreateReleaseFingerprint(release, handInputPaths);
   const cachePrefix = CreateReleaseCachePrefix(release);
   const cacheName = `${cachePrefix}${cacheFingerprint}`;
   const releaseUrls = release.files.map(
@@ -498,11 +502,7 @@ export async function RenderServiceWorker(release, basePath) {
     `${basePath}manifest.webmanifest`,
     `${basePath}icon.svg`,
     ...platformRuntimePrecacheUrls,
-    ...(release.capabilities.includes('hand-tracking') ? [
-      '/input/hand-tracking-1.0.0/index.js', '/input/hand-tracking-1.0.0/hand_landmarker.task',
-      '/input/hand-tracking-1.0.0/wasm/vision_wasm_internal.js', '/input/hand-tracking-1.0.0/wasm/vision_wasm_internal.wasm',
-      '/input/hand-tracking-1.0.0/wasm/vision_wasm_nosimd_internal.js', '/input/hand-tracking-1.0.0/wasm/vision_wasm_nosimd_internal.wasm',
-    ] : []),
+    ...handInputPaths,
     ...(release.capabilities.includes('pose-tracking') ? [
       'index.js', 'hand_landmarker.task', 'pose_landmarker_lite.task', ...mediaPipeWasm,
     ].map(path => '/input/pose-tracking-1.0.0/' + path) : []),
@@ -546,11 +546,14 @@ self.addEventListener('fetch', (event) => {
     && [...requestUrl.searchParams.keys()].every(key => key === 'lang');
   if (requestUrl.search && !languageEntry) return;
   if (!precachePaths.has(requestUrl.pathname)) return;
+  const networkFirst = languageEntry || requestUrl.pathname === ${JSON.stringify(basePath)}
+    || requestUrl.pathname === ${JSON.stringify(`${basePath}manifest.webmanifest`)};
   const canonicalUrl = new URL(requestUrl.pathname, self.location.origin).href;
   event.respondWith(caches.open(cacheName).then(async (cache) => {
     const cached = await cache.match(canonicalUrl);
+    if (cached && !networkFirst) return cached;
     try {
-      const networkRequest = new Request(event.request, { cache: 'no-store' });
+      const networkRequest = networkFirst ? new Request(event.request, { cache: 'no-store' }) : event.request;
       const response = await fetch(networkRequest);
       if (response.ok) {
         await cache.put(canonicalUrl, response.clone());
@@ -595,9 +598,10 @@ export function EscapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-async function CreateReleaseFingerprint(release) {
+async function CreateReleaseFingerprint(release, handInputPaths) {
   const fingerprintSource = JSON.stringify({
     runnerCacheRevision,
+    ...(handInputPaths.length > 0 && { handInputPaths }),
     entry: release.entry,
     files: release.files.map(({ path, sha256, size }) => ({ path, sha256, size })),
     platformRuntimePrecacheUrls,

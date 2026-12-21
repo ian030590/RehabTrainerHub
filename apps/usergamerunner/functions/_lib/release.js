@@ -3,6 +3,7 @@ export const maxReleaseBytes = 512 * 1024;
 export const maxReleaseFiles = 192;
 export const maxPackageBytes = 24 * 1024 * 1024;
 export const maxPackageFileBytes = 8 * 1024 * 1024;
+export const handWorkerFile = 'hand-worker-1.1.0.js';
 
 const gameIdPattern = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -114,6 +115,9 @@ export function ParseGameRoute(pathname) {
     }
     if (resource === 'sw.js') {
       return { kind: 'service-worker', basePath, gameId, version };
+    }
+    if (resource === handWorkerFile) {
+      return { kind: 'hand-worker', basePath, gameId, version };
     }
     if (resource === 'icon.svg') {
       return { kind: 'icon', basePath, gameId, version };

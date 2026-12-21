@@ -108,6 +108,14 @@ export async function HandleRequest(context) {
     });
   }
 
+  if (route.kind === 'hand-worker') {
+    const release = await ReadOfficialGameRelease(context.env?.GAME_RELEASE_BUCKET, route.gameId, route.version);
+    if (!release?.capabilities.includes('hand-tracking')) return ErrorResponse(404, '找不到已核准的官方輸入版本。');
+    const headers = ResourceHeaders('text/javascript; charset=utf-8', 'public, max-age=31536000, immutable');
+    headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+    return BodyResponse(request, "importScripts('/input/hand-tracking-1.1.0/worker.js');", { headers });
+  }
+
   const loadedRelease = await LoadApprovedRelease(
     context.env?.GAME_RELEASE_BUCKET,
     route.gameId,

@@ -119,9 +119,16 @@ async function CheckRunner(site) {
   Expect('runner eye preview keeps its camera policy and CSP', preview.status === 200
     && /camera=\(self\)/.test(preview.headers['permissions-policy'] ?? '')
     && /script-src 'self' 'unsafe-eval'/.test(preview.headers['content-security-policy'] ?? ''), preview);
-  const hand = await Get(site, '/input/hand-tracking-1.0.0/index.js');
-  Expect('runner hand input stays static and CORS-readable', hand.status === 200
-    && hand.headers['access-control-allow-origin'] === '*', hand);
+  for (const path of ['hand-tracking-1.0.0/index.js', 'hand-tracking-1.1.0/index.js', 'hand-tracking-1.1.0/worker.js']) {
+    const hand = await Get(site, '/input/' + path);
+    Expect(path + ' stays static and CORS-readable', hand.status === 200
+      && hand.headers['access-control-allow-origin'] === '*' && /javascript/.test(hand.headers['content-type']), hand);
+    if (path.endsWith('/worker.js')) {
+      const csp = hand.headers['content-security-policy'];
+      Expect('hand worker can load its own WASM and model', /script-src 'self' 'wasm-unsafe-eval'/.test(csp)
+        && /connect-src 'self'/.test(csp) && !csp.includes("script-src 'none'"), hand);
+    }
+  }
   const home = await Get(site, '/');
   Expect('runner / keeps noindex and the locked-down CSP', home.status === 200
     && home.headers['x-robots-tag'] === 'noindex, nofollow, noarchive'

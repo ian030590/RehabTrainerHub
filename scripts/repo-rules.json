@@ -74,9 +74,9 @@
   },
   {
     "id": "AG-CI-08",
-    "summary": "遊戲互動變更以本機 Brave 驗收大廳與獨立 PWA。模擬媒體、觸控或方向盤結果須如實標註。",
+    "summary": "遊戲互動變更以本機 Brave 驗收大廳與獨立 PWA。--pwa-cache 比較首次與再次連線啟動的傳輸量，檢查平台與手部輸入資產是否重複下載。模擬媒體、觸控或方向盤結果須如實標註。",
     "enforcement": "local",
-    "command": "node scripts/check-r2-game-browser.mjs --game <gameId> --lobby && node scripts/check-r2-game-browser.mjs --game <gameId> --standalone",
+    "command": "node scripts/check-r2-game-browser.mjs --game <gameId> --lobby && node scripts/check-r2-game-browser.mjs --game <gameId> --standalone && node scripts/check-r2-game-browser.mjs --game gesture-battler --standalone --pwa-cache && node scripts/check-r2-game-browser.mjs --game motor-cortex-rehab --standalone --pwa-cache",
     "reason": "需要 Brave、建置成品及適用的實體裝置。"
   },
   {

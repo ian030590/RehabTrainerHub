@@ -1,14 +1,29 @@
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import { CreateHandLandmarker } from './handLandmarker';
 import { CreateHandTrackingController } from './handTrackingController.js';
 import { CreateHandTrackingBroker } from '../../../packages/ui/src/handTrackingBroker.js';
 
-const assetBase = new URL('./', (document.currentScript as HTMLScriptElement).src).href;
+const inputScript = document.currentScript as HTMLScriptElement;
+const assetBase = new URL('./', inputScript.src).href;
+const scopedWorkerUrl = inputScript.dataset.workerUrl;
 
-export function CreateBroker(options: Record<string, unknown>) {
-  return CreateHandTrackingBroker({ ...options, createController: CreateController });
+function CreateWorker() {
+  if (typeof Worker === 'undefined' || typeof createImageBitmap === 'undefined') return null;
+  const script = new URL('worker.js', assetBase);
+  if (script.origin === location.origin) return new Worker(scopedWorkerUrl ?? script);
+  // A Hub worker needs a local entry point to import the runner's versioned script.
+  const bootstrap = new Blob(['importScripts(' + JSON.stringify(script.href) + ');'], { type: 'text/javascript' });
+  const url = URL.createObjectURL(bootstrap);
+  try { return new Worker(url); }
+  finally { URL.revokeObjectURL(url); }
 }
 
-export function CreateController() {
+type BrokerOptions = Omit<Parameters<typeof CreateHandTrackingBroker>[0], 'createController'>;
+
+export function CreateBroker(options: BrokerOptions) {
+  return CreateHandTrackingBroker({ ...options, createController: async () => CreateController() });
+}
+
+export function CreateController({ preferredDelegate }: { preferredDelegate?: 'CPU' | 'GPU' } = {}) {
   return CreateHandTrackingController({
     getUserMedia: navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices),
     createVideo: () => {
@@ -19,14 +34,8 @@ export function CreateController() {
       document.body.append(video);
       return video;
     },
-    createLandmarker: async (hand: string) => {
-      const vision = await FilesetResolver.forVisionTasks(assetBase + 'wasm');
-      return HandLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: assetBase + 'hand_landmarker.task' },
-        runningMode: 'VIDEO', numHands: hand === 'any' ? 1 : 2,
-        minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
-      });
-    },
+    assetBase, preferredDelegate, createWorker: CreateWorker, captureFrame: (video: HTMLVideoElement) => createImageBitmap(video),
+    createLandmarker: (hand: string) => CreateHandLandmarker(assetBase, hand, 'CPU'),
     requestFrame: requestAnimationFrame.bind(window), cancelFrame: cancelAnimationFrame.bind(window),
   });
 }

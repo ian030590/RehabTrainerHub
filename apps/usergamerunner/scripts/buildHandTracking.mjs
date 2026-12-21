@@ -9,6 +9,8 @@ export async function BuildHandTracking(appRoot, outputDirectory) {
   const assets = manifest.assets.filter(asset => asset.key.includes('/tasks-vision/0.10.35/wasm/')
     || asset.key.includes('/hand_landmarker/'));
   const inputRoot = resolve(outputDirectory, 'input/hand-tracking-1.0.0');
+  const currentRoot = resolve(outputDirectory, 'input/hand-tracking-1.1.0');
+  if (assets.length !== 7) throw new Error('Missing verified hand input assets');
   await mkdir(resolve(inputRoot, 'wasm'), { recursive: true });
   for (const asset of assets) {
     let bytes;
@@ -29,14 +31,24 @@ export async function BuildHandTracking(appRoot, outputDirectory) {
     const name = asset.key.split('/').at(-1);
     await writeFile(resolve(inputRoot, asset.source ? 'wasm/' + name : name), bytes);
   }
-  await build({ configFile: false, publicDir: false, logLevel: 'warn',
-    build: { outDir: inputRoot, emptyOutDir: false, minify: true,
-      lib: { entry: resolve(appRoot, 'runtime/handTrackingEntry.ts'), name: 'TrainerHubHandTracking',
-        formats: ['iife'], fileName: () => 'index.js' },
-    },
-  });
   await cp(resolve(root, 'node_modules/@mediapipe/tasks-vision/README.md'), resolve(inputRoot, 'MEDIAPIPE-NOTICE.txt'));
   await cp(resolve(appRoot, 'runtime/MEDIAPIPE-LICENSE.txt'), resolve(inputRoot, 'MEDIAPIPE-LICENSE.txt'));
+  await cp(inputRoot, currentRoot, { recursive: true });
+  for (const [outDir, entry, fileName] of [
+    [inputRoot, 'handTracking1.0.0/handTrackingEntry.ts', 'index.js'],
+    [currentRoot, 'handTrackingEntry.ts', 'index.js'],
+    [currentRoot, 'handTrackingWorkerEntry.ts', 'worker.js'],
+  ]) {
+    await build({ configFile: false, publicDir: false, logLevel: 'warn',
+      build: { outDir, emptyOutDir: false, minify: true,
+        lib: { entry: resolve(appRoot, 'runtime', entry), name: 'TrainerHubHandTracking',
+          formats: ['iife'], fileName: () => fileName },
+      },
+    });
+  }
+  if (Hash(await readFile(resolve(inputRoot, 'index.js'))) !== '4cc5155a24740b9d21c93def580d3f82cef3f5df2aa25534a55bd63b59fa5d2a') {
+    throw new Error('The hand-tracking-1.0.0 controller must retain its original bytes');
+  }
   console.log('Built versioned hand input with verified MediaPipe 0.10.35 WASM and model.');
 }
 

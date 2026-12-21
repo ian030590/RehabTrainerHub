@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { MessageChannel } from 'node:worker_threads';
 
 import { HandleRequest } from '../functions/[[path]].js';
+import { RenderServiceWorker } from '../functions/_lib/render.js';
 import {
   ContentTypeForPath,
   PackageKey,
@@ -215,28 +216,6 @@ test('self-contained standalone language reaches the package without accepting i
     assert.equal((await HandleRequest(CreateContext('/games/reaction-time/1.0.0/' + query, release))).status, 400);
   }
   assert.equal((await HandleRequest(CreateContext('/games/reaction-time/1.0.0/?lang=en'))).status, 400, 'Third-party runtime query validation is unchanged.');
-});
-
-test('native standalone language entries and package documents retain offline caching while unknown queries bypass it', async () => {
-  const release = BuildRelease({ runtime: { name: 'native', major: 1 }, presentation: 'game', capabilities: ['fullscreen'] });
-  const response = await HandleRequest(CreateContext('/games/reaction-time/1.0.0/sw.js', release));
-  const listeners = new Map();
-  new Function('self', 'caches', 'fetch', await response.text())(
-    { location: { origin: 'https://runner.example' }, addEventListener: (type, handler) => listeners.set(type, handler) },
-    { open: async () => ({ match: async () => new Response('cached native entry') }) },
-    async () => { throw new Error('Offline'); },
-  );
-  for (const path of ['?lang=en', 'package/index.html?lang=en']) {
-    let result;
-    listeners.get('fetch')({ request: new Request('https://runner.example/games/reaction-time/1.0.0/' + path), respondWith: value => { result = value; } });
-    assert.ok(result, 'Known language entries remain available offline.');
-    assert.equal(await (await result).text(), 'cached native entry');
-  }
-  for (const path of ['?lang=en&unknown=1', '?embed=hub&session=' + 'a'.repeat(64), 'package/index.html?unknown=1']) {
-    let intercepted = false;
-    listeners.get('fetch')({ request: new Request('https://runner.example/games/reaction-time/1.0.0/' + path), respondWith: () => { intercepted = true; } });
-    assert.equal(intercepted, false);
-  }
 });
 
 test('standalone launcher loads settings.json defaults while Hub embed waits for platform settings', async () => {
@@ -554,81 +533,130 @@ test('manifest and service worker are unique and scoped to one release', async (
   assert.doesNotMatch(worker, /keys\.map\(\(key\) => caches\.delete/);
 });
 
-test('service worker deletes only its release caches after an online revocation', async () => {
-  const workerResponse = await HandleRequest(CreateContext('/games/reaction-time/1.0.0/sw.js'));
-  const worker = await workerResponse.text();
+const workerBaseUrl = new URL('https://runner.example/games/reaction-time/1.0.0/');
+
+async function CreateServiceWorkerHarness(t) {
+  const release = BuildRelease({ runtime: { name: 'native', major: 1 }, presentation: 'game', capabilities: ['hand-tracking'] });
+  const source = await RenderServiceWorker(release, workerBaseUrl.pathname);
   const listeners = new Map();
-  const deletedCaches = [];
-  let fetchedRequest = null;
-  let responsePromise = null;
-  let unregistered = false;
-  const cache = {
-    async match() {
-      return new Response('offline copy');
-    },
-    async put() {},
-  };
-  const cacheStorage = {
-    async delete(key) {
-      deletedCaches.push(key);
-      return true;
-    },
-    async keys() {
-      return [
-        'trainerhub-game:reaction-time:1.0.0:current',
-        'trainerhub-game:reaction-time:1.0.0:old',
-        'trainerhub-game:reaction-time:2.0.0:keep',
-        'trainerhub-game:another-game:1.0.0:keep',
-      ];
-    },
-    async open() {
-      return cache;
-    },
-  };
-  const serviceWorkerGlobal = {
-    addEventListener(type, listener) {
-      listeners.set(type, listener);
-    },
-    clients: { async claim() {} },
-    location: { origin: 'https://trainerhub-user-games.pages.dev' },
-    registration: {
-      async unregister() {
-        unregistered = true;
+  const entries = new Map();
+  const cacheNames = new Set([
+    'trainerhub-game:reaction-time:1.0.0:previous',
+    'trainerhub-game:reaction-time:2.0.0:keep',
+    'trainerhub-game:another-game:1.0.0:keep',
+  ]);
+  const fetch = t.mock.fn(async () => new Response('network copy'));
+  const unregister = t.mock.fn(async () => true);
+  vm.runInNewContext(source, {
+    Request, Response, URL, fetch,
+    caches: {
+      open: async name => {
+        cacheNames.add(name);
+        return {
+          match: async url => entries.get(url)?.clone(),
+          put: async (url, response) => entries.set(url, response),
+        };
       },
+      keys: async () => [...cacheNames],
+      delete: async name => cacheNames.delete(name),
     },
-    async skipWaiting() {},
-  };
-  vm.runInNewContext(worker, {
-    Object,
-    Promise,
-    Request,
-    Response,
-    Set,
-    URL,
-    caches: cacheStorage,
-    async fetch(request) {
-      fetchedRequest = request;
-      return new Response('revoked', { status: 404 });
-    },
-    self: serviceWorkerGlobal,
-  });
-  listeners.get('fetch')({
-    request: new Request(
-      'https://trainerhub-user-games.pages.dev/games/reaction-time/1.0.0/package/index.html',
-    ),
-    respondWith(value) {
-      responsePromise = value;
+    self: {
+      addEventListener: (type, listener) => listeners.set(type, listener),
+      location: workerBaseUrl,
+      registration: { unregister },
+      clients: { claim: async () => {} },
     },
   });
 
-  const revokedResponse = await responsePromise;
-  assert.equal(revokedResponse.status, 404);
-  assert.equal(fetchedRequest.cache, 'no-store');
-  assert.deepEqual(deletedCaches, [
-    'trainerhub-game:reaction-time:1.0.0:current',
-    'trainerhub-game:reaction-time:1.0.0:old',
-  ]);
-  assert.equal(unregistered, true);
+  function RequestPath(path, init) {
+    let result;
+    listeners.get('fetch')({
+      request: new Request(new URL(path, workerBaseUrl), init),
+      respondWith: promise => { result = promise; },
+    });
+    return result;
+  }
+  return { RequestPath, entries, cacheNames, fetch, unregister };
+}
+
+test('service worker serves cached immutable assets without fetching', async t => {
+  const worker = await CreateServiceWorkerHarness(t);
+  for (const path of [
+    'package/assets/tone.mp3', 'icon.svg', 'hand-worker-1.1.0.js',
+    platformRuntimeContract.gameBridgeUrl, '/input/hand-tracking-1.1.0/worker.js',
+    '/input/hand-tracking-1.1.0/hand_landmarker.task', '/input/hand-tracking-1.1.0/wasm/vision_wasm_internal.wasm',
+  ]) {
+    worker.entries.set(new URL(path, workerBaseUrl).href, new Response('cached asset'));
+    const response = await worker.RequestPath(path);
+    assert.ok(response, `The SW handles the precached ${path}`);
+    assert.equal(worker.fetch.mock.callCount(), 0, path);
+    assert.equal(await response.text(), 'cached asset', path);
+  }
+});
+
+test('service worker fetches an immutable cache miss once and stores it under the canonical URL', async t => {
+  const worker = await CreateServiceWorkerHarness(t);
+  const path = 'package/assets/tone.mp3';
+  const url = new URL(path, workerBaseUrl).href;
+  assert.equal(await (await worker.RequestPath(path)).text(), 'network copy');
+  assert.equal(worker.fetch.mock.callCount(), 1);
+  const [request] = worker.fetch.mock.calls[0].arguments;
+  assert.equal(request.url, url);
+  assert.equal(request.cache, 'default');
+  assert.equal(await worker.entries.get(url).clone().text(), 'network copy');
+  assert.equal(await (await worker.RequestPath(path)).text(), 'network copy');
+  assert.equal(worker.fetch.mock.callCount(), 1);
+});
+
+test('native standalone language entries and package documents retain offline caching while unknown queries bypass it', async t => {
+  const worker = await CreateServiceWorkerHarness(t);
+  for (const path of ['', '?lang=en', 'package/index.html?lang=zh', 'manifest.webmanifest']) {
+    const url = new URL(path, workerBaseUrl);
+    const key = url.origin + url.pathname;
+    worker.entries.set(key, new Response('old copy'));
+    worker.fetch.mock.mockImplementation(async () => new Response('fresh copy'));
+    assert.equal(await (await worker.RequestPath(path)).text(), 'fresh copy');
+    const [request] = worker.fetch.mock.calls.at(-1).arguments;
+    assert.equal(request.url, url.href);
+    assert.equal(request.cache, 'no-store');
+    assert.equal(await worker.entries.get(key).clone().text(), 'fresh copy');
+    worker.fetch.mock.mockImplementation(async () => { throw new Error('Offline'); });
+    assert.equal(await (await worker.RequestPath(path)).text(), 'fresh copy');
+  }
+  assert.equal(worker.fetch.mock.callCount(), 8);
+  assert.equal(await (await worker.RequestPath('package/index.html')).text(), 'fresh copy');
+  for (const path of [
+    '?lang=fr', '?lang=en&lang=zh', '?lang=en&unknown=1', '?embed=hub&session=' + 'a'.repeat(64),
+    'package/index.html?unknown=1', 'package/assets/tone.mp3?lang=en',
+  ]) {
+    assert.equal(worker.RequestPath(path), undefined, path);
+  }
+  assert.equal(worker.fetch.mock.callCount(), 8);
+  assert.equal((await worker.RequestPath('package/assets/tone.mp3')).type, 'error');
+});
+
+test('service worker deletes only its release caches after an online revocation', async t => {
+  for (const [path, status] of [['', 410], ['package/assets/tone.mp3', 404]]) {
+    const worker = await CreateServiceWorkerHarness(t);
+    worker.entries.set(workerBaseUrl.href, new Response('cached launcher'));
+    worker.fetch.mock.mockImplementation(async () => new Response('revoked', { status }));
+    assert.equal((await worker.RequestPath(path)).status, status);
+    assert.equal(worker.fetch.mock.callCount(), 1);
+    assert.deepEqual([...worker.cacheNames], [
+      'trainerhub-game:reaction-time:2.0.0:keep',
+      'trainerhub-game:another-game:1.0.0:keep',
+    ]);
+    assert.equal(worker.unregister.mock.callCount(), 1);
+  }
+});
+
+test('service worker bypasses disallowed origins, paths and methods', async t => {
+  const worker = await CreateServiceWorkerHarness(t);
+  for (const path of ['package/unlisted.js', 'https://other.example' + workerBaseUrl.pathname]) {
+    assert.equal(worker.RequestPath(path), undefined, path);
+  }
+  assert.equal(worker.RequestPath('', { method: 'HEAD' }), undefined);
+  assert.equal(worker.fetch.mock.callCount(), 0);
 });
 
 test('package route only serves manifest files with restrictive immutable headers', async () => {

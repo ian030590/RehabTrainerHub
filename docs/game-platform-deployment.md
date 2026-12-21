@@ -151,11 +151,20 @@ worker, and cache prefix under the runner. The install action must open the
 runner URL as a top-level page; `trainerhub.cc` cannot invoke another origin's
 install prompt.
 
-The controlled launcher checks the release status every minute and whenever the
-browser returns online. Its service worker bypasses the HTTP cache while online
-for every allowlisted release URL, then falls back to the precache only when the
-network is unavailable. An authoritative 404/410 closes the inner frame, clears
-only that release's cache prefix, and unregisters its worker.
+The service worker serves precached assets to the controlled launcher and hand
+worker, including the platform runtime and hand-input files. Only the versioned
+base path, `manifest.webmanifest`, and game entry URLs (launcher or package)
+with `?lang=en` or `?lang=zh` try the network first with `cache: 'no-store'`.
+They can fall back to the cache unless the runner returns 404 or 410. Other
+allowlisted GETs use the cache first.
+
+The sandboxed package iframe has an opaque origin. Its subresource requests
+bypass the service worker, so standalone R2 game PWAs require a network
+connection (product decision, 2026-12-20).
+
+The launcher checks release status every minute and when the browser comes back
+online. A 404 or 410 from this check closes the game frame, clears this release's
+caches, and unregisters its service worker.
 
 This is an online best-effort recall, not a remote kill switch. No web server can
 withdraw code from a device that remains offline. A raw `/package/...` document

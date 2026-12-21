@@ -161,13 +161,326 @@ test('trusted proxy selects the requested hand locally and emits only the existi
   }
 });
 
+const settle = () => new Promise(resolve => setImmediate(resolve));
+
+function CreateWorkerFixture() {
+  const fixture = CreateFixture();
+  const messages = [];
+  const frames = [];
+  const bitmaps = [];
+  let terminated = 0;
+  const emit = data => worker.onmessage?.({ data });
+  const worker = {
+    postMessage(message, transfer) {
+      messages.push({ message, transfer });
+      if (message.type === 'init') queueMicrotask(() => emit({
+        type: 'ready', delegate: message.delegate, renderer: message.delegate === 'GPU' ? 'Test renderer' : null,
+      }));
+    },
+    terminate() { terminated++; },
+  };
+  Object.assign(fixture.environment, {
+    assetBase: 'https://runner.example/input/hand-tracking-1.1.0/',
+    createWorker: () => worker,
+    captureFrame: async () => {
+      const bitmap = { closes: 0, close() { this.closes++; } };
+      bitmaps.push(bitmap);
+      return bitmap;
+    },
+  });
+  return { fixture, worker, frames, emit, messages, bitmaps, get terminated() { return terminated; } };
+}
+
+test('controller requests worker CPU by default and forwards explicit GPU opt-in', async context => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  for (const preferredDelegate of [undefined, 'GPU']) {
+    const expected = preferredDelegate ?? 'CPU';
+    await context.test(expected, async () => {
+      const run = CreateWorkerFixture();
+      if (preferredDelegate) run.fixture.environment.preferredDelegate = preferredDelegate;
+      const proxy = CreateHandTrackingController(run.fixture.environment);
+      assert.equal(await proxy.Start(assert.fail, assert.fail), true);
+      assert.equal(run.messages[0].message.delegate, expected);
+      assert.equal(proxy.GetDiagnostics().delegate, expected);
+      proxy.Stop();
+    });
+  }
+});
+
+test('worker transfers just the latest eligible frame and preserves capture time and selected xyz', async () => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  const run = CreateWorkerFixture();
+  const { fixture, messages, frames, bitmaps, emit } = run;
+  fixture.environment.preferredDelegate = 'GPU';
+  const proxy = CreateHandTrackingController(fixture.environment);
+  fixture.environment.createLandmarker = assert.fail;
+  assert.equal(await proxy.Start(frame => frames.push(frame), assert.fail, 'right'), true);
+  assert.equal(messages[0].message.hand, 'right');
+  fixture.Tick(100.25);
+  fixture.video.currentTime++;
+  fixture.Tick(180);
+  await settle();
+  fixture.video.currentTime++;
+  fixture.Tick(300);
+  assert.equal(messages.length, 2);
+  assert.deepEqual(messages[1].transfer, [bitmaps[0]]);
+  assert.equal(messages[1].message.frame, bitmaps[0]);
+  assert.equal(messages[1].message.timestamp, 100.25);
+  const right = Array.from({ length: 21 }, () => ({ x: .1, y: .2, z: -.3 }));
+  emit({ type: 'result', delegate: 'CPU', renderer: null, detection: {
+    landmarks: [[], fixture.detection.landmarks[0]], handedness: [0, 1],
+  } });
+  await settle();
+  assert.deepEqual(frames, [{ timestamp: 100.25, landmarks: right }]);
+  assert.deepEqual(proxy.GetDiagnostics(), { execution: 'worker', delegate: 'CPU', renderer: null });
+  fixture.Tick(315);
+  await settle();
+  assert.equal(bitmaps.length, 2);
+  emit({ type: 'result', delegate: 'CPU', renderer: null, detection: { landmarks: [], handedness: [] } });
+  await settle();
+  fixture.video.currentTime++;
+  fixture.Tick(355);
+  await settle();
+  assert.equal(bitmaps.length, 2, '66 ms minimum spacing');
+  assert.deepEqual(frames.at(-1), { timestamp: 315, landmarks: [] });
+  proxy.Stop();
+  assert.equal(run.terminated, 1);
+  assert.equal(fixture.stops, 1);
+  assert.equal(fixture.callbacks.size, 0);
+});
+
+test('worker creation or initialization failure falls back to the main CPU with the same camera', async () => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  for (const stage of ['create', 'init']) {
+    const run = CreateWorkerFixture();
+    let acquisitions = 0;
+    run.fixture.environment.getUserMedia = async () => { acquisitions++; return run.fixture.stream; };
+    if (stage === 'create') run.fixture.environment.createWorker = () => { throw new Error('Unavailable'); };
+    else run.worker.postMessage = () => queueMicrotask(() => run.emit({ type: 'error' }));
+    const proxy = CreateHandTrackingController(run.fixture.environment);
+    assert.equal(await proxy.Start(frame => run.frames.push(frame), assert.fail), true);
+    assert.deepEqual(proxy.GetDiagnostics(), { execution: 'main', delegate: 'CPU', renderer: null });
+    assert.equal(run.terminated, stage === 'init' ? 1 : 0);
+    run.fixture.Tick(120);
+    assert.equal(run.frames[0].landmarks.length, 21);
+    assert.equal(run.frames[0].timestamp, 120);
+    assert.equal(acquisitions, 1);
+    assert.equal(run.fixture.stops, 0);
+    assert.equal(run.fixture.video.srcObject, run.fixture.stream);
+    proxy.Stop();
+    assert.equal(run.fixture.stops, 1);
+    assert.equal(run.fixture.closes, 1);
+  }
+});
+
+test('first worker detection failure switches to main CPU on the same stream and delivers a fresh frame', async context => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  for (const stage of ['inference', 'crash', 'transfer']) {
+    await context.test(stage, async () => {
+      const run = CreateWorkerFixture();
+      const { fixture, worker, bitmaps, emit, frames } = run;
+      const errors = [];
+      let acquisitions = 0, models = 0;
+      fixture.environment.getUserMedia = async () => { acquisitions++; return fixture.stream; };
+      fixture.environment.createLandmarker = async hand => {
+        assert.equal(hand, 'right');
+        models++;
+        return fixture.landmarker;
+      };
+      fixture.detection.handedness = [[{ categoryName: 'Right' }]];
+      const proxy = CreateHandTrackingController(fixture.environment);
+      assert.equal(await proxy.Start(frame => frames.push(frame), reason => errors.push(reason), 'right'), true);
+      if (stage === 'transfer') worker.postMessage = () => { throw new Error('Transfer failed'); };
+      fixture.Tick(100.25);
+      await settle();
+      if (stage === 'inference') emit({ type: 'error' });
+      if (stage === 'crash') worker.onerror({});
+      await settle();
+      assert.deepEqual(errors, []);
+      assert.equal(models, 1);
+      assert.equal(acquisitions, 1);
+      assert.equal(run.terminated, 1);
+      assert.equal(bitmaps[0].closes, 1);
+      assert.equal(fixture.stops, 0);
+      assert.equal(fixture.video.srcObject, fixture.stream);
+      assert.deepEqual(proxy.GetDiagnostics(), { execution: 'main', delegate: 'CPU', renderer: null });
+      fixture.video.currentTime++;
+      fixture.Tick(120);
+      assert.deepEqual(frames, []);
+      fixture.Tick(181.75);
+      assert.deepEqual(frames, [{ timestamp: 181.75, landmarks: fixture.detection.landmarks[0].map(({ x, y, z }) => ({ x, y, z })) }]);
+      proxy.Stop();
+      assert.equal(fixture.closes, 1);
+      assert.equal(fixture.stops, 1);
+      assert.equal(fixture.callbacks.size, 0);
+    });
+  }
+});
+
+test('Stop during worker handoff releases the camera and disposes the late CPU detector', async context => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  for (const stage of ['capture', 'detection']) {
+    await context.test(stage, async () => {
+      const run = CreateWorkerFixture();
+      const { fixture } = run;
+      const capture = Promise.withResolvers(), loading = Promise.withResolvers();
+      const bitmap = { closes: 0, close() { this.closes++; } };
+      const frames = [], errors = [];
+      let models = 0;
+      if (stage === 'capture') fixture.environment.captureFrame = () => capture.promise;
+      fixture.environment.createLandmarker = () => { models++; return loading.promise; };
+      const proxy = CreateHandTrackingController(fixture.environment);
+      await proxy.Start(frame => frames.push(frame), reason => errors.push(reason));
+      fixture.Tick(100);
+      await settle();
+      if (stage === 'capture') run.worker.onerror({});
+      else run.emit({ type: 'error' });
+      assert.equal(models, 1);
+      assert.equal(run.terminated, 1);
+      assert.equal(fixture.stops, 0);
+      assert.equal(fixture.callbacks.size, 0);
+      capture.resolve(bitmap);
+      await settle();
+      assert.equal(run.messages.length, stage === 'capture' ? 1 : 2, 'A late capture cannot post to the retired worker');
+      assert.equal(stage === 'capture' ? bitmap.closes : run.bitmaps[0].closes, 1);
+      proxy.Stop();
+      loading.resolve(fixture.landmarker);
+      await settle();
+      assert.deepEqual(frames, []);
+      assert.deepEqual(errors, []);
+      assert.equal(fixture.stops, 1);
+      assert.equal(fixture.closes, 1);
+      assert.equal(fixture.video.srcObject, null);
+      assert.equal(fixture.callbacks.size, 0);
+      assert.equal(proxy.GetDiagnostics(), null);
+    });
+  }
+});
+
+test('failure to initialize the main detector during handoff reports one initialization error', async () => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  const run = CreateWorkerFixture();
+  const errors = [];
+  let attempts = 0;
+  run.fixture.environment.createLandmarker = async () => { attempts++; throw new Error('Model unavailable'); };
+  const proxy = CreateHandTrackingController(run.fixture.environment);
+  await proxy.Start(assert.fail, reason => errors.push(reason));
+  run.fixture.Tick(100);
+  await settle();
+  run.emit({ type: 'error' });
+  await settle();
+  assert.equal(attempts, 1);
+  assert.equal(run.terminated, 1);
+  assert.deepEqual(errors, ['initialization']);
+  assert.equal(run.fixture.stops, 1);
+  assert.equal(run.fixture.callbacks.size, 0);
+});
+
+test('exit during worker initialization or frame capture releases resources and suppresses stale callbacks', async () => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  for (const stage of ['init', 'capture', 'detect']) {
+    const run = CreateWorkerFixture();
+    const { fixture, worker } = run;
+    const pending = Promise.withResolvers();
+    const bitmap = { closes: 0, close() { this.closes++; } };
+    if (stage === 'init') worker.postMessage = () => {};
+    if (stage === 'capture') fixture.environment.captureFrame = () => pending.promise;
+    const proxy = CreateHandTrackingController(fixture.environment);
+    const start = proxy.Start(assert.fail, assert.fail);
+    await settle();
+    if (stage !== 'init') {
+      assert.equal(await start, true);
+      fixture.Tick(123);
+      await settle();
+    }
+    proxy.Stop();
+    pending.resolve(bitmap);
+    run.emit({ type: 'result', detection: fixture.detection });
+    await settle();
+    assert.equal(await start, stage !== 'init');
+    assert.equal(run.terminated, 1);
+    assert.equal(bitmap.closes, stage === 'capture' ? 1 : 0);
+    assert.equal(fixture.stops, 1);
+    assert.equal(fixture.callbacks.size, 0);
+    assert.equal(fixture.closes, 0, 'Cancellation must not start main-thread fallback');
+  }
+});
+
+test('worker failures after an empty successful result report initialization and release the session', async () => {
+  const { CreateHandTrackingController } = await import('../runtime/handTrackingController.js');
+  for (const stage of ['invalid', 'transfer', 'crash', 'inference', 'ended']) {
+    const run = CreateWorkerFixture();
+    const proxy = CreateHandTrackingController(run.fixture.environment);
+    const errors = [];
+    await proxy.Start(frame => run.frames.push(frame), reason => errors.push(reason));
+    run.fixture.Tick(100);
+    await settle();
+    run.emit({ type: 'result', detection: { landmarks: [], handedness: [] } });
+    assert.deepEqual(run.frames, [{ timestamp: 100, landmarks: [] }]);
+    if (stage === 'transfer') run.worker.postMessage = () => { throw new Error('DataCloneError'); };
+    run.fixture.video.currentTime++;
+    run.fixture.Tick(180);
+    await settle();
+    if (stage === 'inference') run.emit({ type: 'error' });
+    if (stage === 'invalid') run.emit({ type: 'result', detection: { landmarks: [Array(21).fill({ x: NaN, y: 0, z: 0 })] } });
+    if (stage === 'crash') run.worker.onerror({});
+    if (stage === 'ended') run.fixture.events.get('ended')();
+    await settle();
+    assert.deepEqual(errors, [stage === 'ended' ? 'disconnected' : 'initialization']);
+    assert.equal(run.terminated, 1);
+    if (stage === 'transfer') assert.equal(run.bitmaps[1].closes, 1);
+    assert.equal(run.fixture.stops, 1);
+    assert.equal(run.fixture.callbacks.size, 0);
+  }
+});
+
+test('GPU opt-in tries GPU, retries only its first detection on CPU, and closes every transferred frame', async () => {
+  const { InstallHandTrackingWorker } = await import('../runtime/handTrackingWorker.js');
+  for (const failure of ['create', 'first', 'later']) {
+    const delegates = [], times = [], messages = [], closed = [];
+    const scope = { postMessage: message => messages.push(message) };
+    const createDetector = async (_base, _hand, delegate) => {
+      delegates.push(delegate);
+      if (failure === 'create' && delegate === 'GPU') throw new Error('GPU creation failed');
+      return { renderer: delegate === 'GPU' ? 'test GL' : null, landmarker: {
+        close: () => closed.push(delegate),
+        detectForVideo: (_frame, timestamp) => {
+          times.push(timestamp);
+          if (delegate === 'GPU' && (failure === 'first' || (failure === 'later' && times.length === 2))) throw new Error('GPU failed');
+          return { landmarks: [], handedness: [], worldLandmarks: ['unused'] };
+        },
+      } };
+    };
+    InstallHandTrackingWorker(scope, createDetector);
+    await scope.onmessage({ data: { type: 'init', hand: 'any', delegate: 'GPU', assetBase: 'https://runner.example/input/hand-tracking-1.1.0/' } });
+    assert.equal(messages[0].delegate, failure === 'create' ? 'CPU' : 'GPU');
+    const frame = { closes: 0, close() { this.closes++; } };
+    for (let index = 0; index < 2; index++) {
+      await scope.onmessage({ data: { type: 'detect', timestamp: 100, frame } });
+    }
+    assert.equal(frame.closes, 2);
+    assert.ok(times.at(-1) > times[0]);
+    if (failure === 'later') {
+      assert.deepEqual(delegates, ['GPU']);
+      assert.equal(messages.at(-1).type, 'error');
+    } else {
+      assert.deepEqual(delegates, ['GPU', 'CPU']);
+      const status = messages.findLast(message => message.delegate);
+      assert.equal(status.delegate, 'CPU');
+      assert.equal(status.renderer, null);
+      assert.deepEqual(messages.at(-1).detection, { landmarks: [], handedness: [] });
+      if (failure === 'first') assert.deepEqual(closed, ['GPU']);
+    }
+  }
+});
+
 test('private hand selection rejects arbitrary input options and survives consent forwarding', async () => {
   const state = { gameId: 'motor-cortex-rehab', version: '2.0.0', sessionNonce: 'a'.repeat(64),
     sequence: -1, complete: false, capabilities: ['hand-tracking'] };
   const message = { schema: 'trainerhub.game/v1', gameId: state.gameId, version: state.version,
     sessionNonce: state.sessionNonce, sequence: 0, type: 'input-start', payload: { hand: 'left' } };
   assert.equal(AcceptGameMessage(message, { ...state }), true);
-  for (const payload of [{ hand: 'other' }, { hand: 'left', model: 'remote' }, { camera: true }]) {
+  for (const payload of [{ hand: 'other' }, { hand: 'left', model: 'remote' }, { camera: true }, { hand: 'left', preferredDelegate: 'GPU' }, { delegate: 'GPU' }]) {
     assert.equal(AcceptGameMessage({ ...message, payload }, { ...state }), false);
   }
   assert.equal(AcceptGameMessage({ ...message, type: 'input-stop' }, { ...state }), false);
@@ -196,7 +509,7 @@ test('only trusted official hand launchers receive camera permission; game packa
       arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
     return null;
   } };
-  const Read = path => HandleRequest({ request: new Request('https://runner.example/games/gesture-battler/2.0.0/' + path),
+  const Read = (path, method = 'GET') => HandleRequest({ request: new Request('https://runner.example/games/gesture-battler/2.0.0/' + path, { method }),
     env: { GAME_RELEASE_BUCKET: bucket } });
   const launcher = await Read('');
   assert.equal(launcher.status, 200);
@@ -204,6 +517,26 @@ test('only trusted official hand launchers receive camera permission; game packa
   assert.match(launcher.headers.get('content-security-policy'), /wasm-unsafe-eval/);
   assert.doesNotMatch(launcher.headers.get('content-security-policy'), /'unsafe-eval'/);
   const html = await launcher.text();
+  assert.ok(html.includes('/input/hand-tracking-1.1.0/index.js'));
+  const handWorkerFile = 'hand-worker-1.1.0.js';
+  const scopedWorker = '/games/gesture-battler/2.0.0/' + handWorkerFile;
+  const worker = await Read(handWorkerFile);
+  assert.equal(worker.status, 200, 'The approved hand worker entry is available inside the release scope.');
+  assert.match(worker.headers.get('content-type'), /^text\/javascript/);
+  assert.equal(worker.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  assert.match(worker.headers.get('content-security-policy'), /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.match(worker.headers.get('content-security-policy'), /worker-src 'none'/);
+  const imports = [];
+  runInNewContext(await worker.text(), { importScripts: url => imports.push(url) });
+  assert.deepEqual(imports, ['/input/hand-tracking-1.1.0/worker.js']);
+  const head = await Read(handWorkerFile, 'HEAD');
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  assert.equal((await Read(handWorkerFile, 'POST')).status, 405);
+  for (const path of ['../9.9.9/', '../../unknown/2.0.0/']) assert.equal((await Read(path + handWorkerFile)).status, 404);
+  const inputTag = html.match(/<script\b[^>]*\bsrc="\/input\/hand-tracking-1\.1\.0\/index\.js"[^>]*>/)?.[0];
+  assert.ok(inputTag?.includes(`data-worker-url="${scopedWorker}"`));
+  assert.match(launcher.headers.get('content-security-policy'), /worker-src 'self'(?:;|$)/);
   assert.match(html, /sandbox="allow-scripts"/);
   assert.doesNotMatch(html, /allow-same-origin|allow="camera/);
   assert.equal((await Read('?lang=en')).status, 200, 'Official standalone input supports a selected language.');
@@ -211,11 +544,20 @@ test('only trusted official hand launchers receive camera permission; game packa
   assert.equal((await Read('?lang=en&lang=zh')).status, 400);
   const workerEvents = new Map();
   const workerSource = await (await Read('sw.js')).text();
+  let precached;
+  let installation;
   new Function('self', 'caches', 'fetch', workerSource)(
-    { location: { origin: 'https://runner.example' }, addEventListener: (type, listener) => workerEvents.set(type, listener) },
-    { open: async () => ({ match: async () => new Response('cached launcher') }) },
+    { location: { origin: 'https://runner.example' }, addEventListener: (type, listener) => workerEvents.set(type, listener), skipWaiting() {} },
+    { open: async () => ({ match: async () => new Response('cached launcher'), addAll: async urls => { precached = urls; } }) },
     async () => { throw new Error('Offline'); },
   );
+  workerEvents.get('install')({ waitUntil: promise => { installation = promise; } });
+  await installation;
+  assert.ok(precached.includes(scopedWorker));
+  assert.deepEqual(precached.filter(path => path.startsWith('/input/')), [
+    'index.js', 'worker.js', 'hand_landmarker.task', 'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm',
+    'wasm/vision_wasm_nosimd_internal.js', 'wasm/vision_wasm_nosimd_internal.wasm',
+  ].map(path => '/input/hand-tracking-1.1.0/' + path));
   let offline;
   workerEvents.get('fetch')({ request: new Request('https://runner.example/games/gesture-battler/2.0.0/?lang=en'), respondWith: promise => { offline = promise; } });
   assert.ok(offline, 'The language-specific standalone entry must work offline.');
@@ -227,6 +569,14 @@ test('only trusted official hand launchers receive camera permission; game packa
   assert.doesNotMatch(game.headers.get('content-security-policy'), /wasm-unsafe-eval/);
   official = false;
   assert.equal((await Read('')).status, 404);
+  assert.equal((await Read(handWorkerFile)).status, 404);
+  official = true;
+  release.status = 'revoked';
+  assert.equal((await Read(handWorkerFile)).status, 404);
+  release.status = 'approved';
+  release.capabilities = [];
+  assert.equal((await Read(handWorkerFile)).status, 404);
+  assert.ok(!(await (await Read('sw.js')).text()).includes(scopedWorker));
 });
 
 test('production-bundled hand launcher starts its opaque game without acquiring camera input', async () => {
@@ -272,5 +622,133 @@ test('standalone game fills the viewport and leaves installation to the browser'
     assert.match(html, /#game-shell\s*\{[^}]*position:fixed;inset:0/);
     assert.match(html, /#game-shell iframe\s*\{[^}]*position:absolute;inset:0/);
     assert.doesNotMatch(html, /grid-template-rows/);
+  }
+});
+
+test('Hub loads the current hand controller from the runner with anonymous CORS', async () => {
+  const { LoadHandTrackingInput } = await import('../../../packages/ui/src/handTrackingInput.ts');
+  const harness = { createElement: () => ({}), head: { append(script) {
+    assert.equal(script.src, 'https://runner.example/input/hand-tracking-1.1.0/index.js');
+    assert.equal(script.crossOrigin, 'anonymous');
+    script.onload();
+  } } };
+  const controller = { CreateController() {} };
+  const previous = { window: globalThis.window, document: globalThis.document };
+  Object.assign(globalThis, { window: { TrainerHubHandTracking: controller }, document: harness });
+  try { assert.equal(await LoadHandTrackingInput('https://runner.example'), controller); }
+  finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  }
+});
+
+test('hand entry chooses a direct classic worker in the launcher and a runner import bootstrap in the Hub', async () => {
+  const { outputFiles } = await build({ entryPoints: [resolve(import.meta.dirname, '../runtime/handTrackingEntry.ts')],
+    bundle: true, format: 'iife', globalName: 'TrainerHubHandTracking', write: false });
+  const base = 'https://runner.example/input/hand-tracking-1.1.0/';
+  const workerUrl = '/games/gesture-battler/2.0.0/hand-worker-1.1.0.js';
+  for (const origin of ['https://runner.example', 'https://hub.example']) {
+    const fixture = CreateFixture();
+    const options = origin === 'https://runner.example' ? undefined : { preferredDelegate: 'GPU' };
+    let initDelegate, script, bootstrap, revoked;
+    class WorkerUrl extends URL {
+      static createObjectURL(blob) { bootstrap = blob; return 'blob:' + origin + '/test'; }
+      static revokeObjectURL(url) { revoked = url; }
+    }
+    class TestWorker {
+      constructor(url, options) { script = String(url); assert.equal(options?.type ?? 'classic', 'classic'); }
+      postMessage(init) {
+        assert.equal(init.assetBase, base);
+        initDelegate = init.delegate;
+        queueMicrotask(() => this.onmessage({ data: { type: 'ready', delegate: init.delegate, renderer: null } }));
+      }
+      terminate() {}
+    }
+    const scope = {
+      document: { currentScript: { src: base + 'index.js', dataset: origin === 'https://runner.example' ? { workerUrl } : {} },
+        createElement: () => fixture.video, body: { append() {} } },
+      location: { origin }, navigator: { mediaDevices: { getUserMedia: fixture.environment.getUserMedia } },
+      Worker: TestWorker, URL: WorkerUrl, Blob, createImageBitmap() {},
+      requestAnimationFrame: fixture.environment.requestFrame, cancelAnimationFrame: fixture.environment.cancelFrame,
+      TextDecoder, TextEncoder,
+    };
+    scope.self = scope.window = scope;
+    runInNewContext(outputFiles[0].text, scope);
+    const proxy = scope.TrainerHubHandTracking.CreateController(options);
+    assert.equal(await proxy.Start(assert.fail, assert.fail), true);
+    assert.equal(initDelegate, options?.preferredDelegate ?? 'CPU');
+    if (origin === 'https://runner.example') {
+      assert.equal(new URL(script, origin).href, origin + workerUrl);
+      assert.equal(bootstrap, undefined);
+    } else {
+      assert.equal(script, 'blob:' + origin + '/test');
+      let imported;
+      runInNewContext(await bootstrap.text(), { importScripts: url => { imported = url; } });
+      assert.equal(imported, base + 'worker.js');
+      assert.equal(revoked, script);
+    }
+    proxy.Stop();
+    assert.equal(fixture.stops, 1);
+  }
+});
+
+test('classic worker entry passes versioned assets and delegate options to the MediaPipe test double', async context => {
+  const { outputFiles } = await build({
+    entryPoints: [resolve(import.meta.dirname, '../runtime/handTrackingWorkerEntry.ts')], bundle: true, format: 'iife', write: false,
+    plugins: [{ name: 'test-detector', setup(builder) {
+      builder.onResolve({ filter: /^@mediapipe\/tasks-vision$/ }, () => ({ path: 'vision', namespace: 'fixture' }));
+      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
+        contents: 'export const { FilesetResolver, HandLandmarker } = self;',
+      }));
+    } }],
+  });
+  const assetBase = 'https://runner.example/input/hand-tracking-1.1.0/';
+  const scenarios = [
+    { label: 'default CPU without OffscreenCanvas', hand: 'any', delegates: ['CPU'] },
+    { label: 'explicit CPU with WebGL available', hand: 'any', requested: 'CPU', webgl: true, delegates: ['CPU'] },
+    { label: 'GPU opt-in with WebGL', hand: 'left', requested: 'GPU', webgl: true, delegates: ['GPU'] },
+    { label: 'GPU opt-in falls back to CPU without WebGL', hand: 'right', requested: 'GPU', webgl: false, delegates: ['GPU', 'CPU'] },
+  ];
+  for (const { label, hand, requested, webgl, delegates } of scenarios) {
+    await context.test(label, async () => {
+      const messages = [], created = [];
+      let frameCloses = 0, canvases = 0;
+      const gl = { getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 99 }), getParameter: key => key === 99 ? 'SwiftShader' : 'masked' };
+      class Canvas {
+        constructor() { canvases++; }
+        getContext(type) { return webgl && type === 'webgl2' ? gl : null; }
+      }
+      const scope = { postMessage: message => messages.push(message),
+        FilesetResolver: { forVisionTasks(path) { assert.equal(path, assetBase + 'wasm'); return 'vision'; } },
+        HandLandmarker: { createFromOptions(vision, options) {
+          const { delegate, modelAssetPath } = options.baseOptions;
+          created.push(delegate);
+          assert.equal(vision, 'vision');
+          assert.equal(modelAssetPath, assetBase + 'hand_landmarker.task');
+          assert.equal(Object.hasOwn(options, 'canvas'), delegate === 'GPU');
+          assert.equal(options.runningMode, 'VIDEO');
+          assert.equal(options.numHands, hand === 'any' ? 1 : 2);
+          for (const field of ['minHandDetectionConfidence', 'minHandPresenceConfidence', 'minTrackingConfidence']) assert.equal(options[field], 0.5);
+          return { close() {}, detectForVideo: () => ({ landmarks: [[{ x: 1, y: 2, z: 3, visibility: .9 }]], handedness: [[{ categoryName: 'Right' }]] }) };
+        } },
+      };
+      if (webgl !== undefined) scope.OffscreenCanvas = Canvas;
+      scope.self = scope;
+      runInNewContext(outputFiles[0].text, scope);
+      const init = { type: 'init', assetBase, hand };
+      if (requested) init.delegate = requested;
+      await scope.onmessage({ data: init });
+      assert.deepEqual(created, delegates);
+      assert.equal(canvases, requested === 'GPU' ? 1 : 0);
+      await scope.onmessage({ data: { type: 'detect', timestamp: 123, frame: { close() { frameCloses++; } } } });
+      const active = delegates.at(-1);
+      assert.deepEqual(JSON.parse(JSON.stringify(messages)), [
+        { type: 'ready', delegate: active, renderer: active === 'GPU' ? 'SwiftShader' : null },
+        { type: 'result', detection: { landmarks: [[{ x: 1, y: 2, z: 3 }]], handedness: [1] } },
+      ]);
+      assert.equal(frameCloses, 1);
+    });
   }
 });

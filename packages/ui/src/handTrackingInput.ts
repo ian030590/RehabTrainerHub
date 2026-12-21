@@ -5,7 +5,7 @@ type HandInputApi = { CreateController: () => InputController };
 const loaded = new Map<string, Promise<HandInputApi>>();
 
 export function LoadHandTrackingInput(origin: string): Promise<HandInputApi> {
-  const source = new URL('/input/hand-tracking-1.0.0/index.js', origin).href;
+  const source = new URL('/input/hand-tracking-1.1.0/index.js', origin).href;
   const existing = loaded.get(source);
   if (existing) return existing;
   const pending = new Promise<HandInputApi>((resolve, reject) => {
