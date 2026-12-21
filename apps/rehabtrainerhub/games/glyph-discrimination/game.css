@@ -1,0 +1,135 @@
+:root {
+  color-scheme: light;
+  --primary: #006c47;
+  --primary-hover: #005235;
+  --primary-soft: color-mix(in srgb, var(--primary) 8%, #fff);
+  --background: #f6f2eb;
+  --surface: #fcf9f3;
+  --text: #24201d;
+  --heading: #181614;
+  --text-muted: #62594e;
+  --border: #d8cfc3;
+  --border-strong: #887c6d;
+  --radius: 8px;
+  --text-on-accent: #fff;
+  --bg-overlay: rgb(26 23 18 / .46);
+  --shadow-dialog: 0 8px 24px rgb(36 29 20 / .12);
+  --stimulus-bg: #fff;
+  --ink: hsl(0 0% 9%);
+  --cue-muted: hsl(0 0% 46%);
+  --hint: hsl(0 78% 51%);
+  --success: hsl(158 62% 28%);
+  --error: hsl(0 72% 45%);
+  color: var(--text);
+  background: var(--background);
+  font: 700 100% / 1.5 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h2, h3, p, dl, dd { margin: 0; }
+button, select, input { font: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+[hidden] { display: none !important; }
+#game {
+  --panel-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+}
+#game:fullscreen { width: 100%; height: 100%; overflow-y: auto; }
+.practice-screen { width: 100%; min-height: 100dvh; display: flex; flex-direction: column; background: var(--stimulus-bg); color: var(--ink); }
+.practice-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: max(20px, env(safe-area-inset-top)) 20px 8px; }
+.practice-heading h2 { font-size: .875rem; letter-spacing: .32em; font-weight: 500; }
+.practice-heading p, .question-progress { font-size: .6875rem; color: var(--cue-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+.practice-heading p { margin-top: 6px; }
+.practice-controls { display: flex; gap: 4px; }
+.practice-controls button { min-width: 44px; min-height: 44px; border: 0; padding: 4px 8px; background: transparent; color: var(--cue-muted); font-size: .8rem; }
+.practice-controls button:hover { color: var(--ink); background: #f5f5f5; }
+.practice-field { display: flex; flex: 1; align-items: center; justify-content: center; padding: 32px 20px; }
+.question-progress { padding: 0 16px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+.cue-stage, .choice-stage { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.cue-stage { gap: 40px; }
+.cue-glyph { width: min(var(--glyph), 60vw); aspect-ratio: 1; }
+.glyph { display: block; width: 100%; height: 100%; }
+.hint-stroke { color: var(--hint); }
+.stimulus-action { min-width: 140px; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 4px; background: var(--ink); color: var(--text-on-accent); font-size: 1rem; letter-spacing: .2em; }
+.stimulus-action:hover { background: #333; }
+.choice-stage { gap: 32px; text-align: center; }
+.choice-prompt { color: var(--cue-muted); font-size: .75rem; letter-spacing: .2em; font-weight: 500; }
+.glyph-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: min(var(--gap), 5vw); width: 100%; }
+.glyph-options button { width: min(var(--glyph), calc(50vw - 2.5rem)); aspect-ratio: 1; padding: 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--ink); }
+.glyph-options button:hover:not(:disabled) { border-color: #ddd; background: #fafafa; }
+.glyph-options [data-mark="correct"] { border-color: color-mix(in srgb, var(--success) 48%, transparent); }
+.glyph-options [data-mark="incorrect"] { border-color: color-mix(in srgb, var(--error) 48%, transparent); }
+.glyph-options [data-mark="other"] { opacity: .4; }
+.feedback-space { height: 124px; }
+.answer-feedback { display: flex; flex-direction: column; align-items: center; gap: 24px; font-size: 1rem; }
+.correct-text { color: var(--success); }
+.incorrect-text { color: var(--error); }
+:lang(en) .practice-heading h2, :lang(en) .stimulus-action, :lang(en) .choice-prompt { letter-spacing: .03em; }
+.training-panel, .training-config { font-size: 1.15rem; line-height: 1.55; }
+.training-config, .experiment-results {
+  min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: var(--panel-height); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); background: var(--surface); overflow: hidden;
+}
+.game-settings-dialog, .game-interrupt-panel {
+  inset: 0; margin: auto; width: min(32rem, calc(100% - 32px)); max-height: var(--panel-height);
+  padding: 0; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow-dialog);
+}
+.game-settings-dialog::backdrop, .game-interrupt-panel::backdrop { background: var(--bg-overlay); backdrop-filter: blur(12px); }
+.training-config-header, .training-config-body, .config-actions { padding: 20px; }
+.training-config-header h2 { font-size: 1.725rem; line-height: 1.25; color: var(--heading); }
+.training-config-header p { margin-top: 8px; font-size: .92rem; color: var(--text-muted); }
+.training-config-body { overflow: auto; overscroll-behavior: contain; }
+.training-setting + .training-setting, .switch-field, .range-field + .range-field { margin-top: 20px; }
+.training-setting h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.levels { display: grid; gap: 8px; }
+.level-option { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; font-size: 1rem; }
+.level-option:has(input:checked) { background: var(--background); border-color: var(--heading); }
+.level-option input { margin: 6px 0 0; }
+.level-option small, .switch-field small { display: block; font-size: .86rem; color: var(--text-muted); }
+.range-field { display: grid; gap: 4px; }
+.range-field > span, .switch-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.range-field output { color: var(--text-muted); font-size: .92rem; white-space: nowrap; }
+.range-field input { width: 100%; min-height: 44px; margin: 0; cursor: pointer; }
+.switch-field input { appearance: none; flex: 0 0 44px; height: 26px; border: 1px solid var(--border-strong); border-radius: 14px; margin: 0; background: var(--background); cursor: pointer; }
+.switch-field input::before { content: ''; display: block; margin: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--border-strong); }
+.switch-field input:checked { background: var(--primary); border-color: var(--primary); }
+.switch-field input:checked::before { translate: 17px 0; background: var(--surface); }
+.training-config input[type=range],
+.training-config input[type=checkbox],
+.training-config input[type=radio] { accent-color: var(--primary); }
+.config-actions { padding-block: 16px; border-top: 1px solid var(--border); }
+.training-config-navigation-buttons, .game-interrupt-panel .config-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.btn { min-height: 44px; padding: 8px 16px; font-size: 1rem; border: 1px solid transparent; border-radius: 4px; font-weight: 700; }
+.btn-primary { background: var(--primary); color: var(--text-on-accent); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn:disabled { opacity: .55; }
+.glyph-phase-results { padding: 16px; }
+.experiment-results { font-size: 1.15rem; line-height: 1.55; }
+.experiment-results h2:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.metrics dd { font-size: 1.35rem; color: var(--heading); }
+.metrics dt { font-size: .95rem; color: var(--text-muted); }
+.result-glyph { display: inline-block; width: 24px; height: 24px; vertical-align: middle; }
+@media (min-width: 640px) {
+  .practice-header { padding: 32px 40px 8px; }
+  .practice-field { padding-inline: 32px; }
+  .cue-stage { gap: 56px; }
+  .choice-stage { gap: 40px; }
+  .training-config-header h2 { font-size: 2.15625rem; }
+  .training-config-body, .training-config-header { padding: 24px 32px; }
+}
+@media (max-width: 420px) {
+  .practice-header { gap: 8px; padding-inline: 16px; }
+  .practice-controls { gap: 0; }
+  .practice-heading { min-width: 0; }
+  .experiment-results .results-table td, .experiment-results .results-table th { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cue-stage, .choice-stage { animation: show-stage .18s ease-out both; }
+  @keyframes show-stage { from { opacity: 0; } to { opacity: 1; } }
+}

@@ -1,0 +1,15 @@
+export const en = {
+  title: 'Digit Search', setup: 'Set the search parameters before you begin.', settings: 'Practice settings',
+  targetDigit: 'Target digit', targetCount: 'Target count (1–10)', distractorCount: 'Distractor count (1–60)',
+  digitSize: 'Digit size', digitAppearance: 'Digit appearance', targetDistribution: 'Target distribution',
+  totalRounds: 'Rounds (1–20)', sm: 'Small', md: 'Medium', lg: 'Large', plain: 'Plain digits', train: 'Train digits',
+  car: 'Car digits', airplane: 'Plane digits', random: 'Random', peripheral: 'Peripheral', cardinal: 'Up, down, left and right',
+  start: 'Start practice', backSettings: 'Back to settings', confirmSettings: 'Confirm settings',
+  lobby: 'Back to lobby', standaloneExit: 'Back to entry', fixation: 'Look at the central red dot. Select Start search when you are ready.',
+  search: 'Start search', round: 'Round', complete: 'All targets found', roundResult: 'Round results',
+  time: 'Completion time', seconds: 's', targets: 'Target count', wrong: 'Wrong clicks', times: '',
+  end: 'End practice', next: 'Next round', rest: 'Rest', resting: 'Rest time', noLimit: 'There is no time limit. Continue when you are ready.',
+  readyNext: 'Ready for the next round', enterFullscreen: 'Enter fullscreen', leaveFullscreen: 'Exit fullscreen',
+  sound: 'Sound', retry: 'Retry save', saving: 'Saving record', saved: 'Record saved', error: 'Could not save the record',
+  localRecord: 'Standalone session. No Hub record was saved.', roundsDone: 'Completed rounds', meanTime: 'Mean completion time', wrongTotal: 'Total wrong clicks',
+};

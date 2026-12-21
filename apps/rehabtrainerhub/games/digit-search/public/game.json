@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "digit-search",
+  "trainer": "vision",
+  "category": "vision",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "視覺搜尋訓練", "description": "在一組數字中點選所有指定數字，記錄每輪完成時間與錯誤點擊。可選擇火車、汽車或飛機外觀。" },
+    "en": { "title": "Digit Search", "description": "Find every copy of a chosen digit. See the time and wrong clicks for each round, with plain digits or digits on trains, cars or planes." }
+  }
+}

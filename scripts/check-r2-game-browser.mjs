@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -23,6 +24,10 @@ import { CheckGaborPatching } from './gabor-patching-browser.mjs';
 import { CheckDrivingRehab } from './driving-rehab-r2-browser.mjs';
 import { CheckReadingTraining } from './reading-training-browser.mjs';
 import { CheckBrakeReaction } from './brake-reaction-browser.mjs';
+import { CheckLineOrientation } from './line-orientation-browser.mjs';
+import { CheckGlyphDiscrimination } from './glyph-discrimination-browser.mjs';
+import { CheckVisualPerception } from './visual-perception-browser.mjs';
+import { CheckDigitSearch } from './digit-search-browser.mjs';
 import { CheckHartChart } from './hart-chart-browser.mjs';
 import { CheckMovingCard } from './moving-card-browser.mjs';
 import { CheckBrainGame, brainGameSpecs } from './brain-r2-browser.mjs';
@@ -33,12 +38,20 @@ import { LoadGestureCameraFixtures } from './gesture-camera-fixtures.mjs';
 import { CheckResultsPresentation } from './r2-game-results-browser.mjs';
 import { CheckSettingsPresentation, CheckConfirmationPresentation } from './r2-game-ui-browser.mjs';
 import { CreateGameCapture, PreviewCaptured } from './game-preview-capture.mjs';
+const visionFixtures = {
+  'brake-reaction': { check: CheckBrakeReaction },
+  'line-orientation': { check: CheckLineOrientation, radio: 'mode' },
+  'glyph-discrimination': { check: CheckGlyphDiscrimination, radio: 'level' },
+  'visual-perception': { check: CheckVisualPerception, radio: 'stimulusType' },
+  'digit-search': { check: CheckDigitSearch },
+};
 const gameIndex = process.argv.indexOf('--game');
 const gameId = gameIndex < 0 ? 'drawing-defense' : process.argv[gameIndex + 1];
-assert.ok(['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'drawing-defense', 'asteroid-shield', 'gesture-battler', 'motor-cortex-rehab', 'moving-card', 'oculomotor-training', 'every-ball-response', 'tongue-catch', 'seagull-flight', 'brake-reaction', ...Object.keys(brainGameSpecs)].includes(gameId), 'Unknown browser game fixture');
+const visionFixture = Object.hasOwn(visionFixtures, gameId) ? visionFixtures[gameId] : null;
+assert.ok(['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'drawing-defense', 'asteroid-shield', 'gesture-battler', 'motor-cortex-rehab', 'moving-card', 'oculomotor-training', 'every-ball-response', 'tongue-catch', 'seagull-flight', ...Object.keys(visionFixtures), ...Object.keys(brainGameSpecs)].includes(gameId), 'Unknown browser game fixture');
 const brainGame = Object.hasOwn(brainGameSpecs, gameId);
 const specTrainer = brainGame ? (brainGameSpecs[gameId].trainer ?? 'brain') : 'brain';
-const visionGame = ['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'moving-card', 'oculomotor-training', 'seagull-flight', 'brake-reaction'].includes(gameId);
+const visionGame = ['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'moving-card', 'oculomotor-training', 'seagull-flight'].includes(gameId) || Boolean(visionFixture);
 const handGame = ['gesture-battler', 'motor-cortex-rehab'].includes(gameId);
 // Every Ball uses the container's pose and microphone proxies; it sits with the attention games.
 const sensorGame = gameId === 'every-ball-response';
@@ -46,6 +59,7 @@ const brainPurpose = brainGame ? brainGameSpecs[gameId].purpose : sensorGame ? '
 // Tongue Catch uses the container's face and tongue proxy and is the only mouth game.
 const tongueGame = gameId === 'tongue-catch';
 const phasePrefix = brainGame ? (brainGameSpecs[gameId].phasePrefix ?? gameId) : gameId;
+const settingsPanel = visionFixture ? '.game-settings-dialog' : `.${phasePrefix}-phase-menu`;
 const root = resolve(import.meta.dirname, '..');
 // The Hub build embeds this origin from officialGameReleases.json; local runs swap it for the local runner.
 const productionRunnerOrigin = new URL(JSON.parse(await readFile(resolve(root, 'apps/usergamerunner/package.json'), 'utf8')).homepage).origin;
@@ -66,6 +80,7 @@ const viewportMode = process.argv.includes('--mobile') ? 'mobile' : process.argv
 const movingCardScreenshots = resolve(root, '.tmp/moving-card-validation', `${standalone ? 'standalone' : 'lobby'}-${viewportMode}-${signedIn ? 'account' : 'guest'}${english ? '-en' : ''}${process.argv.includes('--wide') ? '-wide' : ''}${process.argv.includes('--windowed') ? '-windowed' : ''}`);
 const rendererFailure = process.argv.includes('--renderer-failure');
 const settingsMemory = process.argv.includes('--settings-memory');
+const emulateTouch = viewportMode !== 'desktop' && (visionFixture || ['driving-rehab', 'ufov'].includes(gameId));
 const output = resolve(process.env.HUB_OUTPUT_ROOT || resolve(root, 'apps/rehabtrainerhub/out'));
 const runnerOutput = resolve(process.env.RUNNER_OUTPUT_ROOT || resolve(root, 'apps/usergamerunner/dist'));
 if (handGame && !remote) {
@@ -98,13 +113,25 @@ const database = CreateBrowserDatabase(sqlite);
 let revoked = false;
 const catalog = { schemaVersion: 1, gameId: manifest.gameId, currentVersion: manifest.version,
   releases: { [manifest.version]: { contentSha256: manifest.contentSha256 } } };
-const bucket = { get: async key => {
-  const bytes = key === `official-games/${gameId}/current.json` ? Buffer.from(JSON.stringify(catalog))
-    : key.endsWith('/release.json') ? Buffer.from(JSON.stringify({ ...manifest, status: revoked ? 'revoked' : 'approved' })) : files.get(key.split('/files/')[1]);
-  if (!bytes || (unavailableTexture && key.endsWith('/files/' + unavailableTexture))) return null;
-  return { size: bytes.length, body: bytes, arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-    text: async () => bytes.toString('utf8'), json: async () => JSON.parse(bytes.toString('utf8')) };
-} };
+const currentKey = `official-games/${gameId}/current.json`;
+const releasePrefix = `releases/${gameId}/${manifest.version}/`;
+const filesPrefix = releasePrefix + 'files/';
+const currentEtag = () => createHash('md5').update(JSON.stringify(catalog)).digest('hex');
+const bucket = {
+  async list({ prefix }) {
+    return { objects: currentKey.startsWith(prefix) ? [{ key: currentKey, etag: currentEtag() }] : [], truncated: false };
+  },
+  async get(key) {
+    let bytes;
+    if (key === currentKey) bytes = Buffer.from(JSON.stringify(catalog));
+    if (key === releasePrefix + 'release.json') bytes = Buffer.from(JSON.stringify({ ...manifest, status: revoked ? 'revoked' : 'approved' }));
+    if (key.startsWith(filesPrefix)) bytes = files.get(key.slice(filesPrefix.length));
+    if (!bytes || (unavailableTexture && key === filesPrefix + unavailableTexture)) return null;
+    return { ...(key === currentKey ? { etag: currentEtag() } : {}), size: bytes.length, body: bytes,
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      text: async () => bytes.toString('utf8'), json: async () => JSON.parse(bytes.toString('utf8')) };
+  },
+};
 const environment = { REHAB_DB: database, GAME_RELEASE_BUCKET: bucket, ANONYMOUS_RECORDS_ENABLED: '1', AUTH_SESSION_SECRET: 'r2-browser-local-secret-abcdefghijklmnopqrstuvwxyz' };
 const accountId = signedIn ? crypto.randomUUID() : null;
 const guestSubjectId = '550e8400-e29b-41d4-a716-446655440000';
@@ -191,12 +218,12 @@ try {
             approvedAt: '2026-10-08', launchUrl: `${runnerOrigin}/games/${gameId}/1.0.0/`,
             installUrl: `${runnerOrigin}/games/${gameId}/1.0.0/`,
             settingsUrl: `${runnerOrigin}/games/${gameId}/1.0.0/package/settings.json` } };
-        const currentGames = url.pathname === '/api/games' && lobby
+        const currentGames = url.pathname === '/api/games' && (lobby || visionFixture)
           ? (await (await listGames({ request: new Request('https://trainerhub.cc/api/games'), env: environment })).json()).games : [];
         const body = url.pathname === '/api/games' ? { games: lobby ? [oldGame,
           { ...oldGame, id: 'reviewed-browser-game', slug: 'reviewed-browser-game', title: 'Reviewed game' },
           ...currentGames,
-        ] : [] } : { records: [], error: 'Unauthorized' };
+        ] : currentGames } : { records: [], error: 'Unauthorized' };
         response.writeHead(url.pathname === '/api/games' ? 200 : 401, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
         return;
       }
@@ -309,14 +336,11 @@ try {
           pwaCache && isIframe && send('Page.enable', {}, childSession)]);
         if (gameId === 'oculomotor-training' && process.argv.includes('--gaze')) await send('Fetch.enable', { patterns: [{urlPattern:'*/__eye-test/*',requestStage:'Request'}] }, childSession);
         // UFOV reads touch support once when it mounts, so its paused iframe gets touch emulation before any script runs.
-        if (gameId === 'ufov' && isIframe && ['--mobile', '--tablet'].some(flag => process.argv.includes(flag))) {
+        if (emulateTouch && isIframe) {
           await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, childSession);
         }
         if (['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training'].includes(gameId) && isIframe) {
           await send('Page.enable', {}, childSession);
-          if (gameId === 'driving-rehab' && ['--mobile', '--tablet'].some(flag => process.argv.includes(flag))) {
-            await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, childSession);
-          }
           await send('Page.addScriptToEvaluateOnNewDocument', {
             source: gameId === 'oculomotor-training' && process.argv.includes('--gaze') ? eyeProbe : pixiProbe, runImmediately: true,
           }, childSession);
@@ -331,9 +355,10 @@ try {
   const target = await send('Target.createTarget', { url: 'about:blank' });
   const attached = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
   const session = attached.sessionId;
-  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: ['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training', 'ufov'].includes(gameId), flatten: true,
+  const pauseIframe = Boolean(emulateTouch) || ['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training', 'ufov'].includes(gameId);
+  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: pauseIframe, flatten: true,
     ...(pwaCache ? { filter: [{ type: 'service_worker', exclude: true }, {}] } : {}),
-    ...(['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training', 'ufov'].includes(gameId) ? { filter: [{ type: 'iframe' }, { exclude: true }] } : {}),
+    ...(pauseIframe ? { filter: [{ type: 'iframe' }, { exclude: true }] } : {}),
   }, session);
   await send('Runtime.enable', {}, session);
   await send('Network.enable', {}, session);
@@ -389,7 +414,7 @@ try {
   if (process.argv.includes('--mobile')) await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
   if (process.argv.includes('--tablet')) await send('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: false }, session);
   // A phone or tablet has touch in the whole page, not only in the game iframe.
-  if (['driving-rehab', 'ufov'].includes(gameId) && ['--mobile', '--tablet'].some(flag => process.argv.includes(flag))) {
+  if (emulateTouch) {
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, session);
   }
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try {
@@ -474,7 +499,7 @@ try {
   let gameContext;
   const findGameSettings = () => until(async () => {
     for (const context of contexts.filter(context => context.auxData?.isDefault)) {
-      try { if (await evaluate(`Boolean(document.querySelector(".${phasePrefix}-phase-menu form ${gameId === 'driving-rehab' || tongueGame ? 'input' : brainGame ? ':is(input, select)' : 'select'}"))`, context)) { gameContext = context; return true; } } catch {}
+      try { if (await evaluate(`Boolean(document.querySelector("${settingsPanel} form ${gameId === 'driving-rehab' || tongueGame ? 'input' : brainGame || visionFixture ? ':is(input, select)' : 'select'}"))`, context)) { gameContext = context; return true; } } catch {}
     }
     return false;
   }, 'game-owned settings');
@@ -483,9 +508,9 @@ try {
   if (settingsMemory) {
     // The container (Hub page or standalone launcher) keeps confirmed settings in its own localStorage.
     const storageKey = `trainerhub.game-settings/v1:${gameId}`;
-    const ufovRadio = gameId === 'ufov';
-    const settingSelector = tongueGame ? '[name=durationSec]' : ufovRadio ? '[name=mode]:checked' : 'select';
-    const setting = `document.querySelector(".${phasePrefix}-phase-menu form ${settingSelector}")`;
+    const radioName = gameId === 'ufov' ? 'mode' : visionFixture?.radio;
+    const settingSelector = tongueGame ? '[name=durationSec]' : radioName ? `[name=${radioName}]:checked` : 'select';
+    const setting = `document.querySelector("${settingsPanel} form ${settingSelector}")`;
     if (gameId === 'driving-rehab') {
       await until(async () => {
         if (await evaluate(`!document.querySelector('[name=controlMode] option[value=arrow]').disabled`, gameContext)) return true;
@@ -495,8 +520,8 @@ try {
         return false;
       }, 'keyboard ready before remembering settings');
     }
-    const chosen = await evaluate(ufovRadio ? `(() => {
-      const radio = document.querySelector('[name=mode]:not(:checked)');
+    const chosen = await evaluate(radioName ? `(() => {
+      const radio = document.querySelector('${settingsPanel} form [name=${radioName}]:not(:checked)');
       radio.click();
       return radio.value;
     })()` : tongueGame ? `(() => {
@@ -513,7 +538,7 @@ try {
     })()`, gameContext);
     await until(() => evaluate(`${setting}.value === ${JSON.stringify(chosen)}`, gameContext), 'setting changed');
     assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(storageKey)})`), null, 'Nothing is stored before confirming.');
-    const confirmButton = `document.querySelector(".${phasePrefix}-phase-menu .config-actions .btn-primary, .${phasePrefix}-phase-menu form .btn-primary")`;
+    const confirmButton = `document.querySelector("${settingsPanel} .config-actions .btn-primary, ${settingsPanel} form .btn-primary")`;
     // Some games enable confirm only after their resources load.
     await until(() => evaluate(`!${confirmButton}.disabled`, gameContext), 'confirm enabled', 60000);
     await evaluate(`${confirmButton}.click()`, gameContext);
@@ -623,10 +648,10 @@ try {
     await CheckBrainGame(gameId, { game, evaluate, send, until, standalone, english, capture, checkSpotlight, sqlite,
       rawDataBucket: environment.RAW_DATA,
       gameContext, session, getSaveAttempts: () => saveAttempts, requests, errors, version: manifest.version, accountId, guestSubjectId });
-  } else if (gameId === 'brake-reaction') {
-    const screenshots = resolve(root, '.tmp/brake-reaction-validation', `${standalone ? 'standalone' : 'lobby'}-${viewportMode}${english ? '-en' : ''}`);
+  } else if (visionFixture) {
+    const screenshots = resolve(root, `.tmp/${gameId}-validation`, `${standalone ? 'standalone' : 'lobby'}-${viewportMode}${english ? '-en' : ''}`);
     await mkdir(screenshots, { recursive: true });
-    await CheckBrakeReaction({ game, evaluate, send, until, standalone, english, touch: viewportMode !== 'desktop', capture: makeCapture(screenshots),
+    await visionFixture.check({ checkSpotlight, game, evaluate, send, until, standalone, english, touch: viewportMode !== 'desktop', capture: makeCapture(screenshots),
       sqlite, rawDataBucket: environment.RAW_DATA, gameContext, session, getSaveAttempts: () => saveAttempts, requests, errors, version: manifest.version, accountId });
   } else if (gameId === 'hart-chart') {
     const screenshots = resolve(root, '.tmp/hart-chart-validation', `${standalone ? 'standalone' : 'lobby'}-${viewportMode}-${signedIn ? 'account' : 'guest'}${english ? '-en' : ''}${process.argv.includes('--windowed') ? '-windowed' : ''}`);

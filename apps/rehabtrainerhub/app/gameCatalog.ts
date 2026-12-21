@@ -29,9 +29,11 @@ export interface HubGame {
 }
 
 export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], releases: readonly PublishedGame[], locale: HubLocale): HubGame[] {
-  const catalogGames: HubGame[] = modules.map(module => {
-    const approved = releases.find(game => game.slug === module.runtimeId && game.release.presentation === 'game');
-    if (approved && !Object.hasOwn(officialGameReleases, module.runtimeId)) return PublishedEntry(approved);
+  const currents = new Map(releases.filter(game => game.release.presentation === 'game').map(game => [game.slug, game]));
+  const seededIds = new Set(modules.map(module => module.runtimeId));
+  const frozenModules = modules.filter(module => Object.hasOwn(officialGameReleases, module.runtimeId));
+  const catalogGames: HubGame[] = frozenModules.map(module => {
+    const approved = currents.get(module.runtimeId);
     const purpose = GetTrainingThemeId(approved?.category);
     const launchModule = approved && purpose && approved.copy ? {
       ...module, trainer: approved.trainer, category: approved.trainer, purpose, subcategory: purpose, copy: approved.copy,
@@ -64,7 +66,9 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
       launch: copy ? { contract: 'official-r2', module: { runtimeId: game.slug, copy } } : { contract: 'package-v1', game },
     };
   }
-  return MergeHubGames(catalogGames, releases.map(PublishedEntry));
+  const available = releases.filter(game => game.release.presentation === 'game'
+    || (!seededIds.has(game.slug) && !currents.has(game.slug)));
+  return MergeHubGames(catalogGames, available.map(PublishedEntry));
 }
 
 function GetPackageRequirement(capabilities: readonly string[]): HubGame['requirement'] {

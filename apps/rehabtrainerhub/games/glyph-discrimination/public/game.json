@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "glyph-discrimination",
+  "trainer": "vision",
+  "category": "vision",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "字形辨識訓練", "description": "看一個字，再從兩個相似的字中選出剛才看到的字。可調整筆畫提示、文字大小與選項距離。" },
+    "en": { "title": "Similar Character Discrimination", "description": "Look at a Chinese character, then pick it from a similar pair. Adjust stroke hints, character size and spacing." }
+  }
+}

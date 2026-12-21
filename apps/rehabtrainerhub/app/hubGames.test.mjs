@@ -4,8 +4,9 @@ import test from 'node:test';
 import ts from 'typescript';
 import { MergeHubGames } from './hubGames.js';
 import { IsGameTagPair } from '../games/gameTags.js';
+import digitSearch from '../games/digit-search/public/game.json' with { type: 'json' };
 
-async function ImportHubModule(path) {
+async function ImportHubModule(path, overrides = {}) {
   const source = await readFile(new URL(path, import.meta.url), 'utf8');
   const registry = JSON.parse(await readFile(new URL('../../../packages/ui/src/officialGameReleases.json', import.meta.url), 'utf8'));
   const dependencies = {
@@ -18,30 +19,31 @@ async function ImportHubModule(path) {
       GetPublishedGameCategoryLabel: category => category,
       GetPublishedGameSubcategoryLabel: category => category,
       GetTrainingModuleTheme: input => ({ id: typeof input === 'string' ? input : input.purpose }),
-      GetTrainingThemeId: value => ['upper-limb', 'higher-cognition'].includes(value) ? value : null,
-      IsTrainerCategoryId: value => ['motor', 'brain'].includes(value),
+      GetTrainingThemeId: value => ['upper-limb', 'higher-cognition', 'vision'].includes(value) ? value : null,
+      IsTrainerCategoryId: value => ['motor', 'brain', 'vision'].includes(value),
     },
     '@rehab-trainer/ui/trustedRunner.json': JSON.parse(await readFile(new URL('../../../packages/ui/src/trustedRunner.json', import.meta.url))),
     './hubGames.js': { MergeHubGames }, './hubBrand': { hubName: 'Hub', hubLocalName: 'Hub' },
     '@rehab-trainer/ui/officialGameReleases.json': registry,
     '../games/gameTags.js': { IsGameTagPair },
+    ...overrides,
   };
   const module = { exports: {} };
   new Function('require', 'module', 'exports', ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX },
   }).outputText)(name => { assert.ok(name in dependencies, name); return dependencies[name]; }, module, module.exports);
   return module.exports;
 }
 
-function CurrentGame() {
-  return { id: 'drawing-defense', slug: 'drawing-defense', title: 'Reviewed drawing', summary: 'Upper-limb practice.',
+function CurrentGame(slug = 'drawing-defense', version = '2.0.3') {
+  const base = `https://trainerhubgames.rainbowh9490.workers.dev/games/${slug}/`;
+  return { id: slug, slug, title: 'Reviewed drawing', summary: 'Upper-limb practice.',
     trainer: 'motor', category: 'upper-limb', developerName: 'Studio', copy: {
       'zh-TW': { title: '畫畫塔防', description: '上肢動作練習。' },
       en: { title: 'Reviewed drawing', description: 'Upper-limb practice.' },
-    }, previewUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/drawing-defense/2.0.3/package/preview.webp',
-    release: { id: 'drawing-defense@2.0.3', version: '2.0.3', presentation: 'game', contentSha256: 'a'.repeat(64),
-      capabilities: ['pointer'], launchUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/drawing-defense/2.0.3/',
-      installUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/drawing-defense/' } };
+    }, previewUrl: `${base}${version}/package/preview.webp`,
+    release: { id: `${slug}@${version}`, version, presentation: 'game', contentSha256: 'a'.repeat(64),
+      capabilities: ['pointer'], launchUrl: `${base}${version}/`, installUrl: base } };
 }
 
 test('reviewed game metadata updates its card and filters while preserving the R2 session launch', async () => {
@@ -166,6 +168,60 @@ test('a new official release launches through R2 with or without a local module'
     assert.equal(entry.launch.contract, 'official-r2');
     assert.equal(entry.title, game.copy['zh-TW'].title);
     assert.equal(entry.imageSrc, game.previewUrl);
+  }
+});
+
+const visionCurrent = {
+  ...CurrentGame(digitSearch.gameId, '1.0.0'),
+  title: digitSearch.copy.en.title, summary: digitSearch.copy.en.description,
+  copy: digitSearch.copy, trainer: digitSearch.trainer, category: digitSearch.category,
+};
+const visionSeed = { catalogId: 'vision:digit-search', runtimeId: digitSearch.gameId, copy: digitSearch.copy };
+const sameSlugPackage = { ...visionCurrent, id: 'submission', release: { ...visionCurrent.release,
+  presentation: undefined, settingsUrl: visionCurrent.release.launchUrl + 'package/settings.json' } };
+const otherPackage = { ...sameSlugPackage, slug: 'other-package' };
+
+test('a post-freeze seed is hidden until the official current is available', async () => {
+  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
+  assert.deepEqual(BuildHubGameCatalog([visionSeed], [], 'en'), []);
+  const [entry] = BuildHubGameCatalog([visionSeed], [visionCurrent], 'en');
+  assert.equal(entry.launch.contract, 'official-r2');
+  assert.equal(entry.version, visionCurrent.release.version);
+});
+
+test('a same-slug package cannot occupy a seeded official entry, including after withdrawal', async context => {
+  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
+  const { FetchPublishedGames } = await ImportHubModule('./publishedGames.ts');
+  let games;
+  context.mock.method(globalThis, 'fetch', async () => Response.json({ games }));
+  for (games of [[sameSlugPackage, visionCurrent], [visionCurrent, sameSlugPackage]]) {
+    const entries = BuildHubGameCatalog([visionSeed], await FetchPublishedGames(), 'en');
+    assert.deepEqual(entries.map(game => [game.id, game.launch.contract]), [['digit-search', 'official-r2']]);
+  }
+  games = [sameSlugPackage, otherPackage];
+  const remaining = BuildHubGameCatalog([visionSeed], await FetchPublishedGames(), 'en');
+  assert.deepEqual(remaining.map(game => [game.id, game.launch.contract]), [['other-package', 'package-v1']]);
+});
+
+test('an unseeded official current owns its slug in either API response order', async () => {
+  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
+  for (const releases of [[sameSlugPackage, visionCurrent], [visionCurrent, sameSlugPackage]]) {
+    assert.deepEqual(BuildHubGameCatalog([], releases, 'en').map(game => game.launch.contract), ['official-r2']);
+  }
+});
+
+test('unavailable post-freeze deep links show the missing activity after release lookup', async () => {
+  for (const key of [visionSeed.catalogId, visionSeed.runtimeId]) {
+    const { EmbeddedTraining } = await ImportHubModule('./train/EmbeddedTraining.tsx', {
+      '@rehab-trainer/hub-modules/catalog': { trainingCatalog: [visionSeed] },
+      react: { useState: () => [{ key }, () => {}], useEffect() {}, useCallback: callback => callback },
+      'react/jsx-runtime': { jsx: type => type, jsxs: type => type },
+      'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: key }) },
+      'next/link': 'link', '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
+      '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
+      '../publishedGames': {}, './TrainingOverlay': { TrainingOverlay: 'legacy' }, './R2GameOverlay': { R2GameOverlay: 'official' },
+    });
+    assert.equal(EmbeddedTraining(), 'main', key);
   }
 });
 

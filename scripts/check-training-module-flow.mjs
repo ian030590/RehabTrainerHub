@@ -230,6 +230,14 @@ const nativeBrainGames = [
   ['ufov', 'UfovGame', 'UfovTutorial'],
 ];
 
+const visionMatchingAndReactionGames = [
+  ['brake-reaction', 'BrakeReaction'],
+  ['line-orientation', 'LineOrientation'],
+  ['glyph-discrimination', 'GlyphDiscrimination'],
+  ['visual-perception', 'VisualPerception'],
+  ['digit-search', 'DigitSearch'],
+];
+
 const implementationGroups = [
   {
     ids: ['motor:drawing-defense'],
@@ -329,11 +337,12 @@ const implementationGroups = [
     files: ['seagull-flight/SeagullFlightGame.tsx'],
     tokens: ["setPhase('rules')", "setPhase('calibration')", "setPhase('playing')", "setPhase('results')", 'SendGameResult', 'SeagullTutorial', 'ValidateSettings(settings)'],
   },
-  {
-    ids: ['vision:brake-reaction'],
-    files: ['brake-reaction/BrakeReactionGame.tsx'],
-    tokens: ["setPhase('rules')", "setPhase('confirm')", "setPhase('running')", "setPhase('results')", 'BrakeReactionTutorial', 'ValidateSettings(settings)', 'SendGameResult'],
-  },
+  ...visionMatchingAndReactionGames.map(([id, name]) => ({
+    ids: [`vision:${id}`],
+    files: [`${id}/${name}Game.tsx`],
+    tokens: ["setPhase('rules')", "setPhase('confirm')", "setPhase('running')", "setPhase('results')",
+      `${name}Tutorial`, 'ValidateSettings(settings)', 'SendGameResult'],
+  })),
 ];
 
 const implementationIds = implementationGroups.flatMap(({ ids }) => ids);
@@ -406,9 +415,12 @@ const jsPsychLifecycleGroups = [
     ],
     forbiddenTokens: ['WriteJsPsychData'],
   },
-  ...nativeBrainGames.map(([id, component]) => ({
+  ...[
+    ...nativeBrainGames.map(([id, component]) => ['brain', id, component]),
+    ...visionMatchingAndReactionGames.map(([id, name]) => ['vision', id, name + 'Game']),
+  ].map(([trainer, id, component]) => ({
     status: 'external-runtime-adapter',
-    ids: [`brain:${id}`],
+    ids: [`${trainer}:${id}`],
     files: [`${id}/${component}.tsx`],
     tokens: externalRuntimeAdapterTokens,
     forbiddenTokens: ['WriteJsPsychData'],
@@ -423,7 +435,6 @@ const jsPsychLifecycleGroups = [
     'vision:complex-search': 'complex-search/ComplexSearchGame.tsx',
     'vision:conjunction-search': 'conjunction-search/ConjunctionSearchGame.tsx',
     'vision:seagull-flight': 'seagull-flight/SeagullFlightGame.tsx',
-    'vision:brake-reaction': 'brake-reaction/BrakeReactionGame.tsx',
     'brain:every-ball-response': 'every-ball-response/EveryBallGame.tsx',
   }).map(([id, file]) => ({
     status: 'external-runtime-adapter',

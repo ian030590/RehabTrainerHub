@@ -11,6 +11,10 @@ import ts from 'typescript';
 const gamesRoot = resolve(import.meta.dirname, '../apps/rehabtrainerhub/games');
 const cases = [
   { id: 'brake-reaction', component: 'BrakeReactionGame', tutorial: 'BrakeReactionTutorial', logic: { '../src/road': 'src/road.ts' } },
+  { id: 'line-orientation', component: 'LineOrientationGame', tutorial: 'LineOrientationTutorial' },
+  { id: 'glyph-discrimination', component: 'GlyphDiscriminationGame', tutorial: 'GlyphDiscriminationTutorial' },
+  { id: 'visual-perception', component: 'VisualPerceptionGame', tutorial: 'VisualPerceptionTutorial' },
+  { id: 'digit-search', component: 'DigitSearchGame', tutorial: 'DigitSearchTutorial' },
   { id: 'popout-search', component: 'PopoutSearchGame', tutorial: 'PopoutSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
   { id: 'complex-search', component: 'ComplexSearchGame', tutorial: 'ComplexSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
   { id: 'conjunction-search', component: 'ConjunctionSearchGame', tutorial: 'ConjunctionSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },

@@ -44,7 +44,7 @@ export function EmbeddedTraining() {
   if (lookup?.key === key && lookup?.game?.copy) {
     return <R2GameOverlay module={{ runtimeId: lookup.game.slug, copy: lookup.game.copy }} onClose={handleClose} />;
   }
-  if (!module) {
+  if (!registered) {
     return (
       <main className="embedded-training-error" id="main-content">
         <h1>{copy.notFoundTitle}</h1>

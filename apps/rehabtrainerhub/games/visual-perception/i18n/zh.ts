@@ -1,0 +1,23 @@
+import type { en } from './en';
+export const zh: typeof en = {
+  title: '視覺知覺訓練', settings: '練習設定', intro: '選擇刺激種類與呈現時間。',
+  stimulusType: '刺激種類', E: 'E 視標', number: '數字', shape: '幾何圖形', vehicle: '交通工具',
+  fixationDuration: '中央紅點呈現時間 (ms)', targetDuration: '目標刺激呈現時間 (ms)',
+  adaptiveParam: '自適應參數', size: '刺激大小', distance: '目標距離中央的距離',
+  fixed: '未選取的參數使用固定值，大小為 60 px，距離為 150 px。',
+  initialValue: '初始值', step: '每級變化量', minValue: '最小值', maxValue: '最大值', trialCount: '題數',
+  fullscreen: '全螢幕', fullscreenSetting: '開始練習時進入全螢幕', leaveFullscreen: '退出全螢幕', end: '結束練習',
+  enabled: '開啟', disabled: '關閉', durationError: '請輸入 100 至 3000 毫秒。', trialError: '請輸入 5 至 200 的整數。',
+  rangeError: '請輸入 1 至 10 億 px 之間的值。初始值須大於最小值，且不得超過最大值。',
+  stepError: '請輸入大於零且不超過 10 億 px 的變化量。',
+  confirm: '確認設定', start: '開始練習', backSettings: '返回設定', tutorial: '操作教學',
+  correct: '正確', incorrect: '錯誤', accuracy: '正確率', results: '訓練結果',
+  lobby: '返回大廳', entry: '返回入口', retry: '重試保存', saving: '正在保存當次紀錄',
+  saved: '當次紀錄已保存', error: '當次紀錄保存失敗。', local: '可在此畫面查看當次紀錄。',
+  choose: '選出剛才看到的符號', interrupted: '繼續時會保留已回答的題目。',
+  confirmExit: '再按一次 Esc 結束遊戲，這次紀錄不會保存。', detail: '查看詳細資料', field: '刺激呈現區',
+  onPage: '已作答題數', displayRatio: '呈現大小與距離以畫面像素表示。',
+  symbols: { right: '朝右的 E', down: '朝下的 E', left: '朝左的 E', up: '朝上的 E',
+    circle: '圓形', square: '正方形', triangle: '三角形', heart: '愛心', diamond: '菱形',
+    car: '汽車', truck: '貨車', airplane: '飛機', helicopter: '直升機', train: '火車', bus: '公車', boat: '輪船', speedboat: '快艇' },
+};

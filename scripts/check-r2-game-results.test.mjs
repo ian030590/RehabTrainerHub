@@ -10,6 +10,10 @@ import ts from 'typescript';
 const gamesRoot = resolve(import.meta.dirname, '../apps/rehabtrainerhub/games');
 const cases = [
   { id: 'brake-reaction', defaultMetric: 'r', alternate: 'gap', row: { r: 2, scenario: 0, gap: 15, falseStarts: 0, timedOut: 0, contact: 0, relativeKmh: null, beforeBraking: 37, remainingMeters: 6 } },
+  { id: 'line-orientation', defaultMetric: 'targetAngle', alternate: 'correct', row: { trial: 1, targetAngle: 2, chosenPosition: 1, correctPosition: 2, optionCount: 2, correct: 0 } },
+  { id: 'glyph-discrimination', defaultMetric: 'reactionSeconds', alternate: 'correct', row: { trial: 1, pairId: 1, first: 20154, second: 20837, answer: 20154, chosen: 20154, correct: 1, reactionSeconds: 2, level: 1, glyphSize: 240, optionGap: 128, feedback: 1 } },
+  { id: 'visual-perception', defaultMetric: 'size', alternate: 'distance', row: { size: 2, distance: 150, shownSize: 2, shownDistance: 150, position: 0, target: 0, choice: 0, correct: 1 } },
+  { id: 'digit-search', defaultMetric: 'completionSeconds', alternate: 'wrongClicks', row: { completionSeconds: 2, targetCount: 3, wrongClicks: 1 } },
   { id: 'popout-search', defaultMetric: 'rtMs', alternate: 'correct', row: { trial: 1, block: 1, setSize: 8, present: 1, targetSide: 0, targetQuadrant: 0, response: 1, correct: 1, rtMs: 2, timeLimitMs: 1500 } },
   { id: 'complex-search', defaultMetric: 'rtMs', alternate: 'correct', row: { trial: 1, block: 1, setSize: 8, present: 1, targetSide: 0, targetQuadrant: 0, response: 1, correct: 1, rtMs: 2, timeLimitMs: 1500 } },
   { id: 'conjunction-search', defaultMetric: 'rtMs', alternate: 'correct', row: { trial: 1, block: 1, setSize: 8, present: 1, targetSide: 0, targetQuadrant: 0, response: 1, correct: 1, rtMs: 2, timeLimitMs: 1500 } },

@@ -1,0 +1,15 @@
+Glyph outlines used in Similar Character Discrimination
+
+The SVG outlines in data/glyphs.ts are derived from Make Me a Hanzi
+(graphics.txt), by Shaunak Kishore and contributors. Its source fonts
+are Arphic PL KaitiM GB and Arphic PL UKai.
+Copyright (C) 1999 Arphic Technology Co., Ltd.
+
+On 2026-12-22 RehabTrainerHub selected the 84 characters used by the
+archived exercise, retained the stroke paths, omitted stroke medians
+and converted the collection into a TypeScript lookup. The modified
+outlines are distributed under the Arphic Public License. The English
+license text accompanies this file as ARPHICPL.TXT.
+
+Upstream project: https://github.com/skishore/makemeahanzi
+Upstream terms: https://github.com/skishore/makemeahanzi/blob/master/COPYING

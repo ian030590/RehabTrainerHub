@@ -4,7 +4,9 @@ import test from 'node:test';
 import ts from 'typescript';
 import { ReadR2GameReleases } from './r2-game-releases.mjs';
 
-const chromeContractGames = ['brake-reaction', 'flanker', 'stroop', 'simon-task', 'go-nogo', 'sart', 'stop-signal', 'antisaccade', 'attention-network-task', 'attentional-blink', 'continuous-performance', 'divided-attention', 'reaction-time', 'schulte-grid', 'digit-span', 'keep-track', 'letter-memory', 'n-back', 'spatial-span', 'pattern-memory', 'memory-match', 'simon-says', 'hex-schulte', 'whack-a-mole', 'ufov', 'every-ball-response', 'connect4', 'dots-and-boxes', 'hex', 'lights-out', 'maze', 'minesweeper', 'card-sorting', 'number-letter', 'plus-minus', 'sliding-puzzle', 'sudoku', 'tic-tac-toe', 'time-perception', 'tower-of-london', 'complex-search', 'conjunction-search', 'popout-search', 'exploratory-saccade', 'gabor-patching', 'moving-card', 'reading-training', 'driving-rehab', 'hart-chart', 'asteroid-shield', 'drawing-defense', 'gesture-battler', 'motor-cortex-rehab', 'tongue-catch', 'seagull-flight', 'oculomotor-training'];
+const chromeContractGames = [
+  'line-orientation', 'glyph-discrimination', 'visual-perception', 'digit-search',
+  'brake-reaction', 'flanker', 'stroop', 'simon-task', 'go-nogo', 'sart', 'stop-signal', 'antisaccade', 'attention-network-task', 'attentional-blink', 'continuous-performance', 'divided-attention', 'reaction-time', 'schulte-grid', 'digit-span', 'keep-track', 'letter-memory', 'n-back', 'spatial-span', 'pattern-memory', 'memory-match', 'simon-says', 'hex-schulte', 'whack-a-mole', 'ufov', 'every-ball-response', 'connect4', 'dots-and-boxes', 'hex', 'lights-out', 'maze', 'minesweeper', 'card-sorting', 'number-letter', 'plus-minus', 'sliding-puzzle', 'sudoku', 'tic-tac-toe', 'time-perception', 'tower-of-london', 'complex-search', 'conjunction-search', 'popout-search', 'exploratory-saccade', 'gabor-patching', 'moving-card', 'reading-training', 'driving-rehab', 'hart-chart', 'asteroid-shield', 'drawing-defense', 'gesture-battler', 'motor-cortex-rehab', 'tongue-catch', 'seagull-flight', 'oculomotor-training'];
 const componentOverrides = { 'drawing-defense': 'DrawingTowerDefenseGame', 'hart-chart': 'HartChartPage', 'tower-of-london': 'TowerPlanning', 'go-nogo': 'GoNoGoGame', 'attention-network-task': 'AttentionNetworkGame', 'reaction-time': 'ReactionSignal', 'digit-span': 'DigitSpanRecall', 'keep-track': 'KeepTrackRecall', 'letter-memory': 'LetterMemoryRecall', 'n-back': 'NBackLetters', 'spatial-span': 'SpatialSpanRecall', 'whack-a-mole': 'WhackAMoleGame', 'every-ball-response': 'EveryBallGame', 'number-letter': 'NumberLetterSwitch', 'plus-minus': 'PlusMinusSwitch' };
 const read = path => readFileSync(path, 'utf8');
 const catalog = read('apps/rehabtrainerhub/games/catalog.ts');
@@ -99,6 +101,11 @@ for (const game of chromeContractGames) {
     assert.doesNotMatch(css[1], /(?:row|column)-reverse/);
   });
   test(`${game}: results heading has an appropriate focus indicator`, () => {
+    if (['line-orientation', 'glyph-discrimination', 'visual-perception'].includes(game)) {
+      assert.match(resultSource, /<header className="score-header[^"]*"><h2[^>]*tabIndex=\{-1\}/);
+      assert.match(css.join('\n'), /\.experiment-results h2:focus-visible\s*\{\s*outline:\s*3px solid var\(--primary\);\s*outline-offset:\s*3px;/);
+      return;
+    }
     assert.match(css[2], /\.experiment-results h1:focus-visible\s*\{\s*outline:\s*3px solid var\(--primary\);\s*outline-offset:\s*3px;\s*\}\s*\.experiment-results h1:focus:not\(:focus-visible\)\s*\{\s*outline:\s*none;\s*\}/);
   });
   test(`${game}: settings controls use the category accent`, () => {
@@ -119,7 +126,18 @@ for (const game of chromeContractGames) {
   });
   test(`${game}: result hierarchy and accessible chart`, () => {
     const result = resultSource.split('className="experiment-results"')[1];
-    for (const text of ['Session results', '當次成果', 'score-complete', 'score-save-status', 'score-actions', 'score-details', '查看詳細資料', 'View details']) assert.ok(result.includes(text), text);
+    for (const text of ['score-complete', 'score-save-status', 'score-actions', 'score-details']) assert.ok(result.includes(text), text);
+    if (game === 'visual-perception') {
+      assert.match(result, /<h2[^>]*>\{copy\.results\}<\/h2>/);
+      assert.match(result, /<summary>\{copy\.detail\}<\/summary>/);
+      for (const [locale, title, details] of [['en', 'Practice results', 'View details'], ['zh', '訓練結果', '查看詳細資料']]) {
+        const dictionary = read(`${root}/i18n/${locale}.ts`);
+        assert.ok(dictionary.includes(`results: '${title}'`));
+        assert.ok(dictionary.includes(`detail: '${details}'`));
+      }
+    } else {
+      for (const text of ['Session results', '當次成果', '查看詳細資料', 'View details']) assert.ok(result.includes(text), text);
+    }
     const positions = ['score-header', 'score-priority', 'score-save-status', 'score-actions', 'score-details', 'score-context', game === 'oculomotor-training' ? 'score-analysis' : '<ScoreAnalysis'].map(text => result.indexOf(text));
     assert.ok(positions.every(position => position >= 0), 'all result sections exist');
     assert.deepEqual(positions, [...positions].sort((a, b) => a - b));

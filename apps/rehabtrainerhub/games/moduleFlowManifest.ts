@@ -91,6 +91,10 @@ const manifestEntries: ReadonlyArray<readonly [
   ['vision:conjunction-search', 'conjunction-search/ConjunctionSearchGame.tsx', 'none', 'external-runtime-adapter'],
   ['vision:exploratory-saccade', 'exploratory-saccade/ExploratorySaccadeGame.tsx', 'none', 'external-runtime-adapter'],
   ['vision:brake-reaction', 'brake-reaction/BrakeReactionGame.tsx', 'none', 'external-runtime-adapter'],
+  ['vision:line-orientation', 'line-orientation/LineOrientationGame.tsx', 'none', 'external-runtime-adapter'],
+  ['vision:glyph-discrimination', 'glyph-discrimination/GlyphDiscriminationGame.tsx', 'none', 'external-runtime-adapter'],
+  ['vision:visual-perception', 'visual-perception/VisualPerceptionGame.tsx', 'none', 'external-runtime-adapter'],
+  ['vision:digit-search', 'digit-search/DigitSearchGame.tsx', 'none', 'external-runtime-adapter'],
   ['vision:seagull-flight', 'seagull-flight/SeagullFlightGame.tsx', 'camera-optional', 'external-runtime-adapter'],
   ['mouth:tongue-catch', 'tongue-catch/TongueCatchGame.tsx', 'camera', 'external-runtime-adapter'],
 ];

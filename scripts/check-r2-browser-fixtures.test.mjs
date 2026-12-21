@@ -69,6 +69,10 @@ for (const [gameId, kind, capabilities] of [
   ['reading-training', null, ['pointer']],
   ['hart-chart', null, ['pointer']],
   ['brake-reaction', null, ['keyboard', 'pointer', 'touch']],
+  ['line-orientation', null, ['keyboard', 'pointer', 'touch']],
+  ['glyph-discrimination', null, ['keyboard', 'pointer', 'touch']],
+  ['visual-perception', null, ['keyboard', 'pointer', 'touch']],
+  ['digit-search', null, ['keyboard', 'pointer', 'touch']],
 ]) test(`${gameId}: browser fixture uploads coordinates and verifies persisted rounds from private CSV`, async t => {
   const fixture = CreateRawDataEnvironment(gameId, capabilities);
   t.after(() => fixture.sqlite.close());

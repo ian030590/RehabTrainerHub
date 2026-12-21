@@ -508,5 +508,41 @@
     "screenshotHeight": 720,
     "screenshotSha256": "c6d3ea3bb78fd6601a8a9b986aeaa84361c197a009219aff61f9c68f5e8b7a84",
     "previewSha256": "297c84a3a2b2597b52a96cc0ada8a72077c1ff785530d1eb9bc3a89181f57558"
+  },
+  {
+    "gameId": "line-orientation",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "bc7e436878d23889305ab6a96840a5f58510d2f33b6c64cb38697fc472b465b0",
+    "previewSha256": "6ab4b656b265a7b6e0224ba2e2b1d2b4bdfb566f6f7ab31bba304d2ed48530b8"
+  },
+  {
+    "gameId": "glyph-discrimination",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "6d5ac4dbd1b59ace29085ba9bc9c76f7dfef6f83536f4b1d6a253587f8b01435",
+    "previewSha256": "1525c1144b248a617b6a95287c7dc8b18aae043fd0d0de6e263dfebd83c3d950"
+  },
+  {
+    "gameId": "visual-perception",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "6016f19b8514de3394992ae08c3df5ce887920dfc7d38267b33b7b413324f0be",
+    "previewSha256": "98bf2b78713aa3a78b3558fb9dbc1d1369c4fe4afd6ce568d89f433cb9f924b6"
+  },
+  {
+    "gameId": "digit-search",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "4ebb0e131b5e5b33aba06352e00929a919f85cb71d15b8684abe14c923b1a885",
+    "previewSha256": "6d32654fddec6e9d9a6d4fd9b29de2e5b5dad910e7f010346eb0dfc473b7e8bc"
   }
 ]

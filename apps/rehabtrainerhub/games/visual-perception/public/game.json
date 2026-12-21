@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "visual-perception",
+  "trainer": "vision",
+  "category": "vision",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "視覺知覺訓練", "description": "看著中央紅點，再從兩個選項中找出剛才在周邊出現的符號。可調整目標大小或距離。" },
+    "en": { "title": "Peripheral Target Perception", "description": "Watch the central dot, then choose the symbol that flashed beside it. Adjust the target size or its distance from the centre." }
+  }
+}

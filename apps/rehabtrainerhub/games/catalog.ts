@@ -45,6 +45,10 @@ import seagullFlightCatalog from './seagull-flight/public/game.json';
 import popoutSearchCatalog from './popout-search/public/game.json';
 import exploratorySaccadeCatalog from './exploratory-saccade/public/game.json';
 import brakeReactionCatalog from './brake-reaction/public/game.json';
+import lineOrientationCatalog from './line-orientation/public/game.json';
+import glyphDiscriminationCatalog from './glyph-discrimination/public/game.json';
+import visualPerceptionCatalog from './visual-perception/public/game.json';
+import digitSearchCatalog from './digit-search/public/game.json';
 import conjunctionSearchCatalog from './conjunction-search/public/game.json';
 import complexSearchCatalog from './complex-search/public/game.json';
 import { defaultSiteUrls } from '@rehab-trainer/ui/siteUrls';
@@ -807,6 +811,54 @@ const seeds: readonly TrainingCatalogSeed[] = [
     en: [brakeReactionCatalog.copy.en.title, brakeReactionCatalog.copy.en.description],
     titleKey: 'home.module.brakeReaction.title',
     descriptionKey: 'home.module.brakeReaction.desc',
+  },
+  {
+    id: 'line-orientation',
+    trainer: lineOrientationCatalog.trainer as 'vision',
+    purpose: lineOrientationCatalog.category as 'vision',
+    imagePath: `/assets/game-previews/line-orientation/${lineOrientationCatalog.preview}`,
+    kind: 'vision',
+    path: '/?module=line-orientation',
+    zh: [lineOrientationCatalog.copy['zh-TW'].title, lineOrientationCatalog.copy['zh-TW'].description],
+    en: [lineOrientationCatalog.copy.en.title, lineOrientationCatalog.copy.en.description],
+    titleKey: 'home.module.lineOrientation.title',
+    descriptionKey: 'home.module.lineOrientation.desc',
+  },
+  {
+    id: 'glyph-discrimination',
+    trainer: glyphDiscriminationCatalog.trainer as 'vision',
+    purpose: glyphDiscriminationCatalog.category as 'vision',
+    imagePath: `/assets/game-previews/glyph-discrimination/${glyphDiscriminationCatalog.preview}`,
+    kind: 'vision',
+    path: '/?module=glyph-discrimination',
+    zh: [glyphDiscriminationCatalog.copy['zh-TW'].title, glyphDiscriminationCatalog.copy['zh-TW'].description],
+    en: [glyphDiscriminationCatalog.copy.en.title, glyphDiscriminationCatalog.copy.en.description],
+    titleKey: 'home.module.glyphDiscrimination.title',
+    descriptionKey: 'home.module.glyphDiscrimination.desc',
+  },
+  {
+    id: 'visual-perception',
+    trainer: visualPerceptionCatalog.trainer as 'vision',
+    purpose: visualPerceptionCatalog.category as 'vision',
+    imagePath: `/assets/game-previews/visual-perception/${visualPerceptionCatalog.preview}`,
+    kind: 'vision',
+    path: '/?module=visual-perception',
+    zh: [visualPerceptionCatalog.copy['zh-TW'].title, visualPerceptionCatalog.copy['zh-TW'].description],
+    en: [visualPerceptionCatalog.copy.en.title, visualPerceptionCatalog.copy.en.description],
+    titleKey: 'home.module.visualPerception.title',
+    descriptionKey: 'home.module.visualPerception.desc',
+  },
+  {
+    id: 'digit-search',
+    trainer: digitSearchCatalog.trainer as 'vision',
+    purpose: digitSearchCatalog.category as 'vision',
+    imagePath: `/assets/game-previews/digit-search/${digitSearchCatalog.preview}`,
+    kind: 'vision',
+    path: '/?module=digit-search',
+    zh: [digitSearchCatalog.copy['zh-TW'].title, digitSearchCatalog.copy['zh-TW'].description],
+    en: [digitSearchCatalog.copy.en.title, digitSearchCatalog.copy.en.description],
+    titleKey: 'home.module.digitSearch.title',
+    descriptionKey: 'home.module.digitSearch.desc',
   },
 ] as const;
 

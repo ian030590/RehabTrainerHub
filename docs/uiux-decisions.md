@@ -1653,6 +1653,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | `conjunction-search` | `scripts/check-conjunction-search-game.test.mjs` conjunction-search Escape routes each screen, guards repeated presses and waits for result saving |
 | `connect4` | `scripts/check-connect4-game.test.mjs` connect4 Escape routes each screen, guards repeated presses and waits for result saving |
 | `continuous-performance` | `scripts/check-continuous-performance-game.test.mjs` continuous-performance Escape routes each screen, guards repeated presses and waits for result saving |
+| `digit-search` | `apps/rehabtrainerhub/games/digit-search/digit-search.test.mjs` digit-search Escape routes each screen, guards repeated presses and waits for result saving |
 | `digit-span` | `scripts/check-digit-span-game.test.mjs` digit-span Escape routes each screen, guards repeated presses and waits for result saving |
 | `divided-attention` | `scripts/check-divided-attention-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `dots-and-boxes` | `scripts/check-dots-and-boxes-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
@@ -1663,6 +1664,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | `flanker` | `scripts/check-flanker-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `gabor-patching` | `scripts/check-gabor-patching-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `gesture-battler` | `scripts/check-gesture-battler-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `glyph-discrimination` | `apps/rehabtrainerhub/games/glyph-discrimination/glyph.test.mjs` glyph-discrimination Escape routes each screen, guards repeated presses and waits for result saving |
 | `go-nogo` | `scripts/check-go-nogo-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `hart-chart` | `scripts/check-hart-chart-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `hex` | `scripts/check-hex-game.test.mjs` hex dispatches Escape for every screen and waits for result saving |
@@ -1670,6 +1672,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | `keep-track` | `scripts/check-keep-track-game.test.mjs` keep-track dispatches Escape for every screen and waits for result saving |
 | `letter-memory` | `scripts/check-letter-memory-game.test.mjs` letter-memory dispatches Escape for every screen and waits for result saving |
 | `lights-out` | `scripts/check-lights-out-game.test.mjs` lights-out dispatches Escape for every screen and waits for result saving |
+| `line-orientation` | `apps/rehabtrainerhub/games/line-orientation/orientation.test.mjs` line-orientation Escape routes each screen, guards repeated presses and waits for result saving |
 | `maze` | `scripts/check-maze-game.test.mjs` maze dispatches Escape for every screen and waits for result saving |
 | `memory-match` | `scripts/check-memory-match-game.test.mjs` memory-match dispatches Escape for every screen and waits for result saving |
 | `minesweeper` | `scripts/check-minesweeper-game.test.mjs` minesweeper dispatches Escape for every screen and waits for result saving |
@@ -1698,6 +1701,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | `tongue-catch` | `scripts/check-tongue-catch-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
 | `tower-of-london` | `scripts/check-tower-of-london-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
 | `ufov` | `scripts/check-ufov-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
+| `visual-perception` | `apps/rehabtrainerhub/games/visual-perception/perception.test.mjs` visual-perception Escape routes each screen, guards repeated presses and waits for result saving |
 | `whack-a-mole` | `scripts/check-whack-a-mole-game.test.mjs` UX-868 handles local and forwarded Escape across the game screens and waits for result saving |
 
 ## Reviewed commits without a new decision

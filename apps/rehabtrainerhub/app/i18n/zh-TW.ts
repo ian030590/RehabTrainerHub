@@ -3,6 +3,10 @@ export const zhTW = {
   home: {
     module: {
       brakeReaction: { title: '跟車煞車反應練習', desc: '在夜間道路上辨認同車道的煞車燈，記錄當次反應。' },
+      lineOrientation: { title: '斜線方向辨識訓練', desc: '比對上方的斜線，從下方選出方向相同的一條。可調整角度差、題數與黑白對比。' },
+      glyphDiscrimination: { title: '字形辨識訓練', desc: '看一個字，再從兩個相似的字中選出剛才看到的字。可調整筆畫提示、文字大小與選項距離。' },
+      visualPerception: { title: '視覺知覺訓練', desc: '看著中央紅點，再從兩個選項中找出剛才在周邊出現的符號。可調整目標大小或距離。' },
+      digitSearch: { title: '視覺搜尋訓練', desc: '在一組數字中點選所有指定數字，記錄每輪完成時間與錯誤點擊。可選擇火車、汽車或飛機外觀。' },
     },
   },
   hubUi: {

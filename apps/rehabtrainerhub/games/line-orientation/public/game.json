@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "line-orientation",
+  "trainer": "vision",
+  "category": "vision",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "斜線方向辨識訓練", "description": "比對上方的斜線，從下方選出方向相同的一條。可調整角度差、題數與黑白對比。" },
+    "en": { "title": "Line Orientation Matching", "description": "Choose the line that matches the one above. Set the angle difference, question count and contrast." }
+  }
+}

@@ -4267,6 +4267,242 @@
         "attention.sustained": "玩家在每一關長度不一的巡航期間持續留意前車，等待有效煞車訊號。",
         "visual_perception.pattern_recognition": "玩家辨識紅色煞車燈與琥珀色方向燈的差異，以判斷何時作答。"
       }
+    },
+    "line-orientation": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "visual_perception.pattern_recognition": 2
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 2,
+        "pacing.externally_paced": 0,
+        "movement_continuity.discrete": 2,
+        "movement_continuity.serial": 0,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 2,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 0,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "visual_perception.pattern_recognition": "玩家比對上方參考線與下方選項的傾斜方向，選出角度相同的一條。設定可改變角度差與候選線數量（SettingControls.tsx、LineBoard.tsx、trials.ts）。"
+      }
+    },
+    "glyph-discrimination": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "visual_perception.pattern_recognition": 2,
+        "working_memory.visuospatial_sketchpad": 2
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 2,
+        "pacing.externally_paced": 0,
+        "movement_continuity.discrete": 2,
+        "movement_continuity.serial": 0,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 2,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 0,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "visual_perception.pattern_recognition": "玩家先看提示字，再從兩個形近字中選出剛才看到的字。可調整筆畫提示與選項間距（TrialView.tsx、trials.ts）。",
+        "working_memory.visuospatial_sketchpad": "玩家自行結束提示後，須記住字形，再對照兩個選項作答（GlyphDiscriminationGame.tsx、TrialView.tsx）。"
+      }
+    },
+    "visual-perception": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "visual_perception.oculomotor.fixation": 2,
+        "visual_perception.visual_field": 2,
+        "working_memory.visuospatial_sketchpad": 2
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 0,
+        "pacing.externally_paced": 2,
+        "movement_continuity.discrete": 2,
+        "movement_continuity.serial": 0,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 2,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 0,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "visual_perception.oculomotor.fixation": "玩家依指示注視中央紅點，等待設定的注視時間結束後出現周邊符號（settings.ts、TrialScene.tsx）。",
+        "visual_perception.visual_field": "目標短暫出現在中央點周圍六個位置之一，玩家在符號消失後從兩個選項指出目標；可調整目標大小或與中央的距離（settings.ts、trials.ts、TrialScene.tsx）。",
+        "working_memory.visuospatial_sketchpad": "作答時目標已消失，玩家須保留剛才看見的符號，才能在兩個選項中指出它（TrialScene.tsx、VisualPerceptionGame.tsx）。"
+      }
+    },
+    "digit-search": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "visual_perception.scanning": 2,
+        "attention.selective": 2
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 2,
+        "pacing.externally_paced": 0,
+        "movement_continuity.discrete": 0,
+        "movement_continuity.serial": 2,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 2,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 0,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "visual_perception.scanning": "玩家在散布的數字中逐一尋找所有指定數字，找到最後一個時停止本輪計時（search.ts、DigitSearchGame.tsx）。",
+        "attention.selective": "玩家只選指定數字並略過其他數字。點到干擾數字時，遊戲記一次錯誤點擊（DigitSearchGame.tsx、score.ts）。"
+      }
     }
   }
 }
