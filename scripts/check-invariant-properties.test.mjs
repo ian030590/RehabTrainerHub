@@ -8,7 +8,7 @@ import { TrainingPlanWeek } from '../apps/rehabtrainerhub/functions/_lib/trainin
 import { RemoveGazeSamples } from '../apps/rehabtrainerhub/functions/_lib/recordSummary.js';
 import { OrderLobbyGames } from '../apps/rehabtrainerhub/app/lobbyRecommendations.js';
 import { CreateSensorInputBroker } from '../packages/ui/src/sensorInputBroker.js';
-import { CreateRawCoordinateRecorder, ValidateRawCoordinateCsv } from '../packages/ui/src/rawCoordinateRecorder.js';
+import { CreateRawCoordinateRecorder, rawCoordinateColumns, ValidateRawCoordinateCsv } from '../packages/ui/src/rawCoordinateRecorder.js';
 import { RestoreSettings } from '../apps/rehabtrainerhub/games/hart-chart/runtime/settingsMemory.ts';
 import { CreateMaze, mazeSizes } from '../apps/rehabtrainerhub/games/maze/logic/maze.ts';
 import { FindLine as FindTicLine } from '../apps/rehabtrainerhub/games/tic-tac-toe/logic/ticTacToe.ts';
@@ -58,6 +58,24 @@ test('Redaction preserves omission flags on repeated nested passes', () =>
     assert.deepEqual(RemoveGazeSamples(once), once);
   }));
 
+function ReferenceRawCoordinateCsv(kind, csv) {
+  const maximumRows = 36000;
+  if (!Object.hasOwn(rawCoordinateColumns, kind) || typeof csv !== 'string' || csv.includes('\r')) return null;
+  const lines = csv.split('\n', maximumRows + 3);
+  if (lines.pop() !== '' || lines.shift() !== rawCoordinateColumns[kind].join(',') || lines.length < 1 || lines.length > maximumRows) return null;
+  const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  let last = -Infinity;
+  for (const line of lines) {
+    const cells = line.split(',', rawCoordinateColumns[kind].length + 1);
+    if (cells.length !== rawCoordinateColumns[kind].length || cells[0] === ''
+      || cells.some(cell => cell !== '' && (!numberPattern.test(cell) || !Number.isFinite(Number(cell))))) return null;
+    const time = Number(cells[0]);
+    if (time < 0 || (last === -Infinity ? time !== 0 : time - last < 1000 / 30 - 0.001)) return null;
+    last = time;
+  }
+  return lines.length;
+}
+
 test('Recorder output validates and UTF-8 bytes match the ASCII line count', () =>
   Property([65535, 10], ([seed, count]) => {
     const random = Random(seed);
@@ -74,10 +92,78 @@ test('Recorder output validates and UTF-8 bytes match the ASCII line count', () 
     assert.deepEqual(files.map(item => item.kind), kinds);
     for (const { kind, csv, rows } of files) {
       assert.equal(rows, count + 1);
-      assert.equal(ValidateRawCoordinateCsv(kind, csv), rows);
+      const expected = ReferenceRawCoordinateCsv(kind, csv);
+      assert.equal(expected, rows);
+      assert.equal(ValidateRawCoordinateCsv(kind, csv), expected);
       assert.equal(Buffer.byteLength(csv), csv.length);
     }
   }));
+
+test('Raw coordinate CSV agrees with the reference at numeric, row and timestamp boundaries', () => {
+  const header = rawCoordinateColumns.head.join(',') + '\n';
+  function Check(kind, csv, expected) {
+    const reference = ReferenceRawCoordinateCsv(kind, csv);
+    assert.equal(reference, expected);
+    assert.equal(ValidateRawCoordinateCsv(kind, csv), reference);
+  }
+  const overflow = 2n ** 1024n - 2n ** 970n;
+  for (const cell of ['', '+.5', '1.', '-0', '001E+2', '-1e-999', '0e99999', String(overflow - 1n),
+    `-${overflow - 1n}.99`, `0.${'0'.repeat(700)}1e1009`]) {
+    Check('head', header + `0,${cell},,,\n`, 1);
+  }
+  for (const cell of ['.', '1e', 'e5', '1e999', 'NaN', 'Infinity', ' 1', '+', '1e-', '１', '1\u2028',
+    String(overflow), String(overflow + 1n), `-${overflow}0e-1`, `0.${'0'.repeat(700)}2e1009`]) {
+    Check('head', header + `0,${cell},,,\n`, null);
+  }
+  for (const row of [',,,,\n', '0,,,,,\n', '0,,,\n', '0,,,,', '0,\r,,,\n', '0,,,,\r\n', '\n', '']) {
+    Check('head', header + row, null);
+  }
+  const file = header + '0,,,,\n';
+  Check('unknown', file, null);
+  Check('toString', file, null);
+  Check('head', null, null);
+  Check('head', 0, null);
+  Check('head', file.replace('yaw', 'Yaw'), null);
+  for (const times of [['0.0'], ['-0'], ['-1e-999'], ['0', '33.333'], ['0', String(1000 / 30 - 0.001)]]) {
+    Check('head', header + times.map(time => time + ',,,,\n').join(''), times.length);
+  }
+  for (const times of [['1'], ['0', '-1'], ['0', '0'], ['0', '33.332'], ['0', '80', '40'], ['0', '1e999']]) {
+    Check('head', header + times.map(time => time + ',,,,\n').join(''), null);
+  }
+  const full = header + Array.from({ length: 36000 }, (_, i) => (i * 40) + ',,,,\n').join('');
+  Check('head', full, 36000);
+  Check('head', full + (36000 * 40) + ',,,,\n', null);
+});
+
+test('Raw coordinate CSV agrees with the reference on seeded cell and delimiter mutations', () => {
+  const random = Random(8675309);
+  const pick = items => items[Math.floor(random() * items.length)];
+  const header = rawCoordinateColumns.head.join(',') + '\n';
+  const tokens = ['0', '-.45', '+1.', '3E-2', '1e308', '1.7976931348623158e308', '0e9999', ''];
+  const alphabet = '00123456789+-.Ee,\n\r x';
+  for (let i = 0; i < 4096; i++) {
+    const time = pick(['40', '34', '1E2']);
+    const cells = [time, pick(tokens), pick(tokens), pick(tokens), pick(tokens)];
+    const cell = Math.floor(random() * cells.length);
+    const value = cells[cell];
+    const at = Math.floor(random() * (value.length + 1));
+    const remove = Math.floor(random() * 3);
+    const insert = Array.from({ length: Math.floor(random() * 4) }, () => pick(alphabet)).join('');
+    cells[cell] = value.slice(0, at) + insert + value.slice(at + remove);
+    const csv = header + '0,,,,\n' + cells.join(',') + '\n';
+    assert.equal(ValidateRawCoordinateCsv('head', csv), ReferenceRawCoordinateCsv('head', csv), JSON.stringify(csv));
+  }
+});
+
+test('Raw coordinate CSV validation scans without splitting the input into arrays', t => {
+  const csv = rawCoordinateColumns.head.join(',') + '\n0,1,2,3,1\n';
+  const expected = ReferenceRawCoordinateCsv('head', csv);
+  const split = t.mock.method(String.prototype, 'split');
+  const actual = ValidateRawCoordinateCsv('head', csv);
+  split.mock.restore();
+  assert.equal(actual, expected);
+  assert.equal(split.mock.callCount(), 0);
+});
 
 test('Lobby ordering conserves the objects in every tier', () =>
   Property([20, 65535], ([count, seed]) => {

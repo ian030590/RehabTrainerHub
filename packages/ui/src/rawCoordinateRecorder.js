@@ -49,19 +49,81 @@ export function CreateRawCoordinateRecorder(kinds) {
   return { Record, Files, Reset };
 }
 
-export function ValidateRawCoordinateCsv(kind, csv) {
-  if (!Object.hasOwn(rawCoordinateColumns, kind) || typeof csv !== 'string' || csv.includes('\r')) return null;
-  const lines = csv.split('\n', maximumRows + 3);
-  if (lines.pop() !== '' || lines.shift() !== rawCoordinateColumns[kind].join(',') || lines.length < 1 || lines.length > maximumRows) return null;
-  const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-  let last = -Infinity;
-  for (const line of lines) {
-    const cells = line.split(',', rawCoordinateColumns[kind].length + 1);
-    if (cells.length !== rawCoordinateColumns[kind].length || cells[0] === ''
-      || cells.some(cell => cell !== '' && (!numberPattern.test(cell) || !Number.isFinite(Number(cell))))) return null;
-    const time = Number(cells[0]);
-    if (time < 0 || (last === -Infinity ? time !== 0 : time - last < 1000 / 30 - 0.001)) return null;
-    last = time;
+// At this midpoint above Number.MAX_VALUE, binary64 rounds to infinity.
+const overflowDigits = String(2n ** 1024n - 2n ** 970n);
+
+function ScanCoordinateCell(csv, index, delimiter) {
+  let code = csv.charCodeAt(index);
+  if (code === delimiter) return index;
+  if (code === 43 || code === 45) code = csv.charCodeAt(++index);
+  let digits = 0;
+  let significantDigits = 0;
+  let decimalPlace = -1;
+  let comparison = 0;
+  while (true) {
+    if (code >= 48 && code <= 57) {
+      if (significantDigits > 0 || code !== 48) {
+        if (comparison === 0 && significantDigits < overflowDigits.length) {
+          comparison = code - overflowDigits.charCodeAt(significantDigits);
+        }
+        significantDigits++;
+      }
+      digits++;
+    } else if (code === 46 && decimalPlace === -1) {
+      decimalPlace = digits;
+    } else {
+      break;
+    }
+    code = csv.charCodeAt(++index);
   }
-  return lines.length;
+  if (digits === 0) return -1;
+
+  let exponent = 0;
+  if (code === 69 || code === 101) {
+    code = csv.charCodeAt(++index);
+    const negative = code === 45;
+    if (negative || code === 43) code = csv.charCodeAt(++index);
+    const start = index;
+    while (code >= 48 && code <= 57) {
+      exponent = exponent * 10 + (code - 48);
+      code = csv.charCodeAt(++index);
+    }
+    if (index === start) return -1;
+    if (negative) exponent = -exponent;
+  }
+  if (significantDigits > 0) {
+    const fractionDigits = decimalPlace === -1 ? 0 : digits - decimalPlace;
+    const integerDigits = significantDigits - fractionDigits + exponent;
+    if (integerDigits > overflowDigits.length) return -1;
+    if (integerDigits === overflowDigits.length && (comparison > 0
+      || (comparison === 0 && significantDigits >= overflowDigits.length))) return -1;
+  }
+  return code === delimiter ? index : -1;
+}
+
+export function ValidateRawCoordinateCsv(kind, csv) {
+  if (!Object.hasOwn(rawCoordinateColumns, kind) || typeof csv !== 'string') return null;
+  const columns = rawCoordinateColumns[kind];
+  const header = columns.join(',') + '\n';
+  if (!csv.startsWith(header)) return null;
+  let index = header.length;
+  let rows = 0;
+  let last = -Infinity;
+  while (index < csv.length) {
+    if (rows === maximumRows) return null;
+    for (let column = 0; column < columns.length; column++) {
+      const delimiter = column === columns.length - 1 ? 10 : 44;
+      const end = ScanCoordinateCell(csv, index, delimiter);
+      if (end === -1) return null;
+      if (column === 0) {
+        if (end === index) return null;
+        const time = Number(csv.slice(index, end));
+        if (time < 0 || (rows === 0 ? time !== 0 : time - last < 1000 / 30 - 0.001)) return null;
+        last = time;
+      }
+      index = end + 1;
+    }
+    rows++;
+  }
+  return rows || null;
 }
