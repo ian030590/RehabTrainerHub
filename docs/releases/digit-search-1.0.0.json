@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "digit-search",
+  "version": "1.0.0",
+  "name": "視覺搜尋訓練",
+  "description": "在一組數字中點選所有指定數字，記錄每輪完成時間與錯誤點擊。可選擇火車、汽車或飛機外觀。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-qVJ-6paD.js",
+      "size": 579419,
+      "sha256": "a5bd964e29a7a673d08b3ac24e26653fe05cb9c202d8dbc061ad45bd4675225d",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-D9XfVOWS.css",
+      "size": 12784,
+      "sha256": "ff7ea60e17c68bbe40fdc24b5b9b47599d91f72f5f6595567355319b0eafa65c",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 565,
+      "sha256": "541475f927efad467a70cd24f6282d9040bf129bd0774000038149c9b27acb60",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 589,
+      "sha256": "5360896a6d42c2046cdf0cd7f4d1bf46d2c7307ad6a432b6324372a76f22ab5b",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5034,
+      "sha256": "6d32654fddec6e9d9a6d4fd9b29de2e5b5dad910e7f010346eb0dfc473b7e8bc",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "f3ef8cd0f2fe79ce07a677d01bca348ad2938bdc6423b9e7fc6e6c38365d472b",
+  "approvedAt": "2026-12-22T00:50:08.768Z"
+}

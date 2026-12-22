@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "visual-perception",
+  "version": "1.0.0",
+  "name": "視覺知覺訓練",
+  "description": "看著中央紅點，再從兩個選項中找出剛才在周邊出現的符號。可調整目標大小或距離。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DWcdIZd8.js",
+      "size": 571240,
+      "sha256": "ca8a24ddf42adb54b0a3f2cf7111db396a2f4c83e6329ab03f10f3334cf77805",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DKOmIXjh.css",
+      "size": 10607,
+      "sha256": "29094a312e6034ba5f38326e9cf87a16efa537e6406f3b0083d25fcb855a11e6",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 165,
+      "sha256": "30021c7b11d8e35ece90fb223b166db534ae9454758c1a9d3940880860c28003",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 561,
+      "sha256": "320e3144f7c9e45d3e3a9b39d996ef69e41ddc323291f2e6944adcd0266c4039",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 446,
+      "sha256": "1a9027852505e111976801f7c07d5ecf5112b390ce40b01f46a59a32b1ef2c27",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 1016,
+      "sha256": "98bf2b78713aa3a78b3558fb9dbc1d1369c4fe4afd6ce568d89f433cb9f924b6",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "81dd4d939098cb80b6a27531c4ff5fce9c140cd9940c60a915916351c257cd77",
+  "approvedAt": "2026-12-22T00:48:58.083Z"
+}

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "glyph-discrimination",
+  "version": "1.0.0",
+  "name": "字形辨識訓練",
+  "description": "看一個字，再從兩個相似的字中選出剛才看到的字。可調整筆畫提示、文字大小與選項距離。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "ARPHICPL.TXT",
+      "size": 6901,
+      "sha256": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d",
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "LICENSE-glyphs.txt",
+      "size": 752,
+      "sha256": "8ecdd55c84c33725f3216176f706c7ad24b7969a72525b090b56785dcf36252d",
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "assets/index-CaSFi-xh.js",
+      "size": 652417,
+      "sha256": "daa3c784be951c614ee4f8d13b1909759125049950cc48a431eebc6806131db8",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-zV062LFN.css",
+      "size": 12835,
+      "sha256": "d71dbc68d8fe9130a2457671edd41a3cb154810e010c045cc8ab82a83342aeb9",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 230,
+      "sha256": "0f1222f9fcb7ac85e8f0d2725d736db40dbbf25c8cb4d0b0185fbaa0094eac6a",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 563,
+      "sha256": "1c2ad8f65ce57f8005c879ca0c1c3c700f5874226b4558a6d5b6afc7dcf2561f",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 466,
+      "sha256": "3b1951ae40608e82c80cef96162d26ca8308ab47ae334943482aefef4d4b9735",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4274,
+      "sha256": "1525c1144b248a617b6a95287c7dc8b18aae043fd0d0de6e263dfebd83c3d950",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "0309acff63703174da7bf7434126a16219d31e9005511be8c641253c9e577deb",
+  "approvedAt": "2026-12-22T00:47:41.601Z"
+}
