@@ -1,3 +1,3 @@
 export const en = {
-  'game.title': 'Lights Out',
+  'game.title': 'Light Switch Puzzle',
 } as const;

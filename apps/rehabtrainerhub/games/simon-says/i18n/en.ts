@@ -1,3 +1,3 @@
 export const en = {
-  'game.title': 'Simon Says',
+  'game.title': 'Sequence Memory',
 } as const;

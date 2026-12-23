@@ -670,7 +670,8 @@
     "summary": "活動與做法的名稱、說明不得借用他人的商標或測驗產品名（例如 UFOV），改用描述性說法。參考文獻的原題名照錄。",
     "enforcement": "ci",
     "tests": [
-      {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity explanations do not borrow brand names"}
+      {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity explanations do not borrow brand names"},
+      {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity titles do not borrow brand names"}
     ]
   },
   {

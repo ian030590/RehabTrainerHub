@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
 import { ReadR2GameReleases } from './r2-game-releases.mjs';
@@ -101,13 +101,26 @@ function Fixture(basis) {
   };
 }
 
+const brands = /UFOV|useful field of view|有效視野|Wisconsin|威斯康辛|WCST|Connect (?:Four|4)\b|Lights Out|whack-a-mole|Simon (?:says|game|sequence|colou?r|的|燈號)|[（(]Memory[)）]|Turn Off the Lights/i;
+
 test('AG-COPY-09 activity explanations do not borrow brand names', () => {
-  const brands = /UFOV|useful field of view|有效視野|Wisconsin|威斯康辛|WCST|Connect (?:Four|4)\b|Lights Out|whack-a-mole|Simon (?:says|game|sequence|colou?r|的|燈號)|[（(]Memory[)）]/i;
   const { games } = Data('details');
   for (const [id, { template }] of Object.entries(Data('summary'))) {
     const { mechanism, steps, findings, limits } = games[id];
     const text = JSON.stringify([template, mechanism, steps, findings, limits]).replace('to connect four of', '');
     assert.doesNotMatch(text, brands, id);
+  }
+});
+
+test('AG-COPY-09 activity titles do not borrow brand names', () => {
+  for (const id of Object.keys(ReadR2GameReleases())) {
+    const { copy } = JSON.parse(Read(`../games/${id}/public/game.json`));
+    assert.doesNotMatch(JSON.stringify(copy), brands, id);
+    for (const [file, locale] of [['en', 'en'], ['zh', 'zh-TW']]) {
+      const path = new URL(`../games/${id}/i18n/${file}.ts`, app);
+      const title = existsSync(path) && readFileSync(path, 'utf8').match(/'game\.title': '([^']+)'/)?.[1];
+      if (title) assert.equal(title, copy[locale].title, `${id} ${locale}`);
+    }
   }
 });
 
