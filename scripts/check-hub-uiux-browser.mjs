@@ -386,16 +386,18 @@ async function RunUiChecks() {
           }
           return { problems, locale: document.documentElement.dataset.locale,
             fits: panel.getBoundingClientRect().bottom <= innerHeight,
-            scrolls: panel.scrollHeight > panel.clientHeight && getComputedStyle(panel).overflowY === 'auto' };
+            reachable: panel.scrollHeight <= panel.clientHeight || getComputedStyle(panel).overflowY === 'auto' };
         })()`);
-        assert.deepEqual(result, { problems: [], locale: language === 'en' ? 'en' : 'zh-TW', fits: true, scrolls: true },
+        assert.deepEqual(result, { problems: [], locale: language === 'en' ? 'en' : 'zh-TW', fits: true, reachable: true },
           `${width}px ${language}: ${JSON.stringify(result)}`);
+        const startsBelow = await evaluate(`[...document.querySelectorAll('.filter-panel input:enabled')].at(-1).getBoundingClientRect().bottom
+          > document.querySelector('.filter-panel').getBoundingClientRect().bottom`);
         await evaluate(`[...document.querySelectorAll('.filter-panel input:enabled')].at(-1).focus()`);
         await waitFor(`(() => {
           const panel = document.querySelector('.filter-panel');
           const box = panel.getBoundingClientRect();
           const focus = document.activeElement.getBoundingClientRect();
-          return panel.contains(document.activeElement) && panel.scrollTop > 0 && focus.top >= box.top
+          return panel.contains(document.activeElement) && (panel.scrollTop > 0 || ${!startsBelow}) && focus.top >= box.top
             && focus.bottom <= box.bottom && box.bottom <= innerHeight;
         })()`);
       }
@@ -449,8 +451,9 @@ async function RunUiChecks() {
     })()`));
   });
   await check('the first Chinese card shows its whole Start button above the bottom navigation at 390px', async () => {
+    await evaluate(`localStorage.setItem('rehab-trainer-hub-language', 'zh')`);
     await navigate('/', 390, 844);
-    assert.equal(await evaluate('document.documentElement.lang'), 'zh-TW');
+    assert.equal(await evaluate('document.documentElement.dataset.locale'), 'zh-TW');
     const [start, nav] = await evaluate(`[document.querySelector('.module-grid .official-game-actions > button').getBoundingClientRect().bottom,
       document.querySelector('.hub-nav').getBoundingClientRect().top]`);
     assert.ok(start <= nav, `Start ends at ${start}px, navigation begins at ${nav}px`);

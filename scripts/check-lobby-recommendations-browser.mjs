@@ -157,7 +157,10 @@ function OnMessage(event) {
     else entry.done(message.result);
   }
   if (message.method === 'Fetch.requestPaused') {
-    void HandleRequest(message.params).catch(error => { requestError = error; });
+    void HandleRequest(message.params).catch(error => {
+      // A paused request that the browser cancels before the reply needs no answer.
+      if (!error.message.includes('Invalid InterceptionId')) requestError = error;
+    });
   }
 }
 

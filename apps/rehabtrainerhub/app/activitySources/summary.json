@@ -164,7 +164,7 @@
     "basis": "training",
     "template": {
       "zh-TW": "中央辨識與周邊定位作業",
-      "en": "Central identification with peripheral localization"
+      "en": "Central and peripheral targets"
     }
   },
   "whack-a-mole": {
