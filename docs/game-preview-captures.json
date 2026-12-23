@@ -91,12 +91,18 @@
   },
   {
     "gameId": "drawing-defense",
-    "version": "2.0.9",
+    "version": "2.1.4",
     "phase": "gameplay",
     "screenshotWidth": 1280,
     "screenshotHeight": 720,
-    "screenshotSha256": "69b76d2a171f25cf094b24bc79996cb17fdd38b7d1a8745e74714904165f799e",
-    "previewSha256": "10b2f50fb9d4e23008038b5d33da93c6f1dd1a923541e3d0b9ffd44ab9dcdc9b"
+    "screenshotSha256": "d441a0fee485c61a609a0274f454517953bf6e5de31ab065d03710af070b6465",
+    "previewSha256": "147b8016a239b52b0b089548d4ab9d22d16dd42438da83200b65030bc4c4c894",
+    "crop": {
+      "left": 170,
+      "top": 20,
+      "width": 1024,
+      "height": 576
+    }
   },
   {
     "gameId": "driving-rehab",
@@ -127,12 +133,18 @@
   },
   {
     "gameId": "gabor-patching",
-    "version": "2.0.4",
+    "version": "2.1.4",
     "phase": "gameplay",
     "screenshotWidth": 1280,
     "screenshotHeight": 720,
-    "screenshotSha256": "0b76f4635a4e2adf935185801f77b4aa29b20adc57dc6eeb0a469dfd542851a6",
-    "previewSha256": "7ea179f798e7ab61008284107fe990ce487280885af3065f759eabb7a6459c9c"
+    "screenshotSha256": "6023e8ed87a9d47ae40edbd0618c913b100fc463bd75f12ac85f12fe5bc3180a",
+    "previewSha256": "155b1c84a920e29ec9a52124fc34a57250280a82f2ecd7dd760c7c8f1c2bfdd4",
+    "crop": {
+      "left": 320,
+      "top": 186,
+      "width": 832,
+      "height": 468
+    }
   },
   {
     "gameId": "gesture-battler",
@@ -271,12 +283,18 @@
   },
   {
     "gameId": "oculomotor-training",
-    "version": "2.1.4",
+    "version": "2.2.4",
     "phase": "gameplay",
     "screenshotWidth": 1280,
     "screenshotHeight": 720,
-    "screenshotSha256": "dad9d14e3a94ed8e3492c13bce1680977076634090f1a8f3027a55055591fc20",
-    "previewSha256": "34116606f63739b73f1c90102dda414899c1a2ac4cf124b9cb9538b5d53dd3a2"
+    "screenshotSha256": "c0ffc97452f4aac0a8e531027c799f552ba7d15b1d9c6d79900600dd9f09590c",
+    "previewSha256": "1efa12db6159b1842933013f3a57b437963d0235b1ceeb568d903a029c75b1f6",
+    "crop": {
+      "left": 380,
+      "top": 150,
+      "width": 640,
+      "height": 360
+    }
   },
   {
     "gameId": "pattern-memory",
@@ -433,12 +451,18 @@
   },
   {
     "gameId": "tongue-catch",
-    "version": "2.0.1",
+    "version": "2.1.4",
     "phase": "playing",
     "screenshotWidth": 1280,
     "screenshotHeight": 720,
-    "screenshotSha256": "dae906851f43530de4c0ff07022383c495febc594f64c308641432a99099cf48",
-    "previewSha256": "13b1927cc94888b62b8de0f88caac833d5305f29e40ecdf829cacfa69794071d"
+    "screenshotSha256": "08c40e03949caa1fc02ab20fc3483f06fe208d863f80a238df54a479fc436599",
+    "previewSha256": "861f71a7deca10b0954c8cdf34b90af6bead36df5cce5cfbe57b60d2784dde66",
+    "crop": {
+      "left": 160,
+      "top": 136,
+      "width": 960,
+      "height": 540
+    }
   },
   {
     "gameId": "tower-of-london",

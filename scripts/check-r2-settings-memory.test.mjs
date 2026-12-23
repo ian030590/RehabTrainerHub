@@ -26,13 +26,13 @@ const games = {
   'hart-chart': { version: '2.2.3', file: 'HartChartPage.tsx', settings: 'settings.ts' },
   'driving-rehab': { version: '2.2.3', file: 'DrivingRehabGame.tsx', settings: 'settings.ts' },
   'reading-training': { version: '2.1.3', file: 'ReadingTrainingGame.tsx', settings: 'settings.ts' },
-  'gabor-patching': { version: '2.1.3', file: 'GaborPatchingGame.tsx', settings: 'settings.ts' },
+  'gabor-patching': { version: '2.1.4', file: 'GaborPatchingGame.tsx', settings: 'settings.ts' },
   'asteroid-shield': { version: '2.1.4', file: 'AsteroidShieldGame.tsx', settings: 'settings.ts' },
   'gesture-battler': { version: '2.1.3', file: 'GestureBattlerGame.tsx', settings: 'config.ts' },
   'motor-cortex-rehab': { version: '2.2.3', file: 'MotorCortexRehabGame.tsx', settings: 'config.ts' },
   'drawing-defense': { version: '2.1.4', file: 'DrawingTowerDefenseGame.tsx', settings: 'settings.ts' },
   'moving-card': { version: '2.1.3', file: 'MovingCardGame.tsx', settings: 'settings.ts' },
-  'oculomotor-training': { version: '2.2.3', file: 'OculomotorTrainingGame.tsx', settings: 'settings.ts' },
+  'oculomotor-training': { version: '2.2.4', file: 'OculomotorTrainingGame.tsx', settings: 'settings.ts' },
   sart: { version: '1.1.3', file: 'SartGame.tsx', settings: 'settings.ts' },
   'schulte-grid': { version: '1.1.3', file: 'SchulteGridGame.tsx', settings: 'settings.ts' },
   'hex-schulte': { version: '1.1.3', file: 'HexSchulteGame.tsx', settings: 'settings.ts' },
@@ -72,7 +72,7 @@ const games = {
   'plus-minus': { version: '2.1.3', file: 'PlusMinusSwitch.tsx', settings: 'settings.ts' },
   ufov: { version: '2.2.5', file: 'UfovGame.tsx', settings: 'settings.ts' },
   'every-ball-response': { version: '2.1.3', file: 'EveryBallGame.tsx', settings: 'settings.ts' },
-  'tongue-catch': { version: '2.1.3', file: 'TongueCatchGame.tsx', settings: 'settings.ts' },
+  'tongue-catch': { version: '2.1.4', file: 'TongueCatchGame.tsx', settings: 'settings.ts' },
 };
 const registeredGameIds = Object.keys(ReadR2GameReleases()).sort();
 
