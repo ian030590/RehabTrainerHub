@@ -671,7 +671,8 @@
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity explanations do not borrow brand names"},
-      {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity titles do not borrow brand names"}
+      {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity titles do not borrow brand names"},
+      {"file":"apps/usergamerunner/tests/resultFiles.test.mjs","name":"AG-COPY-09 result files may use the descriptive name, and released versions keep the earlier one"}
     ]
   },
   {

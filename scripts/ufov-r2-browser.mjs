@@ -135,7 +135,7 @@ export const ufovBrowserSpec = {
     await until(() => evaluate('window.ufovDownloads.length === 3 && window.ufovDownloads.every(file => file.blob)'), 'three result files');
     const files = await evaluate(`Promise.all(window.ufovDownloads.map(async file => ({ name: file.name, type: file.blob.type,
       head: Array.from(new Uint8Array(await file.blob.slice(0, 3).arrayBuffer())), text: await file.blob.text() })))`);
-    const kinds = files.map(file => file.name.match(/^ufov-\d{8}-\d{6}-(trials\.csv|summary\.csv|trajectory\.json)$/)?.[1]);
+    const kinds = files.map(file => file.name.match(/^peripheral-vision-\d{8}-\d{6}-(trials\.csv|summary\.csv|trajectory\.json)$/)?.[1]);
     assert.deepEqual(kinds, ['trials.csv', 'summary.csv', 'trajectory.json']);
     const byKind = Object.fromEntries(files.map((file, index) => [kinds[index], file]));
     for (const kind of ['trials.csv', 'summary.csv']) {
@@ -176,7 +176,7 @@ export const ufovBrowserSpec = {
     assert.equal(metric('stop_condition'), 'fixed_trials');
     const trajectory = JSON.parse(byKind['trajectory.json'].text);
     assert.deepEqual(Object.keys(trajectory), ['schema', 'activity', 'trials']);
-    assert.equal(trajectory.schema, 'rehab-trainer.ufov-trajectory/v1');
+    assert.equal(trajectory.schema, 'rehab-trainer.peripheral-vision-trajectory/v1');
     assert.equal(trajectory.trials.length, 10);
     if (!mobile) assert.ok(trajectory.trials.every(trial => trial.trajectory.length > 0 && trial.trajectory.every(point => point.length === 3)));
     // Nothing in the files names the person or the account.

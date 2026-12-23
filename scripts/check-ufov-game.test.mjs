@@ -205,7 +205,8 @@ test('the three result files pass the container check and hold no identity or fo
   assert.deepEqual([...gameColumns], [...ufovTrialColumns], 'The game writes the columns the container checks.');
   const files = BuildResultFiles(Session([Trial(1), Trial(2, { centralResponse: 'truck', correct: false, peripheralAxis: undefined, peripheralResponse: undefined, mouseTrajectory: undefined })]),
     new Date(2026, 9, 23, 9, 15, 0));
-  assert.deepEqual(files.map(file => file.fileName), ['ufov-20261023-091500-trials.csv', 'ufov-20261023-091500-summary.csv', 'ufov-20261023-091500-trajectory.json']);
+  assert.deepEqual(files.map(file => file.fileName), ['peripheral-vision-20261023-091500-trials.csv', 'peripheral-vision-20261023-091500-summary.csv', 'peripheral-vision-20261023-091500-trajectory.json']);
+  assert.doesNotMatch(JSON.stringify(files), /ufov/i, 'AG-COPY-09 downloaded files do not carry a product name.');
   for (const file of files) assert.equal(IsUfovResultFile(file), true, file.fileName);
   const [trials, summary, trajectory] = files;
   assert.equal(trials.text.split('\r\n')[1], '1,0,2,50.01,50.02,3,0,59.99,1,100,2.5,15,car,car,1,4,4,1,1,812,2');
@@ -253,7 +254,7 @@ test('UFOV hands its result files to the container before the result and asks fo
 test('UFOV owns its runtime, catalogue entry and results without Hub dependencies', async () => {
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.name, '@rehab-trainer/game-ufov');
-  assert.equal(pkg.version, '2.2.4');
+  assert.equal(pkg.version, '2.2.5');
   for (const name of ['react', 'react-dom', 'jspsych', 'tone']) assert.ok(pkg.dependencies[name], name);
   assert.equal(pkg.dependencies['@rehab-trainer/ui'], undefined);
   for (const capability of ['result-files', 'settings-storage', 'pointer', 'fullscreen']) assert.ok(pkg.rehabTrainer.capabilities.includes(capability), capability);

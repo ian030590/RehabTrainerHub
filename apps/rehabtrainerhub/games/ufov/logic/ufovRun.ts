@@ -53,7 +53,7 @@ const slots = CreatePeripheralAttentionCanvasSlots();
 const targetSlots = slots.filter((slot): slot is TargetSlot => slot.ring === 2 && slot.isTargetCandidate && slot.axis !== null);
 
 class UfovAbortError extends Error {
-  constructor() { super('UFOV run stopped.'); this.name = 'AbortError'; }
+  constructor() { super('Practice run stopped.'); this.name = 'AbortError'; }
 }
 function ThrowIfUfovRunAborted(signal: AbortSignal) {
   if (signal.aborted) throw new UfovAbortError();

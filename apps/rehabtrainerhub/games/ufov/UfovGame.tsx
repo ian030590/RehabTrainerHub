@@ -228,7 +228,7 @@ export function UfovGame() {
       }, finish);
       runRef.current = run;
       if (pausedRef.current && answerRef.current?.kind !== 'pause') run.pause();
-      void run.start().catch(error => console.error('The UFOV run stopped unexpectedly.', error));
+      void run.start().catch(error => console.error('The practice run stopped unexpectedly.', error));
     } });
     return () => {
       runRef.current?.stop();
@@ -514,7 +514,7 @@ export function UfovGame() {
       {CanDownloadResultFiles() && files.length > 0 && <section className="score-downloads"><h2>{en ? 'Download this session' : '下載當次紀錄'}</h2>
         <p>{en ? 'The files hold this session only, with no name or account.' : '檔案只含這次的紀錄，不含姓名或帳號。'}</p>
         <div className="score-download-buttons">{files.map(file => {
-          const kind = file.fileName.replace(/^ufov-\d{8}-\d{6}-/, '') as keyof typeof fileLabels;
+          const kind = file.fileName.replace(/^peripheral-vision-\d{8}-\d{6}-/, '') as keyof typeof fileLabels;
           return <button key={file.fileName} className="btn btn-ghost" type="button" onClick={() => RequestResultDownload(file.fileName)}>{fileLabels[kind]?.[lang] ?? file.fileName}</button>;
         })}</div></section>}
       </details>

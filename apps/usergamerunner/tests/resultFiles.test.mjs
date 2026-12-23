@@ -54,6 +54,16 @@ test('UFOV result files validate their exact name, columns and cell values', () 
   assert.equal(ResultFileMimeType(files.trajectory.fileName), 'application/json;charset=utf-8');
 });
 
+test('AG-COPY-09 result files may use the descriptive name, and released versions keep the earlier one', () => {
+  const renamed = Object.values(files).map(({ fileName, text }) => ({ fileName: fileName.replace('ufov', 'peripheral-vision'),
+    text: text.replace('ufov-trajectory', 'peripheral-vision-trajectory') }));
+  for (const file of renamed) assert.equal(IsUfovResultFile(file), true, file.fileName);
+  for (const prefix of ['other', 'peripheral-visions', 'peripheral-vision-ufov']) {
+    assert.equal(IsUfovResultFile({ ...files.trials, fileName: `${prefix}-${stamp}-trials.csv` }), false, prefix);
+  }
+  assert.equal(IsUfovResultFile({ ...files.trajectory, text: JSON.stringify({ ...trajectory, schema: 'rehab-trainer.other-trajectory/v1' }) }), false);
+});
+
 test('only the official UFOV game with result-files can stage files before its result and request downloads after it', () => {
   const current = state();
   for (const file of Object.values(files)) assert.equal(AcceptGameMessage(message('result-file', file, current), current), true, file.fileName);

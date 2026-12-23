@@ -54,7 +54,7 @@ function Stamp(date: Date) {
 // Three files: one row per trial, one row per session metric, and the mouse paths as JSON.
 // None of them carries a name or account; the user downloads them from the container's results page.
 export function BuildResultFiles(session: UfovSession, date: Date): ResultFile[] {
-  const prefix = `ufov-${Stamp(date)}`;
+  const prefix = `peripheral-vision-${Stamp(date)}`;
   const totals = SummarizeUfovSession(session);
   const rows = session.trials.map(TrialFields);
   const trials = [ufovTrialColumns.join(','), ...rows.map(row => ufovTrialColumns.map(column => Cell(row[column])).join(','))].join('\r\n');
@@ -95,7 +95,7 @@ export function BuildResultFiles(session: UfovSession, date: Date): ResultFile[]
   const summary = ['metric,value,unit', ...metrics.map(([metric, value, unit]) => `${metric},${Cell(value)},${unit}`)].join('\r\n');
   const limit = Math.min(5000, Math.max(2, Math.floor(trajectoryPointBudget / Math.max(1, rows.length))));
   const trajectory = JSON.stringify({
-    schema: 'rehab-trainer.ufov-trajectory/v1',
+    schema: 'rehab-trainer.peripheral-vision-trajectory/v1',
     activity: session.subtest_id,
     trials: session.trials.map((trial, index) => ({
       ...rows[index],

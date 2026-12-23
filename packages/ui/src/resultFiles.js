@@ -8,8 +8,9 @@ export const ufovTrialColumns = Object.freeze(['trial', 'practice', 'activity', 
   'central_response', 'central_correct', 'peripheral_axis', 'peripheral_response', 'peripheral_correct', 'trial_correct',
   'response_ms', 'trajectory_samples']);
 
+// Released versions up to 2.2.4 use the ufov prefix. Later ones use the descriptive name (AG-COPY-09).
 export function IsUfovResultFileName(fileName) {
-  return typeof fileName === 'string' && /^ufov-\d{8}-\d{6}-(?:trials\.csv|summary\.csv|trajectory\.json)$/.test(fileName);
+  return typeof fileName === 'string' && /^(?:ufov|peripheral-vision)-\d{8}-\d{6}-(?:trials\.csv|summary\.csv|trajectory\.json)$/.test(fileName);
 }
 
 // Every cell is a number, an empty cell or a fixed word, so a spreadsheet never reads a formula or identity.
@@ -41,7 +42,7 @@ export function IsUfovResultFile(value) {
   try { data = JSON.parse(value.text); } catch { return false; }
   const keys = [...ufovTrialColumns, 'trajectory'];
   return [data, ...(Array.isArray(data?.trials) ? data.trials : [])].every((item) => item !== null && typeof item === 'object' && !Array.isArray(item))
-    && Object.keys(data).length === 3 && data.schema === 'rehab-trainer.ufov-trajectory/v1'
+    && Object.keys(data).length === 3 && /^rehab-trainer\.(?:ufov|peripheral-vision)-trajectory\/v1$/.test(data.schema)
     && [1, 2, 3].includes(data.activity) && Array.isArray(data.trials) && data.trials.length <= 300
     && data.trials.every((trial) => Object.keys(trial).length === keys.length
       && keys.every((key) => Object.hasOwn(trial, key))
