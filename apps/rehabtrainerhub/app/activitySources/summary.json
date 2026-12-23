@@ -408,15 +408,15 @@
   "tic-tac-toe": {
     "basis": "play",
     "template": {
-      "zh-TW": "井字棋決策練習",
-      "en": "Tic-tac-toe decision practice"
+      "zh-TW": "井字棋對局",
+      "en": "Tic-tac-toe"
     }
   },
   "sudoku": {
     "basis": "play",
     "template": {
-      "zh-TW": "數獨解題練習（困難模式）",
-      "en": "Sudoku practice in hard mode"
+      "zh-TW": "拉丁方陣、魔方陣與數獨",
+      "en": "Latin square, magic square and Sudoku"
     }
   }
 }

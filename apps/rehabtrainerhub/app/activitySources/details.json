@@ -630,6 +630,15 @@
       "year": 2018,
       "kind": "observational"
     },
+    "30410453": {
+      "pmid": "30410453",
+      "doi": "10.3389/fpsyg.2018.01755",
+      "authors": "Hill G, Kemp SM",
+      "title": "Connect 4: A Novel Paradigm to Elicit Positive and Negative Insight and Search Problem Solving.",
+      "journal": "Frontiers in psychology",
+      "year": 2018,
+      "kind": "observational"
+    },
     "31111250": {
       "pmid": "31111250",
       "doi": "10.1007/s00417-019-04328-9",
@@ -899,15 +908,6 @@
       "journal": "Psychological methods",
       "year": 2026,
       "kind": "observational"
-    },
-    "42532119": {
-      "pmid": "42532119",
-      "doi": "10.1111/aphw.70194",
-      "authors": "Estrada-Plana V, Vita-Barrull N, et al.",
-      "title": "Can executive functions be improved by playing board games across the lifespan? A systematic review and meta-analysis.",
-      "journal": "Applied psychology. Health and well-being",
-      "year": 2026,
-      "kind": "systematic-review"
     },
     "42884515": {
       "pmid": "42884515",
@@ -3092,9 +3092,9 @@
       ],
       "findings": [
         {
-          "ref": "42532119",
-          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
-          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
+          "ref": "30410453",
+          "zh-TW": "80 名成人各和電腦下六局四子棋，每走一步就說出這步是慢慢想出來的，還是突然看到的，感覺是好是壞。多數人四種情形都遇過。研究看的是下棋當時的想法，沒有檢驗練習的效果。",
+          "en": "Eighty adults each played six games of Connect 4 against a computer. For every move they said whether it came from working it out or from sudden insight, and whether it felt good or bad. Most reported all four kinds. The study looked at thinking during play and did not test the effects of practice."
         }
       ],
       "limits": {
@@ -3126,11 +3126,6 @@
           "ref": "10.1007/s00182-020-00730-4",
           "zh-TW": "Allcock 研究點格棋殘局的最佳走法。",
           "en": "Allcock studied best play in Dots and Boxes endgames."
-        },
-        {
-          "ref": "42532119",
-          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
-          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
         }
       ],
       "limits": {
@@ -3162,11 +3157,6 @@
           "ref": "10.1093/oso/9780195093018.003.0008",
           "zh-TW": "Jonckheere 用六角棋盤示範如何找出獲勝的連線，並把這個方法用來解釋數學演算法。這是數學範例，沒有玩家實驗。",
           "en": "Jonckheere used the search for a winning path on a hexagonal board to explain a mathematical algorithm. This was a mathematical example with no player experiment."
-        },
-        {
-          "ref": "42532119",
-          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
-          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
         }
       ],
       "limits": {
@@ -3203,11 +3193,6 @@
           "ref": "42475043",
           "zh-TW": "另一項研究讓 148 人玩數字版的湊 15 遊戲。對曾玩過井字棋的人，用共通策略來解釋他們的選擇，比逐一描述棋局更符合資料。研究沒有證明經驗造成這項差異。",
           "en": "In a study of 148 people playing the numerical variant Pick15, a model based on shared tactics better fit choices by those with prior tic-tac-toe experience. This does not establish a causal effect of that experience."
-        },
-        {
-          "ref": "42532119",
-          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
-          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
         }
       ],
       "limits": {
