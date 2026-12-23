@@ -1718,8 +1718,8 @@
       "findings": [
         {
           "ref": "29885350",
-          "zh-TW": "Parrish 等人請 65 名學齡前兒童看完 Simon 的顏色序列再重現。年紀較大的孩子平均能記住較長的順序。",
-          "en": "Parrish and colleagues asked 65 preschoolers to reproduce Simon colour sequences. Older children generally remembered longer sequences."
+          "zh-TW": "Parrish 等人請 65 名學齡前兒童看完一串燈號顏色，再照順序重現。年紀較大的孩子平均能記住較長的順序。",
+          "en": "Parrish and colleagues asked 65 preschoolers to reproduce sequences of colored lights. Older children generally remembered longer sequences."
         }
       ],
       "limits": {
@@ -1938,8 +1938,8 @@
       "findings": [
         {
           "ref": "40729684",
-          "zh-TW": "Hadjiaros 等人讓 75 名 18 至 35 歲成人玩需要判斷是否出手的打地鼠。在家用電腦的人比在實驗室用電腦或虛擬實境的人反應慢，三組分辨該不該出手的表現沒有顯著差異。",
-          "en": "Hadjiaros and colleagues tested 75 adults aged 18 to 35 on a selective whack-a-mole task in a lab using VR or a desktop, or at home on a desktop. Home responses were slower, with no significant group difference in telling which targets to hit."
+          "zh-TW": "Hadjiaros 等人讓 75 名 18 至 35 歲成人玩一種目標隨機冒出、要判斷該不該出手的遊戲。在家用電腦的人比在實驗室用電腦或虛擬實境的人反應慢，三組分辨該不該出手的表現沒有顯著差異。",
+          "en": "Hadjiaros and colleagues tested 75 adults aged 18 to 35 on a game of hitting only the right targets as they popped up, in a lab using VR or a desktop, or at home on a desktop. Home responses were slower, with no significant group difference in telling which targets to hit."
         }
       ],
       "limits": {
@@ -2734,8 +2734,8 @@
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡用像素調整大小或距離，沒有確認視線是否停在中央，答對率不能換算成視野範圍或 UFOV 分數。",
-        "en": "We found no studies that directly tested this activity. The game varies size or distance in pixels without verifying fixation, so accuracy cannot yield visual field extent or a Useful Field of View (UFOV) score."
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡用像素調整大小或距離，沒有確認視線是否停在中央，答對率不能換算成視野範圍，也不等於任何正式測驗的分數。",
+        "en": "We found no studies that directly tested this activity. The game varies size or distance in pixels without verifying fixation, so accuracy cannot yield visual field extent or a score on any standardized test."
       }
     },
     "card-sorting": {
@@ -3032,7 +3032,7 @@
         {
           "ref": "10.1080/0025570x.1998.11996658",
           "zh-TW": "Anderson 和 Feil 用線性代數這種數學方法分析熄燈遊戲。",
-          "en": "Anderson and Feil analysed the Lights Out puzzle with linear algebra."
+          "en": "Anderson and Feil analysed this light-toggling puzzle with linear algebra."
         }
       ],
       "limits": {
@@ -3094,7 +3094,7 @@
         {
           "ref": "30410453",
           "zh-TW": "80 名成人各和電腦下六局四子棋，每走一步就說出這步是慢慢想出來的，還是突然看到的，感覺是好是壞。多數人四種情形都遇過。研究看的是下棋當時的想法，沒有檢驗練習的效果。",
-          "en": "Eighty adults each played six games of Connect 4 against a computer. For every move they said whether it came from working it out or from sudden insight, and whether it felt good or bad. Most reported all four kinds. The study looked at thinking during play and did not test the effects of practice."
+          "en": "Eighty adults each played six games of four in a row against a computer. For every move they said whether it came from working it out or from sudden insight, and whether it felt good or bad. Most reported all four kinds. The study looked at thinking during play and did not test the effects of practice."
         }
       ],
       "limits": {

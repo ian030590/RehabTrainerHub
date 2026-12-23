@@ -103,6 +103,7 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-COPY-06] 公開 copy 或 JSON-LD 不得加入 104 履歷連結。
 - [AG-COPY-07] FrACT 只說明公開方法、實際版本、來源及校正需求；logMAR／Snellen／logCS 標明換算參考值並說明限制，不聲稱等效、認證或臨床用途。
 - [AG-COPY-08] 新增疾病判定、個別建議、臨床量測、諮詢、遠距服務或改 intended use，先停發並取得台灣醫療／醫材法規專業意見。
+- [AG-COPY-09] 活動與做法的名稱、說明不得借用他人的商標或測驗產品名（例如 UFOV），改用描述性說法。參考文獻的原題名照錄。
 
 ## SEO 與 E-E-A-T 維護
 

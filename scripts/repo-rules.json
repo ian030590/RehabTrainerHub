@@ -666,6 +666,14 @@
     "reason": "必須核對現行職能治療師法、施行細則、醫療法、醫療器材管理法及食藥署醫用軟體指引。"
   },
   {
+    "id": "AG-COPY-09",
+    "summary": "活動與做法的名稱、說明不得借用他人的商標或測驗產品名（例如 UFOV），改用描述性說法。參考文獻的原題名照錄。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"scripts/check-activity-sources.test.mjs","name":"AG-COPY-09 activity explanations do not borrow brand names"}
+    ]
+  },
+  {
     "id": "AG-SEO-01",
     "summary": "Hub 名稱及首頁標題來自 `app/hubBrand.ts`，metadata／JSON-LD 由 `app/seo.ts` 管理，canonical origin 取自 `siteUrls`。",
     "enforcement": "ci",

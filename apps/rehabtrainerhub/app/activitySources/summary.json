@@ -86,8 +86,8 @@
   "memory-match": {
     "basis": "play",
     "template": {
-      "zh-TW": "翻牌配對遊戲（Memory）",
-      "en": "Memory card matching game"
+      "zh-TW": "翻牌配對遊戲",
+      "en": "Card pair matching game"
     }
   },
   "n-back": {
@@ -128,8 +128,8 @@
   "simon-says": {
     "basis": "play",
     "template": {
-      "zh-TW": "Simon 燈號順序記憶遊戲",
-      "en": "Simon sequence game"
+      "zh-TW": "燈號順序記憶遊戲",
+      "en": "Light sequence memory game"
     }
   },
   "simon-task": {
@@ -163,15 +163,15 @@
   "ufov": {
     "basis": "training",
     "template": {
-      "zh-TW": "UFOV 中央辨識與周邊定位",
-      "en": "Useful field of view (UFOV)"
+      "zh-TW": "中央辨識與周邊定位作業",
+      "en": "Central identification with peripheral localization"
     }
   },
   "whack-a-mole": {
     "basis": "play",
     "template": {
-      "zh-TW": "打地鼠式目標點擊遊戲",
-      "en": "Whack-a-mole"
+      "zh-TW": "隨機冒出目標的點擊遊戲",
+      "en": "Tapping targets that pop up at random"
     }
   },
   "asteroid-shield": {
@@ -324,8 +324,8 @@
   "card-sorting": {
     "basis": "task",
     "template": {
-      "zh-TW": "威斯康辛卡片分類變化版",
-      "en": "Wisconsin card sorting variant"
+      "zh-TW": "依回饋換規則的卡片分類",
+      "en": "Card sorting with changing rules"
     }
   },
   "number-letter": {
@@ -374,7 +374,7 @@
     "basis": "play",
     "template": {
       "zh-TW": "熄燈遊戲的十字翻轉規則",
-      "en": "Lights Out switch puzzle"
+      "en": "Light-toggling grid puzzle"
     }
   },
   "minesweeper": {
@@ -388,7 +388,7 @@
     "basis": "play",
     "template": {
       "zh-TW": "四子棋落子對局",
-      "en": "Connect Four with gravity"
+      "en": "Four in a row with falling discs"
     }
   },
   "dots-and-boxes": {

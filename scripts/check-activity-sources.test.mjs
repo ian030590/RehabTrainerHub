@@ -101,6 +101,16 @@ function Fixture(basis) {
   };
 }
 
+test('AG-COPY-09 activity explanations do not borrow brand names', () => {
+  const brands = /UFOV|useful field of view|有效視野|Wisconsin|威斯康辛|WCST|Connect (?:Four|4)\b|Lights Out|whack-a-mole|Simon (?:says|game|sequence|colou?r|的|燈號)|[（(]Memory[)）]/i;
+  const { games } = Data('details');
+  for (const [id, { template }] of Object.entries(Data('summary'))) {
+    const { mechanism, steps, findings, limits } = games[id];
+    const text = JSON.stringify([template, mechanism, steps, findings, limits]).replace('to connect four of', '');
+    assert.doesNotMatch(text, brands, id);
+  }
+});
+
 test('UX-869 official cards pair each template with its basis and exclude same-slug submissions', () => {
   const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.activitySource;
   assert.deepEqual(zh.basisShort, { training: '練習研究', task: '研究觀察用', play: '一般遊戲' });
