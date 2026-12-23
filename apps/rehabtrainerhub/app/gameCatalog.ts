@@ -8,6 +8,7 @@ import {
 import { MergeHubGames } from './hubGames.js';
 import { hubLocalName, hubName } from './hubBrand';
 import officialGameReleases from '@rehab-trainer/ui/officialGameReleases.json';
+import previewReleases from './previewReleases.json';
 import type { PublishedGame } from './publishedGames';
 import type { HubLocale } from './i18n/types';
 
@@ -39,6 +40,9 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
       ...module, trainer: approved.trainer, category: approved.trainer, purpose, subcategory: purpose, copy: approved.copy,
     } : module;
     const copy = GetTrainingModuleCopy(launchModule, locale);
+    // The release carries the same picture as this build, so a second download adds nothing.
+    const samePreview = approved !== undefined
+      && (previewReleases as Record<string, string>)[module.runtimeId] === approved.release.contentSha256;
     return {
       id: module.runtimeId, title: copy.title, summary: copy.description,
       author: approved?.developerName ?? (locale === 'en' ? hubName : hubLocalName),
@@ -47,7 +51,8 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
       requirement: launchModule.mediaPermission,
       categoryLabel: GetTrainingModuleCategoryLabel(launchModule, locale),
       subcategoryLabel: GetTrainingModuleSubcategoryLabel(launchModule, locale),
-      theme: GetTrainingModuleTheme(launchModule), imageSrc: approved?.previewUrl ?? module.imagePath,
+      theme: GetTrainingModuleTheme(launchModule),
+      imageSrc: samePreview ? module.imagePath : approved?.previewUrl ?? module.imagePath,
       installUrl: approved?.release.installUrl ?? BuildTrainingGameInstallHref(module),
       launch: { contract: 'catalog-v1', module: launchModule },
     };

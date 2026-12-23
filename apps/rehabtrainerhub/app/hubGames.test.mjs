@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import ts from 'typescript';
 import { MergeHubGames } from './hubGames.js';
@@ -26,6 +27,7 @@ async function ImportHubModule(path, overrides = {}) {
     './hubGames.js': { MergeHubGames }, './hubBrand': { hubName: 'Hub', hubLocalName: 'Hub' },
     '@rehab-trainer/ui/officialGameReleases.json': registry,
     '../games/gameTags.js': { IsGameTagPair },
+    './previewReleases.json': {},
     ...overrides,
   };
   const module = { exports: {} };
@@ -96,6 +98,36 @@ test('older releases load the game-owned compatibility preview on the current Hu
     copy: { en: { title: 'Drawing defense', description: 'Upper-limb practice.' } } };
   const [game] = BuildHubGameCatalog([module], [], 'en');
   assert.equal(game.imageSrc, module.imagePath);
+});
+
+test('a release with the same preview keeps the picture the page already loaded', async () => {
+  const digest = 'a'.repeat(64);
+  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts', { './previewReleases.json': { 'drawing-defense': digest } });
+  const module = { runtimeId: 'drawing-defense', trainer: 'motor', category: 'motor', purpose: 'upper-limb',
+    imagePath: '/assets/game-previews/drawing-defense/preview.webp',
+    copy: { en: { title: 'Drawing defense', description: 'Upper-limb practice.' } } };
+  const published = CurrentGame();
+  published.release.contentSha256 = digest;
+  assert.equal(BuildHubGameCatalog([module], [published], 'en')[0].imageSrc, module.imagePath);
+  for (const other of ['b'.repeat(64), undefined]) {
+    published.release.contentSha256 = other;
+    assert.equal(BuildHubGameCatalog([module], [published], 'en')[0].imageSrc, published.previewUrl);
+  }
+});
+
+test('previewReleases lists only releases whose preview matches the local file byte for byte', async () => {
+  const Json = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+  const releases = Object.entries(await Json('./previewReleases.json'));
+  assert.ok(releases.length);
+  for (const [id, digest] of releases) {
+    const { preview } = await Json(`../games/${id}/public/game.json`);
+    const folder = new URL('../../../docs/releases/', import.meta.url);
+    const receipts = (await readdir(folder)).filter(name => name.startsWith(id + '-') && name.endsWith('.json'));
+    const receipt = (await Promise.all(receipts.map(name => Json(new URL(name, folder))))).find(row => row.contentSha256 === digest);
+    assert.equal(receipt?.gameId, id, `Run npm run sync:games: ${id}`);
+    const bytes = await readFile(new URL(`../games/${id}/public/${preview}`, import.meta.url));
+    assert.equal(receipt.files.find(file => file.path === preview)?.sha256, createHash('sha256').update(bytes).digest('hex'), `Run npm run sync:games: ${id}`);
+  }
 });
 
 test('one catalog includes existing games and reviewed releases without replacing their launch contracts', () => {

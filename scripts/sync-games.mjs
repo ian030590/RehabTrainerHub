@@ -1,5 +1,6 @@
 import { ReadR2GameReleases } from './r2-game-releases.mjs';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const repoRoot = resolve(import.meta.dirname, '..');
@@ -119,6 +120,29 @@ if (!rootPkg.workspaces.includes('apps/rehabtrainerhub/games/*')) {
   writeFileSync(rootPkgPath, JSON.stringify(rootPkg, null, 2) + '\n');
   console.log('Added apps/rehabtrainerhub/games/* to root workspaces.');
   madeChanges = true;
+}
+
+// Match each local preview with the newest release receipt that has the same picture.
+const previewReleasesPath = resolve(repoRoot, 'apps/rehabtrainerhub/app/previewReleases.json');
+const receiptsDir = resolve(repoRoot, 'docs/releases');
+const receipts = readdirSync(receiptsDir).filter(name => name.endsWith('.json'))
+  .map(name => JSON.parse(readFileSync(resolve(receiptsDir, name), 'utf8')))
+  .filter(receipt => receipt.contentSha256 && Array.isArray(receipt.files))
+  .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }));
+const previewReleases = {};
+for (const gameId of gameIds) {
+  const metadataPath = resolve(gamesDir, gameId, 'public/game.json');
+  if (!existsSync(metadataPath)) continue;
+  const { preview } = JSON.parse(readFileSync(metadataPath, 'utf8'));
+  const digest = createHash('sha256').update(readFileSync(resolve(gamesDir, gameId, 'public', preview))).digest('hex');
+  const receipt = receipts.find(row => row.gameId === gameId
+    && row.files.some(file => file.path === preview && file.sha256 === digest));
+  if (receipt) previewReleases[gameId] = receipt.contentSha256;
+}
+const previewReleasesText = JSON.stringify(previewReleases, null, 2) + '\n';
+if (!existsSync(previewReleasesPath) || readFileSync(previewReleasesPath, 'utf8') !== previewReleasesText) {
+  writeFileSync(previewReleasesPath, previewReleasesText);
+  console.log('Updated previewReleases.json.');
 }
 
 if (madeChanges) {
