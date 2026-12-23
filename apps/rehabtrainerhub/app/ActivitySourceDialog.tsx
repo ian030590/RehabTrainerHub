@@ -10,9 +10,10 @@ import { BuildTrainingThemeStyle } from './trainingThemeStyle';
 
 export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; onClose: () => void }) {
   const { language, locale } = useHubLanguage();
-  const copy = GetHubUiCopy(language).activitySource;
+  const { activitySource: copy, lobby } = GetHubUiCopy(language);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const previousGame = useRef<HubGame | null>(null);
+  const startAfterClose = useRef<string | null>(null);
   const shown = game ?? previousGame.current;
   const summary = shown && GetActivitySummary(shown);
   const [data, setData] = useState<ActivityDetails | null>(null);
@@ -28,6 +29,7 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
   useEffect(() => {
     if (!game) return;
     previousGame.current = game;
+    startAfterClose.current = null;
     const content = dialogRef.current?.querySelector('[data-bottom-sheet-content]');
     if (content) content.scrollTop = 0;
     titleRef.current?.focus({ preventScroll: true });
@@ -49,6 +51,12 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
       aria-labelledby="activity-source-title"
       className="activity-source-dialog"
       data-bottom-sheet
+      onClose={() => {
+        // The sheet closes with an animation, then returns focus to the card. The activity opens after both.
+        const id = startAfterClose.current;
+        startAfterClose.current = null;
+        if (id) document.querySelector<HTMLElement>(`[data-runtime-id="${id}"] .official-game-actions > :first-child`)?.click();
+      }}
       ref={dialogRef}
       style={shown ? BuildTrainingThemeStyle(shown.theme) : undefined}
     >
@@ -81,11 +89,33 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
         </header>
         {shown && summary && (
           <div key={shown.id}>
+            <section className="activity-source-mechanism">
+              <h3>{copy.mechanismTitle}</h3>
+              {details ? <p>{details.mechanism[locale]}</p> : failed || data ? (
+                <div role="alert">
+                  <p>{copy.loadError}</p>
+                  <button className="activity-source-retry" onClick={() => {
+                    titleRef.current?.focus();
+                    setData(null);
+                    setAttempt(value => value + 1);
+                  }} type="button">{copy.retry}</button>
+                </div>
+              ) : <p role="status">{copy.loading}</p>}
+            </section>
+            <div className="activity-source-start">
+              <button aria-label={lobby.start + ': ' + shown.title} onClick={() => {
+                startAfterClose.current = shown.id;
+                onClose();
+              }} type="button">
+                {lobby.start}
+                <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              </button>
+              <p>{shown.requirement === 'none' ? lobby.deviceFree : lobby.requirements[shown.requirement]}</p>
+            </div>
             <dl className="activity-source-facts">
               <div><dt>{copy.templateTitle}</dt><dd>{summary.template[locale]}</dd></div>
               <div><dt>{copy.basisTitle}</dt><dd>{copy.basisLong[summary.basis]}</dd></div>
             </dl>
-            {details && <p>{details.mechanism[locale]}</p>}
             <div className="activity-source-scope">
               {details && <>
                 <h3>{copy.limitsTitle}</h3>
@@ -93,18 +123,7 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
               </>}
               <p>{copy.scopeNote}</p>
             </div>
-            {failed || (data && !details) ? (
-              <div role="alert">
-                <p>{copy.loadError}</p>
-                <button className="activity-source-retry" onClick={() => {
-                  titleRef.current?.focus();
-                  setData(null);
-                  setAttempt(value => value + 1);
-                }} type="button">{copy.retry}</button>
-              </div>
-            ) : !details || !data ? (
-              <p role="status">{copy.loading}</p>
-            ) : (
+            {details && data && (
               <div className="lobby-guide-details">
                 <details>
                   <summary><h3>{copy.stepsTitle}</h3></summary>

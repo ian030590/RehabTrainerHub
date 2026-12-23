@@ -66,3 +66,22 @@ test('UX-875 phone cards and the results heading use less height, and card tags 
     ['.lobby-start-note', 'flex-basis', '14rem', phone]
   ]) assert.equal(Value(styles, selector, property, media), value, selector + ' ' + property);
 });
+
+test('UX-885 cards in one row share their row heights so the Start buttons line up', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  const wide = '(min-width: 740px)';
+  let inside = 0;
+  styles.walkAtRules('supports', rule => { if (rule.params === '(grid-template-rows: subgrid)') inside++; });
+  assert.equal(inside, 1);
+  for (const selector of ['.module-grid .module-card', '.module-grid .module-card-content']) {
+    assert.equal(Value(styles, selector, 'grid-template-rows', wide), 'subgrid', selector);
+  }
+  const rows = ['.module-card-meta', 'h3', '.module-card-last-played', 'p', '.community-game-details', '.module-card-requirement',
+    '.module-card-footer', '.module-card-source'].map(name => Value(styles, '.module-grid .module-card-content > ' + name, 'grid-row', wide));
+  assert.deepEqual(rows, ['1', '2', '3', '4', '5', '6', '7', '8']);
+});
+
+test('UX-886 the category tint covers the whole row, including the category name', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  assert.equal(Value(styles, '.filter-category-group > legend', 'float'), 'left');
+});

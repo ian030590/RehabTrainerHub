@@ -213,6 +213,55 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
   assert.equal(requests.length, 2);
 });
 
+test('UX-882 the explanation says how the activity works, then offers one Start that uses the card after closing', async () => {
+  const { react, Render } = Renderer();
+  const deps = Fixture('task');
+  const request = Promise.withResolvers();
+  deps['./activitySources'].LoadActivityDetails = () => request.promise;
+  let expanded = 0, closed = 0;
+  const { ActivitySourceDialog } = Load('ActivitySourceDialog.tsx', {
+    ...deps, react, '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {}, toggleDetent: () => expanded++ }) },
+  });
+  const Show = item => Render(() => {
+    const tree = ActivitySourceDialog({ game: item, onClose: () => closed++ });
+    Nodes(tree).find(node => node.type === 'h2').props.ref.current = { focus() {} };
+    return tree;
+  });
+  const Start = tree => Nodes(tree).filter(node => node.type === 'button' && /Start training/.test(Text(node)));
+  assert.equal(Start(Show({ ...game, requirement: 'camera' })).length, 1, 'Start is ready before the details load');
+  request.resolve({
+    games: { fixture: { mechanism: Label('Mechanism'), steps: [Label('First'), Label('Second')], limits: Label('Limits here'), findings: [] } },
+    references: {},
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const ready = Show({ ...game, requirement: 'camera' });
+  assert.match(Text(ready), /Sample.*How this activity works.*Mechanism.*Start training.*Camera required.*Modelled on.*Example task.*Limits here.*How one round works/);
+  assert.match(Text(Show(game)), /Start training.*No camera or microphone needed/);
+
+  const clicks = [], previous = globalThis.document;
+  globalThis.document = { querySelector: selector => ({ click: () => clicks.push(selector) }) };
+  try {
+    const dialog = Show(game);
+    dialog.props.onClose();
+    assert.deepEqual(clicks, [], 'Closing without Start does not begin');
+    Start(dialog)[0].props.onClick();
+    assert.equal(closed, 1);
+    assert.deepEqual(clicks, [], 'The activity waits until the window has closed and focus is back on the card');
+    Show(null).props.onClose();
+    assert.equal(clicks.length, 1);
+    assert.match(clicks[0], /data-runtime-id="fixture"/);
+    dialog.props.onClose();
+    assert.equal(clicks.length, 1);
+  } finally { globalThis.document = previous; }
+
+  const css = Read('globals.css');
+  const sticky = [...css.matchAll(/@media ([^{]+)\{\s*([^{}]*\.activity-source-start)\s*\{[^}]*position: sticky;\s*top: calc\(-1 \* /g)].map(match => match[1] + match[2]);
+  assert.equal(sticky.length, 2);
+  assert.ok(sticky.every(rule => rule.includes('(min-height: 481px)')));
+  assert.ok(sticky.some(rule => rule.includes('(min-width: 1024px)')));
+  assert.ok(sticky.some(rule => rule.includes('(max-width: 1023px)') && rule.includes('[data-sheet-detent="large"]')));
+});
+
 test('UX-871 desktop sheets opt into modal opening while filters remain inline', () => {
   for (const desktopModal of [true, false]) {
     const { react, Render } = Renderer();

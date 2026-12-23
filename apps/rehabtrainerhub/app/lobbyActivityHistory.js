@@ -40,6 +40,13 @@ export function ReadGuestLobbyHistory(device, knownIds) {
   return NormalizeActivityHistory(ReadStoredGuestHistory(device), knownIds);
 }
 
+export function ClearGuestLobbyHistory(device) {
+  try { device.localStorage.removeItem(guestLobbyHistoryKey); }
+  catch { return false; }
+  device.dispatchEvent(new Event(lobbyActivitySavedEvent));
+  return true;
+}
+
 export function SummarizeGuestLobbyHistory(history) {
   const summaries = new Map();
   for (const { gameId, playedAt } of history) {

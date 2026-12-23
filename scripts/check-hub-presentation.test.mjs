@@ -570,6 +570,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
   const effects = [];
   const requests = [];
   const tourStarts = [];
+  const newDays = [];
   let cursor = 0;
   const jsx = (type, props) => typeof type === 'function' ? type(props) : ({ type, props });
   const react = {
@@ -617,6 +618,8 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     './lobbyRecommendations.js': recommendations,
     './useLobbyActivityHistory': { useLobbyActivityHistory: () => ({ playCounts, isGuest }) },
     './activitySources': { GetActivitySummary: () => null },
+    './useNewDay': { useNewDay: (...args) => newDays.push(args) },
+    './ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
     './ActivitySourceDialog': { ActivitySourceDialog: 'source-dialog' },
     '../recommendation/generated/lobbySimilarity.json': { default: similarityScores },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
@@ -643,7 +646,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     activeElement: null, querySelector: () => null, head: { append() {} }, createElement: () => ({ remove() {} }),
   });
   const render = () => { cursor = 0; const tree = loaded.exports.TrainingLobby(); effects.splice(0).forEach(effect => effect()); return Elements(tree); };
-  return { render, copy, tourStarts, dictionary: dictionary.exports, requests,
+  return { render, copy, tourStarts, newDays, dictionary: dictionary.exports, requests,
     unmount: () => slots.forEach(slot => slot?.cleanup?.()),
   };
 }
@@ -683,6 +686,39 @@ test('UX-873 only previously played lobby cards show the localized date', async 
     const guest = await Lobby(language, games.slice(0, 2), { playCounts, isGuest: true });
     const label = language === 'en' ? 'Last practised in this browser: ' : '此瀏覽器上次練習：';
     assert.equal(Text(guest.render().find(node => node.props.className === 'module-card-last-played')), label + date);
+  }
+});
+
+test('UX-883 the lobby says why practised activities come first and names recent days', async () => {
+  const At = days => { const time = new Date(); time.setHours(12, 0, 0, 0); time.setDate(time.getDate() - days); return time.toISOString(); };
+  for (const [language, days, guestLine, accountLine] of [
+    ['en', { 0: 'today', 1: 'yesterday', 3: '3 days ago', 6: '6 days ago' }, /first.*this browser/, /first.*your account/],
+    ['zh-TW', { 0: '今天', 1: '昨天', 3: '3 天前', 6: '6 天前' }, /練習過的活動排在前面，依這個瀏覽器的紀錄。/, /練習過的活動排在前面，依你的帳號紀錄。/],
+  ]) {
+    const DateLine = async lastPlayedAt => {
+      const { render } = await Lobby(language, games.slice(0, 2), { playCounts: [{ gameId: 'game-1', count: 1, lastPlayedAt }] });
+      const content = render().find(node => node.props.className === 'module-card-content');
+      const order = content.props.children.flat().filter(Boolean).map(node => node.props.className ?? node.type);
+      assert.deepEqual(order.slice(1, 4), ['h3', 'module-card-last-played', 'p']);
+      return Text(Elements(content).find(node => node.props.className === 'module-card-last-played')).replace(/\s+/g, ' ');
+    };
+    for (const [ago, text] of Object.entries(days)) assert.ok((await DateLine(At(Number(ago)))).endsWith(text), language + ' ' + ago);
+    assert.match(await DateLine(At(7)), /20\d\d/);
+
+    const playCounts = [{ gameId: 'game-1', count: 1, lastPlayedAt: At(1) }];
+    const guest = await Lobby(language, games.slice(0, 2), { playCounts, isGuest: true });
+    const control = guest.render().find(node => node.type === 'clear-history');
+    assert.equal(control.props.hasHistory, true);
+    assert.match(control.props.note, guestLine);
+    assert.match(guest.newDays[0][0], /^\d{4}-\d{2}-\d{2}$/, 'An open page renames today after midnight');
+    const account = (await Lobby(language, games.slice(0, 2), { playCounts })).render();
+    assert.equal(account.find(node => node.type === 'clear-history'), undefined);
+    assert.match(Text(account.find(node => node.props.className === 'lobby-history-note')), accountLine);
+    const empty = await Lobby(language, games.slice(0, 2), { isGuest: true });
+    assert.equal(empty.render().find(node => node.type === 'clear-history').props.hasHistory, false);
+    assert.equal(empty.newDays[0][0], undefined);
+    const newAccount = (await Lobby(language, games.slice(0, 2))).render();
+    assert.equal(newAccount.find(node => node.props.className === 'lobby-history-note'), undefined);
   }
 });
 

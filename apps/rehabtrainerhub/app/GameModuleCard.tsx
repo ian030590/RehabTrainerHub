@@ -52,6 +52,16 @@ function TrainingThemeBadge({
   );
 }
 
+function FormatLastPlayed(lastPlayedAt: string, locale: 'en' | 'zh-TW') {
+  const played = new Date(lastPlayedAt);
+  const today = new Date();
+  const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
+    - new Date(played.getFullYear(), played.getMonth(), played.getDate()).getTime()) / 86_400_000);
+  return days >= 0 && days <= 6
+    ? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day')
+    : new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(played);
+}
+
 export function GameModuleCard({ game, language, children, onShowSource, lastPlayedAt, isGuest, loadFirst, ...articleProps }: ComponentPropsWithoutRef<'article'> & {
   game: HubGame;
   language: 'en' | 'zh';
@@ -82,6 +92,7 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
       };
   return (
     <article
+      data-runtime-id={game.id}
       {...articleProps}
       className="module-card official-game-card"
       style={BuildTrainingThemeStyle(game.theme)}
@@ -114,14 +125,12 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
           )}
         </div>
         <h3>{game.title}</h3>
-        <p>{game.summary || platformCopy.summaryFallback}</p>
         {lastPlayedAt && (
           <p className="module-card-last-played">
-            {(isGuest ? copy.guestLastPlayed : copy.lastPlayed).replace('{date}', new Intl.DateTimeFormat(locale, {
-              year: 'numeric', month: 'long', day: 'numeric',
-            }).format(new Date(lastPlayedAt)))}
+            {(isGuest ? copy.guestLastPlayed : copy.lastPlayed).replace('{date}', FormatLastPlayed(lastPlayedAt, locale))}
           </p>
         )}
+        <p>{game.summary || platformCopy.summaryFallback}</p>
         {game.launch.contract === 'package-v1' && <dl className="community-game-details">
           <div><dt>{platformCopy.author}</dt><dd>{game.author}</dd></div>
           {game.version && <div><dt>{platformCopy.version}</dt><dd>{game.version}</dd></div>}

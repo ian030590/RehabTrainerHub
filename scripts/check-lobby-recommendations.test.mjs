@@ -19,7 +19,8 @@ const ids = games => games.map(({ id }) => id);
 function Device(initial) {
   const values = new Map(initial);
   const device = new EventTarget();
-  device.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  device.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key) };
   return device;
 }
 
@@ -119,6 +120,92 @@ test('guest activity history drops malformed or unknown ids and tolerates unavai
   }
 });
 
+test('UX-884 clearing guest history removes only that list, and asks first', async () => {
+  const lobbyHistory = await history();
+  const { ClearGuestLobbyHistory, guestLobbyHistoryKey, lobbyActivitySavedEvent } = lobbyHistory;
+  const entries = [[guestLobbyHistoryKey, JSON.stringify([activity('a')])], ['outbox', 'pending'], ['settings', 'kept']];
+  const device = Device(entries);
+  let events = 0;
+  device.addEventListener(lobbyActivitySavedEvent, () => events++);
+  assert.equal(ClearGuestLobbyHistory(device), true);
+  assert.deepEqual(entries.map(([key]) => device.localStorage.getItem(key)), [null, 'pending', 'kept']);
+  assert.equal(events, 1);
+  const denied = Object.assign(Device(), { localStorage: { removeItem() { throw new Error('Storage denied'); } } });
+  assert.equal(ClearGuestLobbyHistory(denied), false);
+
+  for (const language of ['zh-TW', 'en']) {
+    const dictionary = {};
+    new Function('exports', ts.transpileModule(read('i18n/' + language + '.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(dictionary);
+    const hubUi = (dictionary.en ?? dictionary.zhTW).hubUi;
+    const slots = [], effects = [], focused = [];
+    let cursor = 0, hasHistory = true, works = true, clears = 0;
+    const element = (type, props) => {
+      if (props.ref) props.ref.current = { focus: () => focused.push(props['data-focus'] ?? props.className) };
+      return { type, props };
+    };
+    const exports = {};
+    new Function('exports', 'require', 'window', ts.transpileModule(read('ClearGuestHistory.tsx'), { compilerOptions: {
+      jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+    } }).outputText)(exports, name => ({
+      react: {
+        useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = value; }]; },
+        useRef(current) { return slots[cursor++] ??= { current }; },
+        useId: () => 'id',
+        useEffect(effect, deps) {
+          const i = cursor++;
+          if (!slots[i] || deps.some((value, j) => value !== slots[i][j])) { slots[i] = deps; effects.push(effect); }
+        },
+      },
+      'react/jsx-runtime': { jsx: element, jsxs: element },
+      './i18n': { GetHubUiCopy: () => hubUi },
+      './i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh' }) },
+      './lobbyActivityHistory.js': { ClearGuestLobbyHistory: () => { clears++; if (works) hasHistory = false; return works; } },
+    })[name], {});
+    const nodes = tree => Array.isArray(tree) ? tree.flatMap(nodes) : tree?.props ? [tree, ...nodes(tree.props.children)] : [];
+    const text = tree => Array.isArray(tree) ? tree.map(text).join('') : tree?.props ? text(tree.props.children) : typeof tree === 'string' ? tree : '';
+    const Render = () => {
+      let tree;
+      do { cursor = 0; tree = exports.ClearGuestHistory({ hasHistory, note: 'Why' }); effects.splice(0).forEach(effect => effect()); } while (effects.length);
+      cursor = 0;
+      return exports.ClearGuestHistory({ hasHistory, note: 'Why' });
+    };
+    const Press = name => nodes(Render()).find(node => node.type === 'button' && text(node) === name).props.onClick();
+    const copy = hubUi.clearGuest;
+    assert.ok(text(Render()).includes('Why'));
+    assert.deepEqual(focused, [], 'Opening the lobby does not move focus');
+    Press(copy.action);
+    assert.ok(text(Render()).includes(copy.confirm));
+    assert.equal(clears, 0);
+    assert.equal(focused.at(-1), 'cancel');
+    Press(copy.no);
+    Render();
+    assert.equal(focused.at(-1), 'action');
+    assert.equal(clears, 0);
+    Press(copy.action);
+    let stopped = false;
+    nodes(Render()).find(node => node.props.role === 'group').props.onKeyDown({ key: 'Escape', stopPropagation() { stopped = true; } });
+    assert.ok(!text(Render()).includes(copy.confirm) && stopped);
+    works = false;
+    Press(copy.action);
+    Press(copy.yes);
+    assert.equal(text(nodes(Render()).find(node => node.props.role === 'alert')), copy.failed);
+    works = true;
+    Press(copy.action);
+    Press(copy.yes);
+    const done = Render();
+    assert.equal(text(nodes(done).find(node => node.props.role === 'status')), copy.done);
+    assert.ok(!text(done).includes('Why'));
+    assert.equal(focused.at(-1), 'status');
+    hasHistory = true;
+    Render();
+    assert.ok(text(Render()).includes(copy.action), 'A new practice brings the control back');
+    Press(copy.action);
+    hasHistory = false;
+    Render();
+    assert.equal(Render(), null, 'Clearing in another tab closes the question');
+  }
+});
+
 test('signed-in saves notify the lobby without reading or writing guest history', async () => {
   const { PublishLobbyActivity, lobbyActivitySavedEvent } = await history();
   let accesses = 0;
@@ -178,6 +265,7 @@ test('lobby cards keep their personal order and launch action during search and 
     './lobbyResults.js': lobbyResults,
     './lobbyRecommendations.js': await ranking(),
     './useLobbyActivityHistory': { useLobbyActivityHistory: () => ({ playCounts, isGuest: false }) },
+    './useNewDay': { useNewDay() {} },
     './hubMotion': { TransitionGameSurface: (_element, update) => update() },
     '../recommendation/generated/lobbySimilarity.json': { a: { b: 0.9, c: 0.8 } },
   };
@@ -200,7 +288,7 @@ test('lobby cards keep their personal order and launch action during search and 
   const cards = () => Find(node => node.props.className === 'module-grid').children;
   const continueRow = () => Find(node => node.props.className === 'lobby-continue');
   const cue = () => Find(node => node.props.className === 'module-card-order-cue');
-  const cardIds = () => cards().map(card => card.props['data-runtime-id']);
+  const cardIds = () => cards().map(card => card.props.game.id);
   const ToggleCategory = () => Find(node => node.type === 'label' && node.props.className === 'filter-category-header')
     .children.find(node => node.type === 'input').props.onChange();
   const click = { currentTarget: { closest: () => null } };

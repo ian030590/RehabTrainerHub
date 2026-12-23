@@ -1,5 +1,6 @@
 'use client';
 
+import { ClearGuestHistory } from './ClearGuestHistory';
 import { GameModuleCard } from './GameModuleCard';
 import { ActivitySourceDialog } from './ActivitySourceDialog';
 import { flushSync } from 'react-dom';
@@ -39,6 +40,7 @@ import { AnimateVisibleGameCards, CancelHubGameTransition, TransitionGameSurface
 import similarityScores from '../recommendation/generated/lobbySimilarity.json';
 import { OrderLobbyGames } from './lobbyRecommendations.js';
 import { useLobbyActivityHistory } from './useLobbyActivityHistory';
+import { useNewDay } from './useNewDay';
 
 const prefetchedTrainingUrls = new Set<string>();
 
@@ -121,6 +123,10 @@ export function TrainingLobby() {
   const games = useMemo(() => BuildHubGameCatalog(trainingCatalog, publishedGames, locale), [publishedGames, locale]);
   const knownIds = useMemo(() => new Set(games.map(game => game.id)), [games]);
   const { isGuest, playCounts } = useLobbyActivityHistory(knownIds);
+  const hasHistory = playCounts.length > 0;
+  const [, setDayChanges] = useState(0);
+  useNewDay(hasHistory ? new Intl.DateTimeFormat('sv-SE').format(new Date()) : undefined, undefined,
+    () => setDayChanges(value => value + 1));
   const lastPlayedAt = useMemo(() => new Map(playCounts.map(item => [item.gameId, item.lastPlayedAt])), [playCounts]);
   const { games: orderedGames } = useMemo(
     () => OrderLobbyGames(games, playCounts, similarityScores),
@@ -482,6 +488,9 @@ export function TrainingLobby() {
             </div>
           </div>
 
+          {isGuest ? <ClearGuestHistory hasHistory={hasHistory} note={copy.orderGuest} />
+            : hasHistory && <p className="lobby-history-note">{copy.orderAccount}</p>}
+
           {activeFilters.length > 0 && (
             <div className="lobby-active-filters" ref={activeFiltersRef} role="group" aria-label={copy.activeFilters}>
               {activeFilters.map((chip, index) => {
@@ -517,7 +526,6 @@ export function TrainingLobby() {
               return (
                 <GameModuleCard
                   aria-label={copy.start + ': ' + game.title}
-                  data-runtime-id={game.id}
                   game={game}
                   key={game.id}
                   language={language}

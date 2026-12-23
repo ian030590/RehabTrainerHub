@@ -1138,6 +1138,7 @@ html:has(dialog.package-game-overlay[open]) {
 }
 :root[data-theme="dark"] .recent-module-grid .official-game-actions > :first-child,
 :root[data-theme="dark"] .lobby-page .module-card-footer button,
+:root[data-theme="dark"] .activity-source-start button,
 :root[data-theme="dark"] .lobby-page input[type="checkbox"]:checked {
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
@@ -1385,6 +1386,9 @@ html:has(dialog.package-game-overlay[open]) {
   background: color-mix(in srgb, var(--trainer-color) 3%, var(--surface));
 }
 
+/* A floated legend is an ordinary child, so the fieldset tint starts above it instead of halfway down. */
+.filter-category-group > legend { float: left; }
+
 .filter-category-legend {
   width: 100%;
   padding: 0;
@@ -1564,6 +1568,52 @@ html:has(dialog.package-game-overlay[open]) {
   font-variant-numeric: tabular-nums;
 }
 
+.result-header:has(+ .lobby-history-note) { margin-bottom: var(--space-heading-caption); }
+
+.lobby-history-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-group);
+  margin: 0 0 var(--space-group);
+  color: var(--text-muted);
+  font-size: var(--type-label);
+  line-height: 1.6;
+}
+
+.lobby-history-note > p { margin: 0; }
+.lobby-history-actions { display: flex; flex-wrap: wrap; gap: var(--space-button); padding-block: var(--space-heading-caption); }
+
+.lobby-history-note button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: none;
+  font-size: var(--type-label);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.lobby-history-actions button {
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.lobby-history-note button:is(:hover, :active) { color: var(--primary); }
+.lobby-history-actions button:is(:hover, :active) { background: var(--surface-strong); }
+
+:where(:root:not([data-input="pointer"])) .lobby-history-note button:focus-visible,
+:where(:root:not([data-input="pointer"])) .lobby-history-note:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .lobby-active-filters {
   display: flex;
   flex-wrap: wrap;
@@ -1697,6 +1747,34 @@ html:has(dialog.package-game-overlay[open]) {
 
 @container lobby-results (min-width: 948px) {
   .module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Cards in a row share the height of each line, so the Start buttons line up however far a label wraps. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 740px) {
+    .module-grid { row-gap: 0; margin-bottom: calc(-1 * var(--space-group)); }
+    .module-grid .module-card {
+      display: grid;
+      grid-row: span 9;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      margin-bottom: var(--space-group);
+    }
+    .module-grid .module-card-content {
+      display: grid;
+      grid-row: 2 / span 8;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+    }
+    .module-grid .module-card-content > .module-card-meta { grid-row: 1; align-items: start; }
+    .module-grid .module-card-content > h3 { grid-row: 2; }
+    .module-grid .module-card-content > .module-card-last-played { grid-row: 3; }
+    .module-grid .module-card-content > p { grid-row: 4; }
+    .module-grid .module-card-content > .community-game-details { grid-row: 5; }
+    .module-grid .module-card-content > .module-card-requirement { grid-row: 6; }
+    .module-grid .module-card-content > .module-card-footer { grid-row: 7; }
+    .module-grid .module-card-content > .module-card-source { grid-row: 8; align-self: start; }
+  }
 }
 
 .module-card {
@@ -1954,6 +2032,51 @@ html:has(dialog.package-game-overlay[open]) {
 .activity-source-scope p + p { margin-top: var(--space-heading-caption); }
 .activity-source-content a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 .activity-source-content a:is(:hover, :active) { text-decoration-thickness: 2px; }
+
+.activity-source-mechanism h3 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-body); }
+.activity-source-mechanism p { margin: 0; }
+
+.activity-source-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-button) 16px;
+  padding-block: 12px;
+  margin-bottom: var(--space-heading-caption);
+  background: var(--surface);
+}
+
+.activity-source-start p { margin: 0; color: var(--text-muted); font-size: var(--type-label); font-weight: 700; }
+
+.activity-source-start button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--category-ink);
+  background: var(--trainer-color);
+  font-size: var(--type-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.activity-source-start button:is(:hover, :active) { background: var(--trainer-color-dark); }
+
+/* The offset cancels the padding of the scroll area, so no text shows above the row.
+   Windows shorter than 481px keep the whole area for reading. */
+@media (min-width: 1024px) and (min-height: 481px) {
+  .activity-source-start { position: sticky; top: calc(-1 * var(--space-group)); z-index: 1; }
+  .activity-source-content { scroll-padding-top: 96px; }
+}
+
+@media (max-width: 1023px) and (min-height: 481px) {
+  .activity-source-dialog[data-sheet-detent="large"] .activity-source-start { position: sticky; top: calc(-1 * var(--space-heading-caption)); z-index: 1; }
+  .activity-source-dialog[data-sheet-detent="large"] .activity-source-content { scroll-padding-top: 96px; }
+}
 
 .activity-source-facts { display: grid; gap: var(--space-field); margin: 0 0 var(--space-field); }
 .activity-source-facts dt { color: var(--text-muted); font-size: var(--type-label); font-weight: 700; }
@@ -3839,6 +3962,7 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-start-note { flex-basis: 14rem; }
   .result-header h2 { font-size: var(--type-title); }
   .result-header p { font-size: var(--type-label); }
+  .lobby-history-note { margin-bottom: 12px; }
   .module-grid .module-card { min-height: 0; }
   .module-grid .module-card-content { padding: 12px 16px; }
   .module-grid .module-card-content > p { margin-bottom: 12px; }

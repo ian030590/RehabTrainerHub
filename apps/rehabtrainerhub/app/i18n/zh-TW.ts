@@ -90,6 +90,14 @@ export const zhTW = {
         navigation: '頁尾導覽',
       },
     },
+    clearGuest: {
+      action: '清除紀錄',
+      confirm: '會清掉這個瀏覽器裡所有訪客的練習紀錄，包括其他人留下的，無法復原。已匿名送出的紀錄不會刪除。',
+      yes: '清除',
+      no: '取消',
+      done: '已清除這個瀏覽器的紀錄。',
+      failed: '目前無法清除，請到瀏覽器設定清除網站資料。'
+    },
     activitySource: {
       cardLabel: '做法參考：{template}',
       cardBasis: '（{basis}）',
@@ -99,6 +107,7 @@ export const zhTW = {
         task: '研究觀察用',
         play: '一般遊戲'
       },
+      mechanismTitle: '這個活動怎麼做',
       templateTitle: '參考的做法',
       basisTitle: '這種做法的背景',
       basisLong: {
@@ -128,6 +137,8 @@ export const zhTW = {
     lobby: {
       deviceLegend: '裝置',
       deviceFree: '不需攝影機或麥克風',
+      orderGuest: '練習過的活動排在前面，依這個瀏覽器的紀錄。',
+      orderAccount: '練習過的活動排在前面，依你的帳號紀錄。',
       lastPlayed: '上次練習：{date}',
       guestLastPlayed: '此瀏覽器上次練習：{date}',
       guideButton: '網站導覽',

@@ -90,7 +90,16 @@ export const en = {
         navigation: 'Footer navigation',
       },
     },
+    clearGuest: {
+      action: 'Clear records',
+      confirm: 'This clears the practice records of every guest who used this browser, including other people. It cannot be undone. Anonymous records already sent are not deleted.',
+      yes: 'Clear',
+      no: 'Cancel',
+      done: 'Records in this browser were cleared.',
+      failed: "The records could not be cleared. Clear this site's data in your browser settings."
+    },
     activitySource: {
+      mechanismTitle: 'How this activity works',
       cardLabel: 'Modelled on: {template}',
       cardBasis: ' ({basis})',
       forActivity: ', about {title}',
@@ -128,6 +137,8 @@ export const en = {
     lobby: {
       deviceLegend: 'Device',
       deviceFree: 'No camera or microphone needed',
+      orderGuest: 'Practised activities first, from this browser.',
+      orderAccount: 'Practised activities first, from your account.',
       lastPlayed: 'Last practised: {date}',
       guestLastPlayed: 'Last practised in this browser: {date}',
       guideButton: 'Site Tour',
