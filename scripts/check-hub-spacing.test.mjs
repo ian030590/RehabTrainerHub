@@ -48,3 +48,21 @@ test('UX-863 Phone lobby keeps the full search target and a single gap below the
   assert.equal(Value(styles, '.module-search-clear', 'height'), '44px');
   assert.equal(Value(styles, '.module-search-clear', 'top', phone), '0');
 });
+
+test('UX-875 phone cards and the results heading use less height, and card tags can wrap', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  const phone = '(max-width: 767px)';
+  for (const [selector, property, value, media] of [
+    ['.module-card-meta', 'flex-wrap', 'wrap'],
+    ['.module-card-meta > *', 'min-width', '0'],
+    ['.module-card-labels > span', 'white-space', 'normal'],
+    ['.module-card-labels > span', 'overflow-wrap', 'anywhere'],
+    ['.module-card-source-basis', 'white-space', 'nowrap'],
+    ['.module-grid .module-card-content', 'padding', '12px 16px', phone],
+    ['.module-grid .module-card', 'min-height', '0', phone],
+    ['.module-grid .module-card-content > p', 'margin-bottom', '12px', phone],
+    ['.result-header h2', 'font-size', 'var(--type-title)', phone],
+    ['.result-header p', 'font-size', 'var(--type-label)', phone],
+    ['.lobby-start-note', 'flex-basis', '14rem', phone]
+  ]) assert.equal(Value(styles, selector, property, media), value, selector + ' ' + property);
+});

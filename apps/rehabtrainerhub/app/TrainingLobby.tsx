@@ -68,7 +68,7 @@ export function TrainingLobby() {
   const pendingFilterFocus = useRef<number | null>(null);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const dismissFilters = useCallback(() => setIsMobileFilterOpen(false), []);
-  const { dialogRef, isMobile, isExpanded, toggleDetent } = useBottomSheet(isMobileFilterOpen, dismissFilters);
+  const { dialogRef, isMobile, isExpanded, toggleDetent } = useBottomSheet(isMobileFilterOpen, dismissFilters, { startExpanded: true });
   useEffect(() => {
     const panel = dialogRef.current;
     if (isMobile || !panel) return;
@@ -140,6 +140,13 @@ export function TrainingLobby() {
     ]),
   ), [searchGames]);
 
+  const listedSubcategories = useMemo(() => {
+    const purposes = new Set(games.map(game => game.purpose));
+    const listed = { ...categorySubcategories };
+    for (const { id } of trainerCategoryTags) listed[id] = listed[id].filter(subId => purposes.has(subId));
+    return listed;
+  }, [games]);
+
   const categoryCounts = useMemo(() => new Map(
     trainerCategoryTags.map((category) => {
       const subs = categorySubcategories[category.id] ?? [];
@@ -164,9 +171,9 @@ export function TrainingLobby() {
   )), [searchGames, selectedPurposes]);
 
   const activeFilters = useMemo(() => [
-    ...BuildLobbyFilterChips(selectedPurposes, query, categorySubcategories),
+    ...BuildLobbyFilterChips(selectedPurposes, query, listedSubcategories),
     ...(deviceFreeOnly ? [{ key: 'device', kind: 'device' as const }] : []),
-  ], [selectedPurposes, query, deviceFreeOnly]);
+  ], [selectedPurposes, query, deviceFreeOnly, listedSubcategories]);
   const pagination = PaginateLobbyGames(visibleGames, page);
   const pageNumbers = BuildLobbyPageNumbers(pagination.page, pagination.totalPages);
   const visibleGameKey = pagination.items.map(game => game.id).join('|');
@@ -347,7 +354,7 @@ export function TrainingLobby() {
           />
 
           <div className="filter-header" data-bottom-sheet-drag-region>
-            <h2 id="filter-title">{copy.purposeLegend}</h2>
+            <h2 id="filter-title">{copy.filters}</h2>
             <div className="filter-header-actions">
               {(filterCount > 0 || query) && (
                 <button onClick={clearFilters} type="button">{copy.clear}</button>
@@ -364,8 +371,21 @@ export function TrainingLobby() {
           </div>
 
           <div className="filter-category-groups" data-bottom-sheet-content>
+            <fieldset className="filter-category-group" data-device-filter>
+              <legend className="filter-category-legend">{copy.deviceLegend}</legend>
+              <label className="filter-option">
+                <input
+                  checked={deviceFreeOnly}
+                  disabled={deviceDisabled}
+                  onChange={() => setDeviceFreeOnly(current => !current)}
+                  type="checkbox"
+                />
+                <span>{copy.deviceFree}</span>
+                <small>{deviceDisabled ? copy.noneYet : deviceFreeGames.length}</small>
+              </label>
+            </fieldset>
             {trainerCategoryTags.map((category) => {
-              const subs = categorySubcategories[category.id] ?? [];
+              const subs = listedSubcategories[category.id] ?? [];
               const availableSubs = subs.filter(subId => (purposeCounts.get(subId) ?? 0) > 0 || selectedPurposes.includes(subId));
               const isCategoryChecked = availableSubs.length > 0 && availableSubs.every((subId) => selectedPurposes.includes(subId));
               const isCategoryIndeterminate = !isCategoryChecked && subs.some((subId) => selectedPurposes.includes(subId));
@@ -397,7 +417,7 @@ export function TrainingLobby() {
                     </label>
                   </legend>
 
-                  <div className="filter-subcategory-list">
+                  {subs.length > 1 && <div className="filter-subcategory-list">
                     {subs.map((subId) => {
                       const theme = trainingThemes[subId];
                       const subLabel = language === 'en' ? theme.label.en : theme.label['zh-TW'];
@@ -421,23 +441,10 @@ export function TrainingLobby() {
                         </label>
                       );
                     })}
-                  </div>
+                  </div>}
                 </fieldset>
               );
             })}
-            <fieldset className="filter-category-group" data-device-filter>
-              <legend className="filter-category-legend">{copy.deviceLegend}</legend>
-              <label className="filter-option">
-                <input
-                  checked={deviceFreeOnly}
-                  disabled={deviceDisabled}
-                  onChange={() => setDeviceFreeOnly(current => !current)}
-                  type="checkbox"
-                />
-                <span>{copy.deviceFree}</span>
-                <small>{deviceDisabled ? copy.noneYet : deviceFreeGames.length}</small>
-              </label>
-            </fieldset>
           </div>
 
           <div className="filter-sheet-footer" data-bottom-sheet-footer>
@@ -503,7 +510,7 @@ export function TrainingLobby() {
           )}
 
           <div className="module-grid" ref={gridRef}>
-            {pagination.items.map((game) => {
+            {pagination.items.map((game, index) => {
               const preload = () => {
                 if (game.launch.contract === 'catalog-v1') PreloadTrainingModule(game.launch.module);
               };
@@ -516,6 +523,7 @@ export function TrainingLobby() {
                   language={language}
                   lastPlayedAt={lastPlayedAt.get(game.id)}
                   isGuest={isGuest}
+                  loadFirst={index === 0}
                   onShowSource={setSourceGame}
                   onPointerEnter={preload}
                 >

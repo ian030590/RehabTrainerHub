@@ -91,7 +91,8 @@ export const en = {
       },
     },
     activitySource: {
-      cardLabel: 'Modelled on: {template} ({basis})',
+      cardLabel: 'Modelled on: {template}',
+      cardBasis: ' ({basis})',
       forActivity: ', about {title}',
       basisShort: {
         training: 'practice studies',
@@ -148,11 +149,10 @@ export const en = {
       intro: 'Practice within your own limits. If you have an illness, injury, or concern, consult a physician or legally practicing healthcare professional first.',
       searchLabel: 'Search activity names',
       searchPlaceholder: 'Search activities',
-      filters: 'Filters',
+      filters: 'Choose a type',
       closeFilters: 'Close filters',
       resizeFilters: 'Expand or collapse filters',
       clear: 'Clear',
-      purposeLegend: 'Training goals',
       allModules: 'All activities',
       moduleCount: '{count} activities',
       activeFilters: 'Active filters',
@@ -310,7 +310,7 @@ export const en = {
         },
         filters: {
           title: 'Category & Purpose Filters',
-          text: 'Filter by Motor, Mouth, Brain, or Vision, or select individual subcategories. On smaller screens, open Filters to see categories.',
+          text: 'Filter by Motor, Mouth, Brain, or Vision, or select individual subcategories. On smaller screens, open Choose a type to see categories.',
         },
         activityCards: {
           title: 'Practice Activity Cards',

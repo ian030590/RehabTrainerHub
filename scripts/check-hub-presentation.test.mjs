@@ -558,6 +558,9 @@ function Deferred() {
   return { promise, resolve, reject };
 }
 
+const FirstCategoryInput = elements => Elements(elements.find(node => node.props['data-category']))
+  .find(node => node.type === 'input');
+
 async function Settle() {
   for (let index = 0; index < 10; index += 1) await Promise.resolve();
 }
@@ -619,7 +622,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
     '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {}, isMobile: false }) },
     '@rehab-trainer/hub-modules/catalog': {
-      trainingCatalog: [], trainingPurposes: [{ id: 'attention' }, { id: 'memory' }],
+      trainingCatalog: [], trainingPurposes: [{ id: 'attention' }, { id: 'memory' }, { id: 'hand' }],
       trainerCategoryTags: [{ id: 'brain', label: { en: 'Cognition', 'zh-TW': '認知' } }, { id: 'motor', label: { en: 'Movement', 'zh-TW': '動作' } }],
       categorySubcategories: { brain: ['attention', 'memory'], motor: ['hand'] },
       trainingThemes: Object.fromEntries(['attention', 'memory', 'hand'].map(id => [id, { label: { en: id, 'zh-TW': id }, icon: {} }])),
@@ -681,6 +684,78 @@ test('UX-873 only previously played lobby cards show the localized date', async 
     const label = language === 'en' ? 'Last practised in this browser: ' : '此瀏覽器上次練習：';
     assert.equal(Text(guest.render().find(node => node.props.className === 'module-card-last-played')), label + date);
   }
+});
+
+test('UX-874 cards put the source after the actions and the internet label in the tag row', async () => {
+  const card = await readFile(new URL('GameModuleCard.tsx', appRoot), 'utf8');
+  const loaded = { exports: {} };
+  const jsx = (type, props) => typeof type === 'function' ? type(props) : { type, props };
+  new Function('exports', 'require', ts.transpileModule(card, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
+  } }).outputText)(loaded.exports, name => ({
+    'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/image': { default: 'img' },
+    '@rehab-trainer/ui/components/CardImagePlaceholder': { CardImagePlaceholder: 'img' },
+    './activitySources': { GetActivitySummary: () => ({ basis: 'task', template: { en: 'Example task' } }) },
+    './i18n': { GetHubUiCopy: () => ({ lobby: { requirements: { camera: 'Camera required' } }, activitySource: {
+      cardLabel: '{template}', cardBasis: ' ({basis})', basisShort: { task: 'research task' }, forActivity: ', {title}' } }) },
+    './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
+  })[name]);
+  const tree = loaded.exports.GameModuleCard({ language: 'en', onShowSource() {}, children: { type: 'button', props: {} },
+    game: { ...games[0], requirement: 'camera', theme: { ...games[0].theme, badge: { text: { en: 'New' } } } } });
+  const content = Elements(tree).find(node => node.props.className === 'module-card-content');
+  const order = content.props.children.flat().filter(Boolean).map(node => node.props.className ?? node.type);
+  assert.deepEqual(order, ['module-card-meta', 'h3', 'p', 'module-card-requirement',
+    'module-card-footer official-game-actions', 'module-card-source']);
+  const tags = content.props.children[0].props.children.filter(Boolean).map(node => node.props.className);
+  assert.deepEqual(tags, ['module-card-labels', 'module-theme-badge', 'module-network-requirement']);
+});
+
+test('UX-876 the filter button and its panel share a name that says what it does', async () => {
+  for (const [language, name] of [['zh-TW', '選活動類別'], ['en', 'Choose a type']]) {
+    const { render } = await Lobby(language);
+    const elements = render();
+    const trigger = elements.find(node => node.props.className === 'filter-mobile-trigger');
+    assert.ok(Text(trigger).includes(name));
+    assert.equal(Text(elements.find(node => node.props.id === 'filter-title')), name);
+  }
+});
+
+test('UX-877 the device option comes before the activity categories', async () => {
+  const { render } = await Lobby();
+  const groups = render().find(node => node.props.className === 'filter-category-groups');
+  const fieldsets = Elements(groups).filter(node => node.type === 'fieldset');
+  assert.ok(fieldsets.length > 1);
+  assert.deepEqual(fieldsets.map(node => 'data-device-filter' in node.props), [true, ...fieldsets.slice(1).map(() => false)]);
+});
+
+test('UX-880 a category with one purpose in the catalog is a single row that still filters and clears', async () => {
+  const catalog = [games[0], { ...games[1], purpose: 'memory' }, { ...games[2], purpose: 'hand' }];
+  const { render } = await Lobby('en', catalog);
+  const Group = id => Elements(render().find(node => node.props['data-category'] === id));
+  const Purposes = id => Group(id).filter(node => node.props.className === 'filter-option filter-subcategory-option');
+  assert.equal(Purposes('brain').length, 2);
+  assert.equal(Purposes('motor').length, 0);
+  assert.equal(Group('motor').some(node => node.props.className === 'filter-subcategory-list'), false);
+  Group('motor').find(node => node.type === 'input').props.onChange();
+  assert.deepEqual(render().filter(node => node.type === 'article').map(node => node.props['data-runtime-id']), [games[2].id]);
+  const chip = render().find(node => node.props.className === 'lobby-filter-chip');
+  assert.ok(Text(chip).includes('Movement'), 'The chip repeats the name the reader selected.');
+  render().find(node => node.props.type === 'search').props.onChange({ target: { value: 'no match' } });
+  assert.equal(Purposes('brain').length, 2, 'A search never hides a purpose the catalog has.');
+});
+
+test('UX-878 only the first card preview loads eagerly with high priority', async () => {
+  const { render } = await Lobby('en', games.slice(0, 3).map(game => ({ ...game, imageSrc: '/preview.jpg' })));
+  const images = render().filter(node => node.type === 'img' && node.props.src === '/preview.jpg');
+  assert.deepEqual(images.map(node => [node.props.loading, node.props.fetchPriority]),
+    [['eager', 'high'], ['lazy', undefined], ['lazy', undefined]]);
+});
+
+test('UX-879 phones and tablets use system Chinese fonts while desktops load the web font', async () => {
+  const layout = await readFile(new URL('layout.tsx', appRoot), 'utf8');
+  const links = layout.match(/<link\b[^>]*>/g).filter(link => /fonts\.googleapis\.com\/css2/.test(link));
+  assert.equal(links.length, 1);
+  assert.match(links[0], /media="\(min-width: 1024px\)"/);
 });
 
 test('UX-867 game cards show the localized internet requirement unless the game declares offline play', async () => {
@@ -963,8 +1038,7 @@ for (const [language, noneYet] of [
     let elements = render();
     const purposes = () => elements.filter(node => node.props?.className === 'filter-option filter-subcategory-option');
     const categories = () => elements.filter(node => node.props?.className === 'filter-category-header');
-    assert.equal(Elements(purposes()[2]).find(node => node.type === 'input').props.disabled, true);
-    assert.equal(Text(Elements(purposes()[2]).find(node => node.type === 'small')), noneYet);
+    assert.equal(purposes().length, 2, 'A purpose the whole catalog lacks is not listed.');
     assert.equal(Elements(categories()[1]).find(node => node.type === 'input').props.disabled, true);
     Elements(purposes()[0]).find(node => node.type === 'input').props.onChange();
     elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: '  ACTIVITY 4  ' } });
@@ -1024,7 +1098,7 @@ test('lobby search excludes hidden official authors while developer authors stil
 test('search counts exclude nonmatching activities while ignoring the selected purpose', async () => {
   const { render } = await Lobby();
   let elements = render();
-  elements.find(node => node.type === 'input' && node.props.type === 'checkbox').props.onChange();
+  FirstCategoryInput(elements).props.onChange();
   elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: 'Activity 4' } });
   elements = render();
   const counts = elements.filter(node => node.props?.className === 'filter-option filter-subcategory-option')
@@ -1074,7 +1148,7 @@ test('category selection does not turn on empty disabled purposes', async () => 
   elements = render();
   const selected = elements.filter(node => node.props?.className === 'filter-option filter-subcategory-option')
     .map(node => Elements(node).find(child => child.type === 'input').props.checked);
-  assert.deepEqual(selected, [false, true, false]);
+  assert.deepEqual(selected, [false, true]);
 });
 
 test('lobby dictionaries describe activities in search, results and pagination', async () => {
@@ -1175,7 +1249,7 @@ test('clearing a search returns focus to the field while keeping selected catego
   const { render, copy, requests } = await Lobby('en', games, { fetchCatalog: true });
   render(); requests[0].resolve([]); await Settle();
   let elements = render();
-  elements.find(node => node.type === 'input' && node.props.type === 'checkbox').props.onChange();
+  FirstCategoryInput(elements).props.onChange();
   elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: 'no match' } });
   elements = render();
   assert.ok(elements.some(node => node.props?.className === 'empty-results'));
@@ -1189,7 +1263,7 @@ test('clearing a search returns focus to the field while keeping selected catego
   elements = render();
   assert.equal(focused, true);
   assert.equal(elements.find(node => node.type === 'input' && node.props.type === 'search').props.value, '');
-  assert.equal(elements.find(node => node.type === 'input' && node.props.type === 'checkbox').props.checked, true);
+  assert.equal(FirstCategoryInput(elements).props.checked, true);
   assert.equal(elements.filter(node => node.type === 'article').length, 12);
 });
 

@@ -63,6 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&display=swap"
+          media="(min-width: 1024px)"
           rel="stylesheet"
         />
         <link rel="preload" href="/fonts/material-symbols-hub.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

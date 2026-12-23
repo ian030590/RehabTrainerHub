@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GetSheetDetents, ResolveSheetTarget, StepSheetSpring } from '../bottomSheetMotion';
 
-export function useBottomSheet(open: boolean, onDismiss: () => void, { desktopModal = false } = {}) {
+export function useBottomSheet(open: boolean, onDismiss: () => void, { desktopModal = false, startExpanded = false } = {}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const controlsRef = useRef<{ setOpen: (value: boolean) => void; toggle: () => void } | null>(null);
   const onDismissRef = useRef(onDismiss);
@@ -153,7 +153,7 @@ export function useBottomSheet(open: boolean, onDismiss: () => void, { desktopMo
         render();
         dialog.showModal();
       }
-      settle(detents.medium);
+      settle(startExpanded ? detents.large : detents.medium);
     };
     const start = (x: number, y: number, element: EventTarget | null) => {
       if (!dialog.open || target === 0 || !(element instanceof Element)) return false;
@@ -268,7 +268,7 @@ export function useBottomSheet(open: boolean, onDismiss: () => void, { desktopMo
       for (const property of ['--sheet-height', '--sheet-offset', '--sheet-scrim', '--sheet-bottom']) dialog.style.removeProperty(property);
       delete dialog.dataset.sheetDetent;
     };
-  }, [isMobile, desktopModal]);
+  }, [isMobile, desktopModal, startExpanded]);
 
   useEffect(() => { controlsRef.current?.setOpen(open); }, [open, isMobile, desktopModal]);
   return { dialogRef, isMobile, isExpanded, toggleDetent: () => controlsRef.current?.toggle() };

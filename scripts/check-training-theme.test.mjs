@@ -134,7 +134,8 @@ test('recent games use full-size previews and retain their launch links', () => 
   const card = readApp('GameModuleCard.tsx');
   assert.match(card, /className="module-category-tag"/);
   assert.match(card, /aria-label=\{platformCopy.install \+ ': ' \+ game.title\} href=\{game.installUrl\} rel="noopener noreferrer" target="_blank"/);
-  assert.match(card, /loading="lazy"/);
+  assert.match(card, /loading=\{loadFirst \? 'eager' : 'lazy'\}/);
+  assert.doesNotMatch(progress, /loadFirst/, 'Recent cards sit below the page heading and stay lazy.');
   assert.match(card, /width=\{640\}/);
   assert.match(card, /height=\{360\}/);
   const css = readApp('globals.css');

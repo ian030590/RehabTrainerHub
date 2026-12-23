@@ -201,6 +201,8 @@ test('lobby cards keep their personal order and launch action during search and 
   const continueRow = () => Find(node => node.props.className === 'lobby-continue');
   const cue = () => Find(node => node.props.className === 'module-card-order-cue');
   const cardIds = () => cards().map(card => card.props['data-runtime-id']);
+  const ToggleCategory = () => Find(node => node.type === 'label' && node.props.className === 'filter-category-header')
+    .children.find(node => node.type === 'input').props.onChange();
   const click = { currentTarget: { closest: () => null } };
   assert.deepEqual(cardIds(), ['d', 'a', 'b', 'c']);
   assert.equal(continueRow(), undefined);
@@ -219,10 +221,10 @@ test('lobby cards keep their personal order and launch action during search and 
   assert.equal(Find(node => node.type === overlay).game, games[2]);
 
   search().onChange({ target: { value: '' } });
-  Find(node => node.type === 'input' && node.props.type === 'checkbox').onChange();
+  ToggleCategory();
   assert.equal(continueRow(), undefined);
   assert.deepEqual(cardIds(), ['d', 'a', 'c']);
-  Find(node => node.type === 'input' && node.props.type === 'checkbox').onChange();
+  ToggleCategory();
   playCounts = [];
   assert.equal(continueRow(), undefined);
   assert.equal(cue(), undefined);

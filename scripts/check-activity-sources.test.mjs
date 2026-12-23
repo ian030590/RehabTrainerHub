@@ -89,7 +89,7 @@ const game = { id: 'fixture', launch: { contract: 'catalog-v1' }, title: 'Sample
   requirement: 'none', categoryLabel: 'Category', subcategoryLabel: 'Subcategory', theme: {} };
 
 function Fixture(basis) {
-  const summaries = { fixture: { basis, template: Label('Example task') } };
+  const summaries = { fixture: { basis, template: Label('Example task (plain words)') } };
   const copy = Load('i18n/en.ts', {}).en.hubUi;
   return {
     'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
@@ -142,6 +142,7 @@ test('UX-869 official cards pair each template with its basis and exclude same-s
     const button = Button(game);
     assert.equal(button.props.className, 'module-card-source');
     assert.ok(Text(button).includes('Modelled on: Example task (' + label + ')'));
+    assert.equal(Text(Nodes(button).find(node => node.props.className === 'module-card-source-basis')).trim(), '(' + label + ')');
     button.props.onClick({ currentTarget: { focus() {} } });
     assert.equal(selected, game);
     assert.equal(Button({ ...game, launch: { contract: 'package-v1' } }), undefined);
@@ -196,6 +197,7 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
   const ready = Show(game);
   assert.ok(Text(ready).includes(scope));
   assert.ok(Text(ready).includes('Mechanism'));
+  assert.ok(Text(ready).includes('Example task (plain words)'));
   assert.ok(Text(ready).includes('Subcategory'));
   const sections = Nodes(ready).filter(node => node.type === 'details');
   assert.equal(sections.length, 2);
@@ -239,5 +241,31 @@ test('UX-871 desktop sheets opt into modal opening while filters remain inline',
       assert.equal(dialog.open, false);
       assert.equal(dismissed, 1);
     }
+  }
+});
+
+test('UX-881 the filter sheet opens at full height while other sheets open at half height', t => {
+  assert.match(Read('TrainingLobby.tsx'), /useBottomSheet\(isMobileFilterOpen, dismissFilters, \{ startExpanded: true \}\)/);
+  const saved = ['document', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame'].map(name => [name, globalThis[name]]);
+  t.after(() => saved.forEach(([name, value]) => { globalThis[name] = value; }));
+  Object.assign(globalThis, {
+    document: { body: { style: {} }, activeElement: null }, getComputedStyle: () => ({ getPropertyValue: () => '0' }),
+    requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+  });
+  for (const [options, detent] of [[{ startExpanded: true }, 'large'], [undefined, 'medium']]) {
+    const { react, Render } = Renderer();
+    const { useBottomSheet } = Load('../../../packages/ui/src/hooks/useBottomSheet.ts', {
+      react, '../bottomSheetMotion': Load('../../../packages/ui/src/bottomSheetMotion.ts', {}),
+    }, { innerHeight: 844, scrollX: 0, scrollY: 0, scrollTo() {}, addEventListener() {}, removeEventListener() {},
+      matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) });
+    const dialog = Object.assign(new EventTarget(), { open: false, dataset: {}, style: { setProperty() {}, removeProperty() {} },
+      querySelector: () => null, closest: () => null, showModal() { this.open = true; }, close() { this.open = false; } });
+    let sheet;
+    const Show = open => Render(() => { sheet = useBottomSheet(open, () => {}, options); sheet.dialogRef.current = dialog; });
+    Show(false); Show(false); Show(true); Show(true);
+    assert.equal(dialog.dataset.sheetDetent, detent);
+    assert.equal(sheet.isExpanded, detent === 'large');
+    sheet.toggleDetent(); Show(true);
+    assert.equal(dialog.dataset.sheetDetent, detent === 'large' ? 'medium' : 'large');
   }
 });

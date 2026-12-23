@@ -134,7 +134,7 @@ test('page-number windows keep first, last and adjacent pages with non-interacti
 test('lobby connects removable themed chips, clear-all and focus recovery above the grid', async () => {
   const source = await readFile(new URL('TrainingLobby.tsx', appRoot), 'utf8');
   assert.match(source, /from ['"]\.\/lobbyResults\.js['"]/);
-  assert.match(source, /BuildLobbyFilterChips\(selectedPurposes, query, categorySubcategories\)/);
+  assert.match(source, /BuildLobbyFilterChips\(selectedPurposes, query, listedSubcategories\)/);
   assert.match(source, /activeFilters\.length > 0/);
   const chipRow = source.slice(source.indexOf('className="lobby-active-filters"'), source.indexOf('className="module-grid"'));
   assert.match(chipRow, /<button[\s\S]*?aria-label=\{t\('lobby\.removeFilter'/);

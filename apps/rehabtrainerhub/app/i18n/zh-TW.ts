@@ -91,7 +91,8 @@ export const zhTW = {
       },
     },
     activitySource: {
-      cardLabel: '做法參考：{template}（{basis}）',
+      cardLabel: '做法參考：{template}',
+      cardBasis: '（{basis}）',
       forActivity: '，{title}的做法說明',
       basisShort: {
         training: '練習研究',
@@ -148,11 +149,10 @@ export const zhTW = {
       intro: '請依自身狀況量力練習；如有疾病、受傷或疑慮，先詢問醫師或依法執業醫事人員。',
       searchLabel: '搜尋活動名稱',
       searchPlaceholder: '搜尋練習活動',
-      filters: '篩選',
+      filters: '選活動類別',
       closeFilters: '關閉篩選',
       resizeFilters: '展開或收合篩選面板',
       clear: '清除',
-      purposeLegend: '訓練目的',
       allModules: '所有練習活動',
       moduleCount: '共 {count} 個活動',
       activeFilters: '已選篩選條件',
@@ -310,7 +310,7 @@ export const zhTW = {
         },
         filters: {
           title: '分類與目的篩選',
-          text: '依「動作活動」、「口腔活動」、「認知活動」與「視覺活動」篩選，也可只勾選其中的細項。螢幕較窄時，先點「篩選」查看分類。',
+          text: '依「動作活動」、「口腔活動」、「認知活動」與「視覺活動」篩選，也可只勾選其中的細項。螢幕較窄時，先點「選活動類別」查看分類。',
         },
         activityCards: {
           title: '訓練活動卡片',

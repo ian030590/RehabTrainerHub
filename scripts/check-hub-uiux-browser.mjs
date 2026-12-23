@@ -448,6 +448,13 @@ async function RunUiChecks() {
         && document.documentElement.scrollWidth <= innerWidth;
     })()`));
   });
+  await check('the first Chinese card shows its whole Start button above the bottom navigation at 390px', async () => {
+    await navigate('/', 390, 844);
+    assert.equal(await evaluate('document.documentElement.lang'), 'zh-TW');
+    const [start, nav] = await evaluate(`[document.querySelector('.module-grid .official-game-actions > button').getBoundingClientRect().bottom,
+      document.querySelector('.hub-nav').getBoundingClientRect().top]`);
+    assert.ok(start <= nav, `Start ends at ${start}px, navigation begins at ${nav}px`);
+  });
   await check('theme choice survives navigation and fits the English tablet header', async () => {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     const startingLanguage = await evaluate('document.documentElement.lang');

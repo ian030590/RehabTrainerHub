@@ -52,9 +52,10 @@ function TrainingThemeBadge({
   );
 }
 
-export function GameModuleCard({ game, language, children, onShowSource, lastPlayedAt, isGuest, ...articleProps }: ComponentPropsWithoutRef<'article'> & {
+export function GameModuleCard({ game, language, children, onShowSource, lastPlayedAt, isGuest, loadFirst, ...articleProps }: ComponentPropsWithoutRef<'article'> & {
   game: HubGame;
   language: 'en' | 'zh';
+  loadFirst?: boolean;
   onShowSource?: (game: HubGame) => void;
   lastPlayedAt?: string;
   isGuest?: boolean;
@@ -63,8 +64,7 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
   const locale = language === 'en' ? 'en' : 'zh-TW';
   const source = GetActivitySummary(game);
   const sourceLabel = source && sourceCopy.cardLabel
-    .replace('{template}', source.template[locale])
-    .replace('{basis}', sourceCopy.basisShort[source.basis]);
+    .replace('{template}', source.template[locale].replace(/\s*[（(][^（）()]*[）)]$/, ''));
   const platformCopy = language === 'en'
     ? {
         author: 'Author',
@@ -90,7 +90,8 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
         {game.imageSrc ? (
           <CardImagePlaceholder
             alt={game.title + (language === 'en' ? ' activity screen' : ' 活動畫面')}
-            height={360} loading="lazy" src={game.imageSrc} width={640}
+            fetchPriority={loadFirst ? 'high' : undefined}
+            height={360} loading={loadFirst ? 'eager' : 'lazy'} src={game.imageSrc} width={640}
           />
         ) : (
           <div className="community-game-visual" aria-hidden="true">
@@ -105,6 +106,12 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
             <span className="module-subcategory-tag">{game.subcategoryLabel}</span>
           </div>
           <TrainingThemeBadge language={language} theme={game.theme} />
+          {game.offline !== true && (
+            <span className="module-network-requirement">
+              <span aria-hidden="true" className="material-symbols-outlined module-network-requirement-icon">wifi</span>
+              {platformCopy.requiresInternet}
+            </span>
+          )}
         </div>
         <h3>{game.title}</h3>
         <p>{game.summary || platformCopy.summaryFallback}</p>
@@ -128,12 +135,13 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
           )}
           {copy.requirements[game.requirement]}
         </p>}
-        {game.offline !== true && (
-          <span className="module-network-requirement">
-            <span aria-hidden="true" className="material-symbols-outlined module-network-requirement-icon">wifi</span>
-            {platformCopy.requiresInternet}
-          </span>
-        )}
+        <div className="module-card-footer official-game-actions">
+          {children}
+          <a aria-label={platformCopy.install + ': ' + game.title} href={game.installUrl} rel="noopener noreferrer" target="_blank">
+            <span className="lobby-link-label">{platformCopy.install}</span>
+            <span className="material-symbols-outlined" aria-hidden="true">download</span>
+          </a>
+        </div>
         {sourceLabel && onShowSource && (
           <button
             aria-haspopup="dialog"
@@ -144,17 +152,13 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
             }}
             type="button"
           >
-            <span className="lobby-link-label">{sourceLabel}</span>
+            <span className="lobby-link-label">
+              {sourceLabel}
+              <span className="module-card-source-basis">{sourceCopy.cardBasis.replace('{basis}', sourceCopy.basisShort[source.basis])}</span>
+            </span>
             <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
           </button>
         )}
-        <div className="module-card-footer official-game-actions">
-          {children}
-          <a aria-label={platformCopy.install + ': ' + game.title} href={game.installUrl} rel="noopener noreferrer" target="_blank">
-            <span className="lobby-link-label">{platformCopy.install}</span>
-            <span className="material-symbols-outlined" aria-hidden="true">download</span>
-          </a>
-        </div>
       </div>
     </article>
   );

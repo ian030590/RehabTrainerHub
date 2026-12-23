@@ -1041,12 +1041,12 @@
       "findings": [
         {
           "ref": "726270",
-          "zh-TW": "Hallett 讓參與者在暗處跟著光點移動視線，或往相反方向看。往反方向看時，第一次眼跳要等較久才開始，落點也常有偏差。",
+          "zh-TW": "Hallett 請參與者在暗處看光點，光點一跳，就跟著看過去，或看向相反方向。看向相反方向時，眼睛較慢開始移動，落點也常有偏差。",
           "en": "Hallett asked participants to follow a light in the dark or look the opposite way. Initial eye movements away from the light took longer to start and often missed their mark."
         },
         {
           "ref": "26733841",
-          "zh-TW": "Jamadar 等人安排 23 名健康成人在兩週內練習順向和反向眼跳，沒有另設不練習組。練習後反向眼跳啟動較快，但看錯方向的比例沒變，眼跳距離偏短的情形反而更明顯。",
+          "zh-TW": "Jamadar 等人請 23 名健康成人在兩週內練習看向光點和看向對側，沒有另設不練習的組別。練習後看向對側時，眼睛較快開始移動，但看錯方向的比例沒變，移動距離不夠遠的情形反而更明顯。",
           "en": "Jamadar and colleagues studied 23 healthy adults over two weeks of practice looking towards and away from targets, with no untrained group. Eye movements away from targets started sooner but fell further short, with no change in direction errors."
         }
       ],
@@ -1077,7 +1077,7 @@
       "findings": [
         {
           "ref": "11970796",
-          "zh-TW": "Fan 等人讓 40 名成人完成 ANT。警覺、定向和排除干擾三項表現彼此沒有明顯相關，但提示有時會改變兩側符號的干擾程度。",
+          "zh-TW": "Fan 等人讓 40 名成人完成 ANT。做好準備、把注意力移到提示位置、排除干擾，這三項表現彼此沒有明顯相關，但提示有時會改變兩側符號的干擾程度。",
           "en": "Fan and colleagues tested 40 adults with the ANT. Alerting, orienting and conflict scores showed little correlation, though cues sometimes changed how much the flankers interfered."
         },
         {
@@ -1087,7 +1087,7 @@
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。本站回合數可調，一次答題的速度無法說明個人注意力網絡的運作，也無法預測其他年齡層的練習結果。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站回合數可調，單看一次的答題速度，無法判斷注意力好壞，也無法預測其他年齡層練習後的結果。",
         "en": "We found no studies that directly tested this activity. Response times in these adjustable sessions cannot reveal how your attention networks work or predict results at other ages."
       }
     },
@@ -1118,7 +1118,7 @@
         },
         {
           "ref": "22778408",
-          "zh-TW": "Choi 等人讓參與者練習一小時，用顏色凸顯第二個目標。之後在研究的快速辨認作業中，短間隔時原本的答對率落差消失了。",
+          "zh-TW": "Choi 等人讓參與者練習一小時，用顏色凸顯第二個目標。練習後再做同類的快速辨認，兩個目標靠得很近時答對率較低的情形消失了。",
           "en": "Choi and colleagues gave participants an hour of practice with a colour cue on the second target. The short-gap accuracy drop disappeared on their rapid identification task."
         },
         {
@@ -1226,7 +1226,7 @@
       "findings": [
         {
           "ref": "464959",
-          "zh-TW": "Chiles 等人請兩組共 94 名男性志願者做監看燈號與儀表、追蹤、心算等作業的不同組合。各項表現都隨組合而變，用來估計負荷的監看反應，在只做單項作業時最好。",
+          "zh-TW": "Chiles 等人請 94 名男性志願者同時做不同組合的作業，包括監看燈號與儀表、追蹤和心算。搭配的項目不同，各項表現也跟著變。監看燈號與儀表的反應，在單獨做時最好。",
           "en": "Chiles and colleagues had 94 male volunteers do combinations of tasks such as monitoring lights and meters, tracking and arithmetic. All measures varied with the combination. Monitoring responses, used to estimate workload, were best on single tasks."
         },
         {
@@ -1266,17 +1266,17 @@
       "findings": [
         {
           "ref": "5811531",
-          "zh-TW": "Donders 比較聽到固定音節就複誦、只複誦指定音節和聽到哪個就複誦哪個。對固定音節的回應最快，需要分辨或選擇時較慢。",
+          "zh-TW": "Donders 比較三種跟著念的做法：每次都念同一個音節、聽到指定的音節才念、聽到哪個就念哪個。每次都念同一個時反應最快，需要分辨或選擇時較慢。",
           "en": "Donders compared repeating a known syllable, responding only to a target syllable and repeating whichever syllable was heard. Responses were fastest for a known syllable and slower when listeners had to distinguish or choose."
         },
         {
           "ref": "15518933",
-          "zh-TW": "Donkers 和 van Boxtel 請參與者看到特定訊號時不按，或改成用力按。一般按鍵佔八成時，兩種訊號引起的腦電反應都比佔五成時大。作者認為這反映反應之間的衝突，而不是抑制動作。",
+          "zh-TW": "Donkers 和 van Boxtel 請參與者看到特定訊號時不按，或改成用力按。一般按鍵佔八成時，兩種訊號引起的腦波變化都比佔五成時大。作者認為這種腦波反映的是反應互相衝突，不是忍住不按。",
           "en": "Donkers and van Boxtel asked participants to skip a press or press with full force for certain signals. Both signals produced a larger electrical brain response when ordinary presses made up 80% of trials rather than 50%. The authors concluded that it reflects response conflict, not inhibition."
         },
         {
           "ref": "39924966",
-          "zh-TW": "Hori 等人比較 24 名健康成人，有些人做了三天視覺 Go/No-Go 練習。練習組在視覺和觸覺版的反應時間縮短較多，判斷刺激先後的變化則沒有顯著組間差異。",
+          "zh-TW": "Hori 等人比較 24 名健康成人，有些人做了三天「該按才按」的視覺練習。練習組在視覺和觸覺版的反應時間縮短較多，判斷兩個刺激誰先出現的變化，兩組沒有顯著差異。",
           "en": "Hori and colleagues studied 24 healthy adults, some of whom did three days of visual Go/No-Go practice. That group showed larger reductions in visual and touch response times, with no significant group difference in changes when judging stimulus order."
         }
       ],
@@ -1353,12 +1353,12 @@
         },
         {
           "ref": "15518933",
-          "zh-TW": "Donkers 和 van Boxtel 讓參與者遇到特定訊號時不按或用力按。兩種情況都出現同一種腦電反應。作者認為它反映反應之間的衝突，而不是抑制動作。",
+          "zh-TW": "Donkers 和 van Boxtel 讓參與者遇到特定訊號時不按或用力按。兩種情況都出現同一種腦波。作者認為這種腦波反映的是反應互相衝突，不是忍住不按。",
           "en": "Donkers and van Boxtel asked participants to skip a press or press with full force for certain signals. Both produced the same kind of electrical brain response. The authors concluded that it reflects response conflict, not inhibition."
         },
         {
           "ref": "39924966",
-          "zh-TW": "Hori 等人研究 24 名健康成人。做了三天視覺 Go/No-Go 練習的人，在視覺和觸覺作業上反應時間縮短較多，但兩組判斷刺激先後的變化沒有顯著差異。",
+          "zh-TW": "Hori 等人研究 24 名健康成人。做了三天「該按才按」視覺練習的人，在視覺和觸覺作業上反應時間縮短較多，但兩組判斷兩個刺激誰先出現的變化沒有顯著差異。",
           "en": "Hori and colleagues tested 24 healthy adults. Three days of visual Go/No-Go practice led to larger response-time reductions on visual and touch tasks. The groups did not differ significantly in changes when judging which signal came first."
         }
       ],
@@ -1425,7 +1425,7 @@
         },
         {
           "ref": "28769095",
-          "zh-TW": "Bäckman 等人把 28 名芬蘭男大學生隨機分組。練習組在五週內做了六種活動，其中一項要從 15 個詞中記住每類最後一個詞。研究未分開檢驗這一項的效果，兩組在未練過的 N-back 上進步幅度沒有顯著差異。",
+          "zh-TW": "Bäckman 等人把 28 名芬蘭男大學生隨機分成練習和不練習兩組。練習組五週內做六種活動，其中一項要從 15 個詞中記住每類最後一個詞。研究沒有單獨檢驗這一項的效果。沒練過的 N-back（判斷眼前這個和前幾個是否相同），兩組進步幅度沒有顯著差異。",
           "en": "Bäckman and colleagues randomly assigned 28 Finnish male students to five weeks of practice or no practice. One of six exercises involved recalling the last word in each category from a list of 15. The study did not isolate this exercise’s effect, and gains on untrained N-back tasks did not differ significantly between groups."
         },
         {
@@ -1461,7 +1461,7 @@
       "findings": [
         {
           "ref": "10.1111/j.2044-8295.1990.tb02349.x",
-          "zh-TW": "Morris 和 Jones 讓參與者在聽見無關談話或自己出聲的情況下做滾動記憶作業。這些干擾影響依序回想，對更新內容的影響則不明顯。",
+          "zh-TW": "Morris 和 Jones 讓參與者在聽見無關談話或自己出聲的情況下做滾動記憶作業。這些干擾讓人較難照順序回想，對隨時換掉舊內容的影響則不明顯。",
           "en": "Morris and Jones had participants do running memory tasks while hearing unrelated speech or speaking themselves. These distractions disrupted serial recall without a clear effect on updating."
         },
         {
@@ -1471,7 +1471,7 @@
         },
         {
           "ref": "28769095",
-          "zh-TW": "Bäckman 等人把 28 名芬蘭男大學生隨機分組。練習組每週三次、每次 45 分鐘，連續五週練習字母記憶等六種活動。字母記憶有 25 人的完整資料，練習組進步較多，但未練過的 N-back 進步幅度沒有顯著組間差異。",
+          "zh-TW": "Bäckman 等人把 28 名芬蘭男大學生隨機分成練習和不練習兩組。練習組每週三次、每次 45 分鐘，連續五週練習字母記憶等六種活動。有完整資料的 25 人中，練習組的字母記憶進步較多。沒練過的 N-back（判斷眼前這個和前幾個是否相同），兩組進步幅度沒有顯著差異。",
           "en": "Bäckman and colleagues randomly assigned 28 Finnish male students to practice or no practice. Six tasks, including letter memory, took 45 minutes three times a week for five weeks. The 25 students with complete letter data showed larger gains in the practice group. Gains on untrained N-back tasks did not differ significantly between groups."
         }
       ],
@@ -1533,12 +1533,12 @@
       "findings": [
         {
           "ref": "13539317",
-          "zh-TW": "Kirchner 研究年輕和年長參與者能否短暫記住快速移動的光點資訊。年長組的表現較早下滑，也較常漏答。",
+          "zh-TW": "Kirchner 研究年輕和年長參與者能否短暫記住快速移動的光點。年長組的表現較早下滑，也較常漏答。",
           "en": "Kirchner tested short-term memory in younger and older participants using a rapidly moving light. Performance declined sooner in the older group, who also tended to miss more responses."
         },
         {
           "ref": "28116702",
-          "zh-TW": "Soveri 等人彙整 33 項健康成人隨機對照試驗。練習後，在其他 N-back 作業上的效果中等，在其他工作記憶、推理和認知控制作業上的效果都很小。",
+          "zh-TW": "Soveri 等人彙整 33 項健康成人隨機對照試驗。和對照組相比，練習的人做其他版本的 N-back 時進步幅度中等，做其他記憶、推理和控制反應的作業時，差距都很小。",
           "en": "Soveri and colleagues reviewed 33 randomised trials in healthy adults. Gains were moderate on other N-back tasks and very small on other working memory, reasoning and cognitive control tasks."
         },
         {
@@ -1579,7 +1579,7 @@
         },
         {
           "ref": "23840775",
-          "zh-TW": "Gaspar 等人讓年輕和年長成人練習難度會調整的變化偵測。兩組都更容易發現練過的物件有何變化，換成未練過的作業時，進步幅度沒有超過其他活動對照組。",
+          "zh-TW": "Gaspar 等人讓年輕和年長成人練習難度會調整的變化偵測。兩組都更容易發現練過的物件有何變化，換成沒練過的作業，就沒有比做其他活動的人進步更多。",
           "en": "Gaspar and colleagues gave younger and older adults adaptive change-detection practice. Both groups detected changes to the practised objects more readily. On untrained tasks their gains did not exceed those of active controls."
         }
       ],
@@ -1615,7 +1615,7 @@
         },
         {
           "ref": "30343095",
-          "zh-TW": "Roelofs 重查 Donders 學生的資料，並親自重做音節實驗。只回應指定音節和選擇音節複誦的時間差，在學生資料裡沒有出現，重做時也很小。",
+          "zh-TW": "Roelofs 重新分析 Donders 學生留下的資料，也自己重做一次。聽到指定音節才念，和聽到哪個就念哪個，兩種做法的快慢差別在學生資料中看不出來，重做時也很小。",
           "en": "Roelofs reanalysed data from Donders’ students and repeated the syllable experiment himself. The time difference between responding selectively and choosing a syllable was absent in the students and small in the replication."
         },
         {
@@ -1826,12 +1826,12 @@
       "findings": [
         {
           "ref": "6232345",
-          "zh-TW": "Logan 等人在四個實驗中請參與者看字母按鍵，聽到聲音就停。研究者用按鍵和停止兩個過程誰先完成來預測結果，個人和整組的表現都符合這個模型。",
+          "zh-TW": "Logan 等人在四個實驗中請參與者看字母按鍵，聽到聲音就停。研究者把按鍵和停手看成一場賽跑，看哪個先完成。個人和整組的表現都符合這個模型的預測。",
           "en": "Across four experiments, Logan and colleagues asked participants to respond to letters unless a tone sounded. A model in which responding and stopping race each other fit both individual and group results."
         },
         {
           "ref": "35795413",
-          "zh-TW": "Son 等人將 51 名大學生隨機分成三組，每組 17 人，都在五天內練習十次，沒有不練習的對照組。三組估計的停止時間都縮短，想像動作加上實作的組別縮短最多，單做想像或實作的兩組沒有顯著差異。",
+          "zh-TW": "Son 等人將 51 名大學生隨機分成三組，每組 17 人，都在五天內練習十次，沒有不練習的對照組。三組推算出的停手時間都縮短，想像動作加上實作的組別縮短最多，單做想像或實作的兩組沒有顯著差異。",
           "en": "Son and colleagues randomly assigned 51 university students to three groups of 17. All practised ten times in five days, with no untrained group. Estimated stopping time fell most with combined rehearsal and physical practice. It also fell in both single-method groups, with no significant difference between them."
         }
       ],
@@ -2046,17 +2046,17 @@
         },
         {
           "ref": "27703974",
-          "zh-TW": "研究讓有同側視野缺損的參與者完成分級電腦搜尋練習。部分參與者與健康成人相比，練習前後的表現變化較大，研究未拆開比較各級。",
+          "zh-TW": "有一側視野看不見的參與者做完分級的電腦搜尋練習後，其中一部分人的進步幅度比健康成人大。研究沒有分開比較各級。",
           "en": "People with homonymous visual field loss completed graded computer searches. A subgroup showed larger gains than healthy adults. The study did not compare individual levels."
         },
         {
           "ref": "40083185",
-          "zh-TW": "另一項試驗比較中風後偏盲成人的六週掃視練習與模擬練習。第 26 週時，兩組在搜尋表現與日常活動等指標上都沒有顯著差異。",
+          "zh-TW": "另一項試驗比較中風後偏盲（看不到左側或右側）的成人做六週掃視練習與模擬練習。第 26 週時，兩組在搜尋表現與日常活動等指標上都沒有顯著差異。",
           "en": "A separate trial compared six weeks of visual scanning with sham practice in adults with post-stroke hemianopia. At 26 weeks, groups did not differ significantly on scanning or daily activities."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練第 5 到 8 級，題數與時限可調，當次正確率無法預測日常找東西的表現。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練十二級中的第 5 到 8 級，題數與時限可調，當次正確率無法預測日常找東西的表現。",
         "en": "We found no studies that directly tested this activity. Accuracy on levels 5 to 8, with adjustable trial counts and time limits, cannot predict how well you find everyday objects."
       }
     },
@@ -2087,17 +2087,17 @@
         },
         {
           "ref": "27703974",
-          "zh-TW": "有同側視野缺損的人做完整套電腦搜尋練習後，搜尋及劃消表現有進步。研究沒有分開估計顏色與字形這幾級的效果。",
+          "zh-TW": "有一側視野看不見的人做完整套電腦搜尋練習後，搜尋和劃掉目標的表現都比練習前好。研究沒有分開估計顏色與字形這幾級的效果。",
           "en": "People with homonymous visual field loss performed better on search and cancellation tasks after the full computer programme. The study did not isolate the colour and shape levels."
         },
         {
           "ref": "40083185",
-          "zh-TW": "SEARCH 試驗中，中風後有偏盲的成人分組做六週掃視或模擬練習。第 26 週時，兩組在視野、掃視及自評視覺功能上的變化沒有顯著差異。",
+          "zh-TW": "SEARCH 試驗中，中風後偏盲（看不到左側或右側）的成人分組做六週掃視或模擬練習。第 26 週時，兩組在視野、掃視及自評視覺功能上的變化沒有顯著差異。",
           "en": "In SEARCH, adults with hemianopia after stroke did six weeks of scanning or sham practice. At 26 weeks, changes in visual fields, scanning and self-reported visual function did not differ significantly between groups."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練第 9 到 12 級，還能關閉時限，答題結果無法判斷色覺或日常視覺能力。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練十二級中的第 9 到 12 級，還能關閉時限，答題結果無法判斷色覺或日常視覺能力。",
         "en": "We found no studies that directly tested this activity. Answers on levels 9 to 12, where you can turn off the time limit, cannot establish colour vision or everyday visual ability."
       }
     },
@@ -2128,7 +2128,7 @@
         },
         {
           "ref": "19171828",
-          "zh-TW": "另一項試驗讓 28 名偏盲患者分組做六週數字搜尋或閃爍刺激練習。搜尋組在視野缺損側找目標較快，兩組視野範圍都沒有改變。",
+          "zh-TW": "另一項試驗讓 28 名偏盲（看不到左側或右側）患者分組做六週數字搜尋或閃爍刺激練習。搜尋組在看不到的那一側找目標變快，兩組視野範圍都沒有改變。",
           "en": "In another trial, 28 people with hemianopia practised digit search or viewed flickering stimuli for six weeks. The search group found targets faster on the affected side. Neither group’s visual field expanded."
         }
       ],
@@ -2190,8 +2190,8 @@
       "findings": [
         {
           "ref": "16186521",
-          "zh-TW": "83 名首次中風後的參與者隨機分組，五週內做 15 小時模擬駕駛或相關認知作業。兩組路考分數的進步幅度沒有顯著差異。模擬組路標辨認進步較多，後續正式評量通過率較高，但不少人退出研究。",
-          "en": "Researchers assigned 83 people after a first stroke to 15 hours of simulator or cognitive tasks over five weeks. Road test score changes did not differ significantly. The simulator group gained more on sign recognition and more passed a later official assessment, but many participants dropped out."
+          "zh-TW": "83 名首次中風後的參與者隨機分組，五週內做 15 小時模擬駕駛或相關認知作業。兩組路考分數的進步幅度沒有顯著差異。模擬組路標辨認進步較多，後續正式評量通過率較高。退出研究的人多，作者提醒結果可能因此受影響。",
+          "en": "Researchers assigned 83 people after a first stroke to 15 hours of simulator or cognitive tasks over five weeks. Road test score changes did not differ significantly. The simulator group gained more on sign recognition and more passed a later official assessment. Many participants dropped out, and the authors note this may have affected the results."
         },
         {
           "ref": "24567028",
@@ -2226,12 +2226,12 @@
       "findings": [
         {
           "ref": "19171828",
-          "zh-TW": "28 名偏盲患者隨機分組做六週數字搜尋或閃爍刺激練習。搜尋組在視野缺損側找實景目標的時間縮短，另一側沒有。兩組視野大小都沒變。",
+          "zh-TW": "28 名偏盲（看不到左側或右側）患者隨機分組做六週數字搜尋或閃爍刺激練習。搜尋組在看不到的那一側找實景目標的時間縮短，另一側沒有。兩組視野大小都沒變。",
           "en": "Researchers assigned 28 people with hemianopia to six weeks of digit search or flicker stimulation. The search group found real-world targets faster on the affected side only. Visual field size stayed the same in both groups."
         },
         {
           "ref": "30020930",
-          "zh-TW": "22 名有同側偏盲的兒童與青少年在家搜尋六週後，螢幕和實物搜尋時間都縮短。對照組是未做練習的健康同齡者。",
+          "zh-TW": "22 名同樣有一側看不見的兒童與青少年在家搜尋六週後，螢幕和實物搜尋時間都縮短。對照組是未做練習的健康同齡者。",
           "en": "After six weeks of home practice, 22 young people with homonymous hemianopia were faster at screen and real-world searches. The comparison group consisted of healthy peers who did no training."
         },
         {
@@ -2272,12 +2272,12 @@
         },
         {
           "ref": "23696807",
-          "zh-TW": "29 名視力正常的觀察者在周邊固定位置練習分辨條紋對比。練過的條件下辨別門檻降低，換了排列、位置或間距就沒有觀察到同樣的變化。",
+          "zh-TW": "29 名視力正常的觀察者在周邊固定位置練習分辨條紋對比。練過的位置和排列，能分辨更細微的深淺差別。換了排列、位置或間距，就沒有看到同樣的進步。",
           "en": "In 29 normally sighted observers, practice lowered contrast discrimination thresholds for trained peripheral patterns. The changes did not carry over to untrained layouts, locations or spacings."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。斑塊大小和清晰度一起變，分數還包含搜尋和移動手指的時間，無法換算成對比敏感度或推論視力改變。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。斑塊大小和清晰度一起變，分數還包含搜尋和移動手指的時間，無法換算成分辨深淺的能力，也不能推論視力改變。",
         "en": "We found no studies that directly tested this activity. Patch size and visibility change together, and scores include search and movement time, so they cannot measure contrast sensitivity or show changes in eyesight."
       }
     },
@@ -2344,7 +2344,7 @@
         },
         {
           "ref": "27258366",
-          "zh-TW": "中文程度不同的參與者依序看兩個被部分遮住的字，判斷是否相同。能讀中文的人在正立字形上的配對正確率，與念出字音的正確率沒有明顯關聯。",
+          "zh-TW": "中文程度不同的參與者依序看兩個被部分遮住的字，判斷是否相同。能讀中文的人看正放的字時，配對對不對和念不念得出來，沒有明顯關聯。",
           "en": "People with varying knowledge of Chinese compared two partially hidden characters in sequence. Among readers, accuracy in matching upright characters did not correlate with naming accuracy."
         }
       ],
@@ -2375,7 +2375,7 @@
       "findings": [
         {
           "ref": "31675903",
-          "zh-TW": "33 名健康年輕成人在一分鐘內輪流看遠、近兩張表，看清楚才換下一張。研究人員用儀器記錄調焦反應，算出的切換次數與哈特圖測法相近。",
+          "zh-TW": "33 名健康年輕成人在一分鐘內輪流看遠、近兩張表，看清楚才換下一張。研究人員用儀器記錄眼睛調焦，算出的切換次數與哈特圖測法相近。",
           "en": "For one minute, 33 healthy young adults alternated between distant and near charts once each came into focus. Cycle counts from an instrument recording focus changes were close to counts from the Hart chart method."
         },
         {
@@ -2385,12 +2385,12 @@
         },
         {
           "ref": "31651592",
-          "zh-TW": "另一項隨機試驗納入 310 名有症狀的雙眼集合不足兒童。做了 16 週門診集合與調焦練習後，標準化閱讀測驗的進步幅度與安慰對照組沒有顯著差異。",
+          "zh-TW": "另一項隨機試驗納入 310 名兩眼不易一起向內看近物、並因此有症狀的兒童。做了 16 週門診的雙眼與調焦練習後，標準化閱讀測驗的進步幅度，和做假練習的對照組沒有顯著差異。",
           "en": "In a separate trial of 310 children with symptomatic convergence insufficiency, 16 weeks of office-based vergence and focusing exercises produced no significant advantage over placebo on standardised reading tests."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。同一螢幕無法呈現實際遠近距離，雙螢幕也不會自動校正距離，答題速度無法反映調焦、雙眼集合或閱讀能力的變化。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。同一螢幕無法呈現實際遠近距離，雙螢幕也不會自動校正距離，答題速度無法反映眼睛調焦、兩眼一起向內看或閱讀能力的變化。",
         "en": "We found no studies that directly tested this activity. One screen gives no real near-to-far shift and two screens do not calibrate distance, so answer speed cannot establish changes in focusing, eye convergence or reading."
       }
     },
@@ -2416,7 +2416,7 @@
       "findings": [
         {
           "ref": "2940317",
-          "zh-TW": "研究人員讓觀察者做二選一的線條方向判斷。改變作答方式或兩次顯示的間隔，對水平線與斜線的影響相近。作者認為兩種方向的表現差異較可能來自視覺感受，而不是作答時的決定。",
+          "zh-TW": "研究人員請觀察者判斷線條方向，再改變作答方式或兩次顯示的間隔。水平線和斜線受到的影響差不多。作者認為，兩種線難度不同較可能出在看的階段，不是作答時的決定。",
           "en": "Observers made two-choice orientation judgements. Changing the decision procedure or the interval between displays had similar effects for horizontal and oblique lines. The authors attributed the difference between orientations to sensory factors rather than decision making."
         },
         {
@@ -2452,7 +2452,7 @@
       "findings": [
         {
           "ref": "26605840",
-          "zh-TW": "參與者用眼睛追隨左右隨機移動的目標，有些回合還要用滑鼠對準它。手眼一起追蹤時，眼睛速度較能跟上目標，追趕用的跳視也較少。",
+          "zh-TW": "參與者用眼睛追隨左右隨機移動的目標，有些回合還要用滑鼠對準它。手眼一起追蹤時，眼睛速度較能跟上目標，眼睛需要快速跳過去追趕的次數也較少。",
           "en": "Participants followed an unpredictable horizontal target with their eyes, sometimes also aligning a mouse cursor with it. During combined tracking, eye speed followed target speed more closely and fewer catch-up eye movements occurred."
         },
         {
@@ -2524,12 +2524,12 @@
       "findings": [
         {
           "ref": "6524345",
-          "zh-TW": "研究人員以眼電圖記錄 70 名健康參與者追隨水平移動目標、再跳回起點的眼動。追蹤時約 69% 的速度紀錄落在每秒 16 到 24 度之間，目標速度為每秒 20 度。",
+          "zh-TW": "研究人員在 70 名健康參與者的眼睛旁貼電極，記錄眼睛跟著水平移動的目標、再跳回起點的情形。目標每秒移動 20 度，跟隨時約 69% 的眼睛速度落在每秒 16 到 24 度之間。",
           "en": "Researchers recorded electrical signals from 70 healthy participants following a horizontal target and looking back to the start. With a target moving at 20 degrees per second, 69% of pursuit speeds fell between 16 and 24 degrees per second."
         },
         {
           "ref": "39654819",
-          "zh-TW": "研究人員讓參與者做五種注視與語言相關活動，並比較不同的眼動記錄方式。和紅外線眼動儀及人工判讀相比，WebGazer 較難準確辨認短暫、細微的變化。",
+          "zh-TW": "研究人員讓參與者做五種注視與語言相關活動，並比較不同的眼動記錄方式。和紅外線眼動儀及人工判讀相比，用網路攝影機估計視線的 WebGazer 較難準確辨認短暫、細微的變化。",
           "en": "Participants completed five fixation and language tasks. WebGazer was less accurate at detecting brief, subtle effects than infrared tracking or manual review of webcam recordings."
         },
         {
@@ -2539,7 +2539,7 @@
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。開啟相機也只能估計注視位置，無法和眼電圖常模相比，中央辨識又不要求轉頭，不能測量前庭眼反射。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。開啟相機也只能估計注視位置，不能和研究儀器量到的標準值相比。中央辨識也不用轉頭，無法測出轉頭時眼睛能不能看穩。",
         "en": "We found no studies that directly tested this activity. Webcam gaze estimates cannot be compared with laboratory norms, and the central task cannot measure the vestibulo-ocular reflex because it requires no head turn."
       }
     },
@@ -2570,17 +2570,17 @@
         },
         {
           "ref": "27703974",
-          "zh-TW": "有同側視野缺損的參與者完成一整套電腦搜尋練習後，搜尋與劃消作業的表現有進步。研究沒有單獨檢驗突顯目標這一段。",
+          "zh-TW": "有一側視野看不見的參與者做完整套電腦搜尋練習後，搜尋和劃掉目標的表現都比練習前好。研究沒有單獨檢驗突顯目標這一段。",
           "en": "Participants with loss on the same side of both visual fields did better on search and cancellation tasks after a full computer programme. The researchers did not isolate the pop-out levels."
         },
         {
           "ref": "40083185",
-          "zh-TW": "SEARCH 試驗讓中風後有偏盲的成人做六週掃視或模擬練習。到第 26 週，兩組在視覺功能問卷及其他指標上的變化都沒有顯著差異。",
+          "zh-TW": "SEARCH 試驗讓中風後偏盲（看不到左側或右側）的成人做六週掃視或模擬練習。到第 26 週，兩組在視覺功能問卷及其他指標上的變化都沒有顯著差異。",
           "en": "In SEARCH, adults with hemianopia after stroke did six weeks of scanning or sham practice. At 26 weeks, changes in visual function questionnaire scores and other outcomes did not differ significantly between groups."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練前四級，題數與時限可調，答得快也不能推論視野擴大。",
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練十二級中的前四級，題數與時限可調，答得快也不能推論視野擴大。",
         "en": "We found no studies that directly tested this activity. Faster responses on the first four levels, with adjustable trial counts and time limits, do not show that your visual field has expanded."
       }
     },
@@ -2657,7 +2657,7 @@
         },
         {
           "ref": "42884515",
-          "zh-TW": "一項先導試驗讓 22 名健康青少年分組做八週感測器遊戲或頭頸練習。兩組完成作業都變快，前後變化的組間差異不顯著。",
+          "zh-TW": "一項小型先期試驗讓 22 名健康青少年分組做八週感測器遊戲或頭頸練習。兩組完成作業都變快，前後變化的組間差異不顯著。",
           "en": "In a pilot trial, 22 healthy teenagers used sensor games or active neck exercises for eight weeks. Both groups completed tasks faster, with no significant difference in change between groups."
         }
       ],
@@ -2847,7 +2847,7 @@
         },
         {
           "ref": "30019270",
-          "zh-TW": "31 名學生練習 21 天，另有 29 名學生做對照活動。換到另一項切換作業時，只有提示和題目相隔很短的題目出現切換時間縮短的現象。工作記憶等其他作業未見效益。",
+          "zh-TW": "31 名學生練習 21 天，另有 29 名學生做對照活動。換到另一項切換作業時，只有提示一出現就緊接著出題時，換規則才變快。工作記憶等其他作業沒有跟著進步。",
           "en": "In a 21-day study of 31 students and 29 active controls, the trained group showed less delay on another switching task only when the cue came shortly before the item. Researchers found no gains on more distant tasks such as working memory."
         }
       ],
@@ -2923,17 +2923,17 @@
       "findings": [
         {
           "ref": "16001277",
-          "zh-TW": "四個實驗讓參與者重現幾秒內的時距或說出秒數。邊做邊反覆發音時，兩種作答都較不準。單純聽到無關的談話、音調或音樂則未見同樣影響。",
+          "zh-TW": "四個實驗讓參與者重現幾秒內的時間長短，或說出秒數。邊做邊反覆發音時，兩種作答都較不準。單純聽到無關的談話、音調或音樂則未見同樣影響。",
           "en": "In four experiments, participants reproduced or named short durations. Repeating sounds aloud made both judgments less accurate. Hearing irrelevant speech, tones or music did not have the same effect."
         },
         {
           "ref": "35701496",
-          "zh-TW": "Li 等人讓兩組參與者用四天練習判斷 200 毫秒的時距。判斷兩次短訊號間空檔的一組有進步，換成持續的訊號時也有進步。練習判斷持續訊號的一組，則未見學習或轉移效果。",
+          "zh-TW": "Li 等人讓兩組參與者用四天練習判斷 0.2 秒的長短。一組判斷兩個短訊號之間的空檔，練習後有進步，換成持續的訊號也有進步。另一組判斷持續的訊號，兩種都沒有看到進步。",
           "en": "Li and colleagues had two groups practise judging 200 ms intervals for four days. Those timing the gap between two brief signals improved, and the gain carried over to continuous signals. Those who practised with continuous signals showed neither learning nor transfer."
         },
         {
           "ref": "42447042",
-          "zh-TW": "54 名青少年分別做時距比較、重現和估計，其中一半有注意力不足過動症。這一組重現 1、3、4、5 秒時都偏短，重現 2 秒、比較和估計題則沒有顯著組間差異。",
+          "zh-TW": "54 名青少年分別比較、重現和估計時間長短，其中一半有注意力不足過動症。這一組重現 1、3、4、5 秒時都偏短，重現 2 秒、比較和估計題則沒有顯著組間差異。",
           "en": "In a study of 54 adolescents, half with ADHD, that group reproduced intervals of 1, 3, 4 and 5 seconds as shorter than the comparison group did. There was no significant group difference at 2 seconds or in comparing or estimating durations."
         }
       ],
@@ -3191,7 +3191,7 @@
         },
         {
           "ref": "42475043",
-          "zh-TW": "另一項研究讓 148 人玩數字版的湊 15 遊戲。對曾玩過井字棋的人，用共通策略來解釋他們的選擇，比逐一描述棋局更符合資料。研究沒有證明經驗造成這項差異。",
+          "zh-TW": "另一項研究請 148 人玩「湊 15」，這是井字棋的數字版。曾玩過井字棋的人，選法較符合通用的下棋策略。研究沒有證明這個差別是玩過的經驗造成的。",
           "en": "In a study of 148 people playing the numerical variant Pick15, a model based on shared tactics better fit choices by those with prior tic-tac-toe experience. This does not establish a causal effect of that experience."
         }
       ],
@@ -3207,12 +3207,12 @@
       },
       "steps": [
         {
-          "zh-TW": "簡單是 4 × 4 拉丁方，每橫列和直行都要有 1 到 4。中等是 3 × 3 幻方，1 到 9 各用一次，每橫列、直行和兩條對角線都要加成 15。",
-          "en": "On easy, use 1 to 4 in every row and column. On medium, use 1 to 9 once each so all rows, columns and both diagonals sum to 15."
+          "zh-TW": "選 4 × 4 拉丁方陣時，每橫列和直行都要有 1 到 4。選 3 × 3 魔方陣時，1 到 9 各用一次，每橫列、直行和兩條對角線都要加成 15。",
+          "en": "For the 4 × 4 Latin square, use 1 to 4 in every row and column. For the 3 × 3 magic square, use 1 to 9 once each so all rows, columns and both diagonals sum to 15."
         },
         {
-          "zh-TW": "困難是 9 × 9 數獨。每橫列、直行和每個 3 × 3 小方格都要有 1 到 9。",
-          "en": "On hard, fit 1 to 9 into every row, column and 3 × 3 box of the 9 × 9 Sudoku."
+          "zh-TW": "選 9 × 9 數獨時，每橫列、直行和每個 3 × 3 小方格都要有 1 到 9。",
+          "en": "For the 9 × 9 Sudoku, fit 1 to 9 into every row, column and 3 × 3 box."
         },
         {
           "zh-TW": "反覆點可填的格子切換數字，填滿後核對規則。",
@@ -3227,13 +3227,13 @@
         },
         {
           "ref": "41077610",
-          "zh-TW": "64 名接受血液透析的人隨機分組，其中一組在四週內解了 12 次數獨，每次 20 分鐘，另一組沒有安排活動。研究結束時數獨組焦慮分數較低。校正後兩組記憶分數有差異，但數獨組本身前後的記憶分數沒有顯著變化。",
+          "zh-TW": "64 名接受血液透析的人隨機分組，其中一組在四週內解了 12 次數獨，每次 20 分鐘，另一組沒有安排活動。研究結束時數獨組焦慮分數較低。經統計調整後，兩組的記憶分數有差異，但數獨組自己前後相比沒有顯著變化。",
           "en": "In a randomized trial of 64 people receiving haemodialysis, one group solved Sudoku for 20 minutes on 12 occasions over four weeks and the other had no added activity. The Sudoku group’s anxiety scores were lower at the end. Adjusted memory scores differed between groups, but memory did not change significantly within the Sudoku group."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。只有困難模式採用數獨規則，透析期間的研究結果無法套用到另外兩種方格或一般居家練習。",
-        "en": "We found no studies that directly tested this activity. Only hard mode uses Sudoku rules, and the findings from dialysis sessions cannot be applied to the other two puzzles or to home practice."
+        "zh-TW": "目前沒有找到直接測試本活動的研究。預設的 3 × 3 魔方陣不是數獨，透析期間做數獨的研究結果，不能套用到這裡的三種方格或一般居家練習。",
+        "en": "We found no studies that directly tested this activity. The default 3 × 3 magic square is not a Sudoku, and findings from Sudoku during dialysis cannot be applied to the three puzzles here or to home practice."
       }
     }
   }

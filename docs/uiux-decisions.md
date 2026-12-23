@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 870 product decisions, with 699 active (696 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 878 product decisions, with 707 active (704 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -12,11 +12,19 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 
 | ID | Area | Decision | Source and date | Status | Test file and name |
 | --- | --- | --- | --- | --- | --- |
-| UX-869 | Activity cards | Pair the published template with its background in one text button on official cards in the lobby and Progress. | d6aa8d84 2026-12-04 | active | `scripts/check-activity-sources.test.mjs` UX-869 official cards pair each template with its basis and exclude same-slug submissions |
-| UX-870 | Activity explanation | Keep scope visible and let readers expand the numbered steps and studies separately. Show limits first and use equal styling for all studies. | f30f90f8 2026-12-03 | active | `scripts/check-activity-sources.test.mjs` UX-870 the explanation keeps scope visible through loading and retry, then shows limits before studies |
+| UX-869 | Activity cards | Pair the published template with its background in one text button on official cards in the lobby and Progress. Leave out a closing bracket in the name on the card, show the full name in the explanation, and keep the background label on one line. | d6aa8d84 2026-12-04 | active | `scripts/check-activity-sources.test.mjs` UX-869 official cards pair each template with its basis and exclude same-slug submissions |
+| UX-870 | Activity explanation | Keep limits and scope visible before any section is opened, and let readers expand the numbered steps and studies separately. Use equal styling for all studies. | f30f90f8 2026-12-03 | active | `scripts/check-activity-sources.test.mjs` UX-870 the explanation keeps scope visible through loading and retry, then shows limits before studies |
 | UX-871 | Activity explanation | Present the sheet as a modal on desktop while keeping the desktop filter sidebar inline. | f8a93b7d 2026-10-12 | active | `scripts/check-activity-sources.test.mjs` UX-871 desktop sheets opt into modal opening while filters remain inline |
 | UX-872 | Lobby filters | Offer a removable filter for activities that require neither a camera nor a microphone. | 7ef7d556 2026-11-02 | active | `scripts/check-hub-presentation.test.mjs` UX-872 the device filter accepts optional cameras and can be removed or cleared |
 | UX-873 | Lobby history | Show the last practice date below the summary of played activities in the ordered catalog. | 7d98a009 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` UX-873 only previously played lobby cards show the localized date |
+| UX-874 | Activity cards | Place the source button after Start and Install in both reading and Tab order, and the internet label last in the tag row. | d6aa8d84 2026-12-04, d4dbd9a9 2026-12-21 | active | `scripts/check-hub-presentation.test.mjs` UX-874 cards put the source after the actions and the internet label in the tag row |
+| UX-875 | Lobby cards | Let card tags wrap at every width. On phones, use title size for the results heading and tighter card spacing so the first Start button is reached sooner. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-875 phone cards and the results heading use less height, and card tags can wrap |
+| UX-876 | Lobby filters | Name the phone and tablet filter button, its panel and the site tour step 選活動類別 / Choose a type. | 7ef7d556 2026-11-02 | active | `scripts/check-hub-presentation.test.mjs` UX-876 the filter button and its panel share a name that says what it does |
+| UX-877 | Lobby filters | Put the no camera or microphone option before the activity categories at every width. | 7ef7d556 2026-11-02 | active | `scripts/check-hub-presentation.test.mjs` UX-877 the device option comes before the activity categories |
+| UX-878 | Lobby cards | Load the first card preview eagerly with high priority and keep the others lazy. | 7d98a009 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` UX-878 only the first card preview loads eagerly with high priority |
+| UX-879 | Typography | Load the Noto Sans TC web font from 1024px. Phones and tablets use their system Chinese font. | e9fbe33d 2026-08-05 | active | `scripts/check-hub-presentation.test.mjs` UX-879 phones and tablets use system Chinese fonts while desktops load the web font |
+| UX-880 | Lobby filters | Hide purposes the whole catalog lacks and show a category with one purpose as a single row. A search never hides a listed purpose. | 7ef7d556 2026-11-02 | active | `scripts/check-hub-presentation.test.mjs` UX-880 a category with one purpose in the catalog is a single row that still filters and clears |
+| UX-881 | Lobby filters | Open the phone and tablet filter sheet at full height. Other sheets still open at half height. | f8a93b7d 2026-10-12 | active | `scripts/check-activity-sources.test.mjs` UX-881 the filter sheet opens at full height while other sheets open at half height |
 
 ## Shared frame, progress and guide
 

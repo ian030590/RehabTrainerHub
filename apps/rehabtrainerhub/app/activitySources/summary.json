@@ -2,7 +2,7 @@
   "antisaccade": {
     "basis": "training",
     "template": {
-      "zh-TW": "反向眼跳與箭頭辨識作業",
+      "zh-TW": "反向眼跳作業（看向對側並辨認箭頭）",
       "en": "Antisaccade with arrows"
     }
   },
@@ -16,7 +16,7 @@
   "attentional-blink": {
     "basis": "training",
     "template": {
-      "zh-TW": "快速連續呈現與注意力眨眼",
+      "zh-TW": "注意力眨眼作業（快速閃過的字母和數字）",
       "en": "Attentional blink (RSVP)"
     }
   },
@@ -44,7 +44,7 @@
   "every-ball-response": {
     "basis": "task",
     "template": {
-      "zh-TW": "球類 Go/No-Go 變式",
+      "zh-TW": "看球做動作的 Go/No-Go 作業（該動才動）",
       "en": "Ball Go/No-Go"
     }
   },
@@ -58,7 +58,7 @@
   "go-nogo": {
     "basis": "training",
     "template": {
-      "zh-TW": "視覺 Go/No-Go 作業",
+      "zh-TW": "視覺 Go/No-Go 作業（該按才按）",
       "en": "Visual Go/No-Go task"
     }
   },
@@ -79,7 +79,7 @@
   "letter-memory": {
     "basis": "training",
     "template": {
-      "zh-TW": "字母滾動記憶作業",
+      "zh-TW": "字母滾動記憶作業（記住最後四個）",
       "en": "Running letter memory"
     }
   },
@@ -93,14 +93,14 @@
   "n-back": {
     "basis": "training",
     "template": {
-      "zh-TW": "字母 N-back 更新作業",
+      "zh-TW": "字母 N-back 作業（和前幾個比對）",
       "en": "Letter N-back"
     }
   },
   "pattern-memory": {
     "basis": "training",
     "template": {
-      "zh-TW": "視覺工作記憶變化偵測作業",
+      "zh-TW": "找出畫面變化的視覺記憶作業",
       "en": "Visual change detection"
     }
   },
@@ -135,7 +135,7 @@
   "simon-task": {
     "basis": "task",
     "template": {
-      "zh-TW": "Simon 空間相容性作業",
+      "zh-TW": "Simon 作業（位置會干擾按鍵）",
       "en": "Simon spatial compatibility task"
     }
   },
@@ -205,7 +205,7 @@
   "digit-search": {
     "basis": "task",
     "template": {
-      "zh-TW": "數字劃消",
+      "zh-TW": "數字劃消（找出並標記指定數字）",
       "en": "Digit cancellation"
     }
   },
@@ -233,7 +233,7 @@
   "gabor-patching": {
     "basis": "task",
     "template": {
-      "zh-TW": "蓋伯斑塊偵測",
+      "zh-TW": "蓋伯斑塊偵測（找出淡淡的條紋）",
       "en": "Gabor patch detection"
     }
   },
@@ -282,7 +282,7 @@
   "oculomotor-training": {
     "basis": "task",
     "template": {
-      "zh-TW": "平滑追蹤、跳視與凝視",
+      "zh-TW": "平滑追蹤、跳視與凝視（眼睛跟著看、跳著看、定著看）",
       "en": "Smooth pursuit, saccades and fixation"
     }
   },
@@ -296,7 +296,7 @@
   "reading-training": {
     "basis": "training",
     "template": {
-      "zh-TW": "快速連續視覺呈現（RSVP）",
+      "zh-TW": "快速連續呈現文字的閱讀法（RSVP）",
       "en": "Rapid serial visual presentation (RSVP)"
     }
   },
@@ -352,7 +352,7 @@
   "time-perception": {
     "basis": "task",
     "template": {
-      "zh-TW": "時距重現、比較與估計",
+      "zh-TW": "時間長短的重現、比較與估計",
       "en": "Reproduce, compare and estimate duration"
     }
   },

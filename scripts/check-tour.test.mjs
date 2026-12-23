@@ -218,14 +218,14 @@ test('the filter step follows whichever filter control is visible, including aft
   assert.equal(typeof target, 'function', 'The step must resolve its target each time it is positioned.');
   assert.equal(target(), panel, 'Wide screens keep the sidebar.');
   panel.offsetWidth = 0; button.offsetWidth = 96;
-  assert.equal(target(), button, 'Narrow screens point at the Filters button.');
+  assert.equal(target(), button, 'Narrow screens point at the filter button.');
   panel.offsetWidth = 280; button.offsetWidth = 0;
   assert.equal(target(), panel, 'Rotating back returns to the sidebar.');
 });
 
-test('the filter step tells narrow-screen users to open Filters first', () => {
+test('the filter step tells narrow-screen users to open the filter first', () => {
   const { dictionaries } = HubTour();
-  for (const [language, pattern] of [['zh', /螢幕較窄時.*點「篩選」查看分類/], ['en', /smaller screens.*open Filters to see categories/i]]) {
+  for (const [language, pattern] of [['zh', /螢幕較窄時.*點「選活動類別」查看分類/], ['en', /smaller screens.*open Choose a type to see categories/i]]) {
     assert.match(dictionaries[language].tour.steps.filters.text, pattern);
     assert.ok(dictionaries[language].tour.steps.filters.text.includes(dictionaries[language].lobby.filters));
   }
