@@ -13,6 +13,13 @@ export const seoImage = {
   alt: `${hubFullName} 標誌`,
 } as const;
 
+export const shareImage = {
+  url: '/share-1200x630.jpg',
+  width: 1200,
+  height: 630,
+  alt: `${hubLocalName}：動作、視覺、認知與口腔居家練習的活動畫面`,
+} as const;
+
 const hubUrl = `${siteUrls.hub}/`;
 const organizationId = `${hubUrl}#organization`;
 const websiteId = `${hubUrl}#website`;
@@ -74,13 +81,13 @@ export function CreateSeoMetadata({
       siteName: hubLocalName,
       locale: 'zh_TW',
       type: 'website',
-      images: [seoImage],
+      images: [shareImage],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: resolvedTitle,
       description,
-      images: [seoImage.url],
+      images: [shareImage.url],
     },
   };
 }

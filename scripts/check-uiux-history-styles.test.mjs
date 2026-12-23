@@ -264,10 +264,21 @@ test("UX-840 Show the versioned game bridge in the HTML package example", () => 
   assert.ok(!guide.includes('/runtime/trainerhub-game-sdk-0.1.0.js'));
 });
 
-test("UX-841 Use the square 512px brand image in social link previews", () => {
+test('UX-841 link previews show a wide picture of real activities and the logo stays square', () => {
   const seo = readFileSync(new URL('../apps/rehabtrainerhub/app/seo.ts', import.meta.url), 'utf8');
   assert.match(seo, /const seoImage = \{[^}]*width: 512,[^}]*height: 512,/);
-  assert.match(seo, /images: \[seoImage\]/);
+  assert.match(seo, /logo: \{\s*'@type': 'ImageObject',\s*url: `\$\{siteUrls\.hub\}\$\{seoImage\.url\}`/);
+  const [, path, width, height] = seo.match(/const shareImage = \{\s*url: '(\/[^']+\.jpg)',\s*width: (\d+),\s*height: (\d+),/) ?? [];
+  assert.ok(path, 'seo.ts declares shareImage');
+  assert.match(seo, /images: \[shareImage\]/);
+  assert.match(seo, /card: 'summary_large_image'/);
+  assert.match(seo, /images: \[shareImage\.url\]/);
+  const file = readFileSync(new URL(`../apps/rehabtrainerhub/public${path}`, import.meta.url));
+  assert.ok(file.length < 300_000, 'chat apps skip large pictures');
+  let at = 2;
+  while (file[at] === 0xff && ![0xc0, 0xc1, 0xc2].includes(file[at + 1])) at += 2 + file.readUInt16BE(at + 2);
+  assert.deepEqual([file.readUInt16BE(at + 7), file.readUInt16BE(at + 5)], [Number(width), Number(height)]);
+  assert.ok(width >= 1200 && Math.abs(width / height - 1.91) < 0.02, 'large previews use a 1.91 to 1 picture');
 });
 
 test('UX-824 The UFOV catalog uses its training name in both languages', () => {

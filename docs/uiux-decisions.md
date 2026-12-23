@@ -1436,7 +1436,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | ID | Area | Decision | Source and date | Status | Test file and name |
 | --- | --- | --- | --- | --- | --- |
 | UX-754 | Brand | Use the Hub mark as the browser tab icon. The 2026-12-23 update reuses the compact header PNG. | 911b39ba 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-754 Use the compact Hub mark as the browser tab icon |
-| UX-841 | Brand | Use the square 512px brand image in social link previews | b7da6d53 2026-07-25 | active | `scripts/check-uiux-history-styles.test.mjs` UX-841 Use the square 512px brand image in social link previews |
+| UX-841 | Brand | Show the site name and real activity screens in a 1200 by 630 picture for social link previews. Keep the square 512px brand image as the organization logo. The 2026-12-24 update replaces the square image that link previews used before. | b7da6d53 2026-07-25 | active | `scripts/check-uiux-history-styles.test.mjs` UX-841 link previews show a wide picture of real activities and the logo stays square |
 | UX-842 | Brand | Use the 840px square brand artwork for link previews. | 7ddffab6 2026-07-10 | superseded by UX-841 at b7da6d53 |  |
 
 ## Footer history
