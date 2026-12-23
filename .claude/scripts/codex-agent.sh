@@ -53,13 +53,12 @@ else
 fi
 [[ "$BRIEF" =~ [^[:space:]] ]] || { echo 'codex-agent: empty brief' >&2; exit 2; }
 
-WORKER="${CODEX_WORKER:-$HOME/.claude/hooks/ClaudeBrainCodexHands/codex-worker.cjs}"
 ROOT_NATIVE="$ROOT"
-WORKER_NATIVE="$WORKER"
 if command -v cygpath >/dev/null 2>&1; then
   ROOT_NATIVE=$(cygpath -w "$ROOT")
-  WORKER_NATIVE=$(cygpath -w "$WORKER")
 fi
+CODEX_ARGS=(--ask-for-approval never exec --cd "$ROOT_NATIVE" --sandbox "$SANDBOX" --color never
+  --disable multi_agent --disable multi_agent_v2 -)
 if [ "$SANDBOX" = read-only ]; then
   SANDBOX_NOTE='Sandbox: read-only - do not try to write files.'
 else
@@ -74,12 +73,11 @@ $SANDBOX_NOTE
 $BRIEF"
 
 if [ "$DRY_RUN" = yes ]; then
-  if [ -f "$WORKER" ]; then WORKER_STATE=exists; else WORKER_STATE=missing; fi
-  printf 'worker: %s (%s)\ncwd: %s\nsandbox: %s\nagent file: .claude/agents/%s.md\n' "$WORKER_NATIVE" "$WORKER_STATE" "$ROOT_NATIVE" "$SANDBOX" "$AGENT"
-  printf 'command: node "%s" --cwd "%s" --sandbox %s\n\n%s\n' "$WORKER_NATIVE" "$ROOT_NATIVE" "$SANDBOX" "$PROMPT"
+  printf 'codex: %s\ncwd: %s\nsandbox: %s\nagent file: .claude/agents/%s.md\n' "$(command -v codex || echo missing)" "$ROOT_NATIVE" "$SANDBOX" "$AGENT"
+  printf 'command: codex %s\n\n%s\n' "${CODEX_ARGS[*]}" "$PROMPT"
   exit 0
 fi
-[ -f "$WORKER" ] || { echo "codex-agent: worker missing: $WORKER; set CODEX_WORKER to codex-worker.cjs" >&2; exit 2; }
+command -v codex >/dev/null 2>&1 || { echo 'codex-agent: codex CLI not found; install it or add it to PATH' >&2; exit 2; }
 
 audit() (
   [ -f .claude/hooks/yaml-helper.sh ] || exit 0
@@ -109,7 +107,7 @@ if [ "$SANDBOX" = workspace-write ]; then
   done < <(git ls-files --cached --others --exclude-standard -z)
 fi
 export CCGS_CODEX_WORKER=1
-printf '%s\n' "$PROMPT" | node "$WORKER_NATIVE" --cwd "$ROOT_NATIVE" --sandbox "$SANDBOX"
+printf '%s\n' "$PROMPT" | codex "${CODEX_ARGS[@]}"
 WORKER_EXIT=${PIPESTATUS[1]}
 
 if [ "$SANDBOX" = workspace-write ]; then

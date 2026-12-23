@@ -18,7 +18,7 @@ Stdin is also supported:
 bash .claude/scripts/codex-agent.sh game-designer --sandbox read-only < production/session-state/codex-briefs/design.md
 ```
 
-Use `--dry-run` to print the worker path, resolved command, project root, sandbox,
+Use `--dry-run` to print the Codex CLI path, resolved command, project root, sandbox,
 agent file and complete prompt without running anything. Skill frontmatter grants
 the wrapper with `Bash(bash .claude/scripts/codex-agent.sh *)`.
 
@@ -90,15 +90,15 @@ run `npm run sync:team-skills` before `npm run test:game-architecture`.
 | Exit | Meaning |
 | --- | --- |
 | 0 | Worker succeeded, or dry run completed |
-| 2 | Invalid arguments, unknown agent, empty brief or missing worker setup |
+| 2 | Invalid arguments, unknown agent, empty brief or missing Codex CLI |
 | 3 | A worker tried to start another agent |
 | 4 | Worker exited 0 but its named artifact is missing |
 | Other | Worker's exit status, preserved |
 
-The worker defaults to `$HOME/.claude/hooks/ClaudeBrainCodexHands/codex-worker.cjs`.
-Set `CODEX_WORKER` to override it. The wrapper pipes the composed prompt to
-`node <worker> --cwd <project-root> --sandbox <mode>` and streams its output;
-Git Bash paths are converted with `cygpath -w` for native Node on Windows.
+The wrapper pipes the composed prompt to `codex exec` from `PATH` with
+`--cd <project-root> --sandbox <mode>`, approvals disabled and nested agents
+disabled. Codex prints progress on stderr and the final report on stdout.
+Git Bash paths are converted with `cygpath -w` for the native CLI on Windows.
 
 ## Codex sessions
 

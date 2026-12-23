@@ -30,6 +30,13 @@ function CreateFixture(tempDir) {
   writeFileSync(path.join(tempDir, '.claude/agents/gameplay-programmer.md'), '---\ntools: Read, Write, Edit\n---\n');
 }
 
+function CreateFakeCodex(tempDir, lines) {
+  const binDir = path.join(tempDir, 'bin');
+  mkdirSync(binDir, { recursive: true });
+  writeFileSync(path.join(binDir, 'codex'), ['#!/usr/bin/env node', ...lines].join('\n'), { mode: 0o755 });
+  return { PATH: `${binDir}${path.delimiter}${process.env.PATH}` };
+}
+
 test('dry run composes a complete role brief and defaults to read-only', () => {
   const result = Run(['gameplay-programmer', '--dry-run']);
   assert.equal(result.status, 0, result.stderr);
@@ -79,25 +86,27 @@ test('task files and stdin produce identical prompts', () => {
   }
 });
 
-test('fake worker receives argv, prompt and nested guard; its exit status is preserved', () => {
+test('codex exec receives the sandbox, prompt and nested guard; its exit status is preserved', () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), 'codex-agent-'));
   try {
     CreateFixture(tempDir);
-    const workerPath = path.join(tempDir, 'worker.cjs');
     const recordPath = path.join(tempDir, 'record.json');
-    writeFileSync(workerPath, [
+    const codex = CreateFakeCodex(tempDir, [
       "const fs = require('node:fs');",
       "fs.writeFileSync(process.env.RECORD_PATH, JSON.stringify({ argv: process.argv.slice(2), prompt: fs.readFileSync(0, 'utf8'), nested: process.env.CCGS_CODEX_WORKER }));",
       "process.stdout.write('fake worker output\\n');",
       'process.exit(Number(process.env.FAKE_EXIT || 0));',
-    ].join('\n'));
-    const env = { CODEX_WORKER: workerPath, RECORD_PATH: recordPath, FAKE_EXIT: '7' };
+    ]);
+    const env = { ...codex, RECORD_PATH: recordPath, FAKE_EXIT: '7' };
     const result = Run(['gameplay-programmer'], 'Review only.', env, tempDir);
     assert.equal(result.status, 7, result.stderr);
     assert.match(result.stdout, /fake worker output/);
     const record = JSON.parse(readFileSync(recordPath, 'utf8'));
-    assert.equal(realpathSync(record.argv[1]), realpathSync(tempDir));
-    assert.deepEqual([record.argv[0], ...record.argv.slice(2)], ['--cwd', '--sandbox', 'read-only']);
+    assert.equal(realpathSync(record.argv[record.argv.indexOf('--cd') + 1]), realpathSync(tempDir));
+    assert.deepEqual(record.argv.slice(0, 3), ['--ask-for-approval', 'never', 'exec']);
+    assert.equal(record.argv[record.argv.indexOf('--sandbox') + 1], 'read-only');
+    assert.deepEqual(record.argv.filter((_, index) => record.argv[index - 1] === '--disable'), ['multi_agent', 'multi_agent_v2']);
+    assert.equal(record.argv.at(-1), '-');
     assert.match(record.prompt, /## Task\nReview only\./);
     assert.equal(record.nested, '1');
 
@@ -114,11 +123,13 @@ test('fake worker receives argv, prompt and nested guard; its exit status is pre
       { ...env, FAKE_EXIT: '0' }, tempDir);
     assert.equal(firstConcrete.status, 0, firstConcrete.stderr);
 
-    const absentWorker = { CODEX_WORKER: path.join(tempDir, 'absent-worker.cjs') };
-    assert.equal(Run(['gameplay-programmer'], 'Review only.', absentWorker, tempDir).status, 2);
-    const absentDryRun = Run(['gameplay-programmer', '--dry-run'], 'Review only.', absentWorker, tempDir);
+    const withoutCodex = { PATH: '/usr/bin:/bin' };
+    const absent = Run(['gameplay-programmer'], 'Review only.', withoutCodex, tempDir);
+    assert.equal(absent.status, 2);
+    assert.match(absent.stderr, /codex CLI not found/);
+    const absentDryRun = Run(['gameplay-programmer', '--dry-run'], 'Review only.', withoutCodex, tempDir);
     assert.equal(absentDryRun.status, 0, absentDryRun.stderr);
-    assert.match(absentDryRun.stdout, /worker: .*\(missing\)/);
+    assert.match(absentDryRun.stdout, /codex: missing/);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
@@ -137,16 +148,15 @@ test('workspace writes produce guard observations and audit records without chan
     assert.equal(stage.status, 0, stage.stderr);
     writeFileSync(path.join(tempDir, 'production/remove-me.md'), 'remove this file');
     writeFileSync(path.join(tempDir, '.claude/hooks/yaml-helper.sh'), 'session_state_enabled() { return 0; }\n');
-    const workerPath = path.join(tempDir, 'fake.cjs');
-    writeFileSync(workerPath, [
+    const codex = CreateFakeCodex(tempDir, [
       "const fs = require('node:fs');",
       "fs.mkdirSync('production', { recursive: true });",
       "fs.writeFileSync('production/new artifact.md', 'report');",
       "fs.writeFileSync('production/existing.md', 'changed');",
       "fs.unlinkSync('production/remove-me.md');",
-    ].join('\n'));
+    ]);
     const result = Run(['gameplay-programmer', '--sandbox', 'workspace-write'],
-      'Update production/existing.md and remove production/remove-me.md. Write your full output to `production/new artifact.md`', { CODEX_WORKER: workerPath }, tempDir);
+      'Update production/existing.md and remove production/remove-me.md. Write your full output to `production/new artifact.md`', codex, tempDir);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stderr, /codex-agent: write-guard: checked\tproduction\/new artifact\.md/);
     assert.match(result.stderr, /AGENT_WRITE\tproduction\/existing\.md\tgameplay-programmer\texisting-file/);
