@@ -4,7 +4,7 @@ import { zhTW } from './i18n';
 import { siteUrls } from './siteUrls';
 
 export const siteDescription =
-  '居家訓練網（Rehab Trainer Hub，trainerhub.cc）提供居家練習遊戲、衛教資訊與當次紀錄；不提供個別評估、診斷或治療。';
+  '居家訓練工具與衛教資訊。用電腦、平板或手機免費練習注意力、記憶、動作、視覺與口腔活動，內建活動都說明參考的研究與限制。不提供個別評估、診斷或治療。';
 
 export const seoImage = {
   url: '/icons/pwa-512.png',
@@ -22,7 +22,7 @@ const repositoryUrl = 'https://github.com/ian030590/RehabTrainerHub';
 const maintainerPersonalWebsiteUrl = 'https://ian.trainerhub.cc/';
 
 // The day the site name, aliases or description below last changed. Page dates live in sitemap.ts.
-const siteContentLastModified = '2026-09-02';
+const siteContentLastModified = '2026-12-24';
 
 export function CreateSeoMetadata({
   title,

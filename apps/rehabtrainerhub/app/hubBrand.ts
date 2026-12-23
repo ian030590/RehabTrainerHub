@@ -4,4 +4,4 @@ export const hubFullName = `${hubLocalName} ${hubName}`;
 export const hubSearchAliases = ['trainerhub', 'trainerhub.cc'] as const;
 export const hubAlternateNames = [hubName, hubFullName, ...hubSearchAliases] as const;
 export const hubSeoDescriptor = '居家訓練工具與衛教資訊';
-export const hubSeoTitle = `${hubLocalName}｜${hubSeoDescriptor}｜trainerhub.cc`;
+export const hubSeoTitle = `${hubLocalName}｜注意力、記憶、動作與視覺的免費線上練習`;

@@ -384,6 +384,22 @@ function CheckHubMetadata(brand, seo, home, layout, faq) {
   assert.doesNotMatch(faq, /\bProfilePage\b/, 'the mixed FAQ is not a ProfilePage');
 }
 
+test('AG-SEO-02 the home title and description name what visitors can practise', () => {
+  const brand = read(`${hub}/app/hubBrand.ts`);
+  const seo = read(`${hub}/app/seo.ts`);
+  const title = brand.match(/hubSeoTitle = `\$\{hubLocalName\}｜([^`]+)`/)?.[1] ?? '';
+  const description = seo.match(/siteDescription =\s*'([^']+)'/)?.[1] ?? '';
+  for (const word of ['注意力', '記憶', '動作', '視覺', '免費', '練習']) {
+    assert.ok(title.includes(word), `title: ${word}`);
+    assert.ok(description.includes(word), `description: ${word}`);
+  }
+  assert.ok(description.startsWith('居家訓練工具與衛教資訊'), 'the description opens with the site positioning');
+  assert.ok(description.includes('不提供個別評估、診斷或治療'));
+  assert.ok([...`居家訓練網｜${title}`].length <= 30, 'search results show about 30 full-width characters');
+  assert.ok([...description].length <= 80, 'search results show about 80 full-width characters');
+  assert.ok(read(`${hub}/public/feed.xml`).includes(`<description>${description}</description>`), 'the feed uses the same description');
+});
+
 test('Hub metadata draws from its canonical origin and brand and keeps the FAQ out of ProfilePage schema', () => {
   const inputs = ['hubBrand.ts', 'seo.ts', 'page.tsx', 'layout.tsx', 'qa/page.tsx'].map(file => read(`${hub}/app/${file}`));
   const [brand, seo, home, layout, faq] = inputs;

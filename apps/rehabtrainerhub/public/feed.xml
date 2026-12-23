@@ -3,14 +3,14 @@
   <channel>
     <title>居家訓練網 Rehab Trainer Hub</title>
     <link>https://trainerhub.cc/</link>
-    <description>居家訓練網（Rehab Trainer Hub，trainerhub.cc）提供居家練習遊戲、衛教資訊與當次紀錄；不提供個別評估、診斷或治療。</description>
+    <description>居家訓練工具與衛教資訊。用電腦、平板或手機免費練習注意力、記憶、動作、視覺與口腔活動，內建活動都說明參考的研究與限制。不提供個別評估、診斷或治療。</description>
     <language>zh-TW</language>
     <atom:link href="https://trainerhub.cc/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>居家訓練網 訓練大廳</title>
       <link>https://trainerhub.cc/</link>
       <guid>https://trainerhub.cc/</guid>
-      <description>在訓練大廳探索肢體活動、視覺訓練、認知活動與口腔練習等多項居家練習遊戲。</description>
+      <description>在訓練大廳選擇動作、視覺、認知與口腔練習活動。</description>
     </item>
     <item>
       <title>居家訓練衛教、常見問答與作者背景</title>
