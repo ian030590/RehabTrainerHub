@@ -144,7 +144,7 @@ test('focus errors are guarded and the saved opener is cleared before the next t
   assert.deepEqual(env.focusCalls, []);
 });
 
-function HubTour({ search = '', pathname = '/' } = {}) {
+function HubTour({ search = '', pathname = '/', querySelector = selector => selector } = {}) {
   const calls = [];
   const timers = new Map();
   const dictionaries = {};
@@ -175,7 +175,7 @@ function HubTour({ search = '', pathname = '/' } = {}) {
   const source = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/tour/hubTour.ts'), 'utf8');
   new Function('exports', 'require', 'window', 'document', ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
-  }).outputText)(loaded.exports, name => dependencies[name], window, { querySelector: selector => selector });
+  }).outputText)(loaded.exports, name => dependencies[name], window, { querySelector });
   return { ...loaded.exports, calls, dictionaries, runTimers: () => timers.forEach(callback => callback()) };
 }
 
@@ -208,6 +208,26 @@ test('the opt-in tour follows search, filters, activity, navigation and help in 
     assert.deepEqual(steps.map(step => typeof step.target === 'function' ? step.target() : step.target),
       ['.module-search', '.filter-panel', '.official-game-card', '.hub-nav', '#hub-guide-button']);
     assert.equal(Object.hasOwn(tour.dictionaries[language].tour.steps, 'welcome'), false);
+  }
+});
+
+test('the filter step follows whichever filter control is visible, including after rotation', () => {
+  const panel = { offsetWidth: 280 }, button = { offsetWidth: 0 };
+  const tour = HubTour({ querySelector: selector => ({ '.filter-panel': panel, '.filter-mobile-trigger': button })[selector] ?? null });
+  const { target } = tour.CreateHubTourSteps('zh')[1];
+  assert.equal(typeof target, 'function', 'The step must resolve its target each time it is positioned.');
+  assert.equal(target(), panel, 'Wide screens keep the sidebar.');
+  panel.offsetWidth = 0; button.offsetWidth = 96;
+  assert.equal(target(), button, 'Narrow screens point at the Filters button.');
+  panel.offsetWidth = 280; button.offsetWidth = 0;
+  assert.equal(target(), panel, 'Rotating back returns to the sidebar.');
+});
+
+test('the filter step tells narrow-screen users to open Filters first', () => {
+  const { dictionaries } = HubTour();
+  for (const [language, pattern] of [['zh', /螢幕較窄時.*點「篩選」查看分類/], ['en', /smaller screens.*open Filters to see categories/i]]) {
+    assert.match(dictionaries[language].tour.steps.filters.text, pattern);
+    assert.ok(dictionaries[language].tour.steps.filters.text.includes(dictionaries[language].lobby.filters));
   }
 });
 

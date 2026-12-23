@@ -6,6 +6,8 @@ import * as results from '../apps/rehabtrainerhub/app/lobbyResults.js';
 import * as recommendations from '../apps/rehabtrainerhub/app/lobbyRecommendations.js';
 import featureIndex from '../apps/rehabtrainerhub/recommendation/generated/featureIndex.json' with { type: 'json' };
 
+const { similarityScores } = featureIndex;
+
 const appRoot = new URL('../apps/rehabtrainerhub/app/', import.meta.url);
 const installStylesheet = new URL('../packages/ui/src/components/InstallAppPage.css', import.meta.url);
 const siteStylesheets = [new URL('globals.css', appRoot), new URL('practicePlans.css', appRoot), installStylesheet];
@@ -560,7 +562,7 @@ async function Settle() {
   for (let index = 0; index < 10; index += 1) await Promise.resolve();
 }
 
-async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, storage } = {}) {
+async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, storage, playCounts = [], isGuest = false } = {}) {
   const slots = [];
   const effects = [];
   const requests = [];
@@ -610,8 +612,10 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     '@rehab-trainer/ui/components/CardImagePlaceholder': { CardImagePlaceholder: props => ({ type: 'img', props }) },
     './lobbyResults.js': results,
     './lobbyRecommendations.js': recommendations,
-    './useLobbyActivityHistory': { useLobbyActivityHistory: () => [] },
-    '../recommendation/generated/featureIndex.json': { default: featureIndex },
+    './useLobbyActivityHistory': { useLobbyActivityHistory: () => ({ playCounts, isGuest }) },
+    './activitySources': { GetActivitySummary: () => null },
+    './ActivitySourceDialog': { ActivitySourceDialog: 'source-dialog' },
+    '../recommendation/generated/lobbySimilarity.json': { default: similarityScores },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
     '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {}, isMobile: false }) },
     '@rehab-trainer/hub-modules/catalog': {
@@ -641,6 +645,44 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
   };
 }
 
+test('UX-872 the device filter accepts optional cameras and can be removed or cleared', async () => {
+  const requirements = ['none', 'camera-optional', 'camera', 'camera-or-microphone', 'camera-and-microphone', 'microphone'];
+  const catalog = requirements.map((requirement, i) => ({ ...games[i], requirement }));
+  const { render } = await Lobby('en', catalog);
+  const Find = name => render().find(node => node.props.className === name);
+  const Toggle = () => Elements(Find('filter-option')).find(node => node.type === 'input').props.onChange();
+  const Ids = () => render().filter(node => node.type === 'article').map(node => node.props['data-runtime-id']);
+  assert.match(Text(Find('filter-option')), /No camera or microphone needed.*2/);
+  for (const control of ['lobby-filter-chip', 'lobby-clear-filters']) {
+    Toggle();
+    assert.deepEqual(Ids(), ['game-0', 'game-1']);
+    assert.equal(Text(Find('filter-active-badge')), '1');
+    assert.match(Text(Find('lobby-filter-chip')), /No camera or microphone needed/);
+    Find(control).props.onClick();
+    assert.equal(Ids().length, requirements.length);
+    assert.equal(Find('filter-active-badge'), undefined);
+  }
+  render().find(node => node.props.type === 'search').props.onChange({ target: { value: 'Activity 3' } });
+  assert.equal(Elements(Find('filter-option')).find(node => node.type === 'input').props.disabled, true);
+});
+
+test('UX-873 only previously played lobby cards show the localized date', async () => {
+  const lastPlayedAt = '2026-12-03T08:00:00Z';
+  for (const language of ['en', 'zh-TW']) {
+    const playCounts = [{ gameId: 'game-1', count: 2, lastPlayedAt }];
+    const { render, copy } = await Lobby(language, games.slice(0, 2), { playCounts });
+    const cards = render().filter(node => node.type === 'article');
+    const dates = cards.flatMap(card => Elements(card).filter(node => node.props.className === 'module-card-last-played'));
+    assert.equal(dates.length, 1);
+    const date = new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(lastPlayedAt));
+    assert.equal(Text(dates[0]), copy.lobby.lastPlayed.replace('{date}', date));
+    assert.ok(Text(cards.find(card => card.props['data-runtime-id'] === 'game-1')).includes(date));
+    const guest = await Lobby(language, games.slice(0, 2), { playCounts, isGuest: true });
+    const label = language === 'en' ? 'Last practised in this browser: ' : '此瀏覽器上次練習：';
+    assert.equal(Text(guest.render().find(node => node.props.className === 'module-card-last-played')), label + date);
+  }
+});
+
 test('UX-867 game cards show the localized internet requirement unless the game declares offline play', async () => {
   for (const [language, label] of [['zh-TW', '需要網路'], ['en', 'Requires internet']]) {
     const { render } = await Lobby(language, [games[0], { ...games[1], offline: true }]);
@@ -659,9 +701,41 @@ test('UX-867 game cards show the localized internet requirement unless the game 
 });
 
 for (const [language, loading, unavailable, retryLabel] of [
-  ['zh-TW', '正在載入開發者遊戲…', '部分遊戲目前無法載入，已顯示的遊戲仍可開始。', '重新載入'],
-  ['en', 'Loading developer games…', 'Some games could not be loaded. Available games can still be played.', 'Try again'],
+  ['zh-TW', '正在載入其他活動…', '活動目錄尚未完整載入，已顯示的活動仍可開始。', '重新載入'],
+  ['en', 'Loading more activities…', 'The activity list is incomplete. Activities shown here can still be started.', 'Try again'],
 ]) {
+  test(`${language} search declares no matches only after the whole catalog has loaded`, async () => {
+    const { render, requests, copy } = await Lobby(language, [games[0]], { fetchCatalog: true });
+    const View = () => {
+      const elements = render();
+      const header = elements.find(node => node.props?.className === 'result-header');
+      return { empty: elements.some(node => node.props?.className === 'empty-results'),
+        count: Text(Elements(header).find(node => node.props?.['aria-live'] === 'polite')).trim(),
+        notice: elements.find(node => node.props?.className === 'catalog-load-notice'),
+        cards: elements.filter(node => node.type === 'article').length };
+    };
+    const Search = value => render().find(node => node.props?.type === 'search').props.onChange({ target: { value } });
+    render(); Search('Late activity');
+    let view = View();
+    assert.deepEqual([view.empty, view.count, view.cards], [false, '', 0], 'A pending catalog cannot confirm zero results.');
+    assert.ok(Text(view.notice).includes(loading));
+
+    requests[0].reject(Error('offline')); await Settle(); view = View();
+    assert.deepEqual([view.empty, view.count], [false, '']);
+    assert.ok(Text(view.notice).includes(unavailable));
+    Elements(view.notice).find(node => node.type === 'button').props.onClick(); render();
+
+    requests[1].resolve([{ ...games[1], title: 'Late activity', release: { launchUrl: 'https://runner.example/games/late/1.0.0/' } }]);
+    await Settle(); view = View();
+    assert.deepEqual([view.empty, view.cards, view.notice], [false, 1, undefined]);
+    assert.ok(view.count);
+
+    Search('nothing matches this'); view = View();
+    assert.deepEqual([view.empty, view.cards], [true, 0]);
+    assert.ok(view.count, 'A complete catalog can confirm zero results.');
+    assert.ok(render().some(node => node.type === 'h3' && Text(node) === copy.lobby.noResultsTitle));
+  });
+
   test(`${language} catalog loading is announced below the grid while official activities remain available`, async () => {
     const { render, requests } = await Lobby(language, [games[0]], { fetchCatalog: true });
     let elements = render();
@@ -1098,7 +1172,8 @@ test('filters use tinted selections and bold neutral labels without colored side
 });
 
 test('clearing a search returns focus to the field while keeping selected categories', async () => {
-  const { render, copy } = await Lobby();
+  const { render, copy, requests } = await Lobby('en', games, { fetchCatalog: true });
+  render(); requests[0].resolve([]); await Settle();
   let elements = render();
   elements.find(node => node.type === 'input' && node.props.type === 'checkbox').props.onChange();
   elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: 'no match' } });

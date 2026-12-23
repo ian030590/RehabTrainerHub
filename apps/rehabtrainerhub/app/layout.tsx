@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title: hubLocalName,
   },
   icons: {
-    icon: '/rehabtrainerhub.svg',
+    icon: '/icons/hub-96.png',
     apple: '/icons/apple-touch-icon.png',
   },
   verification: {

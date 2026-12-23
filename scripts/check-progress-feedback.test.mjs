@@ -3,6 +3,9 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import ts from 'typescript';
 import { CreateIdentityGuard } from '../packages/ui/src/auth/identityGuard.ts';
+import { MergeHubGames } from '../apps/rehabtrainerhub/app/hubGames.js';
+import { BuildProgressSummary } from '../apps/rehabtrainerhub/functions/_lib/progress.js';
+import officialGameReleases from '../packages/ui/src/officialGameReleases.json' with { type: 'json' };
 
 const appRoot = new URL('../apps/rehabtrainerhub/app/', import.meta.url);
 const Jsx = (type, props) => ({ type, props });
@@ -50,19 +53,35 @@ async function Load(file, dependencies) {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   } }).outputText;
   const loaded = { exports: {} };
-  new Function('exports', 'require', 'fetch', 'console', output)(loaded.exports,
-    name => dependencies[name] ?? {}, dependencies.fetch, { warn() {} });
+  new Function('exports', 'require', 'fetch', 'console', 'window', 'document', 'Date', output)(loaded.exports,
+    name => dependencies[name] ?? {}, dependencies.fetch, { warn() {} }, dependencies.window, dependencies.document, dependencies.Date ?? Date);
   return loaded.exports;
 }
 
-async function Fixture(language = 'en', modules = []) {
+async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04:00:00Z') {
   const dictionary = await Load(`i18n/${language}.ts`, {});
   const copy = (dictionary.en ?? dictionary.zhTW).hubUi;
   const hooks = Hooks();
   let user = { id: 'patient-1', role: 'patient' };
-  const progressRequests = [], csvRequests = [], planRequests = [];
-  const catalogRequest = Deferred();
+  let now = Date.parse(startTime);
+  class DeviceDate extends Date { constructor(...values) { super(...(values.length ? values : [now])); } }
+  const window = new EventTarget(), document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+  const Translate = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value),
+    key.split('.').reduce((node, part) => node[part], copy));
+  const progressRequests = [], csvRequests = [], planRequests = [], catalogRequests = [];
+  // The recently played row must be tested against the merge and launch contracts it ships with.
+  const { BuildHubGameCatalog } = await Load('gameCatalog.ts', {
+    '@rehab-trainer/hub-modules/catalog': {
+      BuildTrainingGameInstallHref: module => `/games/${module.runtimeId}/`, GetTrainingModuleCopy: (module, locale) => module.copy[locale],
+      GetTrainingModuleCategoryLabel: () => '', GetTrainingModuleSubcategoryLabel: () => '',
+      GetPublishedGameCategoryLabel: () => '', GetPublishedGameSubcategoryLabel: () => '',
+      GetTrainingModuleTheme: () => ({}), GetTrainingThemeId: value => value ?? null,
+    },
+    './hubGames.js': { MergeHubGames }, './hubBrand': { hubName: 'Hub', hubLocalName: 'Hub' },
+    '@rehab-trainer/ui/officialGameReleases.json': officialGameReleases,
+  });
   const dependencies = {
+    window, document, Date: DeviceDate,
     react: hooks.react, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
     'next/link': { default: 'a' },
     '@rehab-trainer/ui/auth/identityGuard': { CreateIdentityGuard },
@@ -70,31 +89,34 @@ async function Fixture(language = 'en', modules = []) {
       GetAuthToken: () => user?.id ?? null,
       FetchRehabProgress: () => { const request = Deferred(); progressRequests.push(request); return request.promise; },
     },
-    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules, BuildHubTrainingHref: module => '/train/' + module.runtimeId },
+    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules, BuildHubTrainingHref: module => '/train/?module=' + encodeURIComponent(module.catalogId) },
     '@rehab-trainer/ui/officialGameReleases.json': {},
     '../HubNavigation': { useHubAuth: () => ({ user }) },
     './HubNavigation': { useHubAuth: () => ({ user }) },
     '../i18n': { GetHubUiCopy: () => copy }, './i18n': { GetHubUiCopy: () => copy },
-    '../i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: key => key }) },
+    '../i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: Translate }) },
     './i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: key => key }) },
     '../siteUrls': { siteUrls: { hub: 'https://hub.example' } },
-    '../publishedGames': { FetchPublishedGames: () => catalogRequest.promise },
+    '../publishedGames': { FetchPublishedGames: () => { const request = Deferred(); catalogRequests.push(request); return request.promise; } },
     '../GameModuleCard': { GameModuleCard: 'game-card' },
-    '../gameCatalog': { BuildHubGameCatalog: (recent, releases) => recent.map(module => ({
-      id: module.runtimeId, offline: releases.find(game => game.slug === module.runtimeId)?.offline,
-      launch: { contract: 'catalog-v1', module },
-    })) },
+    '../gameCatalog': { BuildHubGameCatalog },
     './gameCatalog': { BuildHubGameCatalog: () => [{ id: 'reading-training', title: 'Reading' }] },
     './PracticePlanDetails': { PracticePlanDetails: 'plan-details' }, './train/GameOverlay': { GameOverlay: 'game-overlay' },
     './practicePlans': { FetchAssignedPracticePlan: () => { const request = Deferred(); planRequests.push(request); return request.promise; } },
     fetch: (url, init) => { const request = Deferred(); csvRequests.push({ ...request, url, init }); return request.promise; },
   };
+  dependencies['../useNewDay'] = await Load('useNewDay.ts', dependencies).catch(() => ({}));
   const { ProgressDashboard } = await Load('progress/ProgressDashboard.tsx', dependencies);
   const { AssignedPracticePlan } = await Load('AssignedPracticePlan.tsx', dependencies);
   let component = ProgressDashboard;
   return {
-    copy, progressRequests, csvRequests, planRequests, catalogRequest,
+    copy, progressRequests, csvRequests, planRequests, catalogRequests,
     UsePlan() { component = AssignedPracticePlan; },
+    SetNow(time) { now = Date.parse(time); },
+    Return(event, visibilityState = 'visible') {
+      document.visibilityState = visibilityState;
+      (event === 'pageshow' ? window : document).dispatchEvent(new Event(event));
+    },
     SetUser(next) { user = next; },
     Render() {
       let tree = hooks.Render(component);
@@ -114,15 +136,194 @@ const Metrics = tree => Find(tree, node => node.props?.className === 'progress-m
 const Csv = tree => Find(tree, node => node.props?.['aria-labelledby'] === 'gaze-files-title');
 const Retry = (tree, label) => Find(tree, node => node.type === 'button' && Text(node) === label);
 
+function OfficialRelease(slug, { offline } = {}) {
+  const origin = 'https://trainerhubgames.rainbowh9490.workers.dev';
+  return { id: slug, slug, title: slug, summary: slug, trainer: 'vision', category: 'vision', developerName: 'Hub', offline,
+    copy: Object.fromEntries(['en', 'zh-TW'].map(locale => [locale, { title: `${slug} ${locale}`, description: slug }])),
+    release: { id: slug + '@1.0.0', version: '1.0.0', presentation: 'game', capabilities: [],
+      launchUrl: `${origin}/games/${slug}/1.0.0/`, installUrl: `${origin}/games/${slug}/` } };
+}
+const localModule = slug => ({ runtimeId: slug, catalogId: 'motor:' + slug, trainer: 'motor', category: 'motor', purpose: 'hand',
+  mediaPermission: 'none', imagePath: '/preview.webp', copy: { en: { title: slug, description: slug }, 'zh-TW': { title: slug, description: slug } } });
+const Cards = tree => Elements(tree).filter(node => node.type === 'game-card');
+const CardLinks = tree => Cards(tree).map(card => [card.props.game.id, Find(card, node => node.props?.href).props.href]);
+const RecentNotice = tree => Find(tree, node => node.props?.className === 'catalog-load-notice');
+
+async function RecentFixture(language, ids, modules = []) {
+  const fixture = await Fixture(language, modules);
+  fixture.Render(); fixture.Flush();
+  fixture.progressRequests[0].resolve({ ...progress, recentModules: ids.map(moduleId => ({ moduleId })) }); await Settle();
+  fixture.Render(); fixture.Flush();
+  return fixture;
+}
+
+for (const language of ['en', 'zh-TW']) {
+  test(`${language}: recently played keeps record order across new and older official activities`, async () => {
+    const fixture = await RecentFixture(language, ['digit-search', 'drawing-defense', 'line-orientation'], [localModule('drawing-defense')]);
+    const { copy } = fixture;
+    assert.deepEqual(CardLinks(fixture.Render()), [['drawing-defense', '/train/?module=motor%3Adrawing-defense']],
+      'A known activity stays usable while the catalog loads.');
+    const notice = RecentNotice(fixture.Render());
+    assert.equal(notice?.props.role, 'status');
+    assert.ok(Text(notice).includes(copy.progress.loadingRecent));
+    fixture.catalogRequests[0].resolve([OfficialRelease('line-orientation'), OfficialRelease('unrelated'), OfficialRelease('digit-search')]);
+    await Settle();
+    assert.deepEqual(CardLinks(fixture.Render()), [
+      ['digit-search', '/train/?module=digit-search'],
+      ['drawing-defense', '/train/?module=motor%3Adrawing-defense'],
+      ['line-orientation', '/train/?module=line-orientation'],
+    ]);
+    assert.equal(RecentNotice(fixture.Render()), undefined);
+    assert.ok(Cards(fixture.Render()).every(card => typeof card.props.onShowSource === 'function'));
+  });
+
+  test(`${language}: a failed catalog explains the missing activity and its retry restores the card`, async () => {
+    const fixture = await RecentFixture(language, ['visual-perception']);
+    const { copy } = fixture;
+    assert.equal(fixture.catalogRequests.length, 1, 'A record without a local module still needs the catalog.');
+    assert.ok(!Text(fixture.Render()).includes(copy.progress.noRecent), 'A pending card is not an empty history.');
+    fixture.catalogRequests[0].reject(Error('offline')); await Settle();
+    let tree = fixture.Render();
+    assert.equal(Cards(tree).length, 0);
+    assert.ok(Text(RecentNotice(tree)).includes(copy.progress.recentLoadError));
+    let focused = 0;
+    RecentNotice(tree).props.ref.current = { focus() { focused += 1; } };
+    Retry(RecentNotice(tree), copy.progress.retry).props.onClick();
+    fixture.Render(); fixture.Flush();
+    assert.equal(focused, 1, 'Removing the retry button must not drop keyboard focus.');
+    assert.equal(fixture.catalogRequests.length, 2);
+    assert.ok(Text(RecentNotice(fixture.Render())).includes(copy.progress.loadingRecent));
+    fixture.catalogRequests[1].resolve([OfficialRelease('visual-perception')]); await Settle();
+    tree = fixture.Render();
+    const gridFocus = [];
+    Find(tree, node => node.props?.className === 'recent-module-grid').props.ref.current = { focus: options => gridFocus.push(options) };
+    fixture.Flush();
+    assert.deepEqual(gridFocus, [{ preventScroll: true }], 'A successful retry moves focus to the restored cards.');
+    assert.deepEqual(CardLinks(tree), [['visual-perception', '/train/?module=visual-perception']]);
+  });
+
+  test(`${language}: a withdrawn activity is explained and a same-name submission never replaces it`, async () => {
+    const fixture = await RecentFixture(language, ['digit-search']);
+    const { copy } = fixture;
+    const submission = OfficialRelease('digit-search');
+    fixture.catalogRequests[0]?.resolve([{ ...submission, copy: undefined, release: { ...submission.release, presentation: undefined } }]);
+    await Settle();
+    const tree = fixture.Render();
+    assert.equal(Cards(tree).length, 0);
+    assert.ok(RecentNotice(tree), 'The missing activity needs an explanation.');
+    assert.ok(Text(RecentNotice(tree)).includes(copy.progress.recentUnavailable));
+    assert.equal(Retry(RecentNotice(tree), copy.progress.retry), undefined);
+    assert.ok(!Text(tree).includes(copy.progress.noRecent));
+  });
+
+  test(`${language}: each daily task progress bar is named by its own heading and reads its count`, async () => {
+    const summary = BuildProgressSummary([
+      { training_date: '2026-11-10', module_id: 'motor', game_id: 'a', created_at: '2026-11-10 01:00:00' },
+    ], '2026-11-10');
+    const fixture = await Fixture(language); fixture.Render(); fixture.Flush();
+    fixture.progressRequests[0].resolve({ ...summary, recentModules: [] }); await Settle();
+    const tree = fixture.Render();
+    const bars = Elements(tree).filter(node => node.props?.role === 'progressbar');
+    assert.equal(bars.length, 3);
+    assert.deepEqual(bars.map(bar => Text(Find(tree, node => node.type === 'h3' && node.props.id && node.props.id === bar.props['aria-labelledby']))),
+      Object.values(fixture.copy.progress.dailyTaskTitles));
+    assert.deepEqual(bars.map(bar => [bar.props['aria-valuemin'], bar.props['aria-valuenow'], bar.props['aria-valuemax']]), [[0, 1, 1], [0, 1, 3], [0, 1, 2]]);
+    assert.deepEqual(bars.map(bar => bar.props['aria-valuetext']), language === 'en'
+      ? ['1 of 1 completed', '1 of 3 completed', '1 of 2 completed'] : ['已完成 1，目標 1', '已完成 1，目標 3', '已完成 1，目標 2']);
+    assert.ok(bars.every(bar => bar.props['aria-label'] === undefined));
+  });
+}
+
+test('the visible progress date matches the server calendar day in every device time zone', async context => {
+  const deviceZone = process.env.TZ;
+  context.after(() => { if (deviceZone === undefined) delete process.env.TZ; else process.env.TZ = deviceZone; });
+  for (const zone of ['Asia/Taipei', 'America/Los_Angeles', 'Europe/London']) {
+    process.env.TZ = zone;
+    for (const [language, serverDate, visible] of [
+      ['en', '2026-12-31', 'December 31, 2026'], ['en', '2027-01-01', 'January 1, 2027'],
+      ['zh-TW', '2026-12-31', '2026年12月31日'], ['zh-TW', '2027-01-01', '2027年1月1日'],
+    ]) {
+      const fixture = await Fixture(language); fixture.Render(); fixture.Flush();
+      fixture.progressRequests[0].resolve({ ...progress, serverDate }); await Settle();
+      const time = Find(fixture.Render(), node => node.type === 'time');
+      assert.equal(time.props.dateTime, serverDate);
+      assert.equal(Text(time), visible, `${zone} ${language}`);
+    }
+  }
+});
+
+async function DayFixture(now) {
+  const fixture = await Fixture('en', [], now);
+  fixture.Render(); fixture.Flush();
+  fixture.progressRequests[0].resolve(progress); await Settle();
+  fixture.Render(); fixture.Flush();
+  return fixture;
+}
+// serverDate is 2026-11-10 in Asia/Taipei, so the next day starts at 16:00 UTC.
+const beforeMidnight = '2026-11-10T15:59:00Z', afterMidnight = '2026-11-10T16:01:00Z';
+
+test('returning to Progress on the same day keeps the loaded data without another request', async () => {
+  const fixture = await DayFixture(beforeMidnight);
+  for (const event of ['visibilitychange', 'pageshow', 'visibilitychange']) { fixture.Return(event); fixture.Render(); fixture.Flush(); }
+  assert.equal(fixture.progressRequests.length, 1);
+});
+
+test('returning to Progress on a later day reloads once and shows the new tasks', async () => {
+  for (const event of ['visibilitychange', 'pageshow']) {
+    const fixture = await DayFixture(beforeMidnight);
+    fixture.SetNow(afterMidnight);
+    fixture.Return('visibilitychange', 'hidden'); fixture.Render(); fixture.Flush();
+    assert.equal(fixture.progressRequests.length, 1, 'Leaving the page does not reload it.');
+    for (const repeated of [event, 'visibilitychange', 'pageshow']) { fixture.Return(repeated); fixture.Render(); fixture.Flush(); }
+    assert.equal(fixture.progressRequests.length, 2, event);
+    assert.ok(Find(fixture.Render(), node => node.type === 'time' && node.props.dateTime === '2026-11-10'), 'The confirmed day stays until the reply.');
+    fixture.progressRequests[1].resolve({ ...progress, serverDate: '2026-11-11', dailyTasks: [{ ...progress.dailyTasks[0], current: 0, completed: false }] });
+    await Settle();
+    const tree = fixture.Render(); fixture.Flush();
+    assert.equal(Find(tree, node => node.type === 'time').props.dateTime, '2026-11-11');
+    assert.equal(Find(tree, node => node.props?.role === 'progressbar').props['aria-valuenow'], 0);
+    fixture.Return(event); fixture.Render(); fixture.Flush();
+    assert.equal(fixture.progressRequests.length, 2);
+  }
+});
+
+test('a failed new-day reload keeps the confirmed day with a retry and never repeats by itself', async () => {
+  const fixture = await DayFixture(afterMidnight);
+  fixture.Return('visibilitychange'); fixture.Render(); fixture.Flush();
+  assert.equal(fixture.progressRequests.length, 2);
+  fixture.progressRequests[1].reject(Error('offline')); await Settle();
+  const tree = fixture.Render(); fixture.Flush();
+  assert.equal(Find(tree, node => node.type === 'time').props.dateTime, '2026-11-10');
+  fixture.Return('pageshow'); fixture.Render(); fixture.Flush();
+  assert.equal(fixture.progressRequests.length, 2);
+  Retry(tree, fixture.copy.progress.retry).props.onClick(); fixture.Render(); fixture.Flush();
+  assert.equal(fixture.progressRequests.length, 3);
+});
+
+test('a new-day reply for the previous account is discarded after switching accounts', async () => {
+  const fixture = await DayFixture(afterMidnight);
+  fixture.Return('visibilitychange'); fixture.Render(); fixture.Flush();
+  assert.equal(fixture.progressRequests.length, 2);
+  fixture.SetUser({ id: 'patient-2', role: 'patient' }); fixture.Render(); fixture.Flush();
+  fixture.progressRequests[1].resolve({ ...progress, serverDate: '2026-11-11' }); await Settle();
+  assert.equal(Find(fixture.Render(), node => node.type === 'time'), undefined);
+  fixture.Return('visibilitychange'); fixture.Render(); fixture.Flush();
+  assert.equal(fixture.progressRequests.length, 3, 'Only the new account request is pending.');
+  // Both accounts can reach midnight in the same tab, so the second one also gets its reload.
+  fixture.progressRequests[2].resolve(progress); await Settle(); fixture.Render(); fixture.Flush();
+  fixture.Return('visibilitychange'); fixture.Render(); fixture.Flush();
+  assert.equal(fixture.progressRequests.length, 4);
+});
+
 test('recently played cards pick up the offline declaration from the published catalog', async () => {
-  const fixture = await Fixture('en', [{ runtimeId: 'drawing-defense' }]);
+  const fixture = await Fixture('en', [localModule('drawing-defense')]);
   fixture.Render(); fixture.Flush();
   fixture.progressRequests[0].resolve({ ...progress, recentModules: [{ moduleId: 'drawing-defense' }] });
   await Settle();
   const recentCard = () => Find(fixture.Render(), node => node.type === 'game-card').props.game;
   assert.notEqual(recentCard().offline, true);
   fixture.Flush();
-  fixture.catalogRequest.resolve([{ slug: 'drawing-defense', offline: true }]);
+  fixture.catalogRequests[0].resolve([OfficialRelease('drawing-defense', { offline: true })]);
   await Settle();
   assert.equal(recentCard().offline, true);
 });

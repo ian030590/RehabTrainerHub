@@ -387,9 +387,11 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     <div ref={shellRef} className={`embedded-training-frame ${ready ? 'is-ready' : ''}`}>
       {session && (['pose', 'tongue', 'head'] as const).some(input => SensorAllowed({ gameId: module.runtimeId, capabilities: session.capabilities ?? [] }, input))
         && <div ref={previewRef} className="training-input-preview" hidden />}
-      {!ready && <div className="training-loading-stage" role={error ? 'alert' : 'status'}>
-        <p>{error ? (language === 'en' ? 'Game could not be loaded' : '無法載入遊戲') : (language === 'en' ? 'Loading game…' : '正在載入遊戲…')}</p>
-        {error && <><button onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button><button onClick={() => void close()}>{language === 'en' ? 'Back to lobby' : '返回大廳'}</button></>}
+      {!ready && <div className="training-loading-stage">
+        <p role={error ? 'alert' : 'status'}>{error ? (language === 'en' ? 'Game could not be loaded' : '無法載入遊戲') : (language === 'en' ? 'Loading game…' : '正在載入遊戲…')}</p>
+        {(error || !captureSettings) && <button className="admin-button admin-button-secondary" type="button"
+          onClick={() => void close()}>{language === 'en' ? 'Back to lobby' : '返回大廳'}</button>}
+        {error && <button className="admin-button admin-button-secondary" type="button" onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button>}
       </div>}
       {!unavailable && source && <iframe key={generation} ref={frameRef} src={source} title={release.name} onLoad={initialize}
         sandbox="allow-scripts" allow={`autoplay; fullscreen${session?.capabilities?.includes('gamepad') ? '; gamepad *' : ''}`} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}

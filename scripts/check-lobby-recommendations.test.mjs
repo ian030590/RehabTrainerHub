@@ -177,9 +177,9 @@ test('lobby cards keep their personal order and launch action during search and 
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
     './lobbyResults.js': lobbyResults,
     './lobbyRecommendations.js': await ranking(),
-    './useLobbyActivityHistory': { useLobbyActivityHistory: () => playCounts },
+    './useLobbyActivityHistory': { useLobbyActivityHistory: () => ({ playCounts, isGuest: false }) },
     './hubMotion': { TransitionGameSurface: (_element, update) => update() },
-    '../recommendation/generated/featureIndex.json': { similarityScores: { a: { b: 0.9, c: 0.8 } } },
+    '../recommendation/generated/lobbySimilarity.json': { a: { b: 0.9, c: 0.8 } },
   };
   const { outputText } = ts.transpileModule(read('TrainingLobby.tsx'), { compilerOptions: {
     jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true,

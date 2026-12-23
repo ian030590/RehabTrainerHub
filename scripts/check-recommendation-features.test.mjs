@@ -474,6 +474,22 @@ test('retired activities and map routes are absent from the sitemap and public p
   }
 });
 
+test('each sitemap page carries its own content date and unknown dates are omitted', () => {
+  const sitemap = LoadActivityMapModule('sitemap.ts', {
+    './seo': { siteContentLastModified: '1999-01-01' }, './siteUrls': { siteUrls: { hub: 'https://trainerhub.cc' } },
+  });
+  const Dates = () => Object.fromEntries(sitemap.default().map(entry => [new URL(entry.url).pathname, entry.lastModified]));
+  assert.ok(!Object.values(Dates()).includes('1999-01-01'), 'The WebSite record date must not stand in for a page date.');
+  const [, year, month, day] = LoadActivityMapModule('i18n/zh-TW.ts').zhTW.hubUi.about.updated.match(/(\d+) 年 (\d+) 月 (\d+) 日/);
+  const aboutDate = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+  assert.equal(Dates()['/about/'], aboutDate, 'The About date matches the one readers see on that page.');
+  for (const path of ['/qa/', '/privacy/', '/download/']) assert.equal(Dates()[path], undefined, path);
+  assert.ok(sitemap.default().filter(entry => !entry.lastModified).every(entry => !Object.hasOwn(entry, 'lastModified')));
+  sitemap.pageLastModified['/'] = '2030-01-02';
+  assert.equal(Dates()['/'], '2030-01-02');
+  assert.equal(Dates()['/about/'], aboutDate, 'A home-only change leaves the About date alone.');
+});
+
 test('oculomotor catalog copy matches its game manifest in both languages', () => {
   const id = 'oculomotor-training';
   const module = LoadRuntimeCatalog().trainingCatalog.find(entry => entry.runtimeId === id);

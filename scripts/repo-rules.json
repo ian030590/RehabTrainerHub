@@ -189,6 +189,15 @@
     ]
   },
   {
+    "id": "AG-TEAM-08",
+    "summary": "每款官方遊戲須在 `app/activitySources` 說明所參考的已發表研究範式、活動機制與限制，並附可查證的 PMID 或 DOI。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"scripts/check-activity-sources.test.mjs","name":"every official activity has a published template, mechanism, limits and traceable research"},
+      {"file":"scripts/check-activity-sources.test.mjs","name":"activity sources use bilingual text, neutral labels and resolved study identifiers"}
+    ]
+  },
+  {
     "id": "AG-ARCH-01",
     "summary": "Hub 使用 Next.js App Router 與 `packages/ui/src` 共用 UI、樣式、auth、storage、設定及導覽。Hub Functions 掌管登入、授權與資料寫入。",
     "enforcement": "ci",

@@ -21,7 +21,8 @@ const maintainerId = `${hubUrl}qa/#professional-background`;
 const repositoryUrl = 'https://github.com/ian030590/RehabTrainerHub';
 const maintainerPersonalWebsiteUrl = 'https://ian.trainerhub.cc/';
 
-export const siteContentLastModified = '2026-09-02';
+// The day the site name, aliases or description below last changed. Page dates live in sitemap.ts.
+const siteContentLastModified = '2026-09-02';
 
 export function CreateSeoMetadata({
   title,

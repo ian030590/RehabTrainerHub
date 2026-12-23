@@ -66,6 +66,8 @@ export function useLobbyActivityHistory(knownIds: ReadonlySet<string>) {
     };
   }, [token]);
 
-  if (token === null) return guestPlayCounts;
-  return token && account?.token === token ? account.playCounts : emptyPlayCounts;
+  const isGuest = token === null;
+  const playCounts = isGuest ? guestPlayCounts
+    : token && account?.token === token ? account.playCounts : emptyPlayCounts;
+  return { isGuest, playCounts };
 }

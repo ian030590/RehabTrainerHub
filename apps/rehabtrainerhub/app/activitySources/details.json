@@ -1,0 +1,3255 @@
+{
+  "references": {
+    "464959": {
+      "pmid": "464959",
+      "doi": null,
+      "authors": "Chiles WD, Jennings AE, Alluisi EA",
+      "title": "Measurement and scaling of workload in complex performance.",
+      "journal": "Aviation, space, and environmental medicine",
+      "year": 1979,
+      "kind": "observational"
+    },
+    "726270": {
+      "pmid": "726270",
+      "doi": "10.1016/0042-6989(78)90218-3",
+      "authors": "Hallett PE",
+      "title": "Primary and secondary saccades to goals defined by instructions.",
+      "journal": "Vision research",
+      "year": 1978,
+      "kind": "task-origin"
+    },
+    "1500880": {
+      "pmid": "1500880",
+      "doi": "10.1037/0096-1523.18.3.849",
+      "authors": "Raymond JE, Shapiro KL, Arnell KM",
+      "title": "Temporary suppression of visual processing in an RSVP task: An attentional blink?",
+      "journal": "Journal of experimental psychology. Human perception and performance",
+      "year": 1992,
+      "kind": "task-origin"
+    },
+    "1604858": {
+      "pmid": "1604858",
+      "doi": "10.1016/0042-6989(92)90032-e",
+      "title": "Reading without saccadic eye movements.",
+      "authors": "Rubin GS, Turano K.",
+      "journal": "Vision research",
+      "year": 1992,
+      "kind": "task-origin"
+    },
+    "2144564": {
+      "pmid": "2144564",
+      "doi": "10.1037//0096-1523.16.3.459",
+      "title": "Conjunction search revisited.",
+      "authors": "Treisman A, Sato S.",
+      "journal": "Journal of experimental psychology. Human perception and performance",
+      "year": 1990,
+      "kind": "task-origin"
+    },
+    "2940317": {
+      "pmid": "2940317",
+      "doi": "10.1037//0096-1523.12.2.115",
+      "title": "Decision processes in visual discrimination of line orientation.",
+      "authors": "Vogels R, Orban GA.",
+      "journal": "Journal of experimental psychology. Human perception and performance",
+      "year": 1986,
+      "kind": "task-origin"
+    },
+    "3230491": {
+      "pmid": "3230491",
+      "doi": "10.1364/josaa.5.002210",
+      "authors": "Ball KK, Beard BL, et al.",
+      "title": "Age and visual search: expanding the useful field of view.",
+      "journal": "Journal of the Optical Society of America. A, Optics and image science",
+      "year": 1988,
+      "kind": "task-origin"
+    },
+    "5811531": {
+      "pmid": "5811531",
+      "doi": "10.1016/0001-6918(69)90065-1",
+      "authors": "Donders FC",
+      "title": "On the speed of mental processes.",
+      "journal": "Acta psychologica",
+      "year": 1969,
+      "kind": "task-origin"
+    },
+    "6045637": {
+      "pmid": "6045637",
+      "doi": "10.1037/h0020586",
+      "authors": "Simon JR, Rudell AP",
+      "title": "Auditory S-R compatibility: the effect of an irrelevant cue on information processing.",
+      "journal": "The Journal of applied psychology",
+      "year": 1967,
+      "kind": "task-origin"
+    },
+    "6125971": {
+      "pmid": "6125971",
+      "doi": "10.1098/rstb.1982.0082",
+      "authors": "Shallice T.",
+      "title": "Specific impairments of planning.",
+      "journal": "Philosophical transactions of the Royal Society of London. Series B, Biological sciences",
+      "year": 1982,
+      "kind": "task-origin"
+    },
+    "6232345": {
+      "pmid": "6232345",
+      "doi": "10.1037/0096-1523.10.2.276",
+      "authors": "Logan GD, Cowan WB, Davis KA",
+      "title": "On the ability to inhibit simple and choice reaction time responses: a model and a method.",
+      "journal": "Journal of experimental psychology. Human perception and performance",
+      "year": 1984,
+      "kind": "task-origin"
+    },
+    "6461717": {
+      "pmid": "6461717",
+      "doi": "10.1037//0096-1523.8.2.194",
+      "title": "Perceptual grouping and attention in visual search for features and for objects.",
+      "authors": "Treisman A.",
+      "journal": "Journal of experimental psychology. Human perception and performance",
+      "year": 1982,
+      "kind": "task-origin"
+    },
+    "6524345": {
+      "pmid": "6524345",
+      "doi": "10.3109/00016488409107590",
+      "title": "Computerized analysis of voluntary eye movements. A clinical method for evaluation of smooth pursuit and saccades in oto-neurological diagnosis.",
+      "authors": "Bergenius J.",
+      "journal": "Acta oto-laryngologica",
+      "year": 1984,
+      "kind": "task-origin"
+    },
+    "7375930": {
+      "pmid": "7375930",
+      "doi": "10.1126/science.7375930",
+      "authors": "Ericsson KA, Chase WG, Faloon S",
+      "title": "Acquisition of a memory skill.",
+      "journal": "Science (New York, N.Y.)",
+      "year": 1980,
+      "kind": "observational"
+    },
+    "9135861": {
+      "pmid": "9135861",
+      "doi": "10.1016/s0042-6989(96)00168-x",
+      "title": "Perceptual learning of orientation discrimination by more than one attribute.",
+      "authors": "Rivest J, Boutet I, et al.",
+      "journal": "Vision research",
+      "year": 1997,
+      "kind": "training-trial"
+    },
+    "9204482": {
+      "pmid": "9204482",
+      "doi": "10.1016/s0028-3932(97)00015-8",
+      "authors": "Robertson IH, Manly T, et al.",
+      "title": "'Oops!': performance correlates of everyday attentional failures in traumatic brain injured and normal subjects.",
+      "journal": "Neuropsychologia",
+      "year": 1997,
+      "kind": "task-origin"
+    },
+    "9384378": {
+      "pmid": "9384378",
+      "doi": "10.1038/36846",
+      "authors": "Luck SJ, Vogel EK",
+      "title": "The capacity of visual working memory for features and conjunctions.",
+      "journal": "Nature",
+      "year": 1997,
+      "kind": "task-origin"
+    },
+    "9707117": {
+      "pmid": "9707117",
+      "doi": "10.1038/29068",
+      "title": "Visual search has no memory.",
+      "authors": "Horowitz TS, Wolfe JM.",
+      "journal": "Nature",
+      "year": 1998,
+      "kind": "task-origin"
+    },
+    "9783154": {
+      "pmid": "9783154",
+      "doi": "10.1080/036107398244184",
+      "title": "Age, target-distractor similarity, and visual search.",
+      "authors": "Scialfa CT, Esau SP, et al.",
+      "journal": "Experimental aging research",
+      "year": 1998,
+      "kind": "observational"
+    },
+    "10340315": {
+      "pmid": "10340315",
+      "doi": "10.1016/s0028-3932(98)00111-0",
+      "title": "Matching and imitation of hand and finger postures in patients with damage in the left or right hemispheres.",
+      "authors": "Goldenberg G.",
+      "journal": "Neuropsychologia",
+      "year": 1999,
+      "kind": "task-origin"
+    },
+    "10945922": {
+      "pmid": "10945922",
+      "doi": "10.1006/cogp.1999.0734",
+      "authors": "Miyake A, Friedman NP, et al.",
+      "title": "The unity and diversity of executive functions and their contributions to complex \"Frontal Lobe\" tasks: a latent variable analysis.",
+      "journal": "Cognitive psychology",
+      "year": 2000,
+      "kind": "observational"
+    },
+    "11248262": {
+      "pmid": "11248262",
+      "doi": "10.1016/s0042-6989(00)00295-9",
+      "title": "Psychophysics of reading. XX. Linking letter recognition to reading speed in central and peripheral vision.",
+      "authors": "Legge GE, Mansfield JS, et al.",
+      "journal": "Vision research",
+      "year": 2001,
+      "kind": "task-origin"
+    },
+    "11265056": {
+      "pmid": "11265056",
+      "doi": "10.1080/00222890109601901",
+      "title": "Control strategies when intercepting slowly moving targets.",
+      "authors": "Dubrowski A, Carnahan H.",
+      "journal": "Journal of motor behavior",
+      "year": 2001,
+      "kind": "task-origin"
+    },
+    "11970796": {
+      "pmid": "11970796",
+      "doi": "10.1162/089892902317361886",
+      "authors": "Fan J, McCandliss BD, et al.",
+      "title": "Testing the efficiency and independence of attentional networks.",
+      "journal": "Journal of cognitive neuroscience",
+      "year": 2002,
+      "kind": "task-origin"
+    },
+    "12425704": {
+      "pmid": "12425704",
+      "doi": "10.1001/jama.288.18.2271",
+      "authors": "Ball K, Berch DB, et al.",
+      "title": "Effects of cognitive training interventions with older adults: a randomized controlled trial.",
+      "journal": "JAMA",
+      "year": 2002,
+      "kind": "training-trial"
+    },
+    "13367264": {
+      "pmid": "13367264",
+      "doi": "10.1037/h0043220",
+      "authors": "Rosvold HE, Mirsky AF, et al.",
+      "title": "A continuous performance test of brain damage.",
+      "journal": "Journal of consulting psychology",
+      "year": 1956,
+      "kind": "task-origin"
+    },
+    "13539317": {
+      "pmid": "13539317",
+      "doi": "10.1037/h0043688",
+      "authors": "Kirchner WK",
+      "title": "Age differences in short-term retention of rapidly changing information.",
+      "journal": "Journal of experimental psychology",
+      "year": 1958,
+      "kind": "task-origin"
+    },
+    "14561454": {
+      "pmid": "14561454",
+      "doi": "10.1016/s0926-6410(03)00191-5",
+      "authors": "Unterrainer JM, Rahm B, et al.",
+      "title": "The Tower of London: the impact of instructions, cueing, and learning on planning abilities.",
+      "journal": "Brain research. Cognitive brain research",
+      "year": 2003,
+      "kind": "observational"
+    },
+    "14642475": {
+      "pmid": "14642475",
+      "doi": "10.1016/j.neuroimage.2003.07.003",
+      "authors": "Beauchamp MH, Dagher A, et al.",
+      "title": "Dynamic functional changes associated with cognitive skill learning of an adapted version of the Tower of London task.",
+      "journal": "NeuroImage",
+      "year": 2003,
+      "kind": "observational"
+    },
+    "15518933": {
+      "pmid": "15518933",
+      "doi": "10.1016/j.bandc.2004.04.005",
+      "authors": "Donkers FC, van Boxtel GJ",
+      "title": "The N2 in go/no-go tasks reflects conflict monitoring not response inhibition.",
+      "journal": "Brain and cognition",
+      "year": 2004,
+      "kind": "observational"
+    },
+    "15743610": {
+      "pmid": "15743610",
+      "doi": "10.1016/j.visres.2004.11.021",
+      "title": "Learning letter identification in peripheral vision.",
+      "authors": "Chung ST, Levi DM, et al.",
+      "journal": "Vision research",
+      "year": 2005,
+      "kind": "training-trial"
+    },
+    "16001277": {
+      "pmid": "16001277",
+      "doi": "10.1007/s00426-005-0217-x",
+      "authors": "Franssen V, Vandierendonck A, et al.",
+      "title": "Duration estimation and the phonological loop: articulatory suppression and irrelevant sounds.",
+      "journal": "Psychological research",
+      "year": 2006,
+      "kind": "observational"
+    },
+    "16186521": {
+      "pmid": "16186521",
+      "doi": "10.1212/01.wnl.0000171749.71919.fa",
+      "title": "Effect of simulator training on driving after stroke: a randomized controlled trial.",
+      "authors": "Akinwuntan AE, De Weerdt W, et al.",
+      "journal": "Neurology",
+      "year": 2005,
+      "kind": "training-trial"
+    },
+    "17078992": {
+      "pmid": "17078992",
+      "doi": "10.1016/j.visres.2006.09.005",
+      "title": "Detection of Gabor patterns of different sizes, shapes, phases and eccentricities.",
+      "authors": "Foley JM, Varadharajan S, et al.",
+      "journal": "Vision research",
+      "year": 2007,
+      "kind": "task-origin"
+    },
+    "17326517": {
+      "pmid": "17326517",
+      "doi": "10.2466/pms.103.3.879-882",
+      "authors": "Memmert D.",
+      "title": "Self-controlled practice of decision-making skills.",
+      "journal": "Perceptual and motor skills",
+      "year": 2006,
+      "kind": "training-trial"
+    },
+    "18483192": {
+      "pmid": "18483192",
+      "doi": "10.1177/1073191108315611",
+      "authors": "Kessels RP, van den Berg E, et al.",
+      "title": "The backward span of the Corsi Block-Tapping Task and its association with the WAIS-III Digit Span.",
+      "journal": "Assessment",
+      "year": 2008,
+      "kind": "validation"
+    },
+    "18889466": {
+      "pmid": "18889466",
+      "doi": "10.1080/00221309.1948.9918159",
+      "authors": "Berg EA.",
+      "title": "A simple objective technique for measuring flexibility in thinking.",
+      "journal": "The Journal of general psychology",
+      "year": 1948,
+      "kind": "task-origin"
+    },
+    "18930632": {
+      "pmid": "18930632",
+      "doi": "10.1016/j.schres.2008.09.017",
+      "authors": "Choi J, Kurtz MM.",
+      "title": "A comparison of remediation techniques on the Wisconsin Card Sorting Test in schizophrenia.",
+      "journal": "Schizophrenia research",
+      "year": 2009,
+      "kind": "training-trial"
+    },
+    "19171828": {
+      "pmid": "19171828",
+      "doi": "10.1212/01.wnl.0000341276.65721.f2",
+      "title": "Comparing explorative saccade and flicker training in hemianopia: a randomized controlled study.",
+      "authors": "Roth T, Sokolov AN, et al.",
+      "journal": "Neurology",
+      "year": 2009,
+      "kind": "training-trial"
+    },
+    "19235099": {
+      "pmid": "19235099",
+      "doi": "10.1080/17470210802680769",
+      "title": "Visual similarity at encoding and retrieval in an item recognition task.",
+      "authors": "Mate J, Baqués J.",
+      "journal": "Quarterly journal of experimental psychology (2006)",
+      "year": 2009,
+      "kind": "task-origin"
+    },
+    "19236146": {
+      "pmid": "19236146",
+      "doi": "10.1037/a0012890",
+      "authors": "Miyata H, Itakura S, et al.",
+      "title": "Planning in human children (Homo sapiens) assessed by maze problems on the touch screen.",
+      "journal": "Journal of comparative psychology (Washington, D.C. : 1983)",
+      "year": 2009,
+      "kind": "observational"
+    },
+    "19786929": {
+      "pmid": "19786929",
+      "doi": "10.1097/opx.0b013e3181bb44cf",
+      "title": "Accommodative training to reduce nearwork-induced transient myopia.",
+      "authors": "Vasudevan B, Ciuffreda KJ, et al.",
+      "journal": "Optometry and vision science : official publication of the American Academy of Optometry",
+      "year": 2009,
+      "kind": "training-trial"
+    },
+    "19841704": {
+      "pmid": "19841704",
+      "doi": "10.1590/s1807-59322009001000007",
+      "title": "Development and evaluation of a head-controlled human-computer interface with mouse-like functions for physically disabled users.",
+      "authors": "Pereira CA, Bolliger Neto R, et al.",
+      "journal": "Clinics (Sao Paulo, Brazil)",
+      "year": 2009,
+      "kind": "validation"
+    },
+    "20924986": {
+      "pmid": "20924986",
+      "doi": "10.1080/17470218.2010.507276",
+      "authors": "Waldron SM, Patrick J, et al.",
+      "title": "The influence of goal-state access cost on planning during problem solving.",
+      "journal": "Quarterly journal of experimental psychology (2006)",
+      "year": 2011,
+      "kind": "observational"
+    },
+    "22288920": {
+      "pmid": "22288920",
+      "doi": "10.1111/j.1600-0722.2011.00894.x",
+      "title": "Force and complexity of tongue task training influences behavioral measures of motor learning.",
+      "authors": "Kothari M, Svensson P, et al.",
+      "journal": "European journal of oral sciences",
+      "year": 2012,
+      "kind": "training-trial"
+    },
+    "22778408": {
+      "pmid": "22778408",
+      "doi": "10.1073/pnas.1203972109",
+      "authors": "Choi H, Chang LH, et al.",
+      "title": "Resetting capacity limitations revealed by long-lasting elimination of attentional blink through training.",
+      "journal": "Proceedings of the National Academy of Sciences of the United States of America",
+      "year": 2012,
+      "kind": "training-trial"
+    },
+    "23696807": {
+      "pmid": "23696807",
+      "doi": "10.1371/journal.pone.0063278",
+      "title": "Context and crowding in perceptual learning on a peripheral contrast discrimination task: context-specificity in contrast learning.",
+      "authors": "Yeotikar NS, Khuu SK, et al.",
+      "journal": "PloS one",
+      "year": 2013,
+      "kind": "training-trial"
+    },
+    "23840775": {
+      "pmid": "23840775",
+      "doi": "10.1371/journal.pone.0067781",
+      "authors": "Gaspar JG, Neider MB, et al.",
+      "title": "Change detection: training and transfer.",
+      "journal": "PloS one",
+      "year": 2013,
+      "kind": "training-trial"
+    },
+    "23994051": {
+      "pmid": "23994051",
+      "doi": "10.1016/j.apmr.2013.08.008",
+      "title": "Tongue-controlled computer game: a new approach for rehabilitation of tongue motor function.",
+      "authors": "Kothari M, Svensson P, et al.",
+      "journal": "Archives of physical medicine and rehabilitation",
+      "year": 2014,
+      "kind": "observational"
+    },
+    "24146892": {
+      "pmid": "24146892",
+      "doi": "10.1371/journal.pone.0076580",
+      "authors": "Chen A, Tang D, Chen X",
+      "title": "Training reveals the sources of Stroop and Flanker interference effects.",
+      "journal": "PloS one",
+      "year": 2013,
+      "kind": "training-trial"
+    },
+    "24567028": {
+      "pmid": "24567028",
+      "doi": "10.1002/14651858.cd008357.pub2",
+      "title": "Rehabilitation for improving automobile driving after stroke.",
+      "authors": "George S, Crotty M, et al.",
+      "journal": "The Cochrane database of systematic reviews",
+      "year": 2014,
+      "kind": "systematic-review"
+    },
+    "25436673": {
+      "pmid": "25436673",
+      "doi": "10.1162/jocn_a_00767",
+      "authors": "Willems C, Damsma A, et al.",
+      "title": "Training-induced Changes in the Dynamics of Attention as Reflected in Pupil Dilation.",
+      "journal": "Journal of cognitive neuroscience",
+      "year": 2015,
+      "kind": "training-trial"
+    },
+    "25859198": {
+      "pmid": "25859198",
+      "doi": "10.3389/fnhum.2015.00131",
+      "authors": "Woods DL, Wyma JM, et al.",
+      "title": "Factors influencing the latency of simple reaction time.",
+      "journal": "Frontiers in human neuroscience",
+      "year": 2015,
+      "kind": "validation"
+    },
+    "26603017": {
+      "pmid": "26603017",
+      "doi": "10.1093/geronb/gbv105",
+      "authors": "Lussier M, Brouillard P, Bherer L",
+      "title": "Limited Benefits of Heterogeneous Dual-Task Training on Transfer Effects in Older Adults.",
+      "journal": "The journals of gerontology. Series B, Psychological sciences and social sciences",
+      "year": 2017,
+      "kind": "training-trial"
+    },
+    "26605840": {
+      "pmid": "26605840",
+      "doi": "10.1167/15.15.11",
+      "title": "Manual tracking enhances smooth pursuit eye movements.",
+      "authors": "Niehorster DC, Siu WW, et al.",
+      "journal": "Journal of vision",
+      "year": 2015,
+      "kind": "task-origin"
+    },
+    "26733841": {
+      "pmid": "26733841",
+      "doi": "10.3389/fnhum.2015.00653",
+      "authors": "Jamadar SD, Johnson BP, et al.",
+      "title": "Behavioral and Neural Plasticity of Ocular Motor Control: Changes in Performance and fMRI Activity Following Antisaccade Training.",
+      "journal": "Frontiers in human neuroscience",
+      "year": 2015,
+      "kind": "training-trial"
+    },
+    "27258366": {
+      "pmid": "27258366",
+      "doi": "10.1371/journal.pone.0156517",
+      "title": "Limited Top-Down Influence from Recognition to Same-Different Matching of Chinese Characters.",
+      "authors": "Chang J, Zhou Y, et al.",
+      "journal": "PloS one",
+      "year": 2016,
+      "kind": "observational"
+    },
+    "27329605": {
+      "pmid": "27329605",
+      "doi": "10.1007/s00221-016-4701-x",
+      "authors": "Wilson KM, Finkbeiner KM, et al.",
+      "title": "Go-stimuli proportion influences response strategy in a sustained attention to response task.",
+      "journal": "Experimental brain research",
+      "year": 2016,
+      "kind": "observational"
+    },
+    "27474138": {
+      "pmid": "27474138",
+      "doi": "10.1177/1745691616635612",
+      "authors": "Melby-Lervåg M, Redick TS, Hulme C",
+      "title": "Working Memory Training Does Not Improve Performance on Measures of Intelligence or Other Measures of \"Far Transfer\": Evidence From a Meta-Analytic Review.",
+      "journal": "Perspectives on Psychological Science",
+      "year": 2016,
+      "kind": "systematic-review"
+    },
+    "27703974": {
+      "pmid": "27703974",
+      "doi": "10.1155/2016/5186461",
+      "title": "Use of NeuroEyeCoach™ to Improve Eye Movement Efficacy in Patients with Homonymous Visual Field Loss.",
+      "authors": "Sahraie A, Smania N, et al.",
+      "journal": "BioMed research international",
+      "year": 2016,
+      "kind": "training-trial"
+    },
+    "28116702": {
+      "pmid": "28116702",
+      "doi": "10.3758/s13423-016-1217-0",
+      "authors": "Soveri A, Antfolk J, et al.",
+      "title": "Working memory training revisited: A multi-level meta-analysis of n-back training studies.",
+      "journal": "Psychonomic bulletin & review",
+      "year": 2017,
+      "kind": "systematic-review"
+    },
+    "28495273": {
+      "pmid": "28495273",
+      "doi": "10.1016/j.neulet.2017.05.009",
+      "authors": "Bocchi A, Carrieri M, et al.",
+      "title": "The Key of the Maze: The role of mental imagery and cognitive flexibility in navigational planning.",
+      "journal": "Neuroscience letters",
+      "year": 2017,
+      "kind": "observational"
+    },
+    "28769095": {
+      "pmid": "28769095",
+      "doi": "10.1038/s41598-017-07577-y",
+      "authors": "Bäckman L, Waris O, et al.",
+      "title": "Increased dopamine release after working-memory updating training: Neurochemical correlates of transfer.",
+      "journal": "Scientific reports",
+      "year": 2017,
+      "kind": "training-trial"
+    },
+    "28830552": {
+      "pmid": "28830552",
+      "doi": "10.1186/s12938-017-0364-5",
+      "title": "Evaluation of cervical posture improvement of children with cerebral palsy after physical therapy based on head movements and serious games.",
+      "authors": "Velasco MA, Raya R, et al.",
+      "journal": "Biomedical engineering online",
+      "year": 2017,
+      "kind": "training-trial"
+    },
+    "29505103": {
+      "pmid": "29505103",
+      "doi": "10.1002/14651858.cd011290.pub2",
+      "title": "Interventions for eye movement disorders due to acquired brain injury.",
+      "authors": "Rowe FJ, Hanna K, et al.",
+      "journal": "The Cochrane database of systematic reviews",
+      "year": 2018,
+      "kind": "systematic-review"
+    },
+    "29885350": {
+      "pmid": "29885350",
+      "doi": "10.1016/j.beproc.2018.06.005",
+      "authors": "Parrish AE, Perdue BM, et al.",
+      "title": "Working memory in children assessed with serial chaining and Simon tasks.",
+      "journal": "Behavioural processes",
+      "year": 2018,
+      "kind": "observational"
+    },
+    "30019270": {
+      "pmid": "30019270",
+      "doi": "10.1007/s00426-018-1059-7",
+      "authors": "Zhao X, Wang H, et al.",
+      "title": "Training and transfer effects of extensive task-switching training in students.",
+      "journal": "Psychological research",
+      "year": 2020,
+      "kind": "training-trial"
+    },
+    "30020930": {
+      "pmid": "30020930",
+      "doi": "10.1371/journal.pone.0197285",
+      "title": "Effects of visual search training in children with hemianopia.",
+      "authors": "Ivanov IV, Kuester S, et al.",
+      "journal": "PloS one",
+      "year": 2018,
+      "kind": "training-trial"
+    },
+    "30145538": {
+      "pmid": "30145538",
+      "doi": "10.1016/j.humov.2018.08.004",
+      "title": "Precision in drawing and tracing tasks: Different measures for different aspects of fine motor control.",
+      "authors": "Cohen EJ, Bravi R, et al.",
+      "journal": "Human movement science",
+      "year": 2018,
+      "kind": "observational"
+    },
+    "30343095": {
+      "pmid": "30343095",
+      "doi": "10.1016/j.actpsy.2018.10.002",
+      "authors": "Roelofs A",
+      "title": "One hundred fifty years after Donders: Insights from unpublished data, a replication, and modeling of his reaction times.",
+      "journal": "Acta psychologica",
+      "year": 2018,
+      "kind": "observational"
+    },
+    "31111250": {
+      "pmid": "31111250",
+      "doi": "10.1007/s00417-019-04328-9",
+      "title": "Effects of home reading training on reading and quality of life in AMD-a randomized and controlled study.",
+      "authors": "Kaltenegger K, Kuester S, et al.",
+      "journal": "Graefe's archive for clinical and experimental ophthalmology = Albrecht von Graefes Archiv fur klinische und experimentelle Ophthalmologie",
+      "year": 2019,
+      "kind": "training-trial"
+    },
+    "31222659": {
+      "pmid": "31222659",
+      "doi": "10.3758/s13414-019-01795-4",
+      "title": "Detection of brake lights while distracted: Separating peripheral vision from cognitive load.",
+      "authors": "Wolfe B, Sawyer BD, et al.",
+      "journal": "Attention, perception & psychophysics",
+      "year": 2019,
+      "kind": "task-origin"
+    },
+    "31651592": {
+      "pmid": "31651592",
+      "doi": "10.1097/opx.0000000000001442",
+      "title": "Effect of Vergence/Accommodative Therapy on Reading in Children with Convergence Insufficiency: A Randomized Clinical Trial.",
+      "authors": "CITT-ART Investigator Group.",
+      "journal": "Optometry and vision science : official publication of the American Academy of Optometry",
+      "year": 2019,
+      "kind": "training-trial"
+    },
+    "31675903": {
+      "pmid": "31675903",
+      "doi": "10.1080/02713683.2019.1688837",
+      "title": "Validation of an Objective Method for the Qualitative and Quantitative Assessment of Binocular Accommodative Facility.",
+      "authors": "Vera J, Redondo B, et al.",
+      "journal": "Current eye research",
+      "year": 2020,
+      "kind": "validation"
+    },
+    "32770264": {
+      "pmid": "32770264",
+      "doi": "10.1007/s00426-020-01386-1",
+      "authors": "D'Ascenzo S, Lugli L, et al.",
+      "title": "Practice effects vs. transfer effects in the Simon task.",
+      "journal": "Psychological research",
+      "year": 2021,
+      "kind": "observational"
+    },
+    "33343503": {
+      "pmid": "33343503",
+      "doi": "10.3389/fneur.2020.606873",
+      "authors": "Boujut A, Verty LV, et al.",
+      "title": "Effects of Computerized Updating and Inhibition Training in Older Adults: The ACTOP Three-Arm Randomized Double-Blind Controlled Trial.",
+      "journal": "Frontiers in neurology",
+      "year": 2020,
+      "kind": "training-trial"
+    },
+    "34751737": {
+      "pmid": "34751737",
+      "doi": "10.1167/jov.21.12.5",
+      "title": "A comparison of reading, in people with simulated and actual central vision loss, with static text, horizontally scrolling text, and rapid serial visual presentation.",
+      "authors": "Akthar F, Harvey H, et al.",
+      "journal": "Journal of vision",
+      "year": 2021,
+      "kind": "observational"
+    },
+    "35000285": {
+      "pmid": "35000285",
+      "doi": "10.1002/brb3.2471",
+      "authors": "Lu A, Wang D, et al.",
+      "title": "Attention mechanisms underlying dual-color digital visual search based on Schulte grid: An event-related potential study.",
+      "journal": "Brain and behavior",
+      "year": 2022,
+      "kind": "observational"
+    },
+    "35701496": {
+      "pmid": "35701496",
+      "doi": "10.1038/s41598-022-13814-w",
+      "authors": "Li L, Yotsumoto Y, et al.",
+      "title": "Temporal perceptual learning distinguishes between empty and filled intervals.",
+      "journal": "Scientific reports",
+      "year": 2022,
+      "kind": "training-trial"
+    },
+    "35743333": {
+      "pmid": "35743333",
+      "doi": "10.3390/jcm11123261",
+      "title": "Nintendo Switch Joy-Cons' Infrared Motion Camera Sensor for Training Manual Dexterity in People with Multiple Sclerosis: A Randomized Controlled Trial.",
+      "authors": "Cuesta-Gómez A, Martín-Díaz P, et al.",
+      "journal": "Journal of clinical medicine",
+      "year": 2022,
+      "kind": "training-trial"
+    },
+    "35795413": {
+      "pmid": "35795413",
+      "doi": "10.3389/fpsyg.2022.905579",
+      "authors": "Son SM, Yun SH, Kwon JW",
+      "title": "Motor Imagery Combined With Physical Training Improves Response Inhibition in the Stop Signal Task.",
+      "journal": "Frontiers in psychology",
+      "year": 2022,
+      "kind": "training-trial"
+    },
+    "35966367": {
+      "pmid": "35966367",
+      "doi": "10.1007/s41465-021-00237-0",
+      "authors": "Lanfer SSL, Enge S, et al.",
+      "title": "Feasibility of a Home-Based Task-Switching Training in Middle-Aged Caregivers.",
+      "journal": "Journal of cognitive enhancement : towards the integration of theory and practice",
+      "year": 2022,
+      "kind": "training-trial"
+    },
+    "36227343": {
+      "pmid": "36227343",
+      "doi": "10.1007/s00221-022-06478-5",
+      "authors": "Schaefer SY, Hooyman A, et al.",
+      "title": "Efficacy of Corsi Block Tapping Task training for improving visuospatial skills: a non-randomized two-group study.",
+      "journal": "Experimental brain research",
+      "year": 2022,
+      "kind": "training-trial"
+    },
+    "36646052": {
+      "pmid": "36646052",
+      "doi": "10.1159/000529088",
+      "authors": "Liu Y, Zheng M, et al.",
+      "title": "Effects of Cognitive Training in Flanker Task on Mobility of Older Adults: A Randomized Controlled Trail.",
+      "journal": "Gerontology",
+      "year": 2023,
+      "kind": "training-trial"
+    },
+    "37263262": {
+      "pmid": "37263262",
+      "doi": "10.1159/000531160",
+      "title": "The Single-Matrix Digit Cancellation Test, a Screener for Selective Attention Deficits: Standardization in an Italian Population Sample and Clinical Usability in Acute Stroke Patients.",
+      "authors": "Pasotti F, Aiello EN, et al.",
+      "journal": "Cerebrovascular diseases (Basel, Switzerland)",
+      "year": 2024,
+      "kind": "validation"
+    },
+    "37972517": {
+      "pmid": "37972517",
+      "doi": "10.1016/j.jecp.2023.105807",
+      "authors": "Xia R, Zhao X, et al.",
+      "title": "Attention network training promotes selective attention of children with low socioeconomic status.",
+      "journal": "Journal of experimental child psychology",
+      "year": 2024,
+      "kind": "training-trial"
+    },
+    "38701558": {
+      "pmid": "38701558",
+      "doi": "10.1016/j.aap.2024.107554",
+      "title": "The efficacy of hazard perception training and education: A systematic review and meta-analysis.",
+      "authors": "Prabhakharan P, Bennett JM, et al.",
+      "journal": "Accident; analysis and prevention",
+      "year": 2024,
+      "kind": "systematic-review"
+    },
+    "39556082": {
+      "pmid": "39556082",
+      "doi": "10.1167/jov.24.12.10",
+      "title": "Rapid eye and hand responses in an interception task are differentially modulated by context-dependent predictability.",
+      "authors": "Fooken J, Balalaie P, et al.",
+      "journal": "Journal of vision",
+      "year": 2024,
+      "kind": "task-origin"
+    },
+    "39654819": {
+      "pmid": "39654819",
+      "doi": "10.1162/opmi_a_00171",
+      "title": "Webcams as Windows to the Mind? A Direct Comparison Between In-Lab and Web-Based Eye-Tracking Methods.",
+      "authors": "Slim MS, Kandel M, et al.",
+      "journal": "Open mind : discoveries in cognitive science",
+      "year": 2024,
+      "kind": "validation"
+    },
+    "39924966": {
+      "pmid": "39924966",
+      "doi": "10.1002/brb3.70309",
+      "authors": "Hori M, Kojima S, Onishi H",
+      "title": "Cross-Modal Transfer Effects of the Go/No-Go Training With Visual Stimuli.",
+      "journal": "Brain and behavior",
+      "year": 2025,
+      "kind": "training-trial"
+    },
+    "40083185": {
+      "pmid": "40083185",
+      "doi": "10.1177/17474930251330140",
+      "title": "A randomized controlled trial of Scanning Eye trAining as a Rehabilitation Choice for Hemianopia after stroke (SEARCH).",
+      "authors": "Rowe FJ, Brayshaw E, et al.",
+      "journal": "International journal of stroke : official journal of the International Stroke Society",
+      "year": 2025,
+      "kind": "training-trial"
+    },
+    "40537150": {
+      "pmid": "40537150",
+      "doi": "10.1002/14651858.cd008349.pub5",
+      "title": "Virtual reality for stroke rehabilitation.",
+      "authors": "Laver KE, Lange B, et al.",
+      "journal": "The Cochrane database of systematic reviews",
+      "year": 2025,
+      "kind": "systematic-review"
+    },
+    "40729684": {
+      "pmid": "40729684",
+      "doi": "10.2196/65836",
+      "authors": "Hadjiaros M, Shimi A, et al.",
+      "title": "Virtual Reality Gamification of Visual Search, Response Inhibition, and Visual Short-Term Memory Tasks for Cognitive Assessment: Experimental Study.",
+      "journal": "JMIR formative research",
+      "year": 2025,
+      "kind": "validation"
+    },
+    "41077610": {
+      "pmid": "41077610",
+      "doi": "10.1007/s11255-025-04847-x",
+      "authors": "Heydari E, Rahzani K, et al.",
+      "title": "The effect of Sudoku puzzle solving on memory and anxiety of hemodialysis patients: a randomized controlled clinical trial.",
+      "journal": "International urology and nephrology",
+      "year": 2026,
+      "kind": "training-trial"
+    },
+    "41180521": {
+      "pmid": "41180521",
+      "doi": "10.3389/fneur.2025.1601454",
+      "authors": "Kettlety SA, Kibler GL, et al.",
+      "title": "Twenty minutes of Corsi block tapping task training does not improve mental rotation in adults with stroke.",
+      "journal": "Frontiers in neurology",
+      "year": 2025,
+      "kind": "training-trial"
+    },
+    "42068368": {
+      "pmid": "42068368",
+      "doi": "10.1007/s00221-026-07291-0",
+      "title": "The impact of varying cursor latency on visuomotor tracking.",
+      "authors": "Turner LJ, Wiederman SD, et al.",
+      "journal": "Experimental brain research",
+      "year": 2026,
+      "kind": "task-origin"
+    },
+    "42088592": {
+      "pmid": "42088592",
+      "doi": "10.3389/fnimg.2026.1756394",
+      "authors": "Williams MJ, Williamson EJ, et al.",
+      "title": "Neural correlates of Sudoku play: a systematic review of brain imaging studies.",
+      "journal": "Frontiers in neuroimaging",
+      "year": 2026,
+      "kind": "systematic-review"
+    },
+    "42223979": {
+      "pmid": "42223979",
+      "doi": "10.1080/09658211.2026.2681870",
+      "authors": "Lhoste E, Bonin P, et al.",
+      "title": "The \"what\" and \"where\" of the threat superiority effect in children's memory.",
+      "journal": "Memory (Hove, England)",
+      "year": 2026,
+      "kind": "observational"
+    },
+    "42447042": {
+      "pmid": "42447042",
+      "doi": "10.1080/09297049.2026.2703819",
+      "authors": "Gundogdu U, Pehlivan Çoruhlu G, et al.",
+      "title": "Duration-specific time perception impairments in adolescents with ADHD: links to executive function and symptom dimensions.",
+      "journal": "Child neuropsychology : a journal on normal and abnormal development in childhood and adolescence",
+      "year": 2026,
+      "kind": "observational"
+    },
+    "42475043": {
+      "pmid": "42475043",
+      "doi": "10.1037/met0000858",
+      "authors": "Brancaccio A, Stefanutti L.",
+      "title": "An application of procedural knowledge space theory to the study of strategic planning in board games.",
+      "journal": "Psychological methods",
+      "year": 2026,
+      "kind": "observational"
+    },
+    "42532119": {
+      "pmid": "42532119",
+      "doi": "10.1111/aphw.70194",
+      "authors": "Estrada-Plana V, Vita-Barrull N, et al.",
+      "title": "Can executive functions be improved by playing board games across the lifespan? A systematic review and meta-analysis.",
+      "journal": "Applied psychology. Health and well-being",
+      "year": 2026,
+      "kind": "systematic-review"
+    },
+    "42884515": {
+      "pmid": "42884515",
+      "doi": "10.3390/s26196315",
+      "title": "Gamified IMU Sensor-Based System for Training Head-Orientation Tasks in Healthy Teenagers: Event-Driven Architecture and Randomised Pilot Feasibility Study.",
+      "authors": "Calleja-Caballero A, Sánchez San-Blas H, et al.",
+      "journal": "Sensors (Basel, Switzerland)",
+      "year": 2026,
+      "kind": "training-trial"
+    },
+    "10.1007/s00182-020-00730-4": {
+      "pmid": null,
+      "doi": "10.1007/s00182-020-00730-4",
+      "authors": "Allcock D",
+      "title": "Best play in Dots and Boxes endgames",
+      "journal": "International Journal of Game Theory",
+      "year": 2021,
+      "kind": "game-analysis"
+    },
+    "10.1016/j.amc.2014.01.045": {
+      "pmid": null,
+      "doi": "10.1016/j.amc.2014.01.045",
+      "authors": "Golan S",
+      "title": "Minesweeper strategy for one mine",
+      "journal": "Applied Mathematics and Computation",
+      "year": 2014,
+      "kind": "game-analysis"
+    },
+    "10.1037/0096-3445.124.2.207": {
+      "pmid": null,
+      "doi": "10.1037/0096-3445.124.2.207",
+      "authors": "Rogers RD, Monsell S",
+      "title": "Costs of a predictible switch between simple cognitive tasks.",
+      "journal": "Journal of Experimental Psychology: General",
+      "year": 1995,
+      "kind": "task-origin"
+    },
+    "10.1037/h0054651": {
+      "pmid": null,
+      "doi": "10.1037/h0054651",
+      "authors": "Stroop JR",
+      "title": "Studies of interference in serial verbal reactions.",
+      "journal": "Journal of Experimental Psychology",
+      "year": 1935,
+      "kind": "task-origin"
+    },
+    "10.1080/0025570x.1998.11996658": {
+      "pmid": null,
+      "doi": "10.1080/0025570x.1998.11996658",
+      "authors": "Anderson M, Feil T",
+      "title": "Turning Lights Out with Linear Algebra",
+      "journal": "Mathematics Magazine",
+      "year": 1998,
+      "kind": "game-analysis"
+    },
+    "10.1093/mind/os-12.45.75": {
+      "pmid": null,
+      "doi": "10.1093/mind/os-12.45.75",
+      "authors": "Jacobs J",
+      "title": "EXPERIMENTS ON “PREHENSION”",
+      "journal": "Mind",
+      "year": 1887,
+      "kind": "task-origin"
+    },
+    "10.1093/oso/9780195093018.003.0008": {
+      "pmid": null,
+      "doi": "10.1093/oso/9780195093018.003.0008",
+      "authors": "Jonckheere EA",
+      "title": "Game Of Hex Algorithm",
+      "journal": "Algebraic and Differential Topology of Robust Stability",
+      "year": 1997,
+      "kind": "game-analysis"
+    },
+    "10.1111/j.2044-8295.1990.tb02349.x": {
+      "pmid": null,
+      "doi": "10.1111/j.2044-8295.1990.tb02349.x",
+      "authors": "Morris N, Jones DM",
+      "title": "Memory updating in working memory: The role of the central executive",
+      "journal": "British Journal of Psychology",
+      "year": 1990,
+      "kind": "task-origin"
+    },
+    "10.1177/001872086300500102": {
+      "pmid": null,
+      "doi": "10.1177/001872086300500102",
+      "authors": "Yntema DB",
+      "title": "Keeping Track of Several Things at Once",
+      "journal": "Human Factors: The Journal of the Human Factors and Ergonomics Society",
+      "year": 1963,
+      "kind": "task-origin"
+    },
+    "10.2307/1421465": {
+      "pmid": null,
+      "doi": "10.2307/1421465",
+      "authors": "Spector A, Biederman I",
+      "title": "Mental Set and Mental Shift Revisited",
+      "journal": "The American Journal of Psychology",
+      "year": 1976,
+      "kind": "task-origin"
+    },
+    "10.3758/bf03203267": {
+      "pmid": null,
+      "doi": "10.3758/bf03203267",
+      "authors": "Eriksen BA, Eriksen CW",
+      "title": "Effects of noise letters upon the identification of a target letter in a nonsearch task",
+      "journal": "Perception & Psychophysics",
+      "year": 1974,
+      "kind": "task-origin"
+    }
+  },
+  "games": {
+    "antisaccade": {
+      "mechanism": {
+        "zh-TW": "一側閃出方塊時，你要看向另一側，辨認短暫出現的箭頭。難處在於先忍住看向閃光的衝動，還要趕在花紋蓋住箭頭前看清楚。",
+        "en": "When a square flashes on one side, look to the other side to read a brief arrow. You have to resist looking at the flash and catch the arrow before a pattern covers it."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看中央十字。",
+          "en": "Look at the central cross."
+        },
+        {
+          "zh-TW": "方塊一閃，立刻看向對側。",
+          "en": "As soon as the square flashes, look to the opposite side."
+        },
+        {
+          "zh-TW": "按左、上或右，回答箭頭方向。",
+          "en": "Choose left, up or right to report the arrow’s direction."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "726270",
+          "zh-TW": "Hallett 讓參與者在暗處跟著光點移動視線，或往相反方向看。往反方向看時，第一次眼跳要等較久才開始，落點也常有偏差。",
+          "en": "Hallett asked participants to follow a light in the dark or look the opposite way. Initial eye movements away from the light took longer to start and often missed their mark."
+        },
+        {
+          "ref": "26733841",
+          "zh-TW": "Jamadar 等人安排 23 名健康成人在兩週內練習順向和反向眼跳，沒有另設不練習組。練習後反向眼跳啟動較快，但看錯方向的比例沒變，眼跳距離偏短的情形反而更明顯。",
+          "en": "Jamadar and colleagues studied 23 healthy adults over two weeks of practice looking towards and away from targets, with no untrained group. Eye movements away from targets started sooner but fell further short, with no change in direction errors."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站只記錄箭頭答案，沒有追蹤眼睛，無法判斷視線移動的時間或落點。",
+        "en": "We found no studies that directly tested this activity. The activity records arrow responses without tracking your eyes, so it cannot tell when or where your gaze moved."
+      }
+    },
+    "attention-network-task": {
+      "mechanism": {
+        "zh-TW": "你要看著中央十字，等箭頭出現後判斷中間那支的方向。星號有時只提醒你準備，有時還指出位置，兩旁的箭頭則可能引你按錯邊。",
+        "en": "Watch the cross and report the middle arrow’s direction. A star can warn you when to get ready or where to look, while the surrounding arrows can pull you toward the wrong answer."
+      },
+      "steps": [
+        {
+          "zh-TW": "看著中央十字，留意有沒有星號。",
+          "en": "Keep looking at the cross and watch for a possible star cue."
+        },
+        {
+          "zh-TW": "在十字上方或下方找到整排符號的正中央。",
+          "en": "Find the middle of the row above or below the cross."
+        },
+        {
+          "zh-TW": "只依中間箭頭按左或右。",
+          "en": "Choose left or right for the middle arrow alone."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "11970796",
+          "zh-TW": "Fan 等人讓 40 名成人完成 ANT。警覺、定向和排除干擾三項表現彼此沒有明顯相關，但提示有時會改變兩側符號的干擾程度。",
+          "en": "Fan and colleagues tested 40 adults with the ANT. Alerting, orienting and conflict scores showed little correlation, though cues sometimes changed how much the flankers interfered."
+        },
+        {
+          "ref": "37972517",
+          "zh-TW": "Xia 等人的兩項實驗分別有 71 名和 68 名 10 至 12 歲兒童。第二項實驗設有對照組，社經地位較低的兒童做完 12 次 ANT 練習後，選擇性注意、切換規則和工作記憶的表現都比練習前好。",
+          "en": "Xia and colleagues studied 71 and 68 children aged 10 to 12 in two experiments. The second included a control group. Children from lower socioeconomic backgrounds who practised the ANT for 12 sessions performed better than before on selective attention, switching and working memory."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站回合數可調，一次答題的速度無法說明個人注意力網絡的運作，也無法預測其他年齡層的練習結果。",
+        "en": "We found no studies that directly tested this activity. Response times in these adjustable sessions cannot reveal how your attention networks work or predict results at other ages."
+      }
+    },
+    "attentional-blink": {
+      "mechanism": {
+        "zh-TW": "字母快速閃過時，你要記住夾在其中的兩個數字。還在辨認第一個數字時，第二個可能已經出現，所以兩者的間隔很重要。",
+        "en": "Pick out two digits from a fast stream of letters. The second digit may appear while you are still identifying the first, so the gap between them matters."
+      },
+      "steps": [
+        {
+          "zh-TW": "看著畫面中央，等字母開始閃動。",
+          "en": "Watch the centre as the stream starts."
+        },
+        {
+          "zh-TW": "記住兩個數字和出現順序。",
+          "en": "Remember both digits in order."
+        },
+        {
+          "zh-TW": "等字串結束，先點第一個數字，再點第二個。",
+          "en": "When the stream ends, select the first digit and then the second."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "1500880",
+          "zh-TW": "Raymond 等人請參與者先辨認字母，再判斷另一個字母有沒有出現。兩者相隔約 180 到 450 毫秒時，第二個較容易漏看，緊接出現時反而較少漏看。",
+          "en": "Raymond and colleagues asked observers to identify a letter and detect a second one. They missed more second letters about 180 to 450 milliseconds later than when the letters came back to back."
+        },
+        {
+          "ref": "22778408",
+          "zh-TW": "Choi 等人讓參與者練習一小時，用顏色凸顯第二個目標。之後在研究的快速辨認作業中，短間隔時原本的答對率落差消失了。",
+          "en": "Choi and colleagues gave participants an hour of practice with a colour cue on the second target. The short-gap accuracy drop disappeared on their rapid identification task."
+        },
+        {
+          "ref": "25436673",
+          "zh-TW": "Willems 等人比較不同練習條件，發現即使不用顏色提示，只要兩個目標間隔固定且短，參與者也較少漏看第二個目標。",
+          "en": "Willems and colleagues compared practice conditions. Observers missed fewer second targets even without a colour cue when the short gap stayed fixed during practice."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站兩個數字的間隔會變化，固定間隔的練習結果無法預測日常生活中是否會少漏看訊息。",
+        "en": "We found no studies that directly tested this activity. The gap between digits varies here, and fixed-gap practice results cannot predict whether you will miss fewer events in daily life."
+      }
+    },
+    "continuous-performance": {
+      "mechanism": {
+        "zh-TW": "看著字母逐一出現，只在符合規則時按一下。選 AX 時還得記住前一個字母，才能決定眼前的 X 算不算目標。",
+        "en": "Watch the letters and press only when the rule matches. In AX mode you need to remember the previous letter to decide whether the current X counts."
+      },
+      "steps": [
+        {
+          "zh-TW": "先確認這一輪是 X 還是 AX。",
+          "en": "Check whether the rule is X or AX."
+        },
+        {
+          "zh-TW": "X 模式每次看到 X 就按，AX 模式只在 A 後緊接 X 時按。",
+          "en": "Press for every X in X mode. In AX mode press only for an X immediately after A."
+        },
+        {
+          "zh-TW": "其他字母都略過，繼續看下一個。",
+          "en": "Let other letters pass and watch for the next one."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "13367264",
+          "zh-TW": "Rosvold 等人在三組參與者中，分別比較有腦損傷和沒有腦損傷的人。研究中有腦損傷者在連續表現作業上的分數較低，難度提高時差距更大。",
+          "en": "Rosvold and colleagues compared people with and without brain injury in three samples. Participants with brain injury scored lower on the continuous performance test, with larger differences on the harder version."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站的字母顯示時間和總數可調，漏按或誤按不能用來判斷是否有腦損傷。",
+        "en": "We found no studies that directly tested this activity. Letter timing and count vary here, and misses or extra presses cannot identify a brain injury."
+      }
+    },
+    "digit-span": {
+      "mechanism": {
+        "zh-TW": "你要記住一串數字和先後順序。倒背時得從最後一個數字開始，逐一往前找。",
+        "en": "Hold a string of digits in order. For backward recall, start with the last digit and work your way to the first."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看這一題有幾個數字，再看數字逐一出現。",
+          "en": "Check the sequence length and watch the digits appear one at a time."
+        },
+        {
+          "zh-TW": "前半段照原順序輸入，後半段倒著輸入。",
+          "en": "Enter the digits in order in the first half and in reverse in the second."
+        },
+        {
+          "zh-TW": "核對輸入的數字，再按送出。",
+          "en": "Check your entry and submit it."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1093/mind/os-12.45.75",
+          "zh-TW": "Jacobs 請學童聽一次數字或字母後，按原順序說出或寫下來。整體而言，年紀較大的學童平均能重現較長的序列。",
+          "en": "Jacobs asked schoolchildren to repeat or write down digits or letters in order after hearing them once. Older pupils generally reproduced longer sequences."
+        },
+        {
+          "ref": "18483192",
+          "zh-TW": "Kessels 等人請 246 名 50 至 92 歲的健康成人順背和倒背數字及位置。倒背數字比較難，位置作業沒有出現相同差距。",
+          "en": "Kessels and colleagues tested 246 healthy adults aged 50 to 92. Reversing digits was harder than repeating them forwards, while reversing locations showed no such disadvantage."
+        },
+        {
+          "ref": "7375930",
+          "zh-TW": "Ericsson 等人報告一名參與者在實驗室練習超過 230 小時，配合記憶技巧，能重複的數字從 7 個增至 79 個。這只是單一個案。",
+          "en": "Ericsson and colleagues reported that one person using memory strategies went from repeating 7 digits to 79 after over 230 hours of laboratory practice. This was a single case."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站是看螢幕輸入數字，參考研究中則有一位受試者長時間練習記憶技巧，兩者條件不同，不能據此推算一般記憶力。",
+        "en": "We found no studies that directly tested this activity. Here you type digits shown on a screen, while one person in a cited study practised memory strategies at length, so this score cannot establish general memory ability."
+      }
+    },
+    "divided-attention": {
+      "mechanism": {
+        "zh-TW": "你要讓指標跟著圓點移動，同時讀算式、選答案。算題時圓點仍在移動，可以比較有算式和沒算式時，指標留在圈內的時間比例。",
+        "en": "Keep a pointer on a moving dot while solving occasional sums. The dot keeps moving as you calculate, so you can compare time inside the ring with and without a sum on screen."
+      },
+      "steps": [
+        {
+          "zh-TW": "用滑鼠、手指或方向鍵跟著圓點，讓指標留在圈內。",
+          "en": "Follow the dot with the mouse, a finger or the arrow keys. Stay inside the ring."
+        },
+        {
+          "zh-TW": "算式出現時繼續追蹤，從三個答案中選一個。",
+          "en": "Keep tracking when a sum appears and choose one of three answers."
+        },
+        {
+          "zh-TW": "算式消失後繼續跟著圓點。",
+          "en": "Follow the dot as the sum clears."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "464959",
+          "zh-TW": "Chiles 等人請兩組共 94 名男性志願者做監看燈號與儀表、追蹤、心算等作業的不同組合。各項表現都隨組合而變，用來估計負荷的監看反應，在只做單項作業時最好。",
+          "en": "Chiles and colleagues had 94 male volunteers do combinations of tasks such as monitoring lights and meters, tracking and arithmetic. All measures varied with the combination. Monitoring responses, used to estimate workload, were best on single tasks."
+        },
+        {
+          "ref": "26603017",
+          "zh-TW": "Lussier 等人把 58 名高齡者分到兩種雙重作業練習組或電腦課程組。練習組在相似作業上的進步較多，變換練習內容的額外好處有限。",
+          "en": "Lussier and colleagues assigned 58 older adults to two kinds of dual-task practice or computer lessons. Both practice groups gained more on similar tasks, with little added benefit from varying the exercises."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站用圓點搭配三選一算式，操作裝置也會影響追蹤，分數無法預測日常同時做兩件事的表現。",
+        "en": "We found no studies that directly tested this activity. Your device affects how you track the dot while choosing among three answers, so scores cannot predict everyday multitasking."
+      }
+    },
+    "every-ball-response": {
+      "mechanism": {
+        "zh-TW": "每顆球出現時，你要依關卡決定拍手、拍大腿或保持不動。多了一種動作後，還得分清楚哪一種球對應哪個動作。",
+        "en": "Each ball calls for a clap, a thigh tap or no movement, depending on the level. When a second action is added, you also have to keep the two ball rules apart."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看關卡。各關看到籃球都要拍手，第一關只會出現籃球。",
+          "en": "Check the level. Clap for basketballs in every level. Level 1 shows only basketballs."
+        },
+        {
+          "zh-TW": "第二關看到其他球都不動。",
+          "en": "In level 2, stay still for any other ball."
+        },
+        {
+          "zh-TW": "第三關看到足球改拍大腿，籃球仍拍手，網球和海灘球都不動。",
+          "en": "In level 3, tap your thigh for soccer balls and clap for basketballs. Let tennis and beach balls pass."
+        },
+        {
+          "zh-TW": "也可用畫面按鈕代替動作。",
+          "en": "You can use the on-screen buttons for either action."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "5811531",
+          "zh-TW": "Donders 比較聽到固定音節就複誦、只複誦指定音節和聽到哪個就複誦哪個。對固定音節的回應最快，需要分辨或選擇時較慢。",
+          "en": "Donders compared repeating a known syllable, responding only to a target syllable and repeating whichever syllable was heard. Responses were fastest for a known syllable and slower when listeners had to distinguish or choose."
+        },
+        {
+          "ref": "15518933",
+          "zh-TW": "Donkers 和 van Boxtel 請參與者看到特定訊號時不按，或改成用力按。一般按鍵佔八成時，兩種訊號引起的腦電反應都比佔五成時大。作者認為這反映反應之間的衝突，而不是抑制動作。",
+          "en": "Donkers and van Boxtel asked participants to skip a press or press with full force for certain signals. Both signals produced a larger electrical brain response when ordinary presses made up 80% of trials rather than 50%. The authors concluded that it reflects response conflict, not inhibition."
+        },
+        {
+          "ref": "39924966",
+          "zh-TW": "Hori 等人比較 24 名健康成人，有些人做了三天視覺 Go/No-Go 練習。練習組在視覺和觸覺版的反應時間縮短較多，判斷刺激先後的變化則沒有顯著組間差異。",
+          "en": "Hori and colleagues studied 24 healthy adults, some of whom did three days of visual Go/No-Go practice. That group showed larger reductions in visual and touch response times, with no significant group difference in changes when judging stimulus order."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站用球類提示拍手或拍大腿，收音和手部辨識都可能漏掉動作，紀錄無法單獨反映注意力。",
+        "en": "We found no studies that directly tested this activity. Here balls cue claps or thigh taps, and sound or hand detection can miss movements, so scores cannot isolate attention."
+      }
+    },
+    "flanker": {
+      "mechanism": {
+        "zh-TW": "看一排五個符號，只回答正中央的箭頭方向或字母。兩旁的符號可能指向另一個答案，這時要把注意力留在中間。",
+        "en": "Report only the middle arrow or letter in a row of five. Its neighbours can suggest a competing response, so you need to keep your attention on the centre."
+      },
+      "steps": [
+        {
+          "zh-TW": "看正中央的箭頭或字母。",
+          "en": "Look at the middle arrow or letter."
+        },
+        {
+          "zh-TW": "箭頭選左或右，字母選 F 或 H。",
+          "en": "Choose left or right for arrows, F or H for letters."
+        },
+        {
+          "zh-TW": "兩側符號不同時，仍照中央作答。",
+          "en": "Keep using the middle symbol even when its neighbours disagree."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.3758/bf03203267",
+          "zh-TW": "Eriksen 和 Eriksen 請參與者看固定位置的字母，向左或向右撥動操作桿。旁邊的字母靠得越近，反應越慢，兩側字母對應相反方向時干擾更大。",
+          "en": "Eriksen and Eriksen asked participants to move a lever left or right for a letter at a fixed location. Responses slowed when neighbouring letters were closer, especially when they called for the opposite response."
+        },
+        {
+          "ref": "24146892",
+          "zh-TW": "Chen 等人的參與者反覆辨認中央的顏色詞。練習之後，兩側詞語對選擇按鍵的干擾反而變大。",
+          "en": "In Chen’s experiment, participants repeatedly identified a central colour word. Interference from surrounding words when choosing a response grew with practice."
+        },
+        {
+          "ref": "36646052",
+          "zh-TW": "Liu 等人將 232 名高齡者分為側翼練習、運動和對照三組，歷時 22 週。側翼組每週練習三次，每次 30 分鐘。兩個練習組的行動表現都有進步，運動組在起立和閉眼單腳站的表現較佳。",
+          "en": "Liu and colleagues studied 232 older adults in flanker, exercise and control groups over 22 weeks. The flanker group practised for 30 minutes, three times a week. Both intervention groups gained on mobility measures. The exercise group did better on chair stands and one-leg balance with eyes closed."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站可自選回合數，辨認一排五個符號的按鍵表現無法預測日常行動或平衡能力。",
+        "en": "We found no studies that directly tested this activity. Button responses to rows of five symbols over a chosen number of rounds cannot predict everyday mobility or balance."
+      }
+    },
+    "go-nogo": {
+      "mechanism": {
+        "zh-TW": "兩種顏色陸續出現，其中一種要按，另一種要等。要按的顏色比較常見，容易形成連按的習慣，每次都得先看清楚。",
+        "en": "One colour calls for a press and the other for a pause. Frequent presses can become automatic, so you have to check each square before acting."
+      },
+      "steps": [
+        {
+          "zh-TW": "先確認這次要按的是橘色還是藍色。",
+          "en": "Check whether orange or blue is the go colour."
+        },
+        {
+          "zh-TW": "看到指定色塊就點按鈕或按空白鍵。",
+          "en": "Tap the button or press Space for the go colour."
+        },
+        {
+          "zh-TW": "看到另一種顏色就等下一題。",
+          "en": "For the other colour, wait for the next square."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "5811531",
+          "zh-TW": "Donders 請參與者聽到指定音節才跟著念。和每次都複誦同一個已知音節相比，先辨認再決定是否回應花了更多時間。",
+          "en": "Donders asked listeners to repeat only a designated syllable. Deciding whether to respond took longer than always repeating one known syllable."
+        },
+        {
+          "ref": "15518933",
+          "zh-TW": "Donkers 和 van Boxtel 讓參與者遇到特定訊號時不按或用力按。兩種情況都出現同一種腦電反應。作者認為它反映反應之間的衝突，而不是抑制動作。",
+          "en": "Donkers and van Boxtel asked participants to skip a press or press with full force for certain signals. Both produced the same kind of electrical brain response. The authors concluded that it reflects response conflict, not inhibition."
+        },
+        {
+          "ref": "39924966",
+          "zh-TW": "Hori 等人研究 24 名健康成人。做了三天視覺 Go/No-Go 練習的人，在視覺和觸覺作業上反應時間縮短較多，但兩組判斷刺激先後的變化沒有顯著差異。",
+          "en": "Hori and colleagues tested 24 healthy adults. Three days of visual Go/No-Go practice led to larger response-time reductions on visual and touch tasks. The groups did not differ significantly in changes when judging which signal came first."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站可互換兩種顏色的規則，按得快也可能誤按得多，不能單看速度判斷日常自制力。",
+        "en": "We found no studies that directly tested this activity. With either colour set as the go cue, faster presses can mean more errors, so speed alone cannot establish everyday self-control."
+      }
+    },
+    "hex-schulte": {
+      "mechanism": {
+        "zh-TW": "視線停在中央時，用餘光找下一個數字。開啟中央提示後，還要在搜尋途中留意中心有沒有亮起。",
+        "en": "Keep your gaze at the centre and use peripheral vision to find the next number. With centre checks on, watch for the mark to light up while you search."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看正中央的記號。",
+          "en": "Look at the central mark."
+        },
+        {
+          "zh-TW": "從 1 開始，依序點選外圍的數字。",
+          "en": "Tap the surrounding numbers in order starting at 1."
+        },
+        {
+          "zh-TW": "中央亮起時點一下，再接著找下一個數字。",
+          "en": "If the centre lights up, tap it and resume the sequence."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "35000285",
+          "zh-TW": "Lu 等人請 27 名 8 至 11 歲學童在舒爾特方格中依序找 1、2、3，或只找 5。依序找三個數字花的時間較長。",
+          "en": "Lu and colleagues asked 27 children aged 8 to 11 to find 1, 2 and 3 in sequence or locate 5 in a Schulte grid. The sequence took longer."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站用六角排列和中央提示，沒有追蹤視線，無法確認是否一直看著中央或推算視野範圍。",
+        "en": "We found no studies that directly tested this activity. The hexagonal grid and optional centre cues do not track gaze, so they cannot verify fixation or measure your visual field."
+      }
+    },
+    "keep-track": {
+      "mechanism": {
+        "zh-TW": "每個指定類別只要記住最後出現的詞。例如先看到魚、再看到鳥，動物這一欄就要改記鳥，其他類別照舊。",
+        "en": "Keep only the latest word for each target category. If Fish is followed by Bird, replace Fish with Bird for Animals and leave the other categories alone."
+      },
+      "steps": [
+        {
+          "zh-TW": "看清楚這回合指定的 3 到 5 個類別。",
+          "en": "Check the 3 to 5 target categories."
+        },
+        {
+          "zh-TW": "詞語逐一出現時，只更新符合的類別。",
+          "en": "As each word appears, update only the category it belongs to, if listed."
+        },
+        {
+          "zh-TW": "最後每類各選一個詞，再送出。",
+          "en": "Pick the last word for each category and submit."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1177/001872086300500102",
+          "zh-TW": "Yntema 彙整多項短期記憶實驗。參與者追蹤不斷變化的資訊時，若各項目有各自專屬的選項，就比較容易記住目前的狀態。",
+          "en": "Yntema reviewed experiments in which people tracked changing information. Participants could keep track more easily when each item had its own distinct set of possible values."
+        },
+        {
+          "ref": "28769095",
+          "zh-TW": "Bäckman 等人把 28 名芬蘭男大學生隨機分組。練習組在五週內做了六種活動，其中一項要從 15 個詞中記住每類最後一個詞。研究未分開檢驗這一項的效果，兩組在未練過的 N-back 上進步幅度沒有顯著差異。",
+          "en": "Bäckman and colleagues randomly assigned 28 Finnish male students to five weeks of practice or no practice. One of six exercises involved recalling the last word in each category from a list of 15. The study did not isolate this exercise’s effect, and gains on untrained N-back tasks did not differ significantly between groups."
+        },
+        {
+          "ref": "27474138",
+          "zh-TW": "Melby-Lervåg 等人彙整 87 篇工作記憶練習研究。參與者在相近作業上有短期進步，但與做其他活動的對照組相比，閱讀和算術等項目沒有可靠的額外進步。",
+          "en": "Melby-Lervåg and colleagues reviewed 87 publications on working memory practice. Participants made short-term gains on related tasks, with no convincing extra gains in reading or arithmetic over active controls."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。研究要求自行打出各類最後一個詞，本站提供選項，選對不代表沒有提示時也能想起來。",
+        "en": "We found no studies that directly tested this activity. The study required typing each final word from memory, while this activity offers choices, so a correct pick cannot establish unaided recall."
+      }
+    },
+    "letter-memory": {
+      "mechanism": {
+        "zh-TW": "記住最近出現的四個字母和順序。字串隨時可能結束，每多一個字母，就要捨去最早的那個，把新的放到最後。",
+        "en": "Keep the latest four letters in order. The stream can stop without warning, so drop the oldest letter and add the newest one as you go."
+      },
+      "steps": [
+        {
+          "zh-TW": "看著字母逐一出現，記住最近四個。",
+          "en": "Watch the letters and keep the most recent four."
+        },
+        {
+          "zh-TW": "字串結束後，照順序點選或鍵入四個字母。",
+          "en": "When the stream ends, tap or type those four letters in order."
+        },
+        {
+          "zh-TW": "確認順序，再送出。",
+          "en": "Check the order and submit."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1111/j.2044-8295.1990.tb02349.x",
+          "zh-TW": "Morris 和 Jones 讓參與者在聽見無關談話或自己出聲的情況下做滾動記憶作業。這些干擾影響依序回想，對更新內容的影響則不明顯。",
+          "en": "Morris and Jones had participants do running memory tasks while hearing unrelated speech or speaking themselves. These distractions disrupted serial recall without a clear effect on updating."
+        },
+        {
+          "ref": "10945922",
+          "zh-TW": "Miyake 等人請 137 名大學生做多種活動，其中一項是邊看字母邊說出最近四個。更新記憶、切換規則和抑制反應的表現彼此相關，但仍可區分。",
+          "en": "Miyake and colleagues tested 137 college students on tasks including saying the latest four letters as a list unfolded. Updating, switching and inhibition were related but distinguishable."
+        },
+        {
+          "ref": "28769095",
+          "zh-TW": "Bäckman 等人把 28 名芬蘭男大學生隨機分組。練習組每週三次、每次 45 分鐘，連續五週練習字母記憶等六種活動。字母記憶有 25 人的完整資料，練習組進步較多，但未練過的 N-back 進步幅度沒有顯著組間差異。",
+          "en": "Bäckman and colleagues randomly assigned 28 Finnish male students to practice or no practice. Six tasks, including letter memory, took 45 minutes three times a week for five weeks. The 25 students with complete letter data showed larger gains in the practice group. Gains on untrained N-back tasks did not differ significantly between groups."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站只練回想最後四個字母，研究同時練了六種活動，無法單獨判斷這一項的效果。",
+        "en": "We found no studies that directly tested this activity. Here you recall just the last four letters, while the study combined six tasks and could not isolate the effect of this one."
+      }
+    },
+    "memory-match": {
+      "mechanism": {
+        "zh-TW": "每次翻兩張牌，找出相同的字母。沒配成的牌會蓋回去，下一次看到相同字母時，就要想起它先前在哪裡。",
+        "en": "Turn over two cards to find a matching pair of letters. Unmatched cards turn back over, so the next time you see a letter you need to recall its earlier location."
+      },
+      "steps": [
+        {
+          "zh-TW": "翻開一張，再選第二張。",
+          "en": "Turn over one card and choose a second."
+        },
+        {
+          "zh-TW": "相同的牌會留在正面，不同的牌則記住位置。",
+          "en": "Matches stay face up. Remember where the unmatched letters were."
+        },
+        {
+          "zh-TW": "繼續翻牌，直到配完或時間到。",
+          "en": "Keep going until all pairs match or time runs out."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "42223979",
+          "zh-TW": "Lhoste 等人請 88 名 5 至 10 歲兒童在平板上配對圖片。比起無害的動物，孩子較容易記住危險動物，到了 8 歲，危險圖片的位置也記得較好。",
+          "en": "Lhoste and colleagues had 88 children aged 5 to 10 match pictures on a tablet. Children remembered dangerous animals better than harmless ones. By age 8 they also remembered the locations of threatening pictures better."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。研究用圖片，本站用字母，碰巧翻中也會減少翻牌次數，不能把次數當作記憶力分數。",
+        "en": "We found no studies that directly tested this activity. This game replaces pictures with letters, and chance matches affect the move count, so it cannot serve as a memory score."
+      }
+    },
+    "n-back": {
+      "mechanism": {
+        "zh-TW": "每出現一個字母，就和前面指定的那個比對，例如「前 2 個」是和兩個之前出現的字母比。字母一直換，要比對的那個也跟著換。",
+        "en": "Compare each letter with one shown a set number of places earlier. With 2 back, that is the letter two places before. As new letters arrive, the one you compare against changes too."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看這段要往前比幾個，大小寫視為相同。",
+          "en": "Check the distance for this block. Ignore letter case."
+        },
+        {
+          "zh-TW": "每個字母都選相同或不同，前面的字母還不夠比較時選不同。",
+          "en": "Choose Same or Different for every letter. Choose Different until there is a letter to compare."
+        },
+        {
+          "zh-TW": "遇到不用往前比的那一段，看到 t 或 T 選相同，其他選不同。",
+          "en": "In a block with no comparing, choose Same for t or T and Different for the rest."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "13539317",
+          "zh-TW": "Kirchner 研究年輕和年長參與者能否短暫記住快速移動的光點資訊。年長組的表現較早下滑，也較常漏答。",
+          "en": "Kirchner tested short-term memory in younger and older participants using a rapidly moving light. Performance declined sooner in the older group, who also tended to miss more responses."
+        },
+        {
+          "ref": "28116702",
+          "zh-TW": "Soveri 等人彙整 33 項健康成人隨機對照試驗。練習後，在其他 N-back 作業上的效果中等，在其他工作記憶、推理和認知控制作業上的效果都很小。",
+          "en": "Soveri and colleagues reviewed 33 randomised trials in healthy adults. Gains were moderate on other N-back tasks and very small on other working memory, reasoning and cognitive control tasks."
+        },
+        {
+          "ref": "33343503",
+          "zh-TW": "ACTOP 試驗讓 90 名高齡者分組做 12 次更新、抑制或常識問答練習。更新組在練過的題目上進步，換其他作業後，進步幅度和問答組沒有顯著差異。",
+          "en": "In ACTOP, 90 older adults completed 12 sessions of updating, inhibition or general knowledge quizzes. The updating group gained on practised tasks, but gains on other tasks did not differ significantly from the quiz group."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站混用大小寫字母，有時只找固定目標，熟悉這些規則不代表日常記憶或推理也會有相同變化。",
+        "en": "We found no studies that directly tested this activity. Getting used to mixed-case letters and fixed-target blocks does not establish similar changes in everyday memory or reasoning."
+      }
+    },
+    "pattern-memory": {
+      "mechanism": {
+        "zh-TW": "先記住九宮格裡每個圖形的樣子和位置，等畫面再次出現時比對。即使圖形都還在，只要其中一個換了位置，也算有變化。",
+        "en": "Remember what each shape looks like and where it sits on the grid. Compare the board after a brief gap. A shape moving to a new square counts as a change even if it looks the same."
+      },
+      "steps": [
+        {
+          "zh-TW": "記住彩色圖形所在的格子。",
+          "en": "Note the coloured shapes and their squares."
+        },
+        {
+          "zh-TW": "短暫空白後，比較顏色、形狀和位置。",
+          "en": "After the blank, compare colour, shape and position."
+        },
+        {
+          "zh-TW": "選「一樣」或「有變」。",
+          "en": "Choose Same or Changed."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "9384378",
+          "zh-TW": "Luck 和 Vogel 請參與者短暫記住物件的顏色和方向。在他們的實驗中，同時記住四個物件的兩種特徵，表現和只記一種特徵相近。",
+          "en": "Luck and Vogel asked observers to retain colours and orientations briefly. For four objects, participants remembered both features together about as well as a single feature."
+        },
+        {
+          "ref": "23840775",
+          "zh-TW": "Gaspar 等人讓年輕和年長成人練習難度會調整的變化偵測。兩組都更容易發現練過的物件有何變化，換成未練過的作業時，進步幅度沒有超過其他活動對照組。",
+          "en": "Gaspar and colleagues gave younger and older adults adaptive change-detection practice. Both groups detected changes to the practised objects more readily. On untrained tasks their gains did not exceed those of active controls."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站會調整九宮格裡的圖形數量，顏色、位置和形狀也會影響答題，不能把格數當成固定的記憶容量。",
+        "en": "We found no studies that directly tested this activity. The grid adjusts the number of shapes, and colour, position and shape also affect responses, so the count cannot establish a fixed memory capacity."
+      }
+    },
+    "reaction-time": {
+      "mechanism": {
+        "zh-TW": "每次都用同一個動作回應訊號，難的是不知道要等多久。太早按不計時，所以要等到看見訊號才動手。",
+        "en": "Use the same response every time, with an unpredictable wait for the signal. Early presses receive no time, so wait for the cue before moving."
+      },
+      "steps": [
+        {
+          "zh-TW": "點中央或按空白鍵開始，紅色時先等。",
+          "en": "Tap the centre or press Space to start. Wait on red."
+        },
+        {
+          "zh-TW": "變成綠色並顯示「按！」時，立刻點畫面或按空白鍵。",
+          "en": "Tap or press Space as soon as the screen turns green and says Press!"
+        },
+        {
+          "zh-TW": "看這次的毫秒數。若太早按，再點一次重新等。",
+          "en": "Check your time in milliseconds. If you pressed early, tap again to restart the wait."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "5811531",
+          "zh-TW": "Donders 讓參與者聽到音節後立刻重複。事先知道唯一的音節時，反應比需要分辨音節或選擇回答時快。",
+          "en": "Donders asked participants to repeat spoken syllables. Responses were faster for one known syllable than when listeners had to distinguish sounds or choose a response."
+        },
+        {
+          "ref": "30343095",
+          "zh-TW": "Roelofs 重查 Donders 學生的資料，並親自重做音節實驗。只回應指定音節和選擇音節複誦的時間差，在學生資料裡沒有出現，重做時也很小。",
+          "en": "Roelofs reanalysed data from Donders’ students and repeated the syllable experiment himself. The time difference between responding selectively and choosing a syllable was absent in the students and small in the replication."
+        },
+        {
+          "ref": "25859198",
+          "zh-TW": "Woods 等人用校正過的電腦測試 1,469 名 18 至 65 歲成人。扣除硬體延遲後，平均視覺反應時間從 231 毫秒變成 213 毫秒。",
+          "en": "Woods and colleagues tested 1,469 adults aged 18 to 65 on a calibrated visual task. Correcting for hardware delay changed the mean response time from 231 to 213 milliseconds."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站用畫面變色當訊號，螢幕、鍵盤和觸控都有延遲，不宜直接比較不同裝置的毫秒數。",
+        "en": "We found no studies that directly tested this activity. Display and input delays affect responses to the colour change, making times hard to compare across devices."
+      }
+    },
+    "sart": {
+      "mechanism": {
+        "zh-TW": "看到數字就按，只有指定的那個數字要略過。數字以固定節奏出現，即使按順手了，仍要逐一看清楚。",
+        "en": "Press for every digit except the one you were asked to skip. The steady rhythm can make pressing automatic, so check each digit as it appears."
+      },
+      "steps": [
+        {
+          "zh-TW": "先記住這次不能按的數字。",
+          "en": "Remember the digit that calls for no press."
+        },
+        {
+          "zh-TW": "看 1 到 9 的數字逐一出現，遇到其他數字就點按鈕或按空白鍵。",
+          "en": "Watch the digits from 1 to 9. Tap or press Space for each digit except the one you memorised."
+        },
+        {
+          "zh-TW": "指定數字出現時略過一次，再照規則繼續。",
+          "en": "Skip the designated digit and continue with the next one."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "9204482",
+          "zh-TW": "Robertson 等人請 34 名腦外傷參與者及 75 名對照者在指定訊號出現時停手，這種訊號約占九分之一。誤按前幾次的反應往往特別快。",
+          "en": "Robertson and colleagues tested 34 people with traumatic brain injury and 75 controls on a task requiring them to skip about one in nine signals. Responses often sped up just before an erroneous press."
+        },
+        {
+          "ref": "27329605",
+          "zh-TW": "Wilson 等人請 30 人做四種比例的類似作業。需要按鍵的訊號越多，反應越快，誤按也越多。",
+          "en": "Wilson and colleagues varied how often 30 participants had to press across four task versions. More frequent go signals brought both faster responses and more false presses."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站可選擇要略過的數字，作答策略也會影響失誤，不能把每次誤按都解讀為分心。",
+        "en": "We found no studies that directly tested this activity. Here you choose the digit to skip, and response strategy also affects errors, so a false press need not mean your attention wandered."
+      }
+    },
+    "schulte-grid": {
+      "mechanism": {
+        "zh-TW": "數字的位置打亂了，你要一邊搜尋，一邊記住下一個要找的數字。改成倒序時，找到一個數字後就要往小一號的找。",
+        "en": "Search the shuffled grid while keeping the next number in mind. In descending order, each tap changes your target to the next smaller number."
+      },
+      "steps": [
+        {
+          "zh-TW": "看提示，確認起始數字和順序。",
+          "en": "Check the starting number and direction."
+        },
+        {
+          "zh-TW": "由小到大或由大到小，依序點完方格。",
+          "en": "Tap through the grid in ascending or descending order."
+        },
+        {
+          "zh-TW": "點錯時看下一個數字的提示，繼續找。",
+          "en": "After a wrong tap, check the next-number prompt and keep looking."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "35000285",
+          "zh-TW": "Lu 等人讓 27 名 8 至 11 歲學童在單色和雙色方格找數字。依序找 1、2、3 比單找 5 花得久，兩種搜尋在雙色方格也都比較慢。",
+          "en": "Lu and colleagues tested 27 children aged 8 to 11 on one- and two-colour grids. Finding 1, 2 and 3 in sequence took longer than finding 5 alone. Both searches were slower on two-colour grids."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站要找完整張方格，格數、標記和點選速度都會影響時間，無法推論平常能專心多久。",
+        "en": "We found no studies that directly tested this activity. Grid size, fading and tapping speed affect the time to search the whole board, which cannot tell you how long you usually stay focused."
+      }
+    },
+    "simon-says": {
+      "mechanism": {
+        "zh-TW": "看四個按鈕輪流亮起，再把整段順序點回來。每次答對都會多一步，你要保留原來的順序，再接上最新的一步。",
+        "en": "Watch four pads light up and replay the sequence. Each correct repeat adds one step, so you need to keep the earlier order and append the newest flash."
+      },
+      "steps": [
+        {
+          "zh-TW": "等按鈕依序亮完。",
+          "en": "Wait for the sequence to finish."
+        },
+        {
+          "zh-TW": "看到「換你」時按原順序點，或按數字鍵 1 到 4。",
+          "en": "At Your turn, tap in order or use keys 1 to 4."
+        },
+        {
+          "zh-TW": "答對就接著記多一步，答錯且還有機會時會重播同一段。",
+          "en": "A correct repeat adds a step. After an error, the same sequence replays if you have a life left."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "29885350",
+          "zh-TW": "Parrish 等人請 65 名學齡前兒童看完 Simon 的顏色序列再重現。年紀較大的孩子平均能記住較長的順序。",
+          "en": "Parrish and colleagues asked 65 preschoolers to reproduce Simon colour sequences. Older children generally remembered longer sequences."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站多了形狀、數字和重播提示，不能用過關長度判斷孩子的發展程度。",
+        "en": "We found no studies that directly tested this activity. This game adds shapes, numbers and replays, so the sequence length reached cannot establish a child’s developmental level."
+      }
+    },
+    "simon-task": {
+      "mechanism": {
+        "zh-TW": "你要按哪一邊由形狀決定。圓形出現在右邊時，位置容易讓你想按右，但規則仍然是按左。",
+        "en": "The shape determines which side to press. A circle on the right may draw you toward the right button, even though the rule still calls for left."
+      },
+      "steps": [
+        {
+          "zh-TW": "看清楚出現的是圓形或方形。",
+          "en": "Identify the circle or square."
+        },
+        {
+          "zh-TW": "藍色圓形按左，橘色方形按右。",
+          "en": "Press left for a blue circle and right for an orange square."
+        },
+        {
+          "zh-TW": "圖形換邊時，按鍵規則維持不變。",
+          "en": "Keep the same rule when the shape changes sides."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "6045637",
+          "zh-TW": "Simon 和 Rudell 請參與者聽到「左」或「右」就按對應鍵。指令和聽到聲音的耳朵在同一側時，反應比不同側時快。",
+          "en": "Simon and Rudell asked listeners to press the key named by a spoken left or right command. They responded faster when the ear receiving the sound matched the command."
+        },
+        {
+          "ref": "32770264",
+          "zh-TW": "D’Ascenzo 等人在兩次 Simon 作業之間加入按位置作答的練習。參與者第二次受位置干擾較少，不論中間的反應規則是同側還是反側。",
+          "en": "D’Ascenzo and colleagues gave participants a spatial response task between two Simon sessions. Interference fell in the second session whether the intervening rule used the same or opposite side."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站固定用圓形和方形對應左右鍵，熟悉按鍵也會影響時間差，不能由此推論平常排除干擾的能力。",
+        "en": "We found no studies that directly tested this activity. Familiarity with the fixed shape-to-key rules can affect the time difference, which cannot predict how you handle everyday distractions."
+      }
+    },
+    "spatial-span": {
+      "mechanism": {
+        "zh-TW": "你要記住方格亮起的位置和順序。倒序時，要從最後亮的那格開始，在心裡沿原路往回走。",
+        "en": "Remember where the squares light up and in what order. For reverse recall, retrace the path from the last square that lit up."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看這題有幾格，再記住亮起的順序。",
+          "en": "Check the length and watch the squares light up in sequence."
+        },
+        {
+          "zh-TW": "前半段照順序點，後半段從最後一格開始倒著點。",
+          "en": "Tap forwards in the first half and backwards in the second."
+        },
+        {
+          "zh-TW": "核對後送出，點錯可先復原。",
+          "en": "Undo any mistaken taps before submitting."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "18483192",
+          "zh-TW": "Kessels 等人讓 246 名 50 至 92 歲的健康成人依正序和倒序敲方塊。倒著敲沒有比正著敲更難，這和同一批人的數字作業不同。",
+          "en": "Kessels and colleagues asked 246 healthy adults aged 50 to 92 to tap blocks in both directions. Unlike reversing digits, reversing block order was no harder than going forwards."
+        },
+        {
+          "ref": "36227343",
+          "zh-TW": "一項非隨機研究比較 53 名年輕成人。做完 20 分鐘電腦版方塊練習的人，在心中旋轉圖形的作業上，答對時平均比休息組快 124 毫秒。",
+          "en": "A nonrandomised study compared 53 young adults. After 20 minutes of computerised block tapping, the practice group averaged 124 milliseconds faster than the rest group on correct mental rotation trials."
+        },
+        {
+          "ref": "41180521",
+          "zh-TW": "另一項研究納入 19 名中風後成人。做 20 分鐘方塊練習和填問卷、看影片的兩組，在心中旋轉圖形的反應時間都沒有顯著進步。",
+          "en": "In a separate study of 19 adults after stroke, neither 20 minutes of block tapping nor a survey and video produced a significant gain in mental rotation speed."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。參考的練習研究另外測量在心中旋轉圖形的速度，本站只記錄順點和倒點方格的結果，不能用來預測其他空間作業的表現。",
+        "en": "We found no studies that directly tested this activity. The practice studies separately measured mental rotation speed, while this activity records only forward and backward tapping, so it cannot predict performance on other spatial tasks."
+      }
+    },
+    "stop-signal": {
+      "mechanism": {
+        "zh-TW": "看到形狀就要準備按鍵，偶爾才會出現紅星。紅星出現得越晚，越可能來不及取消已經準備好的動作。",
+        "en": "Prepare a response as soon as the shape appears. A red star appears on some trials, and the later it comes, the less time you have to cancel the action."
+      },
+      "steps": [
+        {
+          "zh-TW": "先記住左右兩邊各對應哪兩種形狀。",
+          "en": "Check which two shapes belong to each side."
+        },
+        {
+          "zh-TW": "形狀出現就盡快按左或右，也可按 Z 或 M。",
+          "en": "Respond promptly with left or right, or press Z or M."
+        },
+        {
+          "zh-TW": "形狀外圍若出現紅星，就停手不要按。",
+          "en": "If a red star surrounds the shape, hold back the press."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "6232345",
+          "zh-TW": "Logan 等人在四個實驗中請參與者看字母按鍵，聽到聲音就停。研究者用按鍵和停止兩個過程誰先完成來預測結果，個人和整組的表現都符合這個模型。",
+          "en": "Across four experiments, Logan and colleagues asked participants to respond to letters unless a tone sounded. A model in which responding and stopping race each other fit both individual and group results."
+        },
+        {
+          "ref": "35795413",
+          "zh-TW": "Son 等人將 51 名大學生隨機分成三組，每組 17 人，都在五天內練習十次，沒有不練習的對照組。三組估計的停止時間都縮短，想像動作加上實作的組別縮短最多，單做想像或實作的兩組沒有顯著差異。",
+          "en": "Son and colleagues randomly assigned 51 university students to three groups of 17. All practised ten times in five days, with no untrained group. Estimated stopping time fell most with combined rehearsal and physical practice. It also fell in both single-method groups, with no significant difference between them."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站以紅星代替原研究的聲音提示，答題結果無法預測日常遇到突發情況時的反應。",
+        "en": "We found no studies that directly tested this activity. This activity replaces the original tone with a red star, and scores cannot predict how you would react in a real emergency."
+      }
+    },
+    "stroop": {
+      "mechanism": {
+        "zh-TW": "你要回答字印成什麼顏色。看到藍色的「綠」字時，讀到的字義會和要選的顏色衝突，這時仍要選藍色。",
+        "en": "Report the ink colour of the word. If the word green appears in blue, the word suggests a competing answer and you still need to choose blue."
+      },
+      "steps": [
+        {
+          "zh-TW": "看清楚文字的顏色。",
+          "en": "Look at the ink colour."
+        },
+        {
+          "zh-TW": "點選紅、綠或藍，也可按 R、G 或 B。",
+          "en": "Select red, green or blue, or press R, G or B."
+        },
+        {
+          "zh-TW": "看完對錯提示，下一題仍照字色作答。",
+          "en": "Check the feedback and use the ink colour again on the next trial."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1037/h0054651",
+          "zh-TW": "Stroop 請參與者說出顏色或讀出文字。字義和字色衝突時，說出字色比看色塊報色花更久，讀字的時間和讀黑字相比則沒有明顯差異。",
+          "en": "Stroop asked participants to name colours or read words aloud. Naming ink colours took longer for conflicting words than for coloured squares. Reading times did not differ reliably between conflicting colours and black ink."
+        },
+        {
+          "ref": "33343503",
+          "zh-TW": "ACTOP 隨機試驗將 90 名高齡者分為三組，各練習 12 次，每次半小時。類似 Stroop 的練習組在練過的題目上進步，但換其他作業後，進步幅度沒有超過常識問答組。",
+          "en": "ACTOP randomly assigned 90 older adults to three groups for twelve half-hour sessions. The Stroop-like practice group got better on the exercises, but gains on other tasks did not exceed those of the quiz group."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站用三個按鈕選色，和開口報色的步驟不同，答題速度不能預測其他情境的專注表現。",
+        "en": "We found no studies that directly tested this activity. Selecting one of three buttons takes different steps from naming colours aloud, and response speed cannot predict focus in other settings."
+      }
+    },
+    "ufov": {
+      "mechanism": {
+        "zh-TW": "你要在畫面一閃而過時辨認中央車輛。有些回合還要同時記住外圈汽車的方向，即使旁邊多了三角形，也得找出汽車。",
+        "en": "Identify the vehicle in the centre during a brief flash. Some rounds also ask where the outer car appeared, even when triangles surround it."
+      },
+      "steps": [
+        {
+          "zh-TW": "看著中央方框，記住閃過的是汽車還是卡車。",
+          "en": "Watch the centre box for a car or truck."
+        },
+        {
+          "zh-TW": "活動二和三也要記住外圈汽車的方向，活動三要略過三角形。",
+          "en": "In activities 2 and 3, also remember the outer car’s direction. Ignore the triangles in activity 3."
+        },
+        {
+          "zh-TW": "等雜訊消失，先選中央車輛。",
+          "en": "Wait for the mask to clear and select the central vehicle first."
+        },
+        {
+          "zh-TW": "若有外圈題，再選汽車所在方向的數字。",
+          "en": "If asked, select the number in the direction of the outer car."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "3230491",
+          "zh-TW": "Ball 等人比較不同年齡成人在一次注視中能搜尋的範圍。年長者能找到目標的範圍較小，經過練習後差距部分縮小。",
+          "en": "Ball and colleagues compared visual search during a single fixation across ages. Older adults found targets over a smaller area, and practice narrowed part of the gap."
+        },
+        {
+          "ref": "12425704",
+          "zh-TW": "ACTIVE 試驗將 2,832 名 65 至 94 歲、能獨立生活的成人分成四組。速度組 712 人接受十次視覺搜尋與辨識練習，兩年後仍保有相關作業的進步，但試驗未發現日常功能有顯著練習效果。",
+          "en": "ACTIVE assigned 2,832 independently living adults aged 65 to 94 to four groups. The 712 people in the speed group practised visual search and identification for ten sessions. Gains on targeted tasks persisted at two years, when the trial detected no training effect on everyday functioning."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站車輛圖案的呈現受螢幕大小、觀看距離和更新率影響，不能用成績推算視野或判定駕駛安全。",
+        "en": "We found no studies that directly tested this activity. Screen size, viewing distance and refresh rate affect the vehicle display, so scores cannot determine visual field extent or driving safety."
+      }
+    },
+    "whack-a-mole": {
+      "mechanism": {
+        "zh-TW": "地鼠一冒出來，就要趁牠縮回去前點中牠。每次只有一隻，你得先找到牠在哪個洞，再準確點到那個位置。",
+        "en": "Tap each mole before it ducks down. Only one appears at a time, so you have to find its hole and aim your tap at that spot."
+      },
+      "steps": [
+        {
+          "zh-TW": "看哪個洞冒出地鼠。",
+          "en": "Watch for the mole to appear."
+        },
+        {
+          "zh-TW": "趁牠還在時點牠，或用方向鍵移動後按 Enter。",
+          "en": "Tap it while it is up, or move with the arrow keys and press Enter."
+        },
+        {
+          "zh-TW": "打中會出現星星。點錯洞或等到牠躲回去都算漏掉。",
+          "en": "A star marks a hit. Tapping another hole or letting the mole duck away counts as a miss."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "40729684",
+          "zh-TW": "Hadjiaros 等人讓 75 名 18 至 35 歲成人玩需要判斷是否出手的打地鼠。在家用電腦的人比在實驗室用電腦或虛擬實境的人反應慢，三組分辨該不該出手的表現沒有顯著差異。",
+          "en": "Hadjiaros and colleagues tested 75 adults aged 18 to 35 on a selective whack-a-mole task in a lab using VR or a desktop, or at home on a desktop. Home responses were slower, with no significant group difference in telling which targets to hit."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。研究要分辨哪些目標該點，本站每隻都要點，洞的位置和操作方式也會影響命中數，無法單看命中數判斷注意力。",
+        "en": "We found no studies that directly tested this activity. Here you tap every mole instead of selecting targets, and hole positions and input method also affect hits, so the count cannot isolate attention."
+      }
+    },
+    "asteroid-shield": {
+      "mechanism": {
+        "zh-TW": "左右移動護盾，趕在小行星撞上飛船前擋住它。護盾高度固定，你要根據小行星的位置和下落速度，判斷先移到哪裡。",
+        "en": "Slide the shield sideways to block an asteroid before it hits the ship. The shield stays at one height, so use each asteroid’s position and falling speed to decide where to move first."
+      },
+      "steps": [
+        {
+          "zh-TW": "看哪顆小行星快要到達護盾的高度。",
+          "en": "Watch which asteroid will reach the shield first."
+        },
+        {
+          "zh-TW": "用滑鼠或觸控把護盾移到它下方。",
+          "en": "Use the mouse or touch to slide the shield underneath it."
+        },
+        {
+          "zh-TW": "用護盾接住發光的能量石，可補回耐久值。",
+          "en": "Catch glowing energy rocks with the shield to restore durability."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "11265056",
+          "zh-TW": "三個實驗各有八名參與者，用游標在指定區域攔截移動目標。即使移動距離改變，手的速度仍會隨目標速度調整。",
+          "en": "In three experiments with eight participants each, people moved a cursor to intercept a target in a marked zone. Hand speed varied with target speed even when the movement distance changed."
+        },
+        {
+          "ref": "39556082",
+          "zh-TW": "參與者用螢幕上的擋板接住下落的目標。當每次都能預期目標會突然左右跳動時，眼睛和手都比偶爾才跳動時更早開始反應。",
+          "en": "Participants caught falling targets with a virtual paddle. Their eyes and hands responded sooner when a sideways jump was certain than when only some targets jumped."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。研究只攔截一個目標，這裡要同時留意多顆小行星和能量石，分數不能預測日常接物表現。",
+        "en": "We found no studies that directly tested this activity. The studies used one target, so scores for intercepting several asteroids and energy rocks cannot predict everyday catching ability."
+      }
+    },
+    "brake-reaction": {
+      "mechanism": {
+        "zh-TW": "先辨認哪輛車在自己車道，再看它的紅色煞車燈有沒有亮。方向燈和鄰車道的燈光也會變化，需要分清楚哪些訊號才該回應。",
+        "en": "Identify the vehicle in your lane and watch for its red brake lights. Turn signals and lights in other lanes also change, so you have to decide which signal calls for a response."
+      },
+      "steps": [
+        {
+          "zh-TW": "留意同車道前車，遇到方向燈先等。",
+          "en": "Watch the vehicle ahead in your lane. Wait through turn signals."
+        },
+        {
+          "zh-TW": "煞車燈一亮，點「煞車」或按空白鍵。",
+          "en": "When the brake lights come on, select Brake or press Space."
+        },
+        {
+          "zh-TW": "若按得太早就重試。最後一輪出現訊息時，仍要留意前車。",
+          "en": "Retry an early press. Keep watching the lead vehicle when messages appear in the last round."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "31222659",
+          "zh-TW": "參與者觀看道路影片，一邊做記憶作業，一邊找同車道的煞車燈。燈光離注視點越遠，反應越慢、漏看越多。改變記憶負荷的影響很小。",
+          "en": "Participants monitored brake lights in their lane while doing a memory task over driving footage. Lights farther from their gaze drew slower responses and more misses. Changing memory load had little effect."
+        },
+        {
+          "ref": "38701558",
+          "zh-TW": "一篇回顧彙整多種用路人的危險察覺練習。駕駛組的作業表現平均有進步，但各研究差異很大，是否能長期維持或用在道路上仍不清楚。",
+          "en": "A review of hazard perception programmes for road users found better task scores on average among drivers. Results varied widely, and it remains unclear whether gains last or carry over to the road."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。按鍵或點擊有裝置延遲，也省去移腳踩踏板的時間，不能用來推算實車停車距離或判斷駕駛能力。",
+        "en": "We found no studies that directly tested this activity. A tap or keypress includes device delay and skips moving a foot to the pedal, so it cannot predict real stopping distance or establish fitness to drive."
+      }
+    },
+    "complex-search": {
+      "mechanism": {
+        "zh-TW": "在圈外找出和中央範例一樣的字母，特別留意相似的線條。找 P 時，要看清楚右下方有沒有多一條斜線，才能排除 R。",
+        "en": "Look outside the circle for the exact letter shown in the centre. When searching for P, check for the extra diagonal stroke at the lower right that would make it an R."
+      },
+      "steps": [
+        {
+          "zh-TW": "記下中央字母的線條。",
+          "en": "Note the strokes of the central letter."
+        },
+        {
+          "zh-TW": "逐一比對圈外容易混淆的字母。",
+          "en": "Check close matches outside the circle."
+        },
+        {
+          "zh-TW": "選「有」或「沒有」，中央範例不算。",
+          "en": "Choose Present or Absent, excluding the example."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "9783154",
+          "zh-TW": "年輕與高齡成人在不同數量、相似度的圖形中找目標。需要同時比對多項特徵、相似圖形又多時，高齡組尤其容易答錯。",
+          "en": "Younger and older adults searched displays of varying sizes and similarity. Older adults had particular difficulty when many similar items competed and several features had to match."
+        },
+        {
+          "ref": "27703974",
+          "zh-TW": "研究讓有同側視野缺損的參與者完成分級電腦搜尋練習。部分參與者與健康成人相比，練習前後的表現變化較大，研究未拆開比較各級。",
+          "en": "People with homonymous visual field loss completed graded computer searches. A subgroup showed larger gains than healthy adults. The study did not compare individual levels."
+        },
+        {
+          "ref": "40083185",
+          "zh-TW": "另一項試驗比較中風後偏盲成人的六週掃視練習與模擬練習。第 26 週時，兩組在搜尋表現與日常活動等指標上都沒有顯著差異。",
+          "en": "A separate trial compared six weeks of visual scanning with sham practice in adults with post-stroke hemianopia. At 26 weeks, groups did not differ significantly on scanning or daily activities."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練第 5 到 8 級，題數與時限可調，當次正確率無法預測日常找東西的表現。",
+        "en": "We found no studies that directly tested this activity. Accuracy on levels 5 to 8, with adjustable trial counts and time limits, cannot predict how well you find everyday objects."
+      }
+    },
+    "conjunction-search": {
+      "mechanism": {
+        "zh-TW": "找出顏色和字形都跟範例一樣的字母。以綠色 X 為例，藍色 X 只有形狀相同，綠色 R 只有顏色相同，兩個都不算。",
+        "en": "Look for a letter that matches both the colour and shape of the example. For a green X, a blue X has only the right shape and a green R has only the right colour. Neither counts."
+      },
+      "steps": [
+        {
+          "zh-TW": "看圓圈內的綠色字母。",
+          "en": "Check the green letter inside the circle."
+        },
+        {
+          "zh-TW": "在圈外找顏色和字形都相同的字母。",
+          "en": "Look outside for a letter matching both colour and shape."
+        },
+        {
+          "zh-TW": "按左側「有」或右側「沒有」。",
+          "en": "Choose Present on the left or Absent on the right."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "2144564",
+          "zh-TW": "受試者在多種干擾圖形中找特徵組合。特徵容易區分時，搜尋也可以很快，干擾圖形從兩類增至四類時則較慢。",
+          "en": "Observers searched for combinations of features. Search could be fast when features were easy to distinguish and slowed with four distractor groups compared with two."
+        },
+        {
+          "ref": "27703974",
+          "zh-TW": "有同側視野缺損的人做完整套電腦搜尋練習後，搜尋及劃消表現有進步。研究沒有分開估計顏色與字形這幾級的效果。",
+          "en": "People with homonymous visual field loss performed better on search and cancellation tasks after the full computer programme. The study did not isolate the colour and shape levels."
+        },
+        {
+          "ref": "40083185",
+          "zh-TW": "SEARCH 試驗中，中風後有偏盲的成人分組做六週掃視或模擬練習。第 26 週時，兩組在視野、掃視及自評視覺功能上的變化沒有顯著差異。",
+          "en": "In SEARCH, adults with hemianopia after stroke did six weeks of scanning or sham practice. At 26 weeks, changes in visual fields, scanning and self-reported visual function did not differ significantly between groups."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練第 9 到 12 級，還能關閉時限，答題結果無法判斷色覺或日常視覺能力。",
+        "en": "We found no studies that directly tested this activity. Answers on levels 9 to 12, where you can turn off the time limit, cannot establish colour vision or everyday visual ability."
+      }
+    },
+    "digit-search": {
+      "mechanism": {
+        "zh-TW": "把畫面上指定的數字全部找出來。已找到的數字會變紅，搜尋時可以靠顏色分辨哪些位置還沒點過。",
+        "en": "Find every copy of one digit. Each match turns red, so you can use the colour change to tell which positions you have already marked."
+      },
+      "steps": [
+        {
+          "zh-TW": "看中央紅點，準備好再按「開始搜尋」。",
+          "en": "Look at the red dot and select Start search when ready."
+        },
+        {
+          "zh-TW": "點選每個目標，或用 Tab 移到數字後按空白鍵。",
+          "en": "Tap each target or reach it with Tab and press Space."
+        },
+        {
+          "zh-TW": "找到最後一個目標後，查看時間和誤點次數。",
+          "en": "After the last match, check your time and wrong clicks."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "37263262",
+          "zh-TW": "研究讓 263 名健康參與者和 76 名急性中風患者在固定的數字表上劃消目標。教育程度與正確率和時間都有關，年齡則只與時間有關。",
+          "en": "In a fixed digit matrix task with 263 healthy participants and 76 people with acute stroke, education was associated with both accuracy and time. Age was associated only with time."
+        },
+        {
+          "ref": "19171828",
+          "zh-TW": "另一項試驗讓 28 名偏盲患者分組做六週數字搜尋或閃爍刺激練習。搜尋組在視野缺損側找目標較快，兩組視野範圍都沒有改變。",
+          "en": "In another trial, 28 people with hemianopia practised digit search or viewed flickering stimuli for six weeks. The search group found targets faster on the affected side. Neither group’s visual field expanded."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡可改數字數量和外觀，點對還會變色，因此不能拿時間和誤點次數跟研究的標準值比較。",
+        "en": "We found no studies that directly tested this activity. Adjustable digit counts, different designs and colour feedback make times and errors unsuitable for comparison with the study’s norms."
+      }
+    },
+    "drawing-defense": {
+      "mechanism": {
+        "zh-TW": "照著敵人身上的圖案畫出形狀，讓防線擋住敵人。你要把看到的線條轉成手的移動路徑，邊畫邊調整方向和轉折。",
+        "en": "Draw the shape shown on an enemy to stop its advance. Turn the lines you see into a path for your hand, adjusting direction as you reach each turn."
+      },
+      "steps": [
+        {
+          "zh-TW": "看清楚接近防線的敵人帶著哪個圖案。",
+          "en": "Check the shape on an approaching enemy."
+        },
+        {
+          "zh-TW": "用滑鼠、手指或繪圖筆畫出圖形。",
+          "en": "Draw it with a mouse, finger or tablet pen."
+        },
+        {
+          "zh-TW": "畫出的形狀符合提示就會發動攻擊，接著看下一個圖案。",
+          "en": "A matching shape triggers an attack. Look for the next shape."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "30145538",
+          "zh-TW": "150 名健康參與者徒手畫圓，也沿線描圓和螺旋。重複做同一種作業時，準確度彼此相關，但畫圓的準確度和沿線描圖的準確度沒有明顯關聯。",
+          "en": "In 150 healthy participants, precision was related across repetitions of the same drawing or tracing task. Freehand circle drawing precision did not correlate with precision in tracing circles or spirals."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。遊戲看的是敵人逼近時能否畫出可辨認的形狀，分數無法代表畫圖精準度、寫字或其他手部動作的能力。",
+        "en": "We found no studies that directly tested this activity. The game checks whether it can recognise a shape as enemies approach, so points cannot establish drawing precision, handwriting or general hand skills."
+      }
+    },
+    "driving-rehab": {
+      "mechanism": {
+        "zh-TW": "沿車道行駛時，留意對向汽車或機車何時開始跨入你的車道。你需要同時控制車速與方向，看到動向改變時再決定要煞車還是轉向。",
+        "en": "Stay in your lane and watch for an oncoming car or scooter crossing into it. You have to manage speed and direction while deciding when to brake or steer."
+      },
+      "steps": [
+        {
+          "zh-TW": "用選定的控制方式加速並保持車道。",
+          "en": "Use your chosen controls to accelerate and stay in lane."
+        },
+        {
+          "zh-TW": "對向車開始越線後，依情況煞車或轉向。",
+          "en": "Brake or steer as needed once the oncoming vehicle starts to cross."
+        },
+        {
+          "zh-TW": "等兩車完全通過，再看這次是否避開碰撞。",
+          "en": "Continue until both vehicles have passed to see whether you avoided contact."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "16186521",
+          "zh-TW": "83 名首次中風後的參與者隨機分組，五週內做 15 小時模擬駕駛或相關認知作業。兩組路考分數的進步幅度沒有顯著差異。模擬組路標辨認進步較多，後續正式評量通過率較高，但不少人退出研究。",
+          "en": "Researchers assigned 83 people after a first stroke to 15 hours of simulator or cognitive tasks over five weeks. Road test score changes did not differ significantly. The simulator group gained more on sign recognition and more passed a later official assessment, but many participants dropped out."
+        },
+        {
+          "ref": "24567028",
+          "zh-TW": "一篇系統性回顧納入四項試驗、245 名中風後參與者。各試驗採用的模擬駕駛或視覺練習不同，證據不足以判斷道路駕駛表現是否有進步。",
+          "en": "A systematic review of four trials with 245 people after stroke found insufficient evidence that simulator or visual skills programmes improved on-road performance."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。模擬器從對向車越線計時到你重新煞車或轉向，原本按住的操作不算，不能據此判斷駕駛能力或能否安全上路。",
+        "en": "We found no studies that directly tested this activity. Timing runs from a lane crossing to a new brake or steering input, excluding controls already held, and cannot establish driving ability or readiness to return to the road safely."
+      }
+    },
+    "exploratory-saccade": {
+      "mechanism": {
+        "zh-TW": "每一頁都要重新看清楚指定的數字，再到散布的字母和數字中找出所有相符項目。你得把注意力移到不同位置，並記得哪些區域還沒找過。",
+        "en": "Each screen gives you a digit to find among letters and numbers. You need to shift attention across the display and keep track of the areas left to check."
+      },
+      "steps": [
+        {
+          "zh-TW": "看這頁要找的數字，按中央開始鈕。",
+          "en": "Check the requested digit and press Start in the centre."
+        },
+        {
+          "zh-TW": "用滑鼠移過目標，或用手指、觸控筆點選。",
+          "en": "Move the mouse over a match or tap it with a finger or pen."
+        },
+        {
+          "zh-TW": "確認目標變紅並加上底線，繼續找其他相同數字。",
+          "en": "Look for the red underline and find the remaining copies."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "19171828",
+          "zh-TW": "28 名偏盲患者隨機分組做六週數字搜尋或閃爍刺激練習。搜尋組在視野缺損側找實景目標的時間縮短，另一側沒有。兩組視野大小都沒變。",
+          "en": "Researchers assigned 28 people with hemianopia to six weeks of digit search or flicker stimulation. The search group found real-world targets faster on the affected side only. Visual field size stayed the same in both groups."
+        },
+        {
+          "ref": "30020930",
+          "zh-TW": "22 名有同側偏盲的兒童與青少年在家搜尋六週後，螢幕和實物搜尋時間都縮短。對照組是未做練習的健康同齡者。",
+          "en": "After six weeks of home practice, 22 young people with homonymous hemianopia were faster at screen and real-world searches. The comparison group consisted of healthy peers who did no training."
+        },
+        {
+          "ref": "40083185",
+          "zh-TW": "較大型的 SEARCH 試驗讓中風後偏盲成人做六週掃視或模擬練習。第 26 週時，兩組在視覺功能問卷、掃視及日常活動上的變化沒有顯著差異。",
+          "en": "In the larger SEARCH trial, adults with post-stroke hemianopia did six weeks of scanning or sham practice. Changes in visual function questionnaire scores, scanning and daily activities did not differ significantly at 26 weeks."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只記錄滑鼠或觸控標記，無法確認眼睛怎麼移動，也不能從找到的數量推論視野恢復。",
+        "en": "We found no studies that directly tested this activity. Mouse or touch marks cannot show how your eyes moved or whether any part of your visual field has recovered."
+      }
+    },
+    "gabor-patching": {
+      "mechanism": {
+        "zh-TW": "在斑塊消失前，找出明暗相間的條紋並點中它。斑塊的邊緣逐漸融入背景，你要從細微的明暗變化判斷它在哪裡。",
+        "en": "Find and tap each striped patch before it disappears. Its edges blend into the background, so small changes in brightness help you locate it."
+      },
+      "steps": [
+        {
+          "zh-TW": "留意畫面上逐漸浮現的條紋。",
+          "en": "Watch for stripes emerging on the screen."
+        },
+        {
+          "zh-TW": "點中斑塊，越早點到分數越高。",
+          "en": "Tap the patch. Earlier hits earn more points."
+        },
+        {
+          "zh-TW": "繼續找其他方向的條紋，直到倒數結束。",
+          "en": "Look for patches at other angles until time runs out."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "17078992",
+          "zh-TW": "研究用二選一的方式，讓觀察者偵測短暫出現的垂直條紋。離注視中心越遠，通常需要越高的對比才能看出條紋，斑塊大小也會影響結果。",
+          "en": "Observers made two-choice judgements about briefly displayed vertical Gabor patterns. Detection generally required more contrast farther from fixation and also depended on patch size."
+        },
+        {
+          "ref": "23696807",
+          "zh-TW": "29 名視力正常的觀察者在周邊固定位置練習分辨條紋對比。練過的條件下辨別門檻降低，換了排列、位置或間距就沒有觀察到同樣的變化。",
+          "en": "In 29 normally sighted observers, practice lowered contrast discrimination thresholds for trained peripheral patterns. The changes did not carry over to untrained layouts, locations or spacings."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。斑塊大小和清晰度一起變，分數還包含搜尋和移動手指的時間，無法換算成對比敏感度或推論視力改變。",
+        "en": "We found no studies that directly tested this activity. Patch size and visibility change together, and scores include search and movement time, so they cannot measure contrast sensitivity or show changes in eyesight."
+      }
+    },
+    "gesture-battler": {
+      "mechanism": {
+        "zh-TW": "比出數字手勢，維持到蓄力完成。指定模式要把看到的數字換成手指姿勢，自由模式可以自選手勢，兩種都需要在相機前穩定維持。",
+        "en": "Form a number with your fingers and hold it until the move charges. In directed mode, turn the number cue into a hand shape. In free mode, choose a gesture and keep it steady in view."
+      },
+      "steps": [
+        {
+          "zh-TW": "先讓相機看見整隻手，依序校正握拳、張手和數字 1 到 5。",
+          "en": "Keep the whole hand in view. Calibrate a fist, an open hand and numbers 1 to 5."
+        },
+        {
+          "zh-TW": "依模式自選手勢或比出指定的數字。",
+          "en": "Choose a gesture or show the requested number, depending on the mode."
+        },
+        {
+          "zh-TW": "維持到攻擊發動。改變手勢或追蹤中斷時要重新蓄力。",
+          "en": "Hold until the attack starts. A pose change or tracking loss interrupts the charge."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10340315",
+          "zh-TW": "研究讓單側腦損傷患者與健康成人辨認及模仿手和手指的姿勢。左側腦損傷組模仿比配對困難，右側腦損傷組則是配對比模仿困難。",
+          "en": "People with injuries to one side of the brain and healthy adults matched and imitated hand and finger postures. Participants with left hemisphere damage had more difficulty imitating than matching. Those with right hemisphere damage showed the reverse pattern."
+        },
+        {
+          "ref": "35743333",
+          "zh-TW": "一項八週隨機試驗讓多發性硬化症患者做相機手勢遊戲搭配一般練習，或用相同總時間做一般練習。遊戲組部分項目有進步，但組間沒有顯著差異。",
+          "en": "An eight-week randomised trial in people with multiple sclerosis compared camera-based hand games plus usual exercises with the same total time in usual exercises. Some scores rose in the game group, but differences between groups were not significant."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡要對著相機維持數字手勢，手移出鏡頭也會中斷辨識，不能從維持時間推算關節活動角度。",
+        "en": "We found no studies that directly tested this activity. Holding a number gesture depends on keeping your hand in camera view, so the time a pose registers cannot establish joint range of motion."
+      }
+    },
+    "glyph-discrimination": {
+      "mechanism": {
+        "zh-TW": "先記住單獨出現的字，再從兩個相似的字中找回它。兩個選項可能只差一筆，得把記住的細節和眼前的筆畫對起來。",
+        "en": "Remember a character, then pick it from a similar pair. A single stroke may distinguish the options, so compare the details you remember with the strokes you see."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看清楚題目的字，想看多久都可以。",
+          "en": "Study the character for as long as you need."
+        },
+        {
+          "zh-TW": "按「下一步」顯示兩個選項。",
+          "en": "Choose Next step to reveal the pair."
+        },
+        {
+          "zh-TW": "選出原來的字。部分等級會用紅色或粗筆畫提示。",
+          "en": "Pick the original character. Some levels mark key strokes in red or make them thicker."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "19235099",
+          "zh-TW": "參與者記住漢字後，從六個選項中認出看過的字。作答時的選項越容易區分，表現越好。記憶階段出現相似字反而有時有利。",
+          "en": "Participants recognised Chinese characters from six alternatives. More distinct choices helped at recognition, while similar characters could help when first memorising the display."
+        },
+        {
+          "ref": "27258366",
+          "zh-TW": "中文程度不同的參與者依序看兩個被部分遮住的字，判斷是否相同。能讀中文的人在正立字形上的配對正確率，與念出字音的正確率沒有明顯關聯。",
+          "en": "People with varying knowledge of Chinese compared two partially hidden characters in sequence. Among readers, accuracy in matching upright characters did not correlate with naming accuracy."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡的二選一題目可加筆畫提示，只從選項出現後計時，無法用來推算識字量或閱讀速度。",
+        "en": "We found no studies that directly tested this activity. Timing starts when the two choices appear, sometimes with stroke cues, so it cannot indicate how many characters you know or how fast you read."
+      }
+    },
+    "hart-chart": {
+      "mechanism": {
+        "zh-TW": "先讀解碼欄的座標，再從表格找出對應的字。你要在兩處移動視線，記住欄和列的順序，再把字輸入原來的欄位。",
+        "en": "Read a coordinate in the decoder and locate the matching character in the grid. Shift your gaze between the two areas, keeping the column and row in order as you type the answer."
+      },
+      "steps": [
+        {
+          "zh-TW": "選一個解碼欄位，先看欄號，再看列號。",
+          "en": "Select a decoder field. Read the column first and the row second."
+        },
+        {
+          "zh-TW": "從左上角數，例如 [3,2] 是左起第 3 欄、上起第 2 列。",
+          "en": "Count from the top left. For [3,2], find the third column and second row."
+        },
+        {
+          "zh-TW": "輸入該格的字母或國字。答對後繼續下一格。",
+          "en": "Type the letter or Chinese character. A correct answer moves you to the next field."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "31675903",
+          "zh-TW": "33 名健康年輕成人在一分鐘內輪流看遠、近兩張表，看清楚才換下一張。研究人員用儀器記錄調焦反應，算出的切換次數與哈特圖測法相近。",
+          "en": "For one minute, 33 healthy young adults alternated between distant and near charts once each came into focus. Cycle counts from an instrument recording focus changes were close to counts from the Hart chart method."
+        },
+        {
+          "ref": "19786929",
+          "zh-TW": "10 名近視加深的年輕成人做六週居家練習，包含距離 6 公尺和 40 公分的哈特圖、鏡片與稜鏡。練習後，單眼在遠近兩張表間切換的速度加快，研究無法分出哈特圖本身的作用。",
+          "en": "Ten young adults with progressing myopia practised for six weeks with charts at 6 m and 40 cm, lenses and prisms. Monocular chart switching was faster afterwards. The study could not isolate the chart’s contribution."
+        },
+        {
+          "ref": "31651592",
+          "zh-TW": "另一項隨機試驗納入 310 名有症狀的雙眼集合不足兒童。做了 16 週門診集合與調焦練習後，標準化閱讀測驗的進步幅度與安慰對照組沒有顯著差異。",
+          "en": "In a separate trial of 310 children with symptomatic convergence insufficiency, 16 weeks of office-based vergence and focusing exercises produced no significant advantage over placebo on standardised reading tests."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。同一螢幕無法呈現實際遠近距離，雙螢幕也不會自動校正距離，答題速度無法反映調焦、雙眼集合或閱讀能力的變化。",
+        "en": "We found no studies that directly tested this activity. One screen gives no real near-to-far shift and two screens do not calibrate distance, so answer speed cannot establish changes in focusing, eye convergence or reading."
+      }
+    },
+    "line-orientation": {
+      "mechanism": {
+        "zh-TW": "看上方的線，再從下方挑出和它方向相同的線。角度差越小，越需要看清楚每條線往哪邊斜、斜了多少。",
+        "en": "Look at the upper line and find the same tilt among the lines below. With smaller angle differences, you have to look more closely at which way each line leans and by how much."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看上方線條的斜度。",
+          "en": "Check the tilt of the upper line."
+        },
+        {
+          "zh-TW": "從下方兩條或三條線中，點選方向相同的一條。",
+          "en": "Select the matching line from the two or three below."
+        },
+        {
+          "zh-TW": "看完答題結果，等下一題自動出現。",
+          "en": "Check the feedback. The next question appears automatically."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "2940317",
+          "zh-TW": "研究人員讓觀察者做二選一的線條方向判斷。改變作答方式或兩次顯示的間隔，對水平線與斜線的影響相近。作者認為兩種方向的表現差異較可能來自視覺感受，而不是作答時的決定。",
+          "en": "Observers made two-choice orientation judgements. Changing the decision procedure or the interval between displays had similar effects for horizontal and oblique lines. The authors attributed the difference between orientations to sensory factors rather than decision making."
+        },
+        {
+          "ref": "9135861",
+          "zh-TW": "12 名觀察者分組練習辨別用顏色、亮度或動作顯示的長條方向。換一種顯示方式仍可見進步，但在原本練習的位置進步較大。",
+          "en": "Twelve observers practised judging bars defined by colour, brightness or motion. Gains carried across display types but were larger at the practised location."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡同時顯示所有線條，角度差和選項數可調，正確率無法代表其他位置的辨別能力或換算成標準化分數。",
+        "en": "We found no studies that directly tested this activity. With all lines visible and adjustable angles and choice counts, accuracy cannot predict performance at other locations or yield a standardised score."
+      }
+    },
+    "motor-cortex-rehab": {
+      "mechanism": {
+        "zh-TW": "舉起手掌控制準星，讓雷射持續對準敵人。敵人移動時，你要看準星偏向哪邊，再調整手的位置，讓兩者保持重疊。",
+        "en": "Raise your palm to aim and keep the laser on the enemy. As it moves, watch where the sight drifts and adjust your hand to keep the two aligned."
+      },
+      "steps": [
+        {
+          "zh-TW": "讓相機看見手掌，舉過虛線啟動雷射。",
+          "en": "Keep your palm in view and raise it above the dashed line to fire."
+        },
+        {
+          "zh-TW": "移動手掌，讓鏡像準星跟著敵人。",
+          "en": "Move your palm to keep the mirrored sight on the enemy."
+        },
+        {
+          "zh-TW": "持續命中直到血條清空。移開或放下手會中斷計時。",
+          "en": "Stay on target until the health bar empties. Moving off target or lowering your hand breaks the hold."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "26605840",
+          "zh-TW": "參與者用眼睛追隨左右隨機移動的目標，有些回合還要用滑鼠對準它。手眼一起追蹤時，眼睛速度較能跟上目標，追趕用的跳視也較少。",
+          "en": "Participants followed an unpredictable horizontal target with their eyes, sometimes also aligning a mouse cursor with it. During combined tracking, eye speed followed target speed more closely and fewer catch-up eye movements occurred."
+        },
+        {
+          "ref": "42068368",
+          "zh-TW": "參與者用游標追蹤沿曲線移動的目標。研究人員突然增加游標延遲時，游標偏離目標的距離變大，修正動作也變多。",
+          "en": "Participants tracked a curved path with a cursor. When researchers abruptly increased cursor delay, position errors grew and participants made more corrective movements."
+        },
+        {
+          "ref": "40537150",
+          "zh-TW": "一篇中風後成人的系統性回顧中，67 項試驗比較虛擬實境和其他練習。上肢功能與活動表現略偏向虛擬實境組，但差異小，證據可信度低，各試驗用的設備與活動也不同。",
+          "en": "In a review of adults after stroke, 67 trials compared virtual reality with other approaches. Upper limb outcomes slightly favoured virtual reality, with low certainty and varied equipment and activities."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。相機延遲或失去手掌訊號都可能中斷連續命中，得分無法反映運動皮質活動或關節角度。",
+        "en": "We found no studies that directly tested this activity. Camera lag or lost palm tracking can interrupt a hit streak, and the score cannot measure motor cortex activity or joint angles."
+      }
+    },
+    "moving-card": {
+      "mechanism": {
+        "zh-TW": "記住上方兩個字母的順序，再找出相同的卡片。卡片會換位置，眼睛找到相似的一張後，還要核對兩個字母並跟上它的新位置。",
+        "en": "Remember the order of the two letters at the top and find the matching card. As cards move, check both letters and keep track of where the match goes."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看上方的字母組合。",
+          "en": "Read the pair of letters at the top."
+        },
+        {
+          "zh-TW": "在下方找出相同的組合，點選那張卡片。",
+          "en": "Find the same pair below and tap the card."
+        },
+        {
+          "zh-TW": "選錯會閃紅光，繼續找，答對才換題。",
+          "en": "A wrong card flashes red. Keep searching until a match starts the next round."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "9707117",
+          "zh-TW": "觀察者在一群 L 中找 T。研究人員每隔 111 毫秒重新排列所有字母，這項實驗中的搜尋效率與位置固定時相近。",
+          "en": "Observers searched for a T among L’s. In this experiment, relocating all the letters every 111 milliseconds left search efficiency much the same as in a static display."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡一次移動一張卡，配對兩個字母和重試都算時間，無法單靠秒數判斷記憶力或視線追蹤的準確度。",
+        "en": "We found no studies that directly tested this activity. One card moves at a time and matching two letters can take several attempts, so total time cannot isolate memory or gaze tracking accuracy."
+      }
+    },
+    "oculomotor-training": {
+      "mechanism": {
+        "zh-TW": "目標滑動時，視線要隨著移動。目標跳到另一格時，視線要換到新位置。凝視模式要停在邊緣看目標，中央辨識模式則要留意顏色和數字的變化。",
+        "en": "Follow a moving target smoothly or shift your gaze when it jumps to another grid position. In fixation mode, keep looking at the target at the edge. In central recognition mode, watch for number and colour changes in the middle."
+      },
+      "steps": [
+        {
+          "zh-TW": "選一種模式。若使用相機追蹤，先完成校正與驗證。",
+          "en": "Choose a mode. For camera tracking, complete calibration and validation first."
+        },
+        {
+          "zh-TW": "追蹤模式跟著目標往返，跳視模式則看向目標跳到的新位置。",
+          "en": "For pursuit, follow the target out and back. For saccades, look at the new grid position."
+        },
+        {
+          "zh-TW": "凝視時跟到邊緣再定住視線，中央辨識則看著中央的變化。",
+          "en": "For fixation, follow the target to the edge and hold your gaze there. For central recognition, watch the centre."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "6524345",
+          "zh-TW": "研究人員以眼電圖記錄 70 名健康參與者追隨水平移動目標、再跳回起點的眼動。追蹤時約 69% 的速度紀錄落在每秒 16 到 24 度之間，目標速度為每秒 20 度。",
+          "en": "Researchers recorded electrical signals from 70 healthy participants following a horizontal target and looking back to the start. With a target moving at 20 degrees per second, 69% of pursuit speeds fell between 16 and 24 degrees per second."
+        },
+        {
+          "ref": "39654819",
+          "zh-TW": "研究人員讓參與者做五種注視與語言相關活動，並比較不同的眼動記錄方式。和紅外線眼動儀及人工判讀相比，WebGazer 較難準確辨認短暫、細微的變化。",
+          "en": "Participants completed five fixation and language tasks. WebGazer was less accurate at detecting brief, subtle effects than infrared tracking or manual review of webcam recordings."
+        },
+        {
+          "ref": "29505103",
+          "zh-TW": "一篇系統性回顧中，只有一項試驗比較眼動練習與模擬練習，納入 12 名輕度外傷性腦損傷者。樣本小且對照資料不完整，證據可信度很低。",
+          "en": "A systematic review found one comparison of eye movement practice with sham practice in 12 people with mild traumatic brain injury. The small sample and incomplete control data left very low certainty about the effects."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。開啟相機也只能估計注視位置，無法和眼電圖常模相比，中央辨識又不要求轉頭，不能測量前庭眼反射。",
+        "en": "We found no studies that directly tested this activity. Webcam gaze estimates cannot be compared with laboratory norms, and the central task cannot measure the vestibulo-ocular reflex because it requires no head turn."
+      }
+    },
+    "popout-search": {
+      "mechanism": {
+        "zh-TW": "先看圓圈內的字母，再找外圍有沒有相同的字母。像在一群 O 裡找 X，交叉的線條就是辨認目標的線索。",
+        "en": "Look at the letter in the circle and check whether it also appears outside. When you look for an X among O’s, the crossing strokes give it away."
+      },
+      "steps": [
+        {
+          "zh-TW": "看中央範例，範例本身不算。",
+          "en": "Check the example in the centre. It does not count."
+        },
+        {
+          "zh-TW": "掃過圓圈外的字母。",
+          "en": "Scan the letters outside the circle."
+        },
+        {
+          "zh-TW": "選「有」或「沒有」。若設了時限，請在時間內回答。",
+          "en": "Choose Present or Absent within the time limit if one is set."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "6461717",
+          "zh-TW": "受試者在分組排列的圖形中搜尋。只需辨認單一特徵時，分組方式對搜尋的影響很小。",
+          "en": "Observers searched grouped displays. Grouping made little difference when one feature identified the target."
+        },
+        {
+          "ref": "27703974",
+          "zh-TW": "有同側視野缺損的參與者完成一整套電腦搜尋練習後，搜尋與劃消作業的表現有進步。研究沒有單獨檢驗突顯目標這一段。",
+          "en": "Participants with loss on the same side of both visual fields did better on search and cancellation tasks after a full computer programme. The researchers did not isolate the pop-out levels."
+        },
+        {
+          "ref": "40083185",
+          "zh-TW": "SEARCH 試驗讓中風後有偏盲的成人做六週掃視或模擬練習。到第 26 週，兩組在視覺功能問卷及其他指標上的變化都沒有顯著差異。",
+          "en": "In SEARCH, adults with hemianopia after stroke did six weeks of scanning or sham practice. At 26 weeks, changes in visual function questionnaire scores and other outcomes did not differ significantly between groups."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡只練前四級，題數與時限可調，答得快也不能推論視野擴大。",
+        "en": "We found no studies that directly tested this activity. Faster responses on the first four levels, with adjustable trial counts and time limits, do not show that your visual field has expanded."
+      }
+    },
+    "reading-training": {
+      "mechanism": {
+        "zh-TW": "看著畫面中央，跟著設定的速度默讀文章。每批文字會取代上一批，你要記住前面的內容，才能把片段連成意思，讀完再回答問題。",
+        "en": "Read silently at the centre of the screen as the text changes. Each batch replaces the last, so hold earlier details in mind to follow the story and answer questions afterwards."
+      },
+      "steps": [
+        {
+          "zh-TW": "倒數結束後，看著中央默讀。",
+          "en": "After the countdown, read silently at the centre."
+        },
+        {
+          "zh-TW": "跟著每批文字往下讀，留意人物和事件。",
+          "en": "Follow each batch, keeping track of people and events."
+        },
+        {
+          "zh-TW": "文章結束後，每題選一個答案。",
+          "en": "Choose one answer per question after the passage."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "1604858",
+          "zh-TW": "13 名視力正常的參與者比較整頁顯示和固定位置一次顯示一個單字的閱讀方式。一次顯示一個單字時讀得較快，研究也用選擇題檢查默讀理解。",
+          "en": "Thirteen normally sighted readers read faster when words appeared one at a time in a fixed position than when viewing a full page. Researchers also checked silent reading comprehension with multiple-choice questions."
+        },
+        {
+          "ref": "31111250",
+          "zh-TW": "37 名使用放大輔具的乾性黃斑部退化患者參加六週居家研究。先做 RSVP 的組別朗讀印刷文章的速度加快，先做填字遊戲的組別在對照期間未見顯著變化。注視與眼動指標沒有改變。",
+          "en": "In a six-week home study of 37 people with dry macular degeneration using magnification, the initial RSVP group read printed text aloud faster after practice. The crossword group showed no significant change during the control period. Fixation and eye movement measures were unchanged."
+        },
+        {
+          "ref": "34751737",
+          "zh-TW": "另一項研究比較靜態、橫向捲動和一次顯示一個單字的文章。有中央視力缺損的讀者一次看一個單字時，理解分數最低、錯誤最多。模擬中央視力缺損的讀者也有類似結果。",
+          "en": "In another comparison of static, scrolling and single-word text, readers with central vision loss had the lowest comprehension and most errors with RSVP. Readers with simulated central loss showed a similar pattern."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。每批可顯示多個片段，中英文切分方式也不同，播放速度不能當作實際閱讀速度或用來預測一般文章的理解程度。",
+        "en": "We found no studies that directly tested this activity. Batch size and language affect how much text appears at once, so playback speed cannot measure reading speed or predict understanding of ordinary text."
+      }
+    },
+    "seagull-flight": {
+      "mechanism": {
+        "zh-TW": "看著海鷗背上的十字，點頭讓牠飛高，轉頭帶牠穿過圓環。你要一邊注意高度，一邊抓準向左或向右移動的時機。",
+        "en": "Watch the cross on the gull’s back, nod to climb and turn your head to guide it through rings. Keep an eye on height while timing each move to the left or right."
+      },
+      "steps": [
+        {
+          "zh-TW": "在舒服的範圍內抬頭再低頭，或先低頭再抬頭，完成一次拍翅。",
+          "en": "Within a comfortable range, move your head up then down, or down then up, for one flap."
+        },
+        {
+          "zh-TW": "往圓環那側轉頭，讓海鷗滑過去。",
+          "en": "Turn towards the ring to glide through it."
+        },
+        {
+          "zh-TW": "高度下降時再拍翅。鍵盤模式用空白鍵拍翅、左右鍵滑翔。",
+          "en": "Flap again as the gull descends. In keyboard mode, press Space to flap and Left or Right to glide left or right."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "19841704",
+          "zh-TW": "10 名頸髓損傷者戴著有標記的帽子，以頭部動作移動游標指向不同方向的目標。重複操作時，完成動作所需的時間沒有顯著差異。",
+          "en": "Ten people with cervical spinal cord injuries used a cap marker to steer a cursor towards targets in different directions. Movement times did not differ significantly across repetitions."
+        },
+        {
+          "ref": "28830552",
+          "zh-TW": "一項小型研究納入 10 名腦性麻痺兒童，其中五人在原有活動之外加做十次頭控遊戲。加做遊戲組的軀幹控制量表進步較多，但頭頸活動範圍前後沒有顯著變化。",
+          "en": "In a small study of ten children with cerebral palsy, five added ten head-controlled game sessions to usual care. Their trunk control scores increased more, but range of motion did not change significantly."
+        },
+        {
+          "ref": "42884515",
+          "zh-TW": "一項先導試驗讓 22 名健康青少年分組做八週感測器遊戲或頭頸練習。兩組完成作業都變快，前後變化的組間差異不顯著。",
+          "en": "In a pilot trial, 22 healthy teenagers used sensor games or active neck exercises for eight weeks. Both groups completed tasks faster, with no significant difference in change between groups."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡可用相機偵測點頭和轉頭，也可只用鍵盤，因此穿環數不能代表頸部活動角度、凝視穩定度或平衡能力。",
+        "en": "We found no studies that directly tested this activity. You can fly by nodding and turning on camera or by using a keyboard, so ring counts cannot establish neck range, gaze stability or balance."
+      }
+    },
+    "tongue-catch": {
+      "mechanism": {
+        "zh-TW": "把舌頭向左或右伸，讓畫面上的舌頭接住蘋果。你要看蘋果從哪裡落下，選對方向並維持動作，放鬆時畫面上的舌頭就會縮回。",
+        "en": "Extend your tongue left or right to catch apples with the on-screen tongue. Watch where each apple falls, choose a side and hold the movement. Relax to retract the on-screen tongue."
+      },
+      "steps": [
+        {
+          "zh-TW": "在舒服的範圍內，依序校正放鬆、向左伸和向右伸。",
+          "en": "Calibrate rest, left and right in that order, staying within a comfortable range."
+        },
+        {
+          "zh-TW": "蘋果從左邊落下就向左伸舌，從右邊落下就向右伸。",
+          "en": "Watch which side the apple falls on and move your tongue to that side."
+        },
+        {
+          "zh-TW": "維持到畫面上的舌頭碰到蘋果，再放鬆。",
+          "en": "Hold until the on-screen tongue touches the apple, then relax."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "22288920",
+          "zh-TW": "16 名健康參與者以隨機順序練習兩種出力程度的伸舌作業和舌頭控制系統。三種作業的成功率都隨練習上升，變化幅度因作業而異。",
+          "en": "Sixteen healthy participants practised tongue protrusion at two force levels and a tongue control system in random order. Success rose during all three tasks, by different amounts."
+        },
+        {
+          "ref": "23994051",
+          "zh-TW": "研究人員讓 11 名舌頭動作受限者與 11 名配對參與者玩 30 分鐘的舌控遊戲。動作受限組的遊戲表現較低。另一組實驗中，健康年輕人比高齡者得分高。",
+          "en": "Eleven people with impaired tongue movement and 11 matched controls played a tongue-controlled game for 30 minutes. The first group performed less well. In a separate experiment, younger adults outperformed older adults."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。相機只辨認舌頭放鬆、左伸或右伸，沒有測量出力，接到幾顆蘋果不能判斷吞嚥安全或說話清晰度。",
+        "en": "We found no studies that directly tested this activity. The camera recognises rest and left or right movements without measuring force, so apple counts cannot establish swallowing safety or speech clarity."
+      }
+    },
+    "visual-perception": {
+      "mechanism": {
+        "zh-TW": "先看中央紅點，等符號在旁邊一閃而過。接著要記住符號的樣子，從兩個選項中認出它，無須回報出現的位置。",
+        "en": "Watch the central red dot and notice the symbol that flashes to one side. Remember its shape and choose it from two options. You only need to report what you saw."
+      },
+      "steps": [
+        {
+          "zh-TW": "看著紅點，等它消失。",
+          "en": "Keep looking at the red dot until it disappears."
+        },
+        {
+          "zh-TW": "留意周圍六個位置之一短暫出現的符號。",
+          "en": "Notice the symbol that flashes at one of six surrounding positions."
+        },
+        {
+          "zh-TW": "選出剛才的符號。連答對三題，符號就會依設定變小或離中心更遠，直到達到設定範圍的邊界。",
+          "en": "Pick the symbol you saw. After three correct answers in a row, the next target gets smaller or farther from the centre, within the set limits."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "11248262",
+          "zh-TW": "研究人員讓觀察者辨認短暫呈現的三個隨機字母，並改變顯示位置和時間。越遠離注視中心，一眼能辨認的字母範圍越小。",
+          "en": "Observers identified briefly displayed groups of three random letters at different positions and durations. The span of letters recognisable in one glance shrank farther from fixation."
+        },
+        {
+          "ref": "15743610",
+          "zh-TW": "七名觀察者連續六天在注視點下方固定位置辨認英文小寫字母。練習後，在該條件下辨認字母所需的對比降低。",
+          "en": "Seven observers practised identifying lowercase letters at a fixed location below fixation for six days. They subsequently needed less contrast to identify letters under those conditions."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡用像素調整大小或距離，沒有確認視線是否停在中央，答對率不能換算成視野範圍或 UFOV 分數。",
+        "en": "We found no studies that directly tested this activity. The game varies size or distance in pixels without verifying fixation, so accuracy cannot yield visual field extent or a Useful Field of View (UFOV) score."
+      }
+    },
+    "card-sorting": {
+      "mechanism": {
+        "zh-TW": "同一張牌可以按顏色、形狀或圖案數量分類。你得從每次的對錯猜出規則，原本的分法失效時，再試另一個特徵。",
+        "en": "A card can match by colour, shape or number of symbols. Use the feedback to work out which feature counts and try another when the rule stops working."
+      },
+      "steps": [
+        {
+          "zh-TW": "把手上的牌和四張參考牌比一比。",
+          "en": "Compare your card with the four reference cards."
+        },
+        {
+          "zh-TW": "選一張相符的參考牌，看畫面顯示對或不對。",
+          "en": "Choose a match and check the feedback."
+        },
+        {
+          "zh-TW": "連續答對指定張數後，規則會悄悄改變。留意回饋，必要時換個分法。",
+          "en": "The rule changes without warning after a set run of correct sorts. Watch the feedback and switch when needed."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "18889466",
+          "zh-TW": "Berg 在 1948 年發表一種測量思考彈性的簡單方法。",
+          "en": "In 1948 Berg published a simple technique for measuring flexibility in thinking."
+        },
+        {
+          "ref": "10945922",
+          "zh-TW": "137 名大學生做了一系列作業。在切換規則、更新記憶和抑制反應三種能力中，卡片分類表現與切換規則的關聯最強。",
+          "en": "In a study of 137 college students who completed several tasks, card sorting was linked most strongly to switching rules, rather than to updating memory or holding back responses."
+        },
+        {
+          "ref": "18930632",
+          "zh-TW": "34 名思覺失調症患者隨機分組。逐步講解和每次分類後說出策略，兩組當下都比對照組進步。只有說出策略的一組在一個月後仍看得到差異。",
+          "en": "In a randomized study of 34 people with schizophrenia, both explicit instruction and saying the strategy aloud after each sort helped on the immediate sorting test. Only the latter group retained the gain a month later."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡每個特徵只對應一個牌堆，也沒有口頭指導，錯誤次數無法代表日常應變能力。",
+        "en": "We found no studies that directly tested this activity. Here each feature points to a separate pile and there is no verbal coaching, so errors cannot tell you how you handle changes in daily life."
+      }
+    },
+    "number-letter": {
+      "mechanism": {
+        "zh-TW": "位置決定你要看數字還是字母。看到同一組字元時，移到下排就得放下奇偶規則，改看字母。",
+        "en": "The position tells you which character matters. The same pair calls for a different answer rule when it moves from the top row to the bottom."
+      },
+      "steps": [
+        {
+          "zh-TW": "上排看數字，奇數選左、偶數選右。",
+          "en": "On top, choose left for an odd number and right for an even one."
+        },
+        {
+          "zh-TW": "下排看字母，子音選左、母音選右。",
+          "en": "Below, choose left for a consonant and right for a vowel."
+        },
+        {
+          "zh-TW": "進入輪轉段後，字元組沿四格順時針出現，每兩題換一次規則。",
+          "en": "In the rotating block, pairs move clockwise around four boxes. Switch rules every two trials."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1037/0096-3445.124.2.207",
+          "zh-TW": "Rogers 和 Monsell 研究人在可預期的時候切換簡單作業，要付出什麼代價。",
+          "en": "Rogers and Monsell studied the costs of a predictable switch between simple tasks."
+        },
+        {
+          "ref": "35966367",
+          "zh-TW": "研究請 81 名中年照顧者在家做八次切換作業練習。只有約 57% 完成超過一半的場次。這些人做另一項切換作業時有進步，其他認知作業則未見進步。",
+          "en": "Researchers asked 81 middle-aged caregivers to do eight sessions of task-switching practice at home. About 57% completed more than half of them. Those participants did better on another switching task, with no evidence of gains on other cognitive tasks."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站可調題數和作答時限，也不像居家研究那樣安排八次練習，不能從答題時間推論日常做事的速度。",
+        "en": "We found no studies that directly tested this activity. Here you can adjust the number of items and the deadline, with no set course of eight sessions as in the home study, so response times cannot predict everyday speed."
+      }
+    },
+    "plus-minus": {
+      "mechanism": {
+        "zh-TW": "你要一邊心算，一邊記住這題輪到加還是減。比較固定規則和交替規則的作答時間，可以看到兩種做法相差多久。",
+        "en": "Keep track of the next operation while doing the arithmetic. Compare your time on the alternating list with your times when the operation stays the same."
+      },
+      "steps": [
+        {
+          "zh-TW": "第一組每題加 3，下一組每題減 3。",
+          "en": "Add 3 to each number in the first list. Subtract 3 in the second."
+        },
+        {
+          "zh-TW": "第三組從加 3 開始，每題輪流加 3、減 3。",
+          "en": "In the third list start with plus 3, then alternate minus 3 and plus 3."
+        },
+        {
+          "zh-TW": "每題用數字鍵輸入答案，再按「送出」。",
+          "en": "Enter each answer on the keypad and select Submit."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.2307/1421465",
+          "zh-TW": "Spector 和 Biederman 在 1976 年重新探討人維持一種想法和轉換想法的情形。",
+          "en": "In 1976 Spector and Biederman revisited how people keep to one mental set and shift to another."
+        },
+        {
+          "ref": "10945922",
+          "zh-TW": "Miyake 等人請 137 名大學生做一系列作業。他們發現，切換規則、更新記憶和抑制反應彼此相關，但可以區分。",
+          "en": "Miyake and colleagues gave 137 college students a series of tasks. They found that switching, updating memory and holding back responses were related but distinct."
+        },
+        {
+          "ref": "30019270",
+          "zh-TW": "31 名學生練習 21 天，另有 29 名學生做對照活動。換到另一項切換作業時，只有提示和題目相隔很短的題目出現切換時間縮短的現象。工作記憶等其他作業未見效益。",
+          "en": "In a 21-day study of 31 students and 29 active controls, the trained group showed less delay on another switching task only when the cue came shortly before the item. Researchers found no gains on more distant tasks such as working memory."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡逐題按鍵作答，時間也包含輸入答案，無法推論日常心算速度。",
+        "en": "We found no studies that directly tested this activity. Timing here includes keying in each answer, so it cannot tell you how quickly you do everyday mental arithmetic."
+      }
+    },
+    "tower-of-london": {
+      "mechanism": {
+        "zh-TW": "要把球排成目標圖的樣子，有時得先把擋路的球移開。每根柱子能放的球數不同，下手前先想好哪裡還能暫放一顆球。",
+        "en": "Matching the goal sometimes means moving a ball out of the way first. Each peg holds a different number of balls, so plan where you can park one temporarily."
+      },
+      "steps": [
+        {
+          "zh-TW": "比較起始圖和目標圖。三根柱子依序最多放 3、2、1 顆球。",
+          "en": "Compare the start and goal. The pegs hold up to 3, 2 and 1 balls respectively."
+        },
+        {
+          "zh-TW": "點一根柱子拿起最上面的球，再點有空位的柱子放下。",
+          "en": "Select a peg to lift its top ball, then a peg with space to put it down."
+        },
+        {
+          "zh-TW": "逐顆移動，直到每根柱子的顏色和順序都符合目標。",
+          "en": "Move one ball at a time until the colours and order on every peg match the goal."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "6125971",
+          "zh-TW": "Shallice 用這項作業研究不熟悉的問題需要哪些規劃。左側腦部前區受損的一組患者在這項作業遇到特定困難。",
+          "en": "Shallice designed a planning problem to study unfamiliar tasks. A group of patients with damage to the front left part of the brain had particular difficulty with it."
+        },
+        {
+          "ref": "14561454",
+          "zh-TW": "81 名成人解需要 3 到 7 步的題目。依指示先想好整套步驟的人，比立刻動手的人解出更多題。事先知道最少步數時，解出的題目也較多。",
+          "en": "In 81 adults solving problems requiring 3 to 7 moves, those asked to plan the whole sequence first solved more problems than those who began moving immediately. People also solved more when told the minimum number of moves."
+        },
+        {
+          "ref": "14642475",
+          "zh-TW": "12 名健康參與者練習 90 道改編題後，規劃與移球所花的時間都縮短了。研究只觀察這類題目上的學習。",
+          "en": "As 12 healthy participants practised 90 adapted tower problems, both planning time and movement time fell. The researchers measured learning on those problems."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站的 12 道正式題最少需要 2 到 5 步，拿起球就算一步，解題速度無法代表日常規劃能力。",
+        "en": "We found no studies that directly tested this activity. Our 12 scored problems take 2 to 5 moves at best and each lift counts as a move, so solving speed here cannot represent everyday planning."
+      }
+    },
+    "time-perception": {
+      "mechanism": {
+        "zh-TW": "圓點熄滅後，你要記住它亮了多久。有時要用按住按鈕的時間重現它，有時要和另一段時間比較，或換算成秒數。",
+        "en": "Keep the length of the light in mind after the dot goes dark. Depending on the round, you hold a button for that long, compare two intervals or choose a number of seconds."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看這一段的指示，等圓點亮起再熄滅。",
+          "en": "Read the block instructions and watch the dot light up and go dark."
+        },
+        {
+          "zh-TW": "重現時，按住按鈕或空白鍵，覺得一樣久就放開。",
+          "en": "For reproduction, hold the button or Space and release when the same time has passed."
+        },
+        {
+          "zh-TW": "比較時，看完兩次再選較久的那一次。",
+          "en": "For comparison, watch both presentations and pick the longer one."
+        },
+        {
+          "zh-TW": "估計時，從 1 到 5 秒選最接近的答案。",
+          "en": "For estimation, choose the closest answer from 1 to 5 seconds."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "16001277",
+          "zh-TW": "四個實驗讓參與者重現幾秒內的時距或說出秒數。邊做邊反覆發音時，兩種作答都較不準。單純聽到無關的談話、音調或音樂則未見同樣影響。",
+          "en": "In four experiments, participants reproduced or named short durations. Repeating sounds aloud made both judgments less accurate. Hearing irrelevant speech, tones or music did not have the same effect."
+        },
+        {
+          "ref": "35701496",
+          "zh-TW": "Li 等人讓兩組參與者用四天練習判斷 200 毫秒的時距。判斷兩次短訊號間空檔的一組有進步，換成持續的訊號時也有進步。練習判斷持續訊號的一組，則未見學習或轉移效果。",
+          "en": "Li and colleagues had two groups practise judging 200 ms intervals for four days. Those timing the gap between two brief signals improved, and the gain carried over to continuous signals. Those who practised with continuous signals showed neither learning nor transfer."
+        },
+        {
+          "ref": "42447042",
+          "zh-TW": "54 名青少年分別做時距比較、重現和估計，其中一半有注意力不足過動症。這一組重現 1、3、4、5 秒時都偏短，重現 2 秒、比較和估計題則沒有顯著組間差異。",
+          "en": "In a study of 54 adolescents, half with ADHD, that group reproduced intervals of 1, 3, 4 and 5 seconds as shorter than the comparison group did. There was no significant group difference at 2 seconds or in comparing or estimating durations."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站以持續亮起的圓點出題，比較時以 1 秒為基準，螢幕和按鍵延遲也會影響紀錄，無法單憑結果判斷時間感。",
+        "en": "We found no studies that directly tested this activity. Here the dot stays lit and comparisons use a one-second reference, so display and input delays can affect the record and one score cannot capture your overall sense of time."
+      }
+    },
+    "maze": {
+      "mechanism": {
+        "zh-TW": "先找出通往終點的缺口，再帶著圓點走過岔路。你得分辨相鄰的格子之間有沒有牆，遇到死路還要記得回到哪個路口。",
+        "en": "Look for openings on a route to the goal and guide the dot through the junctions. Check for walls between neighbouring cells and remember where to backtrack if a passage ends."
+      },
+      "steps": [
+        {
+          "zh-TW": "找出藍色圓點和綠色菱形。",
+          "en": "Find the blue dot and the green diamond."
+        },
+        {
+          "zh-TW": "點相通的相鄰格，或按方向鍵，每次走一格。",
+          "en": "Select an adjoining cell with an open passage or move one cell with an arrow key."
+        },
+        {
+          "zh-TW": "遇到死路就往回走，換條路到菱形。",
+          "en": "Backtrack from dead ends and try another route to the diamond."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "19236146",
+          "zh-TW": "研究人員讓約 3 歲的孩子在觸控螢幕上帶小狗繞過障礙去找骨頭。他們選到有效率路線的次數高於隨機選擇，但先看迷宮沒有明顯幫助。",
+          "en": "Children around age three moved a dog past a barrier to a bone on a touchscreen. They took efficient routes more often than chance would predict, but a preview showed no clear advantage."
+        },
+        {
+          "ref": "28495273",
+          "zh-TW": "38 名健康參與者分別在想像的空間找鑰匙和走迷宮。研究團隊發現，找鑰匙時路線規劃較好的一組，在迷宮中也較少出錯。這是兩項作業之間的關聯。",
+          "en": "In 38 healthy participants, those who planned a better search for a key in an imagined space also made fewer maze errors. This was an association between tasks."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站每局產生方格迷宮，可以逐格折返，走完的時間無法預測在街上認路的表現。",
+        "en": "We found no studies that directly tested this activity. You can backtrack one cell at a time in these generated mazes, and completion time cannot predict how you find your way around town."
+      }
+    },
+    "sliding-puzzle": {
+      "mechanism": {
+        "zh-TW": "每滑動一塊數字牌，空格就換到那塊牌原來的位置。要把數字排好，你得先想空格接下來要去哪裡，有時還得暫時移開已排好的牌。",
+        "en": "Each move leaves the gap where the tile used to be. Plan where the gap needs to go next, even if that means temporarily moving a tile that was in place."
+      },
+      "steps": [
+        {
+          "zh-TW": "找到空格，選它正上、正下、左邊或右邊的數字牌。",
+          "en": "Find the gap and choose a tile immediately above, below or beside it."
+        },
+        {
+          "zh-TW": "讓牌滑進空格，再從新的空格旁選下一塊。",
+          "en": "Slide it into the gap, then choose a neighbour of the new gap."
+        },
+        {
+          "zh-TW": "由左到右、由上到下排好數字，右下角留空。",
+          "en": "Arrange the numbers in order across each row, leaving the bottom right empty."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "20924986",
+          "zh-TW": "研究團隊讓參與者解類似八數碼的問題。查看目標需要多花時間時，參與者更常在動手前先規劃。目標容易查看時，他們較常邊移邊想。",
+          "en": "In an experiment with a puzzle like the eight-puzzle, participants planned more before moving when checking the goal took extra time. With easier access they planned more as they went."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡的目標固定為數字順序，研究則改變查看目標的難度，無法據此推論日常規劃的變化。",
+        "en": "We found no studies that directly tested this activity. The goal here is always numerical order, while researchers varied how easy it was to check the goal and did not measure everyday planning."
+      }
+    },
+    "lights-out": {
+      "mechanism": {
+        "zh-TW": "按下一格會改變好幾盞燈。想讓一盞燈保持熄滅，就得留意接下來哪些按法又會碰到它。",
+        "en": "One press changes several lights. To keep a light off, check which of your next moves would switch it back on."
+      },
+      "steps": [
+        {
+          "zh-TW": "選一格，先看看它上下左右有哪些燈。",
+          "en": "Choose a cell and check the lights directly above, below and beside it."
+        },
+        {
+          "zh-TW": "按一下，這格和這些鄰格都會亮暗互換。",
+          "en": "Press once to flip that light and those neighbours."
+        },
+        {
+          "zh-TW": "繼續選格子，直到所有燈都熄滅。",
+          "en": "Keep choosing cells until every light is off."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1080/0025570x.1998.11996658",
+          "zh-TW": "Anderson 和 Feil 用線性代數這種數學方法分析熄燈遊戲。",
+          "en": "Anderson and Feil analysed the Lights Out puzzle with linear algebra."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站從全暗的燈盤按出有解的題目，數學研究能說明解法，無法說明練習後的變化。",
+        "en": "We found no studies that directly tested this activity. Each puzzle here starts with legal presses on a dark board, and the mathematical solution tells us nothing about changes with practice."
+      }
+    },
+    "minesweeper": {
+      "mechanism": {
+        "zh-TW": "每個數字都告訴你周圍有幾顆地雷，斜角也算。碰到兩個數字共用一些鄰格時，可以對照線索，找出哪些格子能打開。",
+        "en": "Each number counts nearby mines, including diagonals. When two clues share neighbours, compare them to see which cells you can safely open."
+      },
+      "steps": [
+        {
+          "zh-TW": "先打開一格。第一格和它周圍的格子都沒有地雷。",
+          "en": "Open a cell. That first cell and its neighbours are clear of mines."
+        },
+        {
+          "zh-TW": "用標記模式插旗或拔旗，再切回開格模式。",
+          "en": "Use flag mode to add or remove flags, then switch it off to open cells."
+        },
+        {
+          "zh-TW": "打開所有安全格就過關。打開有地雷的格子，這局就結束。",
+          "en": "Open all safe cells to win. Opening a mine ends the round."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1016/j.amc.2014.01.045",
+          "zh-TW": "Golan 研究踩地雷棋盤只有一顆地雷時的策略。",
+          "en": "Golan studied strategy for Minesweeper boards with one mine."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站有多顆地雷，部分局面可能需要猜測，研究中只有一顆地雷的策略無法保證每局都贏。",
+        "en": "We found no studies that directly tested this activity. Boards here contain several mines and may require guesses, so the study’s single-mine strategy cannot guarantee a win."
+      }
+    },
+    "connect4": {
+      "mechanism": {
+        "zh-TW": "選一欄後，棋子會落到最下面的空位。你得同時看自己的連線和對手的下一步，因為你的棋子也可能剛好墊高對手需要的那一格。",
+        "en": "A disc falls to the lowest open space in your chosen column. Look at both players’ lines before you move. Your disc might support the very spot your opponent needs."
+      },
+      "steps": [
+        {
+          "zh-TW": "在七欄中選還有空位的一欄落子。",
+          "en": "Drop a disc into one of the seven columns with space left."
+        },
+        {
+          "zh-TW": "等電腦落子，再檢查橫向、直向和斜向的連線。",
+          "en": "Wait for the computer to move, then check rows, columns and diagonals."
+        },
+        {
+          "zh-TW": "搶先把自己的四顆棋子連成一線。",
+          "en": "Be the first to connect four of your discs in a straight line."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "42532119",
+          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
+          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站對手是電腦，會不會阻擋你取決於難度，勝率只代表這些對局的結果。",
+        "en": "We found no studies that directly tested this activity. Here a computer opponent blocks wins only at the hardest level, and your win rate describes these matches alone."
+      }
+    },
+    "dots-and-boxes": {
+      "mechanism": {
+        "zh-TW": "畫出第四條邊就能拿下方格，還可以繼續畫。加上第三條邊以前，先看看會不會讓對手接連拿走好幾格。",
+        "en": "Closing a box earns another turn. Before you draw a third side, check whether it could let your opponent collect a whole chain of boxes."
+      },
+      "steps": [
+        {
+          "zh-TW": "點兩個水平或垂直相鄰圓點之間還沒畫的邊。",
+          "en": "Choose an unused edge between two dots next to each other horizontally or vertically."
+        },
+        {
+          "zh-TW": "封住方格就再畫一條，沒封住就換電腦。",
+          "en": "Draw again if you close a box. Otherwise the computer plays."
+        },
+        {
+          "zh-TW": "畫完所有邊後，比較誰拿到的方格多。",
+          "en": "When all edges are drawn, whoever has more boxes wins."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1007/s00182-020-00730-4",
+          "zh-TW": "Allcock 研究點格棋殘局的最佳走法。",
+          "en": "Allcock studied best play in Dots and Boxes endgames."
+        },
+        {
+          "ref": "42532119",
+          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
+          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站從空棋盤開始，電腦有機會就封格，最佳殘局走法無法說明玩過後日常決策會不會變化。",
+        "en": "We found no studies that directly tested this activity. Here play starts on an empty board and the computer takes any available box, while the endgame analysis says nothing about changes in everyday decisions."
+      }
+    },
+    "hex": {
+      "mechanism": {
+        "zh-TW": "你要接通上下兩邊，電腦則要接通左右兩邊。每放一顆棋，先看它能不能把兩段路接起來，或堵住電腦的缺口。",
+        "en": "You need a path from top to bottom while the computer plays from left to right. Look for a cell that joins two parts of your path or blocks a gap in the computer’s route."
+      },
+      "steps": [
+        {
+          "zh-TW": "選一個空的六角格落子。",
+          "en": "Place a stone in an empty hexagon."
+        },
+        {
+          "zh-TW": "等電腦下完，再沿著共用一條邊的格子延伸路線。",
+          "en": "After the computer moves, extend your path through cells that share an edge."
+        },
+        {
+          "zh-TW": "用自己的棋子接通上邊和下邊就獲勝。",
+          "en": "Win by connecting the top and bottom edges with your stones."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "10.1093/oso/9780195093018.003.0008",
+          "zh-TW": "Jonckheere 用六角棋盤示範如何找出獲勝的連線，並把這個方法用來解釋數學演算法。這是數學範例，沒有玩家實驗。",
+          "en": "Jonckheere used the search for a winning path on a hexagonal board to explain a mathematical algorithm. This was a mathematical example with no player experiment."
+        },
+        {
+          "ref": "42532119",
+          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
+          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。本站用每邊 5、7 或 9 格的棋盤與電腦對弈，數學研究中的連線方法無法預測日常找路能力。",
+        "en": "We found no studies that directly tested this activity. You play a computer on boards with 5, 7 or 9 cells per side, and the mathematical path-finding method cannot predict everyday navigation."
+      }
+    },
+    "tic-tac-toe": {
+      "mechanism": {
+        "zh-TW": "一個空格有時能同時接上兩條線。落子前先看看能不能連線，也看看電腦下一手會在哪裡完成一線。",
+        "en": "One empty square can belong to two possible lines. Before choosing it, check where you can finish a line and where the computer could win next."
+      },
+      "steps": [
+        {
+          "zh-TW": "點空格放下 X，等電腦放下 O。",
+          "en": "Select an empty square for X and wait for the computer to place O."
+        },
+        {
+          "zh-TW": "橫向、直向、斜向都算。3 × 3 和 4 × 4 棋盤要連三個，5 × 5 要連四個。",
+          "en": "Rows, columns and diagonals count. Make three in a row on the 3 × 3 and 4 × 4 boards or four on the 5 × 5 board."
+        },
+        {
+          "zh-TW": "先連成就贏，棋盤填滿仍沒人連成就是平手。",
+          "en": "The first line wins. A full board without a winning line is a draw."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "17326517",
+          "zh-TW": "30 名大學生分兩組練習井字棋，一組自行安排練習，另一組配合對方的安排。兩組都有進步，練習期間表現沒有差異。三週後再玩時，自行安排的一組表現較好。",
+          "en": "Thirty college students practised tic-tac-toe, either controlling their own practice or following a matched schedule. Both groups improved and did not differ during practice. Three weeks later, the self-controlled group did better on the game."
+        },
+        {
+          "ref": "42475043",
+          "zh-TW": "另一項研究讓 148 人玩數字版的湊 15 遊戲。對曾玩過井字棋的人，用共通策略來解釋他們的選擇，比逐一描述棋局更符合資料。研究沒有證明經驗造成這項差異。",
+          "en": "In a study of 148 people playing the numerical variant Pick15, a model based on shared tactics better fit choices by those with prior tic-tac-toe experience. This does not establish a causal effect of that experience."
+        },
+        {
+          "ref": "42532119",
+          "zh-TW": "研究團隊回顧 24 項不同年齡層的桌遊研究，摘要沒有列出是哪些桌遊。幼兒園孩子的視空間短期記憶和年長者的處理速度有進步，但作者認為，目前證據不足以強力推薦用桌遊提升執行功能。",
+          "en": "A review covered 24 board game studies, and its abstract does not name the games. It found gains in short-term visual and spatial memory in kindergarten children and in processing speed in older adults. The authors judged the evidence too weak to strongly recommend board games for improving executive function."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。這裡可選不同大小的棋盤，研究比較的則是兩種練習安排，無法從勝負推論日常決策表現。",
+        "en": "We found no studies that directly tested this activity. Here you can change the board size, while the study compared two ways of scheduling practice, so wins cannot tell you how you make everyday decisions."
+      }
+    },
+    "sudoku": {
+      "mechanism": {
+        "zh-TW": "先看這一局要避免數字重複，還是讓各條線的總和相同。填一格時，得同時核對其他會受影響的行、列或小方格。",
+        "en": "Check whether the puzzle calls for unique numbers or equal sums. Each entry must also fit the rows, columns or smaller squares it belongs to."
+      },
+      "steps": [
+        {
+          "zh-TW": "簡單是 4 × 4 拉丁方，每橫列和直行都要有 1 到 4。中等是 3 × 3 幻方，1 到 9 各用一次，每橫列、直行和兩條對角線都要加成 15。",
+          "en": "On easy, use 1 to 4 in every row and column. On medium, use 1 to 9 once each so all rows, columns and both diagonals sum to 15."
+        },
+        {
+          "zh-TW": "困難是 9 × 9 數獨。每橫列、直行和每個 3 × 3 小方格都要有 1 到 9。",
+          "en": "On hard, fit 1 to 9 into every row, column and 3 × 3 box of the 9 × 9 Sudoku."
+        },
+        {
+          "zh-TW": "反覆點可填的格子切換數字，填滿後核對規則。",
+          "en": "Tap an editable cell repeatedly to cycle through numbers. Fill the board to check the rule."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "42088592",
+          "zh-TW": "研究團隊回顧六項腦部影像研究。參與者解數獨時，額頭和頭頂附近的多個腦區都有活動。光看這些影像，無法判斷長期練習的效果。",
+          "en": "A review of six brain imaging studies found activity in several frontal and parietal regions while participants solved Sudoku. The images cannot establish the effects of continued practice."
+        },
+        {
+          "ref": "41077610",
+          "zh-TW": "64 名接受血液透析的人隨機分組，其中一組在四週內解了 12 次數獨，每次 20 分鐘，另一組沒有安排活動。研究結束時數獨組焦慮分數較低。校正後兩組記憶分數有差異，但數獨組本身前後的記憶分數沒有顯著變化。",
+          "en": "In a randomized trial of 64 people receiving haemodialysis, one group solved Sudoku for 20 minutes on 12 occasions over four weeks and the other had no added activity. The Sudoku group’s anxiety scores were lower at the end. Adjusted memory scores differed between groups, but memory did not change significantly within the Sudoku group."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。只有困難模式採用數獨規則，透析期間的研究結果無法套用到另外兩種方格或一般居家練習。",
+        "en": "We found no studies that directly tested this activity. Only hard mode uses Sudoku rules, and the findings from dialysis sessions cannot be applied to the other two puzzles or to home practice."
+      }
+    }
+  }
+}

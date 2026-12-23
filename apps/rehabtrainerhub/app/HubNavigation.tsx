@@ -72,6 +72,7 @@ export function HubShell({ children }: { children: ReactNode }) {
 function HubShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [identityEpoch, setIdentityEpoch] = useState(0);
@@ -136,7 +137,9 @@ function HubShellContent({ children }: { children: ReactNode }) {
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || (event.target instanceof Element && event.target.closest('.auth-dialog'))) return;
-      if (event.key === 'Escape') setIsAccountOpen(false);
+      if (event.key !== 'Escape') return;
+      if (accountMenuRef.current?.contains(document.activeElement)) accountButtonRef.current?.focus();
+      setIsAccountOpen(false);
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -159,7 +162,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
         {!isTrainingRoute && (
           <header className="hub-header">
             <Link className="hub-brand" href="/" aria-label={`${hubLocalName} ${hubName}`}>
-              <Image src="/rehabtrainerhub.svg" alt="" width={42} height={42} priority />
+              <Image src="/icons/hub-96.png" alt="" width={42} height={42} priority />
               <span>
                 <strong>{hubLocalName}</strong>{' '}
                 <small lang="en">{hubName}</small>
@@ -212,9 +215,10 @@ function HubShellContent({ children }: { children: ReactNode }) {
                 <button
                   aria-controls="hub-account-panel"
                   aria-expanded={isAccountOpen}
-                  aria-label={user ? `${user.displayName} (${copy.accountMenu})` : copy.accountMenu}
+                  aria-label={`${user ? user.displayName : copy.signIn} (${copy.accountMenu})`}
                   className={`account-menu-button ${user ? 'is-signed-in' : ''}`}
                   onClick={() => setIsAccountOpen((open) => !open)}
+                  ref={accountButtonRef}
                   title={user ? user.displayName : copy.accountMenu}
                   type="button"
                 >

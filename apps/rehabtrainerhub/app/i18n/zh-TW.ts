@@ -90,15 +90,53 @@ export const zhTW = {
         navigation: '頁尾導覽',
       },
     },
+    activitySource: {
+      cardLabel: '做法參考：{template}（{basis}）',
+      forActivity: '，{title}的做法說明',
+      basisShort: {
+        training: '練習研究',
+        task: '研究觀察用',
+        play: '一般遊戲'
+      },
+      templateTitle: '參考的做法',
+      basisTitle: '這種做法的背景',
+      basisLong: {
+        training: '有訓練研究採用過這類練習。',
+        task: '研究人員用這類活動觀察或測量表現。反覆練習能否帶來改變，尚未確立。',
+        play: '這是大家熟悉的遊戲，相關研究只能間接參考。'
+      },
+      scopeNote: '研究結果來自研究中的對象與做法，不代表使用這個活動會有相同結果。',
+      stepsTitle: '一回合怎麼進行',
+      studiesTitle: '參考的研究',
+      limitsTitle: '和研究的差別',
+      kinds: {
+        'task-origin': '研究方法來源',
+        'training-trial': '訓練試驗',
+        'systematic-review': '系統性回顧',
+        validation: '測量方法研究',
+        observational: '實驗或觀察研究',
+        'game-analysis': '遊戲分析'
+      },
+      loading: '正在載入做法說明…',
+      loadError: '目前無法載入做法說明。',
+      retry: '重新載入',
+      close: '關閉做法說明',
+      resize: '展開或收合做法說明',
+      newTab: '（在新分頁開啟）'
+    },
     lobby: {
+      deviceLegend: '裝置',
+      deviceFree: '不需攝影機或麥克風',
+      lastPlayed: '上次練習：{date}',
+      guestLastPlayed: '此瀏覽器上次練習：{date}',
       guideButton: '網站導覽',
       kicker: '居家訓練網',
       title: '訓練大廳',
       description: '居家訓練網收錄動作、視覺、認知與口腔練習活動，選一個開始今天的練習。',
       clearSearch: '清除搜尋',
       noneYet: '尚無',
-      catalogLoading: '正在載入開發者遊戲…',
-      catalogUnavailable: '部分遊戲目前無法載入，已顯示的遊戲仍可開始。',
+      catalogLoading: '正在載入其他活動…',
+      catalogUnavailable: '活動目錄尚未完整載入，已顯示的活動仍可開始。',
       catalogRetry: '重新載入',
       requirements: {
         camera: '需要攝影機',
@@ -180,6 +218,9 @@ export const zhTW = {
     embeddedTraining: {
       notFoundTitle: '找不到訓練模組',
       notFoundBody: '這個訓練連結不存在或已經更新。',
+      loadErrorTitle: '暫時無法載入活動',
+      loadErrorBody: '活動清單沒有載入成功，這個連結可能仍然有效。請檢查網路後重新載入。',
+      retry: '重新載入',
       returnToLobby: '返回訓練大廳',
       loading: '正在載入訓練設定…',
       loadingPage: '正在載入訓練…',
@@ -203,8 +244,11 @@ export const zhTW = {
         'complete-three': '完成 3 次訓練',
         'use-two-modules': '完成 2 種不同模組',
       },
+      dailyTaskValue: '已完成 {current}，目標 {target}',
       recentlyPlayed: '近期遊玩',
       loadingRecent: '正在載入近期遊玩紀錄…',
+      recentLoadError: '部分近期活動目前無法載入。',
+      recentUnavailable: '部分近期活動目前未提供，練習紀錄仍保留。',
       noRecent: '完成訓練後，最近遊玩的模組會顯示在這裡。',
       achievements: '訓練成就',
       achievedCount: '{current}/{total} 已達成',
@@ -266,7 +310,7 @@ export const zhTW = {
         },
         filters: {
           title: '分類與目的篩選',
-          text: '依「動作活動」、「口腔活動」、「認知活動」與「視覺活動」篩選，也可只勾選其中的細項。',
+          text: '依「動作活動」、「口腔活動」、「認知活動」與「視覺活動」篩選，也可只勾選其中的細項。螢幕較窄時，先點「篩選」查看分類。',
         },
         activityCards: {
           title: '訓練活動卡片',

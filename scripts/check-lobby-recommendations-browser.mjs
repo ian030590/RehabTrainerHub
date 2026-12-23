@@ -174,8 +174,8 @@ async function WaitForDebugger(port) {
   throw new Error(['Brave debugger did not start.', browserExit, browserStderr.trim()].filter(Boolean).join('\n'));
 }
 
-async function Key(key) {
-  const input = { key, code: key, windowsVirtualKeyCode: keyCodes[key] };
+async function Key(key, modifiers = 0) {
+  const input = { key, code: key, windowsVirtualKeyCode: keyCodes[key], modifiers };
   const down = key === 'Enter' ? { type: 'keyDown', text: '\r', unmodifiedText: '\r' } : { type: 'rawKeyDown' };
   await Send('Input.dispatchKeyEvent', { ...input, ...down });
   await Send('Input.dispatchKeyEvent', { ...input, type: 'keyUp' });
@@ -195,6 +195,57 @@ async function Click(selector, touch) {
     for (const type of ['mousePressed', 'mouseReleased']) {
       await Send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
     }
+  }
+}
+
+async function CheckCardKeyboard(selector) {
+  const order = await Evaluate(`(() => {
+    const cards = [...document.querySelectorAll('${selector} .module-card')].slice(0, 3);
+    const controls = cards.flatMap(card => [...card.querySelectorAll('button, a')].map(action => ({
+      source: action.matches('.module-card-source'),
+      title: card.querySelector('h3').textContent,
+      name: action.getAttribute('aria-label') || action.textContent,
+      height: action.getBoundingClientRect().height,
+    })));
+    cards[0].querySelector('button, a').focus();
+    return controls;
+  })()`);
+  assert.ok(order.length >= 6);
+  for (const reverse of [false, true]) {
+    for (let step = 1; step < order.length; step++) {
+      const index = reverse ? order.length - 1 - step : step;
+      const expected = order[index];
+      assert.ok(expected.name.includes(expected.title) && expected.height >= 44, expected.name);
+      await Key('Tab', reverse ? 8 : 0);
+      const focus = await Evaluate(`(() => {
+        const action = document.activeElement;
+        const style = getComputedStyle(action);
+        return { index: [...document.querySelectorAll('${selector} .module-card :is(button, a)')].indexOf(action),
+          visible: action.matches(':focus-visible'), outline: style.outlineStyle,
+          size: parseFloat(style.outlineWidth), color: style.outlineColor };
+      })()`);
+      assert.equal(focus.index, index, 'Tab must reach ' + expected.name);
+      assert.ok(focus.visible && focus.outline === 'solid' && focus.size >= 3
+        && !['transparent', 'rgba(0, 0, 0, 0)'].includes(focus.color), expected.name);
+    }
+  }
+  const source = selector + ' .module-card-source';
+  if (!await Evaluate(`!!document.querySelector('${source}')`)) return;
+  await Evaluate(`document.querySelector('${source}').focus()`);
+  for (const close of ['escape', 'button']) {
+    await Key('Enter');
+    await WaitFor("document.activeElement.id === 'activity-source-title'");
+    await WaitFor("document.querySelectorAll('.activity-source-dialog:modal details').length === 2");
+    assert.equal(await Evaluate("document.querySelectorAll('.activity-source-dialog details[open]').length"), 0);
+    await Evaluate("document.querySelector('.activity-source-dialog summary').focus()");
+    await Key('Enter');
+    await WaitFor("!!document.querySelector('.activity-source-dialog details[open]')");
+    if (close === 'escape') await Key('Escape');
+    else {
+      await Evaluate("document.querySelector('.activity-source-close').focus()");
+      await Key('Enter');
+    }
+    await WaitFor(`document.activeElement === document.querySelector('${source}')`, 'return focus to the source button');
   }
 }
 
@@ -289,7 +340,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
       assert.equal(item.hasOrderCue, false, `${item.id} should omit the order cue.`);
       assert.deepEqual(item.targets.map(target => [target.tag, target.href]), [
         ['BUTTON', null], ['A', `/games/${item.id}/`],
-      ], `${item.id} should have Start, Install and Details in order.`);
+      ], `${item.id} should have Start and Install in the footer.`);
       for (const target of item.targets) {
         assert.ok(target.name?.includes(item.title), `${item.id} action should name the activity.`);
         assert.ok(target.width >= 44 && target.height >= 44, `${target.name} is ${target.width}x${target.height}.`);
@@ -304,22 +355,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     await Key('Escape');
     await WaitFor(`!document.querySelector('.hub-game-overlay-host')`);
     await WaitFor(`document.activeElement === document.querySelector('${firstButton}')`, 'focus returns to the catalog card');
-    await Evaluate(`document.querySelector(${JSON.stringify(firstButton)}).focus()`);
-    const tabOrder = [hartChart, hexSchulte, exploratorySaccade].flatMap(item =>
-      item.targets.map(target => [item.id, target.tag, target.href]));
-    for (const expected of tabOrder.slice(1)) {
-      await Key('Tab');
-      const focus = await Evaluate(`(() => {
-        const action = document.activeElement;
-        const style = getComputedStyle(action);
-        return { id: action.closest('[data-runtime-id]')?.dataset.runtimeId, tag: action.tagName,
-          href: action.getAttribute('href'), visible: action.matches(':focus-visible'),
-          outline: style.outlineStyle, size: parseFloat(style.outlineWidth), color: style.outlineColor };
-      })()`);
-      assert.deepEqual([focus.id, focus.tag, focus.href], expected, 'Tab order follows the card actions and their destinations.');
-      assert.ok(focus.visible && focus.outline === 'solid' && focus.size >= 3
-        && !['transparent', 'rgba(0, 0, 0, 0)'].includes(focus.color));
-    }
+    await CheckCardKeyboard(grid);
 
     const selected = schulteGrid;
     const cardButton = `${cards}[data-runtime-id="${selected.id}"] .official-game-actions > button`;
@@ -350,6 +386,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
       await Send('Page.navigate', { url: origin + '/progress/' });
       await WaitFor("document.querySelectorAll('.recent-module-grid .module-card').length === 3");
       await CheckRecentScroller('.recent-module-grid');
+      await CheckCardKeyboard('.recent-module-grid');
     }
   } finally {
     await Send('Page.removeScriptToEvaluateOnNewDocument', { identifier });

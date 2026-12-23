@@ -40,7 +40,7 @@ export async function FetchPublishedGames(signal?: AbortSignal): Promise<Publish
   });
   if (!response.ok) throw new Error(`Unable to load games. Status ${response.status}`);
   const payload = await response.json() as { games?: unknown };
-  if (!Array.isArray(payload.games)) return [];
+  if (!Array.isArray(payload.games)) throw new Error('Unable to load games. Invalid response');
   return payload.games.filter(IsPublishedGame);
 }
 

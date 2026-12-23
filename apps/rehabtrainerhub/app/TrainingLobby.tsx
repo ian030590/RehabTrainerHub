@@ -1,6 +1,7 @@
 'use client';
 
 import { GameModuleCard } from './GameModuleCard';
+import { ActivitySourceDialog } from './ActivitySourceDialog';
 import { flushSync } from 'react-dom';
 import {
   useCallback,
@@ -35,7 +36,7 @@ import {
 import { BuildTrainingThemeStyle } from './trainingThemeStyle';
 import { BuildLobbyFilterChips, BuildLobbyPageNumbers, FilterLobbyGames, PaginateLobbyGames, type LobbyFilterChip } from './lobbyResults.js';
 import { AnimateVisibleGameCards, CancelHubGameTransition, TransitionGameSurface } from './hubMotion';
-import featureIndex from '../recommendation/generated/featureIndex.json';
+import similarityScores from '../recommendation/generated/lobbySimilarity.json';
 import { OrderLobbyGames } from './lobbyRecommendations.js';
 import { useLobbyActivityHistory } from './useLobbyActivityHistory';
 
@@ -56,6 +57,10 @@ function PreloadTrainingModule(module: TrainingCatalogModule) {
 export function TrainingLobby() {
   const [query, setQuery] = useState('');
   const [selectedPurposes, setSelectedPurposes] = useState<TrainingPurposeId[]>([]);
+  const [deviceFreeOnly, setDeviceFreeOnly] = useState(false);
+  const filterCount = selectedPurposes.length + Number(deviceFreeOnly);
+  const [sourceGame, setSourceGame] = useState<HubGame | null>(null);
+  const closeSource = useCallback(() => setSourceGame(null), []);
   const [page, setPage] = useState(1);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const resultTitleRef = useRef<HTMLHeadingElement>(null);
@@ -115,12 +120,18 @@ export function TrainingLobby() {
   const copy = GetHubUiCopy(language).lobby;
   const games = useMemo(() => BuildHubGameCatalog(trainingCatalog, publishedGames, locale), [publishedGames, locale]);
   const knownIds = useMemo(() => new Set(games.map(game => game.id)), [games]);
-  const playCounts = useLobbyActivityHistory(knownIds);
+  const { isGuest, playCounts } = useLobbyActivityHistory(knownIds);
+  const lastPlayedAt = useMemo(() => new Map(playCounts.map(item => [item.gameId, item.lastPlayedAt])), [playCounts]);
   const { games: orderedGames } = useMemo(
-    () => OrderLobbyGames(games, playCounts, featureIndex.similarityScores),
+    () => OrderLobbyGames(games, playCounts, similarityScores),
     [games, playCounts],
   );
-  const searchGames = useMemo(() => FilterLobbyGames(orderedGames, query, locale), [orderedGames, query, locale]);
+  const matches = useMemo(() => FilterLobbyGames(orderedGames, query, locale), [orderedGames, query, locale]);
+  const deviceFreeGames = useMemo(() => matches.filter(game => (
+    game.requirement === 'none' || game.requirement === 'camera-optional'
+  )), [matches]);
+  const deviceDisabled = deviceFreeGames.length === 0 && !deviceFreeOnly;
+  const searchGames = deviceFreeOnly ? deviceFreeGames : matches;
 
   const purposeCounts = useMemo(() => new Map(
     trainingPurposes.map((purpose) => [
@@ -152,7 +163,10 @@ export function TrainingLobby() {
     selectedPurposes.length === 0 || (game.purpose !== null && selectedPurposes.includes(game.purpose))
   )), [searchGames, selectedPurposes]);
 
-  const activeFilters = useMemo(() => BuildLobbyFilterChips(selectedPurposes, query, categorySubcategories), [selectedPurposes, query]);
+  const activeFilters = useMemo(() => [
+    ...BuildLobbyFilterChips(selectedPurposes, query, categorySubcategories),
+    ...(deviceFreeOnly ? [{ key: 'device', kind: 'device' as const }] : []),
+  ], [selectedPurposes, query, deviceFreeOnly]);
   const pagination = PaginateLobbyGames(visibleGames, page);
   const pageNumbers = BuildLobbyPageNumbers(pagination.page, pagination.totalPages);
   const visibleGameKey = pagination.items.map(game => game.id).join('|');
@@ -168,6 +182,8 @@ export function TrainingLobby() {
   useEffect(() => {
     setPage(1);
   }, [query, selectedPurposes]);
+
+  useEffect(() => { setPage(1); }, [deviceFreeOnly]);
 
   useEffect(() => {
     setPage((current) => Math.min(current, pagination.totalPages));
@@ -241,11 +257,13 @@ export function TrainingLobby() {
     if (activeFiltersRef.current?.contains(document.activeElement)) pendingFilterFocus.current = 0;
     setQuery('');
     setSelectedPurposes([]);
+    setDeviceFreeOnly(false);
   };
 
   const removeFilter = (chip: LobbyFilterChip, index: number) => {
     pendingFilterFocus.current = index;
     if (chip.kind === 'search') setQuery('');
+    else if (chip.kind === 'device') setDeviceFreeOnly(false);
     else setSelectedPurposes((current) => current.filter((id) => !chip.purposeIds.includes(id)));
   };
 
@@ -331,7 +349,7 @@ export function TrainingLobby() {
           <div className="filter-header" data-bottom-sheet-drag-region>
             <h2 id="filter-title">{copy.purposeLegend}</h2>
             <div className="filter-header-actions">
-              {(selectedPurposes.length > 0 || query) && (
+              {(filterCount > 0 || query) && (
                 <button onClick={clearFilters} type="button">{copy.clear}</button>
               )}
               <button
@@ -407,6 +425,19 @@ export function TrainingLobby() {
                 </fieldset>
               );
             })}
+            <fieldset className="filter-category-group" data-device-filter>
+              <legend className="filter-category-legend">{copy.deviceLegend}</legend>
+              <label className="filter-option">
+                <input
+                  checked={deviceFreeOnly}
+                  disabled={deviceDisabled}
+                  onChange={() => setDeviceFreeOnly(current => !current)}
+                  type="checkbox"
+                />
+                <span>{copy.deviceFree}</span>
+                <small>{deviceDisabled ? copy.noneYet : deviceFreeGames.length}</small>
+              </label>
+            </fieldset>
           </div>
 
           <div className="filter-sheet-footer" data-bottom-sheet-footer>
@@ -424,7 +455,7 @@ export function TrainingLobby() {
           <div className="result-header">
             <h2 id="result-title" ref={resultTitleRef} tabIndex={-1}>{copy.allModules}</h2>
             <p aria-live="polite">
-              {t('lobby.moduleCount', { count: visibleGames.length })}
+              {(visibleGames.length > 0 || publishedGamesStatus === 'ready') && t('lobby.moduleCount', { count: visibleGames.length })}
               {visibleGames.length > 0 && t('lobby.moduleRange', { start: pagination.start, end: pagination.end })}
             </p>
             <div className="mobile-filter-bar">
@@ -437,8 +468,8 @@ export function TrainingLobby() {
               >
                 <span className="material-symbols-outlined" aria-hidden="true">tune</span>
                 <span>{copy.filters}</span>
-                {selectedPurposes.length > 0 && (
-                  <span className="filter-active-badge">{selectedPurposes.length}</span>
+                {filterCount > 0 && (
+                  <span className="filter-active-badge">{filterCount}</span>
                 )}
               </button>
             </div>
@@ -450,6 +481,7 @@ export function TrainingLobby() {
                 const theme = chip.kind === 'category' ? GetTrainerCategoryTheme(chip.id)
                   : chip.kind === 'purpose' ? trainingThemes[chip.id] : null;
                 const label = chip.kind === 'search' ? t('lobby.searchFilter', { query: chip.query })
+                  : chip.kind === 'device' ? copy.deviceFree
                   : chip.kind === 'category' ? trainerCategoryTags.find((category) => category.id === chip.id)!.label[locale]
                     : trainingThemes[chip.id].label[locale];
                 return (
@@ -482,6 +514,9 @@ export function TrainingLobby() {
                   game={game}
                   key={game.id}
                   language={language}
+                  lastPlayedAt={lastPlayedAt.get(game.id)}
+                  isGuest={isGuest}
+                  onShowSource={setSourceGame}
                   onPointerEnter={preload}
                 >
                   <button
@@ -542,7 +577,7 @@ export function TrainingLobby() {
             </nav>
           )}
 
-          {visibleGames.length === 0 && (
+          {visibleGames.length === 0 && publishedGamesStatus === 'ready' && (
             <div className="empty-results">
               <span className="material-symbols-outlined" aria-hidden="true">search_off</span>
               <h3>{copy.noResultsTitle}</h3>
@@ -566,6 +601,7 @@ export function TrainingLobby() {
         </div>
       </section>
     </main>
+    <ActivitySourceDialog game={sourceGame} onClose={closeSource} />
     </>
   );
 }

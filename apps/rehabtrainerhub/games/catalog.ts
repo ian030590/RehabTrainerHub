@@ -935,7 +935,7 @@ export function BuildTrainingModuleImageSrc(
   return `${defaultSiteUrls.hub}${module.imagePath}`;
 }
 
-export function BuildHubTrainingHref(module: TrainingCatalogModule): string {
+export function BuildHubTrainingHref(module: Pick<TrainingCatalogModule, 'catalogId'>): string {
   return `/train/?module=${encodeURIComponent(module.catalogId)}`;
 }
 

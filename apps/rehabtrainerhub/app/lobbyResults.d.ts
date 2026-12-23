@@ -10,6 +10,7 @@ export function FilterLobbyGames<T extends {
 }>(games: readonly T[], query: string, locale: string): T[];
 
 export type LobbyFilterChip =
+  | { key: string; kind: 'device' }
   | { key: string; kind: 'category'; id: TrainerCategoryId; purposeIds: TrainingPurposeId[] }
   | { key: string; kind: 'purpose'; id: TrainingPurposeId; purposeIds: TrainingPurposeId[] }
   | { key: string; kind: 'search'; query: string };

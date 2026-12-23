@@ -21,7 +21,11 @@ export function CreateHubTourSteps(language: 'zh' | 'en'): TourStep[] {
       place: 'bottom',
     },
     {
-      target: '.filter-panel',
+      // Narrow screens hide the panel until its button opens it.
+      target: () => {
+        const trigger = document.querySelector<HTMLElement>('.filter-mobile-trigger');
+        return trigger?.offsetWidth ? trigger : document.querySelector<HTMLElement>('.filter-panel');
+      },
       icon: 'tune',
       title: copy.steps.filters.title,
       text: copy.steps.filters.text,

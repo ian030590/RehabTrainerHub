@@ -90,15 +90,53 @@ export const en = {
         navigation: 'Footer navigation',
       },
     },
+    activitySource: {
+      cardLabel: 'Modelled on: {template} ({basis})',
+      forActivity: ', about {title}',
+      basisShort: {
+        training: 'practice studies',
+        task: 'research task',
+        play: 'familiar game'
+      },
+      templateTitle: 'Modelled on',
+      basisTitle: 'Background',
+      basisLong: {
+        training: 'Training studies have used this kind of practice.',
+        task: 'Researchers use this kind of task to observe or measure performance. Whether repeated practice changes anything is not established.',
+        play: 'This is a familiar game. Related research is only indirect.'
+      },
+      scopeNote: 'Study results come from the people and methods in each study. They do not mean this activity gives the same results.',
+      stepsTitle: 'How one round works',
+      studiesTitle: 'Studies referenced',
+      limitsTitle: 'How this activity differs',
+      kinds: {
+        'task-origin': 'Source of the method',
+        'training-trial': 'Training trial',
+        'systematic-review': 'Systematic review',
+        validation: 'Measurement study',
+        observational: 'Experimental or observational study',
+        'game-analysis': 'Analysis of the game'
+      },
+      loading: 'Loading the explanation…',
+      loadError: 'The explanation could not be loaded.',
+      retry: 'Try again',
+      close: 'Close explanation',
+      resize: 'Expand or collapse explanation',
+      newTab: ' (opens in a new tab)'
+    },
     lobby: {
+      deviceLegend: 'Device',
+      deviceFree: 'No camera or microphone needed',
+      lastPlayed: 'Last practised: {date}',
+      guestLastPlayed: 'Last practised in this browser: {date}',
       guideButton: 'Site Tour',
       kicker: 'Rehab Trainer Hub',
       title: 'Training Lobby',
       description: 'Explore movement, vision, cognition and oral activities.',
       clearSearch: 'Clear search',
       noneYet: 'None yet',
-      catalogLoading: 'Loading developer games…',
-      catalogUnavailable: 'Some games could not be loaded. Available games can still be played.',
+      catalogLoading: 'Loading more activities…',
+      catalogUnavailable: 'The activity list is incomplete. Activities shown here can still be started.',
       catalogRetry: 'Try again',
       requirements: {
         camera: 'Camera required',
@@ -180,6 +218,9 @@ export const en = {
     embeddedTraining: {
       notFoundTitle: 'Training module not found',
       notFoundBody: 'This training link does not exist or has been updated.',
+      loadErrorTitle: 'Activity cannot be loaded right now',
+      loadErrorBody: 'The activity list did not load, so this link may still work. Check your connection and try again.',
+      retry: 'Try again',
       returnToLobby: 'Return to Training Lobby',
       loading: 'Loading training settings…',
       loadingPage: 'Loading training…',
@@ -203,8 +244,11 @@ export const en = {
         'complete-three': 'Complete 3 training sessions',
         'use-two-modules': 'Complete 2 different modules',
       },
+      dailyTaskValue: '{current} of {target} completed',
       recentlyPlayed: 'Recently played',
       loadingRecent: 'Loading recently played modules…',
+      recentLoadError: 'Some recent activities could not be loaded.',
+      recentUnavailable: 'Some recent activities are not available right now. Your practice records are kept.',
       noRecent: 'Recently played modules will appear here after you complete training.',
       achievements: 'Training achievements',
       achievedCount: '{current}/{total} achieved',
@@ -266,7 +310,7 @@ export const en = {
         },
         filters: {
           title: 'Category & Purpose Filters',
-          text: 'Filter by Motor, Mouth, Brain, or Vision, or select individual subcategories.',
+          text: 'Filter by Motor, Mouth, Brain, or Vision, or select individual subcategories. On smaller screens, open Filters to see categories.',
         },
         activityCards: {
           title: 'Practice Activity Cards',

@@ -1,10 +1,22 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 865 product decisions: 694 active (691 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 870 product decisions, with 699 active (696 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
 Any commit changing `apps/rehabtrainerhub/app/globals.css` or `DESIGN.md` must update `docs/uiux-decisions.md` in the same commit. Run the ledger guard with `node --test scripts/check-uiux-ledger.test.mjs`.
+
+## Activity sources and lobby history
+
+The 2026-12-23 decisions extend the shared cards, native disclosures, filter sheet and activity order in the cited revisions.
+
+| ID | Area | Decision | Source and date | Status | Test file and name |
+| --- | --- | --- | --- | --- | --- |
+| UX-869 | Activity cards | Pair the published template with its background in one text button on official cards in the lobby and Progress. | d6aa8d84 2026-12-04 | active | `scripts/check-activity-sources.test.mjs` UX-869 official cards pair each template with its basis and exclude same-slug submissions |
+| UX-870 | Activity explanation | Keep scope visible and let readers expand the numbered steps and studies separately. Show limits first and use equal styling for all studies. | f30f90f8 2026-12-03 | active | `scripts/check-activity-sources.test.mjs` UX-870 the explanation keeps scope visible through loading and retry, then shows limits before studies |
+| UX-871 | Activity explanation | Present the sheet as a modal on desktop while keeping the desktop filter sidebar inline. | f8a93b7d 2026-10-12 | active | `scripts/check-activity-sources.test.mjs` UX-871 desktop sheets opt into modal opening while filters remain inline |
+| UX-872 | Lobby filters | Offer a removable filter for activities that require neither a camera nor a microphone. | 7ef7d556 2026-11-02 | active | `scripts/check-hub-presentation.test.mjs` UX-872 the device filter accepts optional cameras and can be removed or cleared |
+| UX-873 | Lobby history | Show the last practice date below the summary of played activities in the ordered catalog. | 7d98a009 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` UX-873 only previously played lobby cards show the localized date |
 
 ## Shared frame, progress and guide
 
@@ -1410,7 +1422,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 
 | ID | Area | Decision | Source and date | Status | Test file and name |
 | --- | --- | --- | --- | --- | --- |
-| UX-754 | Brand | Use the Hub SVG as the browser tab icon | 911b39ba 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-754 Use the Hub SVG as the browser tab icon |
+| UX-754 | Brand | Use the Hub mark as the browser tab icon. The 2026-12-23 update reuses the compact header PNG. | 911b39ba 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-754 Use the compact Hub mark as the browser tab icon |
 | UX-841 | Brand | Use the square 512px brand image in social link previews | b7da6d53 2026-07-25 | active | `scripts/check-uiux-history-styles.test.mjs` UX-841 Use the square 512px brand image in social link previews |
 | UX-842 | Brand | Use the 840px square brand artwork for link previews. | 7ddffab6 2026-07-10 | superseded by UX-841 at b7da6d53 |  |
 
@@ -1635,7 +1647,7 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | ID | Area | Decision | Source and date | Status | Test file and name |
 | --- | --- | --- | --- | --- | --- |
 | UX-857 | Asteroid Shield | Make the ship span over half the viewport width while staying inside the bottom edge on desktop, tablet and phone. | 34396067 2026-10-09 | active | `scripts/check-asteroid-shield-migration.test.mjs` asteroid ship spans most of the bottom edge on desktop, tablet and phone |
-| UX-858 | Home | Use a 42px square Hub SVG linked to the home page. | 39781187 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-858 The Hub home link contains its 42px brand mark |
+| UX-858 | Home | Link the 42px square Hub mark to the home page. The 2026-12-23 update shares a 96px PNG under 15 KiB with the favicon. | 39781187 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-858 The Hub home link contains its 42px brand mark |
 | UX-859 | Home | Open the activity catalog directly as the home page. | 39781187 2026-07-24 | active | `scripts/check-uiux-history-styles.test.mjs` UX-859 The home page renders the training lobby |
 | UX-860 | Navigation | Offer Lobby, Progress and Questions as the three primary navigation destinations. | 39781187 2026-07-24 | superseded by UX-095 at 3080587f |  |
 

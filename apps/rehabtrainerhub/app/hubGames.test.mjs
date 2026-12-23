@@ -219,10 +219,111 @@ test('unavailable post-freeze deep links show the missing activity after release
       'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: key }) },
       'next/link': 'link', '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
-      '../publishedGames': {}, './TrainingOverlay': { TrainingOverlay: 'legacy' }, './R2GameOverlay': { R2GameOverlay: 'official' },
+      '../publishedGames': {}, './TrainingLoading': {}, './TrainingOverlay': { TrainingOverlay: 'legacy' }, './R2GameOverlay': { R2GameOverlay: 'official' },
     });
     assert.equal(EmbeddedTraining(), 'main', key);
   }
+});
+
+test('a success without a games array is an error while an empty array is a real empty catalog', async context => {
+  const { FetchPublishedGames } = await ImportHubModule('./publishedGames.ts');
+  let payload;
+  context.mock.method(globalThis, 'fetch', async () => Response.json(payload));
+  for (payload of [{}, { games: null }, { games: {} }, null]) await assert.rejects(FetchPublishedGames(), JSON.stringify(payload));
+  payload = { games: [] };
+  assert.deepEqual(await FetchPublishedGames(), []);
+});
+
+async function DeepLink(context, firstKey) {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const slots = [], lookups = [], effects = [];
+  let cursor = 0, key = firstKey, tree;
+  const jsx = (type, props) => ({ type, props });
+  const { EmbeddedTraining } = await ImportHubModule('./train/EmbeddedTraining.tsx', {
+    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: [] },
+    react: {
+      useState(initial) {
+        const slot = slots[cursor++] ??= { value: initial };
+        return [slot.value, next => { slot.value = typeof next === 'function' ? next(slot.value) : next; }];
+      },
+      useEffect(effect, dependencies) {
+        const slot = slots[cursor++] ??= {};
+        if (slot.dependencies?.every((value, index) => Object.is(value, dependencies[index]))) return;
+        slot.dependencies = dependencies;
+        effects.push(() => { slot.cleanup?.(); slot.cleanup = effect(); });
+      },
+      useCallback: callback => callback,
+    },
+    'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': { default: 'link', __esModule: true },
+    'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: key }) },
+    '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
+    '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: { notFoundTitle: 'missing', loadErrorTitle: 'failed', retry: 'retry' } }) },
+    '../publishedGames': { FetchPublishedGames: signal => new Promise((resolve, reject) => { lookups.push({ signal, resolve, reject }); }) },
+    './TrainingLoading': { TrainingLoading: 'loading' }, './TrainingOverlay': { TrainingOverlay: 'legacy' },
+    './R2GameOverlay': { R2GameOverlay: 'official' },
+  });
+  const All = node => Array.isArray(node) ? node.flatMap(All)
+    : node && typeof node === 'object' ? [node, ...All(node.props?.children)] : [];
+  const Render = () => { cursor = 0; tree = EmbeddedTraining(); effects.splice(0).forEach(effect => effect()); };
+  Render();
+  return {
+    lookups, Tree: () => tree, Find: predicate => All(tree).find(predicate),
+    Title: () => All(tree).find(node => node.type === 'h1')?.props.children,
+    async Settle() { for (let count = 0; count < 4; count++) await new Promise(resolve => setImmediate(resolve)); Render(); },
+    Go(next) { key = next; Render(); },
+  };
+}
+
+test('a saved link shows loading while the catalog is pending, then opens its activity', async context => {
+  const link = await DeepLink(context, 'digit-search');
+  assert.equal(link.Tree()?.type, 'loading');
+  link.lookups[0].resolve([visionCurrent]);
+  await link.Settle();
+  assert.equal(link.Tree().type, 'official');
+});
+
+test('a failed catalog keeps the saved link retryable instead of calling it missing', async context => {
+  const link = await DeepLink(context, 'digit-search');
+  link.lookups[0].reject(new Error('Status 503'));
+  await link.Settle();
+  assert.equal(link.Title(), 'failed');
+  assert.ok(link.Find(node => node.props?.role === 'alert'), 'The failure is announced.');
+  assert.equal(link.Find(node => node.type === 'link').props.href, '/');
+  link.Find(node => node.type === 'button').props.onClick();
+  await link.Settle();
+  assert.equal(link.Tree().type, 'loading');
+  assert.equal(link.lookups.length, 2);
+  link.lookups[1].resolve([visionCurrent]);
+  await link.Settle();
+  assert.equal(link.Tree().type, 'official');
+});
+
+test('a catalog that never answers times out to the retry view', async context => {
+  const link = await DeepLink(context, 'digit-search');
+  context.mock.timers.tick(12000);
+  await link.Settle();
+  assert.equal(link.Title(), 'failed');
+  assert.equal(link.lookups[0].signal.aborted, true);
+});
+
+test('only a completed lookup without a match reports a missing activity', async context => {
+  const link = await DeepLink(context, 'digit-search');
+  link.lookups[0].resolve([]);
+  await link.Settle();
+  assert.equal(link.Title(), 'missing');
+  assert.equal(link.Find(node => node.type === 'button'), undefined);
+});
+
+test('a late answer for the previous link cannot decide the current one', async context => {
+  const link = await DeepLink(context, 'digit-search');
+  link.Go('other-game');
+  assert.equal(link.lookups[0].signal.aborted, true);
+  link.lookups[0].reject(new Error('late'));
+  await link.Settle();
+  assert.equal(link.Tree()?.type, 'loading');
+  link.lookups[1].resolve([]);
+  await link.Settle();
+  assert.equal(link.Title(), 'missing');
 });
 
 test('dynamic official launch URLs use the fixed runner and exact release path', async context => {

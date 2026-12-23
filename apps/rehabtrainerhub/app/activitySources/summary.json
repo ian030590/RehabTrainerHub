@@ -1,0 +1,422 @@
+{
+  "antisaccade": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "反向眼跳與箭頭辨識作業",
+      "en": "Antisaccade with arrows"
+    }
+  },
+  "attention-network-task": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "注意力網絡測驗（ANT）",
+      "en": "Attention Network Test (ANT)"
+    }
+  },
+  "attentional-blink": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "快速連續呈現與注意力眨眼",
+      "en": "Attentional blink (RSVP)"
+    }
+  },
+  "continuous-performance": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "連續表現作業（X 與 AX）",
+      "en": "Continuous performance (X/AX)"
+    }
+  },
+  "digit-span": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "順背與倒背數字廣度作業",
+      "en": "Forward and backward digit span"
+    }
+  },
+  "divided-attention": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "連續追蹤與心算雙重作業",
+      "en": "Tracking and arithmetic"
+    }
+  },
+  "every-ball-response": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "球類 Go/No-Go 變式",
+      "en": "Ball Go/No-Go"
+    }
+  },
+  "flanker": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "Eriksen 側翼干擾作業",
+      "en": "Eriksen flanker task"
+    }
+  },
+  "go-nogo": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "視覺 Go/No-Go 作業",
+      "en": "Visual Go/No-Go task"
+    }
+  },
+  "hex-schulte": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "舒爾特方格的六角形搜尋變式",
+      "en": "Hexagonal Schulte grid"
+    }
+  },
+  "keep-track": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "類別記憶追蹤作業",
+      "en": "Keep Track"
+    }
+  },
+  "letter-memory": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "字母滾動記憶作業",
+      "en": "Running letter memory"
+    }
+  },
+  "memory-match": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "翻牌配對遊戲（Memory）",
+      "en": "Memory card matching game"
+    }
+  },
+  "n-back": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "字母 N-back 更新作業",
+      "en": "Letter N-back"
+    }
+  },
+  "pattern-memory": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "視覺工作記憶變化偵測作業",
+      "en": "Visual change detection"
+    }
+  },
+  "reaction-time": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "簡單視覺反應時間作業",
+      "en": "Simple visual reaction time task"
+    }
+  },
+  "sart": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "持續注意反應作業（SART）",
+      "en": "Sustained Attention to Response Task (SART)"
+    }
+  },
+  "schulte-grid": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "舒爾特方格循序數字搜尋",
+      "en": "Schulte grid search"
+    }
+  },
+  "simon-says": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "Simon 燈號順序記憶遊戲",
+      "en": "Simon sequence game"
+    }
+  },
+  "simon-task": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "Simon 空間相容性作業",
+      "en": "Simon spatial compatibility task"
+    }
+  },
+  "spatial-span": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "Corsi 方塊順敲與倒敲",
+      "en": "Corsi block tapping"
+    }
+  },
+  "stop-signal": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "停止訊號作業",
+      "en": "Stop-signal task"
+    }
+  },
+  "stroop": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "Stroop 色字干擾作業",
+      "en": "Stroop colour-word interference task"
+    }
+  },
+  "ufov": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "UFOV 中央辨識與周邊定位",
+      "en": "Useful field of view (UFOV)"
+    }
+  },
+  "whack-a-mole": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "打地鼠式目標點擊遊戲",
+      "en": "Whack-a-mole"
+    }
+  },
+  "asteroid-shield": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "移動目標攔截",
+      "en": "Moving target interception"
+    }
+  },
+  "brake-reaction": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "跟車煞車燈偵測",
+      "en": "Brake-light detection"
+    }
+  },
+  "complex-search": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "相似字形搜尋",
+      "en": "Similar-letter search"
+    }
+  },
+  "conjunction-search": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "顏色與字形聯合搜尋",
+      "en": "Colour and shape conjunction search"
+    }
+  },
+  "digit-search": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "數字劃消",
+      "en": "Digit cancellation"
+    }
+  },
+  "drawing-defense": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "看圖繪製",
+      "en": "Drawing from a model"
+    }
+  },
+  "driving-rehab": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "模擬駕駛危險應對練習",
+      "en": "Simulator hazard response training"
+    }
+  },
+  "exploratory-saccade": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "探索性掃視與數字搜尋",
+      "en": "Explorative saccade training"
+    }
+  },
+  "gabor-patching": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "蓋伯斑塊偵測",
+      "en": "Gabor patch detection"
+    }
+  },
+  "gesture-battler": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "手指姿勢配對與維持",
+      "en": "Finger posture matching and holding"
+    }
+  },
+  "glyph-discrimination": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "相似漢字延遲配對",
+      "en": "Delayed character matching"
+    }
+  },
+  "hart-chart": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "哈特圖辨字與座標查找",
+      "en": "Hart chart lookup"
+    }
+  },
+  "line-orientation": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "線條方向辨別",
+      "en": "Line orientation discrimination"
+    }
+  },
+  "motor-cortex-rehab": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "手控游標追蹤",
+      "en": "Manual pursuit tracking"
+    }
+  },
+  "moving-card": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "動態視覺搜尋",
+      "en": "Dynamic visual search"
+    }
+  },
+  "oculomotor-training": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "平滑追蹤、跳視與凝視",
+      "en": "Smooth pursuit, saccades and fixation"
+    }
+  },
+  "popout-search": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "突顯目標搜尋",
+      "en": "Pop-out search"
+    }
+  },
+  "reading-training": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "快速連續視覺呈現（RSVP）",
+      "en": "Rapid serial visual presentation (RSVP)"
+    }
+  },
+  "seagull-flight": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "頭部動作控制遊戲",
+      "en": "Head-controlled games"
+    }
+  },
+  "tongue-catch": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "舌頭方向控制遊戲",
+      "en": "Tongue-controlled games"
+    }
+  },
+  "visual-perception": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "周邊符號辨識",
+      "en": "Peripheral symbol identification"
+    }
+  },
+  "card-sorting": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "威斯康辛卡片分類變化版",
+      "en": "Wisconsin card sorting variant"
+    }
+  },
+  "number-letter": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "數字與字母交替判斷",
+      "en": "Number-letter switching"
+    }
+  },
+  "plus-minus": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "加減三交替作業",
+      "en": "Plus-minus switching"
+    }
+  },
+  "tower-of-london": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "倫敦塔規劃作業",
+      "en": "Tower of London planning"
+    }
+  },
+  "time-perception": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "時距重現、比較與估計",
+      "en": "Reproduce, compare and estimate duration"
+    }
+  },
+  "maze": {
+    "basis": "task",
+    "template": {
+      "zh-TW": "觸控迷宮路徑規劃",
+      "en": "Touchscreen maze planning"
+    }
+  },
+  "sliding-puzzle": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "八數碼滑塊與延伸玩法",
+      "en": "Eight-puzzle and larger sliding grids"
+    }
+  },
+  "lights-out": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "熄燈遊戲的十字翻轉規則",
+      "en": "Lights Out switch puzzle"
+    }
+  },
+  "minesweeper": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "踩地雷的鄰格推理",
+      "en": "Minesweeper neighbour counts"
+    }
+  },
+  "connect4": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "四子棋落子對局",
+      "en": "Connect Four with gravity"
+    }
+  },
+  "dots-and-boxes": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "點格棋的連線與封格",
+      "en": "Dots and Boxes"
+    }
+  },
+  "hex": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "六角棋盤上的連路問題",
+      "en": "Hex connection game"
+    }
+  },
+  "tic-tac-toe": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "井字棋決策練習",
+      "en": "Tic-tac-toe decision practice"
+    }
+  },
+  "sudoku": {
+    "basis": "play",
+    "template": {
+      "zh-TW": "數獨解題練習（困難模式）",
+      "en": "Sudoku practice in hard mode"
+    }
+  }
+}

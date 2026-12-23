@@ -186,9 +186,10 @@ test("UX-753 Prefer Noto Sans TC for Hub body text", () => {
     '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Microsoft JhengHei UI", Arial, sans-serif');
 });
 
-test("UX-754 Use the Hub SVG as the browser tab icon", () => {
+test("UX-754 Use the compact Hub mark as the browser tab icon", () => {
   const layout = readFileSync(new URL('../apps/rehabtrainerhub/app/layout.tsx', import.meta.url), 'utf8');
-  assert.match(layout, /icon:\s*'\/rehabtrainerhub\.svg'/);
+  assert.match(layout, /icon:\s*'\/icons\/hub-96\.png'/);
+  assert.ok(layout.includes("apple: '/icons/apple-touch-icon.png'"));
 });
 
 test("UX-755 Omit separate count badges from the official and developer library headings", () => {
@@ -278,7 +279,14 @@ test('UX-824 The UFOV catalog uses its training name in both languages', () => {
 test('UX-858 The Hub home link contains its 42px brand mark', () => {
   const header = readFileSync(new URL('../apps/rehabtrainerhub/app/HubNavigation.tsx', import.meta.url), 'utf8');
   const brand = header.match(/<Link className="hub-brand" href="\/"[^>]*>[\s\S]*?<\/Link>/)?.[0] ?? '';
-  assert.match(brand, /src="\/rehabtrainerhub.svg"[^>]*width=\{42\} height=\{42\}/);
+  const [, src] = brand.match(/src="(\/[^"]+)"[^>]*width=\{42\} height=\{42\}/) ?? [];
+  assert.ok(src);
+  const mark = readFileSync(new URL('../apps/rehabtrainerhub/public' + src, import.meta.url));
+  assert.ok(mark.length < 15 * 1024, 'The header mark must stay below 15 KiB, got ' + mark.length + ' bytes');
+  assert.equal(mark.toString('ascii', 1, 4), 'PNG');
+  assert.deepEqual([mark.readUInt32BE(16), mark.readUInt32BE(20)], [96, 96]);
+  const layout = readFileSync(new URL('../apps/rehabtrainerhub/app/layout.tsx', import.meta.url), 'utf8');
+  assert.ok(layout.includes("icon: '" + src + "'"), 'Reuse the header asset as the favicon');
 });
 
 test('UX-859 The home page renders the training lobby', () => {

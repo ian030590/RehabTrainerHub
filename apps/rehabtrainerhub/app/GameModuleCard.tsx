@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 import type { TrainingVisualTheme } from '@rehab-trainer/hub-modules/catalog';
 import { CardImagePlaceholder } from '@rehab-trainer/ui/components/CardImagePlaceholder';
 import type { HubGame } from './gameCatalog';
+import { GetActivitySummary } from './activitySources';
 import { GetHubUiCopy } from './i18n';
 import { BuildTrainingThemeStyle } from './trainingThemeStyle';
 
@@ -51,11 +52,19 @@ function TrainingThemeBadge({
   );
 }
 
-export function GameModuleCard({ game, language, children, ...articleProps }: ComponentPropsWithoutRef<'article'> & {
+export function GameModuleCard({ game, language, children, onShowSource, lastPlayedAt, isGuest, ...articleProps }: ComponentPropsWithoutRef<'article'> & {
   game: HubGame;
   language: 'en' | 'zh';
+  onShowSource?: (game: HubGame) => void;
+  lastPlayedAt?: string;
+  isGuest?: boolean;
 }) {
-  const copy = GetHubUiCopy(language).lobby;
+  const { lobby: copy, activitySource: sourceCopy } = GetHubUiCopy(language);
+  const locale = language === 'en' ? 'en' : 'zh-TW';
+  const source = GetActivitySummary(game);
+  const sourceLabel = source && sourceCopy.cardLabel
+    .replace('{template}', source.template[locale])
+    .replace('{basis}', sourceCopy.basisShort[source.basis]);
   const platformCopy = language === 'en'
     ? {
         author: 'Author',
@@ -99,6 +108,13 @@ export function GameModuleCard({ game, language, children, ...articleProps }: Co
         </div>
         <h3>{game.title}</h3>
         <p>{game.summary || platformCopy.summaryFallback}</p>
+        {lastPlayedAt && (
+          <p className="module-card-last-played">
+            {(isGuest ? copy.guestLastPlayed : copy.lastPlayed).replace('{date}', new Intl.DateTimeFormat(locale, {
+              year: 'numeric', month: 'long', day: 'numeric',
+            }).format(new Date(lastPlayedAt)))}
+          </p>
+        )}
         {game.launch.contract === 'package-v1' && <dl className="community-game-details">
           <div><dt>{platformCopy.author}</dt><dd>{game.author}</dd></div>
           {game.version && <div><dt>{platformCopy.version}</dt><dd>{game.version}</dd></div>}
@@ -117,6 +133,20 @@ export function GameModuleCard({ game, language, children, ...articleProps }: Co
             <span aria-hidden="true" className="material-symbols-outlined module-network-requirement-icon">wifi</span>
             {platformCopy.requiresInternet}
           </span>
+        )}
+        {sourceLabel && onShowSource && (
+          <button
+            aria-haspopup="dialog"
+            className="module-card-source"
+            onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              onShowSource(game);
+            }}
+            type="button"
+          >
+            <span className="lobby-link-label">{sourceLabel}</span>
+            <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
+          </button>
         )}
         <div className="module-card-footer official-game-actions">
           {children}

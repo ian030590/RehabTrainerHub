@@ -39,6 +39,7 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-TEAM-05] 玩法或控制改動時更新受影響的聚光燈步驟，使說明對應實際遊戲行為。
 - [AG-TEAM-06] Claude 依 `.claude/docs/codex-workers.md` 用 `.claude/scripts/codex-agent.sh` 協調 Codex workers。Codex 依轉接器逐一承擔角色。
 - [AG-TEAM-07] 只編輯 `.claude/skills/` 的團隊技能來源。修改後用 `npm run sync:team-skills` 產生 `.agents/skills/` 轉接器。
+- [AG-TEAM-08] 每款官方遊戲須在 `app/activitySources` 說明所參考的已發表研究範式、活動機制與限制，並附可查證的 PMID 或 DOI。
 
 ## 共享邏輯優先
 

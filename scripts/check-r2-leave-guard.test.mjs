@@ -64,8 +64,13 @@ function CreateRenderer(attach) {
   };
 }
 
-async function CreateOverlay(context, options = {}) {
-  const outbound = [], initialized = [], channels = [], records = [];
+class LaunchTrigger {
+  focusCount = 0;
+  focus() { this.focusCount++; }
+}
+
+async function CreateOverlay(context, { sessionGate, trigger = null, initialize = true, ...options } = {}) {
+  const outbound = [], initialized = [], channels = [], records = [], requests = [];
   const control = { saveGate: null, failSave: false };
   let sequence = 0, closed = 0;
   const storage = new Map();
@@ -116,11 +121,13 @@ async function CreateOverlay(context, options = {}) {
       return dependencies[name];
     },
     AbortController, Uint8Array, crypto: globalThis.crypto, window: page,
-    document: { activeElement: null, addEventListener() {}, removeEventListener() {} },
-    HTMLElement: class {}, navigator: { onLine: true },
+    document: { activeElement: trigger, addEventListener() {}, removeEventListener() {} },
+    HTMLElement: LaunchTrigger, navigator: { onLine: true },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
-    fetch: async url => {
+    fetch: async (url, init) => {
       assert.equal(url, '/api/official-game-sessions');
+      requests.push(init);
+      if (sessionGate) await sessionGate;
       return { ok: true, json: async () => ({ subjectId, recordId: subjectId, token: 'session-token', version: '2.0.0',
         contentSha256: 'a'.repeat(64), capabilities: ['settings-storage'] }) };
     },
@@ -138,14 +145,14 @@ async function CreateOverlay(context, options = {}) {
   });
   await renderer.Flush();
   const Initialize = async () => { renderer.Find(node => node.type === 'iframe').props.onLoad(); await renderer.Flush(); };
-  await Initialize();
+  if (initialize) await Initialize();
   const Send = async (type, payload = {}, overrides = {}) => {
     const init = initialized.at(-1);
     channels.at(-1).port1.onmessage({ data: { schema: 'trainerhub.game/v1', gameId, version: init.version,
       sessionNonce: init.sessionNonce, sequence: sequence++, type, payload, ...overrides } });
     await renderer.Flush();
   };
-  return { renderer, page, control, records, outbound, initialized, Send, Initialize, Closed: () => closed,
+  return { renderer, page, control, records, requests, outbound, initialized, Send, Initialize, Closed: () => closed,
     Result: () => Send('result', { config: {}, score: { schema: 'rehab-trainer.game-score/v1', gameId, summary: { total: 7 }, rounds: [] } }),
   };
 }
@@ -331,6 +338,65 @@ test('Hub Escape forwards only to a ready supporting package and falls back on m
   context.mock.timers.tick(1);
   await overlay.renderer.Flush();
   assert.equal(overlay.Closed(), 1);
+});
+
+const LoadingButton = (overlay, label) => overlay.renderer.Find(node => node.type === 'button' && node.props.children === label);
+
+test('touch users can cancel before a session arrives and the late session cannot reopen the game', async context => {
+  let release;
+  const trigger = new LaunchTrigger();
+  const overlay = await CreateOverlay(context, { sessionGate: new Promise(resolve => { release = resolve; }), trigger, initialize: false });
+  const cancel = LoadingButton(overlay, 'Back to lobby');
+  assert.ok(cancel, 'Waiting must offer a visible way out, not only Escape.');
+  assert.equal(cancel.props.type, 'button');
+  cancel.props.onClick();
+  await overlay.renderer.Flush();
+  assert.equal(overlay.Closed(), 1);
+  overlay.renderer.Unmount();
+  assert.equal(overlay.requests[0].signal.aborted, true);
+  assert.equal(trigger.focusCount, 1, 'Focus returns to the card that opened the game.');
+  release();
+  await overlay.renderer.Flush();
+  assert.equal(overlay.renderer.Find(node => node.type === 'iframe'), undefined);
+  assert.equal(overlay.records.length, 0);
+});
+
+test('cancelling before the iframe is ready closes once and saves nothing', async context => {
+  const overlay = await CreateOverlay(context);
+  const cancel = LoadingButton(overlay, 'Back to lobby');
+  assert.ok(cancel);
+  cancel.props.onClick();
+  cancel.props.onClick();
+  await overlay.renderer.Flush();
+  assert.equal(overlay.Closed(), 1);
+  assert.equal(overlay.outbound.length, 0);
+  assert.equal(overlay.records.length, 0);
+});
+
+test('one Back to lobby button keeps its place from loading to error and leaves once the game is ready', async context => {
+  const overlay = await CreateOverlay(context);
+  const Stage = () => overlay.renderer.Find(node => node.props?.className === 'training-loading-stage').props;
+  const BackIndex = () => Stage().children.findIndex(node => node?.type === 'button' && node.props.children === 'Back to lobby');
+  const Announcement = role => overlay.renderer.Find(node => node.props?.role === role);
+  const loadingIndex = BackIndex();
+  assert.ok(loadingIndex > 0);
+  assert.equal(Stage().role, undefined);
+  assert.equal(Announcement('status').type, 'p', 'Only the text is announced, not the buttons.');
+  await overlay.Initialize();
+  assert.equal(Announcement('alert').type, 'p');
+  assert.equal(BackIndex(), loadingIndex, 'React keeps the same button, so its focus survives the error.');
+  assert.ok(Stage().children.indexOf(LoadingButton(overlay, 'Try again')) > loadingIndex, 'Retry is added after it, so it does not move.');
+  const ready = await CreateOverlay(context);
+  await ready.Send('ready');
+  assert.equal(LoadingButton(ready, 'Back to lobby'), undefined);
+  const capture = await CreateOverlay(context, { captureSettings() {} });
+  assert.equal(LoadingButton(capture, 'Back to lobby'), undefined, 'Capture mode already shows its own Cancel.');
+});
+
+test('the loading stage anchors its text and gives its buttons a full touch target', () => {
+  const css = readFileSync(new URL('../apps/rehabtrainerhub/app/practicePlans.css', import.meta.url), 'utf8');
+  assert.match(css, /\.training-loading-stage \.admin-button,[^{]*\{\s*min-height: 44px;/);
+  assert.match(css, /\.training-loading-stage:has\(\.admin-button\) \{[^}]*align-content: start;/);
 });
 
 test('a package exit or an unmount cancels the Hub Escape deadline', async context => {

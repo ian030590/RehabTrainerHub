@@ -287,8 +287,10 @@ async function RunPipeline(check) {
   const inputSha256 = createHash('sha256').update(JSON.stringify(SortKeys(inputs))).digest('hex');
   if (!check) mkdirSync(new URL('generated/', recommendationRoot), { recursive: true });
   WriteOrCheckArtifact('featureIndex.json', { taxonomyVersion: taxonomy.taxonomyVersion, featureSpaceVersion, inputSha256, games, similarityScores }, check);
+  // The lobby downloads this file, so it leaves out the tags that only the admin pages use.
+  WriteOrCheckArtifact('lobbySimilarity.json', similarityScores, check);
   WriteOrCheckArtifact('activityMap.json', { featureInputSha256: inputSha256, layoutVersion, map }, check);
-  console.log(`6/6 ${check ? 'Checked' : 'Wrote'} featureIndex.json and activityMap.json.`);
+  console.log(`6/6 ${check ? 'Checked' : 'Wrote'} featureIndex.json, lobbySimilarity.json and activityMap.json.`);
 
   const parents = new Set(taxonomy.tags.map(tag => tag.parent));
   const coverage = taxonomy.dimensions.map(({ id, group }) => {

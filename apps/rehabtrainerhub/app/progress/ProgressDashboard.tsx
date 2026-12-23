@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CreateIdentityGuard } from '@rehab-trainer/ui/auth/identityGuard';
 import {
   FetchRehabProgress,
@@ -18,9 +18,11 @@ import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
 import { siteUrls } from '../siteUrls';
 import { GameModuleCard } from '../GameModuleCard';
-import { BuildHubGameCatalog } from '../gameCatalog';
+import { ActivitySourceDialog } from '../ActivitySourceDialog';
+import { BuildHubGameCatalog, type HubGame } from '../gameCatalog';
 import { FetchPublishedGames, type PublishedGame } from '../publishedGames';
 import { TrophyIcon } from '../TrophyIcon';
+import { useNewDay } from '../useNewDay';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 type GazeFile = { recordId: string; uploadedAt: string; size: number };
@@ -40,6 +42,11 @@ export function ProgressDashboard() {
   const [status, setStatus] = useState<LoadStatus>('idle');
   const [refresh, setRefresh] = useState(0);
   const [publishedGames, setPublishedGames] = useState<PublishedGame[]>([]);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [catalogRefresh, setCatalogRefresh] = useState(0);
+  const recentNoticeRef = useRef<HTMLDivElement>(null);
+  const recentGridRef = useRef<HTMLDivElement>(null);
+  const focusRecentGrid = useRef(false);
   const [gazeFiles, setGazeFiles] = useState<GazeFile[]>([]);
   const [gazeCursor, setGazeCursor] = useState<string | null>(null);
   const [gazeOwnerId, setGazeOwnerId] = useState<string | null>(null);
@@ -48,6 +55,8 @@ export function ProgressDashboard() {
   const [gazeLoading, setGazeLoading] = useState(false);
   const [gazeBusy, setGazeBusy] = useState<string | null>(null);
   const [gazeRefresh, setGazeRefresh] = useState(0);
+  const [sourceGame, setSourceGame] = useState<HubGame | null>(null);
+  const closeSource = useCallback(() => setSourceGame(null), []);
   const copy = GetHubUiCopy(language).progress;
 
   useEffect(() => {
@@ -175,28 +184,44 @@ export function ProgressDashboard() {
   const unavailableValue = user && status !== 'error' ? copy.loadingValue : copy.unavailableValue;
   const visibleGazeFiles = gazeOwnerId === user?.id ? gazeFiles : [];
   const visibleGazeCursor = gazeOwnerId === user?.id ? gazeCursor : null;
-  const recentModules = (visibleProgress?.recentModules ?? [])
-    .map((recentModule) => trainingCatalog.find((module) => module.runtimeId === recentModule.moduleId))
-    .filter((module): module is (typeof trainingCatalog)[number] => Boolean(module));
-  const hasRecentModules = recentModules.length > 0;
+  useNewDay(visibleProgress?.serverDate, visibleProgress?.timeZone, () => setRefresh(value => value + 1));
+  const recentIds = (visibleProgress?.recentModules ?? []).map(recentModule => recentModule.moduleId);
+  const hasRecent = recentIds.length > 0;
   useEffect(() => {
-    if (!hasRecentModules) return;
+    if (!hasRecent) return;
     const controller = new AbortController();
+    setCatalogStatus('loading');
     void FetchPublishedGames(controller.signal).then(games => {
-      if (!controller.signal.aborted) setPublishedGames(games);
+      if (controller.signal.aborted) return;
+      setPublishedGames(games);
+      setCatalogStatus('ready');
     }).catch(() => {
-      if (!controller.signal.aborted) setPublishedGames([]);
+      if (!controller.signal.aborted) setCatalogStatus('error');
     });
     return () => controller.abort();
-  }, [hasRecentModules]);
-  const recentReleases = publishedGames.filter(game => recentModules.some(module => module.runtimeId === game.slug));
+  }, [hasRecent, catalogRefresh]);
+  const recentModules = trainingCatalog.filter(module => recentIds.includes(module.runtimeId));
+  // Account records only cover official activities, so a submission with the same name is a different activity.
+  const recentReleases = publishedGames.filter(game => game.release.presentation === 'game' && recentIds.includes(game.slug));
+  const recentGames = BuildHubGameCatalog(recentModules, recentReleases, locale)
+    .sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id));
+  const hasMissingRecent = recentGames.length < recentIds.length;
+  useEffect(() => {
+    if (!focusRecentGrid.current || catalogStatus !== 'ready') return;
+    focusRecentGrid.current = false;
+    // The notice keeps focus when it stays to explain a missing activity.
+    if (!hasMissingRecent) recentGridRef.current?.focus({ preventScroll: true });
+  }, [catalogStatus]);
+  // The server returns a calendar day. Formatting it in UTC keeps the day from shifting.
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   });
 
   return (
+    <>
     <main className="progress-page" id="main-content">
       <header className="page-heading">
         <h1>{copy.title}</h1>
@@ -238,7 +263,7 @@ export function ProgressDashboard() {
           </div>
           {visibleProgress && (
             <time dateTime={visibleProgress.serverDate}>
-              {dateFormatter.format(new Date(`${visibleProgress.serverDate}T00:00:00+08:00`))}
+              {dateFormatter.format(new Date(`${visibleProgress.serverDate}T00:00:00Z`))}
             </time>
           )}
         </header>
@@ -251,12 +276,13 @@ export function ProgressDashboard() {
                 {task.completed ? 'check_circle' : 'radio_button_unchecked'}
               </span>
               <div>
-                <h3>{copy.dailyTaskTitles[task.id as keyof typeof copy.dailyTaskTitles] ?? task.title}</h3>
+                <h3 id={`daily-task-${task.id}`}>{copy.dailyTaskTitles[task.id as keyof typeof copy.dailyTaskTitles] ?? task.title}</h3>
                 <div
-                  aria-label={`${task.current} / ${task.target}`}
+                  aria-labelledby={`daily-task-${task.id}`}
                   aria-valuemax={task.target}
                   aria-valuemin={0}
                   aria-valuenow={task.current}
+                  aria-valuetext={t('progress.dailyTaskValue', { current: task.current, target: task.target })}
                   className="task-progress"
                   role="progressbar"
                 >
@@ -284,13 +310,12 @@ export function ProgressDashboard() {
           >
             <span className="minimal-loading-spinner" aria-hidden="true" />
           </div>
-        ) : recentModules.length > 0 ? (
-          <div className="recent-module-grid" role="region" tabIndex={0} aria-labelledby="recent-modules-title">
-            {BuildHubGameCatalog(recentModules, recentReleases, locale).map(game => {
-              if (game.launch.contract !== 'catalog-v1') return null;
-              const module = game.launch.module;
+        ) : hasRecent ? (<>
+          {recentGames.length > 0 && <div className="recent-module-grid" ref={recentGridRef} role="region" tabIndex={0} aria-labelledby="recent-modules-title">
+            {recentGames.map(game => {
+              const module = game.launch.contract === 'catalog-v1' ? game.launch.module : { catalogId: game.id };
               return (
-                <GameModuleCard game={game} key={game.id} language={language}>
+                <GameModuleCard game={game} key={game.id} language={language} onShowSource={setSourceGame}>
                   <Link aria-label={copy.start + ': ' + game.title} href={BuildHubTrainingHref(module)}>
                     {copy.start}
                     <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
@@ -298,8 +323,22 @@ export function ProgressDashboard() {
                 </GameModuleCard>
               );
             })}
-          </div>
-        ) : (
+          </div>}
+          {hasMissingRecent && (
+            <div className="catalog-load-notice" data-state={catalogStatus} ref={recentNoticeRef} role="status" tabIndex={-1}>
+              {catalogStatus === 'loading' ? <p>{copy.loadingRecent}</p> : <>
+                <span className="material-symbols-outlined" aria-hidden="true">{catalogStatus === 'error' ? 'warning' : 'info'}</span>
+                <p>{catalogStatus === 'error' ? copy.recentLoadError : copy.recentUnavailable}</p>
+                {catalogStatus === 'error' && <button onClick={() => {
+                  recentNoticeRef.current?.focus();
+                  focusRecentGrid.current = true;
+                  setCatalogStatus('loading');
+                  setCatalogRefresh(value => value + 1);
+                }} type="button">{copy.retry}</button>}
+              </>}
+            </div>
+          )}
+        </>) : (
           <p className="recent-module-empty">{visibleProgress ? copy.noRecent : unavailableValue}</p>
         )}
       </section>
@@ -360,5 +399,7 @@ export function ProgressDashboard() {
       )}
 
     </main>
+    <ActivitySourceDialog game={sourceGame} onClose={closeSource} />
+    </>
   );
 }

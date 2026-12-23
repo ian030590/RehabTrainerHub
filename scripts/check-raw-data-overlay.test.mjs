@@ -310,6 +310,8 @@ for (const language of ['en', 'zh-TW']) {
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language, locale: language === 'en' ? 'en-US' : 'zh-TW', t: key => key }) },
       '../gameCatalog': { BuildHubGameCatalog: () => [] },
       '../publishedGames': { FetchPublishedGames: async () => [] },
+      '../useNewDay': { useNewDay() {} },
+      '../ActivitySourceDialog': { ActivitySourceDialog: 'source-dialog' },
       '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, '../GameModuleCard': { GameModuleCard: 'article' }, '../TrophyIcon': { TrophyIcon: 'svg' },
     };
     const downloads = [];

@@ -11,7 +11,8 @@ const script = 'scripts/recommendation-pipeline.mjs';
 const recommendation = 'apps/rehabtrainerhub/recommendation';
 const games = 'apps/rehabtrainerhub/games';
 const indexFile = `${recommendation}/generated/featureIndex.json`;
-const mapFile = `${recommendation}/generated/activityMap.json`;
+const scoresFile = `${recommendation}/generated/lobbySimilarity.json`;
+const mapFile =`${recommendation}/generated/activityMap.json`;
 
 function Distance([x1, y1], [x2, y2]) {
   return Math.hypot(x1 - x2, y1 - y2);
@@ -171,6 +172,20 @@ test('pipeline writes identical LF bytes and --check detects a missing or stale 
   assert.equal(stale.status, 1, stale.stderr);
   assert.match(stale.stderr, /featureIndex\.json is stale; run npm run recommendation:build/);
   assert.equal(readFileSync(indexPath, 'utf8'), '{}\n');
+});
+
+test('the lobby gets a scores-only file that matches the full index and is checked for staleness', t => {
+  const root = CopyPipeline(t);
+  const scoresPath = join(root, scoresFile);
+  const build = RunPipeline(root);
+  assert.equal(build.status, 0, build.stderr);
+  const bytes = readFileSync(scoresPath);
+  assert.deepEqual(JSON.parse(bytes), JSON.parse(readFileSync(join(root, indexFile))).similarityScores);
+  assert.deepEqual(readFileSync(scoresFile), bytes, 'The committed file must match its inputs.');
+  writeFileSync(scoresPath, '{}\n');
+  const stale = RunPipeline(root, '--check');
+  assert.equal(stale.status, 1, stale.stderr);
+  assert.match(stale.stderr, /lobbySimilarity\.json is stale; run npm run recommendation:build/);
 });
 
 test('LF and CRLF JSON inputs produce the same canonical hash and output bytes', t => {

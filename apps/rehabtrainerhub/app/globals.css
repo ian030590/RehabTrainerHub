@@ -1391,6 +1391,16 @@ html:has(dialog.package-game-overlay[open]) {
   margin: 0;
 }
 
+[data-device-filter] {
+  --trainer-color: var(--primary);
+  min-inline-size: 0;
+}
+
+[data-device-filter] legend {
+  font-size: var(--type-body);
+  font-weight: 750;
+}
+
 .filter-category-header {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
@@ -1851,6 +1861,153 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .module-network-requirement-icon {
+  font-size: var(--type-label);
+}
+
+.module-card-content > .module-card-last-played {
+  flex: 0 0 auto;
+  margin-bottom: var(--space-heading-caption);
+  color: var(--text-muted);
+  font-size: var(--type-label);
+  font-weight: 700;
+}
+
+.module-card-source {
+  min-height: 44px;
+  padding: 0;
+  margin-bottom: var(--space-heading-caption);
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--type-label);
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.module-card-source:is(:hover, :active) { color: var(--primary); }
+
+:where(:root:not([data-input="pointer"])) .module-card-source:focus-visible,
+:where(:root:not([data-input="pointer"])) .activity-source-dialog :is(a, button, h2):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.activity-source-dialog {
+  --category-fill-lift: 0%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+}
+
+.activity-source-dialog[open] { display: flex; flex-direction: column; }
+
+.activity-source-content {
+  min-height: 0;
+  padding: var(--space-group) var(--space-group) max(var(--space-group), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.activity-source-header { margin-bottom: var(--space-group); }
+.activity-source-header h2 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-title); }
+.activity-source-header .module-card-labels > span { min-width: 0; white-space: normal; }
+
+.activity-source-close,
+.activity-source-retry {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--heading);
+  background: var(--surface-muted);
+  font-size: var(--type-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.activity-source-close {
+  position: absolute;
+  top: var(--space-group);
+  right: var(--space-group);
+  display: grid;
+  width: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+}
+
+.activity-source-retry { margin-top: var(--space-button); }
+.activity-source-dialog :is(.activity-source-close, .activity-source-retry):is(:hover, :active) {
+  background: var(--surface-strong);
+}
+
+.activity-source-content :is(p, li, dd) { font-size: var(--type-body); line-height: 1.75; }
+.activity-source-scope h3 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-body); }
+.activity-source-scope p:last-child { font-size: var(--type-label); }
+.activity-source-scope p + p { margin-top: var(--space-heading-caption); }
+.activity-source-content a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+.activity-source-content a:is(:hover, :active) { text-decoration-thickness: 2px; }
+
+.activity-source-facts { display: grid; gap: var(--space-field); margin: 0 0 var(--space-field); }
+.activity-source-facts dt { color: var(--text-muted); font-size: var(--type-label); font-weight: 700; }
+.activity-source-facts dd { margin: var(--space-input-helper) 0 0; }
+
+.activity-source-scope {
+  padding: 12px 16px;
+  margin-block: var(--space-field);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.activity-source-steps,
+.activity-source-studies {
+  padding: 0;
+  margin: var(--space-heading-caption) 0 var(--space-field);
+  list-style: none;
+}
+
+.activity-source-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75em 1fr;
+  gap: 12px;
+}
+
+.activity-source-steps li:not(:last-child) { padding-bottom: var(--space-field); }
+.activity-source-steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 1.75em auto 0 0.875em;
+  width: 1px;
+  background: var(--border);
+}
+
+.activity-source-steps span {
+  height: 1.75em;
+  border-radius: var(--radius-pill);
+  background: var(--trainer-color);
+  color: var(--category-ink);
+  font-weight: 700;
+  text-align: center;
+}
+
+.activity-source-studies li {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.activity-source-studies li + li { margin-top: var(--space-field); }
+.activity-source-studies p { padding: 0; margin-top: var(--space-heading-caption); }
+.activity-source-studies .activity-source-reference {
+  color: var(--text-muted);
   font-size: var(--type-label);
 }
 
@@ -3229,6 +3386,32 @@ html:has(dialog.package-game-overlay[open]) {
     height: 44px;
     transform: translateY(-50%);
   }
+}
+
+@media (min-width: 1024px) {
+  html:has(.activity-source-dialog:modal) { overflow: hidden; }
+  .activity-source-handle { display: none; }
+  dialog.activity-source-dialog {
+    width: min(640px, calc(100vw - 2 * var(--space-inset)));
+    max-height: min(80dvh, 760px);
+    margin: auto;
+    border-radius: var(--radius-xl);
+  }
+  .activity-source-dialog::backdrop { background: var(--bg-overlay); }
+  .activity-source-content { padding-right: calc(var(--space-group) + 44px + var(--space-button)); }
+}
+
+@media (max-width: 1023px) {
+  [data-device-filter] .filter-option > span { overflow-wrap: anywhere; }
+
+  .activity-source-dialog {
+    margin: 0 auto;
+    border-width: 1px 1px 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  .activity-source-controls { position: relative; flex: none; padding-top: var(--space-button); }
+  .activity-source-close { top: var(--space-button); right: var(--space-inset); }
+  .activity-source-content { padding: var(--space-heading-caption) var(--space-inset) max(var(--space-group), env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 720px) {

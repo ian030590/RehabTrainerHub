@@ -144,9 +144,21 @@ details[open] > summary.assigned-practice-plan-row::after {
 .practice-plan-manager .admin-field small,
 .practice-plan-manager .admin-button,
 .practice-plan .admin-button,
-.practice-capture-notice .admin-button {
+.practice-capture-notice .admin-button,
+.training-loading-stage .admin-button,
+.embedded-training-error .admin-button {
   min-height: 44px;
   font-size: var(--type-body);
+}
+
+/* Anchored from the top so the first button stays put when an error adds a second one. */
+.training-loading-stage:has(.admin-button) {
+  align-content: start;
+  padding-top: 40dvh;
+}
+
+.training-loading-stage .admin-button + .admin-button {
+  margin-top: var(--space-button);
 }
 
 .practice-plan-actions {

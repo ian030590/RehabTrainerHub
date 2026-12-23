@@ -67,7 +67,7 @@ ICF 代碼須出自 WHO ICF 2001 雙語版。採用後續版本新增的代碼�
 
 ## 產物與執行方式
 
-`npm run recommendation:build` 依序載入並驗證字典、比對官方目錄和活動資料、推導標籤等級、計算兩兩相似度與前五名、寫入 `generated/featureIndex.json`。摘要列出活動數、草稿／確認數，以及每個維度已標註葉標籤數和可標註總數。產物使用排序後的鍵、四位小數精度、LF 與檔尾換行。輸入 SHA-256 涵蓋字典、活動資料、目錄 ID／權限及計分版本，以排序鍵的 JSON 計算。
+`npm run recommendation:build` 依序載入並驗證字典、比對官方目錄和活動資料、推導標籤等級、計算兩兩相似度與前五名、寫入 `generated/featureIndex.json`，並把大廳排序所需的分數另存為 `generated/lobbySimilarity.json`。摘要列出活動數、草稿／確認數，以及每個維度已標註葉標籤數和可標註總數。產物使用排序後的鍵、四位小數精度、LF 與檔尾換行。輸入 SHA-256 涵蓋字典、活動資料、目錄 ID／權限及計分版本，以排序鍵的 JSON 計算。
 
 `npm run test:recommendation` 執行相同管線的 `--check`，逐位元組比較產物，再跑規則、相似度、管線及管理介面測試。若用規則編號回報錯誤，先改來源資料。若產物過期，執行 `npm run recommendation:build` 後再驗證。本機 `test:ci`、PR 與正式部署的共用 CI 都會執行這項 gate。
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GetSheetDetents, ResolveSheetTarget, StepSheetSpring } from '../bottomSheetMotion';
 
-export function useBottomSheet(open: boolean, onDismiss: () => void) {
+export function useBottomSheet(open: boolean, onDismiss: () => void, { desktopModal = false } = {}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const controlsRef = useRef<{ setOpen: (value: boolean) => void; toggle: () => void } | null>(null);
   const onDismissRef = useRef(onDismiss);
@@ -22,10 +22,37 @@ export function useBottomSheet(open: boolean, onDismiss: () => void) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (!isMobile) {
+    if (!isMobile && !desktopModal) {
       dialog.open = true;
       onDismissRef.current();
       return;
+    }
+    if (!isMobile) {
+      const cancel = (event: Event) => {
+        event.preventDefault();
+        onDismissRef.current();
+      };
+      const click = (event: MouseEvent) => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientY < bounds.top || event.clientY > bounds.bottom
+          || event.clientX < bounds.left || event.clientX > bounds.right) onDismissRef.current();
+      };
+      controlsRef.current = {
+        setOpen: value => {
+          if (value && !dialog.open) dialog.showModal();
+          else if (!value && dialog.open) dialog.close();
+        },
+        toggle: () => {},
+      };
+      dialog.addEventListener('cancel', cancel);
+      dialog.addEventListener('click', click);
+      return () => {
+        controlsRef.current = null;
+        dialog.removeEventListener('cancel', cancel);
+        dialog.removeEventListener('click', click);
+        dialog.close();
+      };
     }
     dialog.close();
     const content = dialog.querySelector<HTMLElement>('[data-bottom-sheet-content]');
@@ -241,8 +268,8 @@ export function useBottomSheet(open: boolean, onDismiss: () => void) {
       for (const property of ['--sheet-height', '--sheet-offset', '--sheet-scrim', '--sheet-bottom']) dialog.style.removeProperty(property);
       delete dialog.dataset.sheetDetent;
     };
-  }, [isMobile]);
+  }, [isMobile, desktopModal]);
 
-  useEffect(() => { controlsRef.current?.setOpen(open); }, [open, isMobile]);
+  useEffect(() => { controlsRef.current?.setOpen(open); }, [open, isMobile, desktopModal]);
   return { dialogRef, isMobile, isExpanded, toggleDetent: () => controlsRef.current?.toggle() };
 }

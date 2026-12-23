@@ -33,6 +33,29 @@ test('developer activity search matches its visible author case-insensitively', 
   assert.deepEqual(FilterLobbyGames(searchableGames, ' ada ', 'en'), [searchableGames[1]]);
 });
 
+test('activity search matches the visible category and subcategory in both languages', async () => {
+  const { FilterLobbyGames } = await LoadHelper();
+  const { trainerCategoryTags } = await import('../apps/rehabtrainerhub/games/gameTags.js');
+  for (const locale of ['zh-TW', 'en']) {
+    const games = trainerCategoryTags.map(({ id, label }) => ({ id, title: 'Title', summary: 'Summary',
+      categoryLabel: label[locale], subcategoryLabel: `Detail-${id}`, author: '居家訓練網', launch: { contract: 'official-r2' } }));
+    for (const { id, label } of trainerCategoryTags) {
+      assert.deepEqual(FilterLobbyGames(games, ` ${label[locale].toUpperCase()} `, locale).map(game => game.id), [id]);
+      assert.deepEqual(FilterLobbyGames(games, `detail-${id}`, locale).map(game => game.id), [id]);
+    }
+    assert.deepEqual(FilterLobbyGames(games, '居家訓練網', locale), [], 'Official authors stay hidden from search.');
+  }
+  const shared = ['b', 'a'].map(id => ({ id, title: id, summary: '', categoryLabel: '認知活動', subcategoryLabel: '記憶',
+    launch: { contract: 'catalog-v1' } }));
+  assert.deepEqual(FilterLobbyGames(shared, '認知', 'zh-TW').map(game => game.id), ['b', 'a'], 'Matches keep the lobby order.');
+});
+
+test('activity search ignores missing labels instead of matching placeholder words', async () => {
+  const { FilterLobbyGames } = await LoadHelper();
+  const unlabelled = { ...searchableGames[0], categoryLabel: undefined, subcategoryLabel: null };
+  for (const query of ['undefined', 'null']) assert.deepEqual(FilterLobbyGames([unlabelled], query, 'en'), []);
+});
+
 test('empty and whitespace-only activity searches retain all games without mutating them', async () => {
   const { FilterLobbyGames } = await LoadHelper();
   const original = structuredClone(searchableGames);
