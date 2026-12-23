@@ -955,7 +955,7 @@ test('the developer catalog notice follows every grid card and precedes paginati
 test('the search column includes the complete safety note under the search field on every visit', async () => {
   for (const [language, message] of [
     ['zh-TW', '請依自身狀況量力練習；如有疾病、受傷或疑慮，先詢問醫師或依法執業醫事人員。'],
-    ['en', 'Practice within your own limits. If you have an illness, injury, or concern, consult a physician or legally practicing healthcare professional first.'],
+    ['en', 'Practise within your limits. If you are ill, injured or unsure, ask a doctor or licensed health professional first.'],
   ]) {
     const { render } = await Lobby(language);
     const row = render().find(node => node.props.className === 'lobby-search-row');

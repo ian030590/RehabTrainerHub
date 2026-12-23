@@ -157,7 +157,7 @@ export const en = {
         'camera-and-microphone': 'Camera and microphone required',
         microphone: 'Microphone required',
       },
-      intro: 'Practice within your own limits. If you have an illness, injury, or concern, consult a physician or legally practicing healthcare professional first.',
+      intro: 'Practise within your limits. If you are ill, injured or unsure, ask a doctor or licensed health professional first.',
       searchLabel: 'Search activity names',
       searchPlaceholder: 'Search activities',
       filters: 'Choose a type',
