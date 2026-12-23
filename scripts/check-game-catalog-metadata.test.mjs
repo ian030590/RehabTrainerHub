@@ -24,6 +24,7 @@ async function HubCatalog() {
     './hubGames.js': { MergeHubGames },
     './hubBrand': { hubName: 'Hub', hubLocalName: 'Hub' },
     '@rehab-trainer/ui/officialGameReleases.json': { default: { 'drawing-defense': {} } },
+    './previewReleases.json': { default: {} },
   };
   const source = await readFile(new URL('../apps/rehabtrainerhub/app/gameCatalog.ts', import.meta.url), 'utf8');
   const loaded = { exports: {} };
