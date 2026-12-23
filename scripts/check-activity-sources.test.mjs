@@ -101,7 +101,7 @@ function Fixture(basis) {
   };
 }
 
-const brands = /UFOV|useful field of view|有效視野|Wisconsin|威斯康辛|WCST|Connect (?:Four|4)\b|Lights Out|whack-a-mole|Simon (?:says|game|sequence|colou?r|的|燈號)|[（(]Memory[)）]|Turn Off the Lights/i;
+const brands = /UFOV|useful field of view|有效視野|Wisconsin|威斯康辛|WCST|Connect (?:Four|4)\b|Lights Out|whack-a-mole|Simon (?:says|game|sequence|colou?r|的|燈號)|[（(]Memory[)）]|Turn Off the Lights|Tower Defen[cs]e|Memory Match/i;
 
 test('AG-COPY-09 activity explanations do not borrow brand names', () => {
   const { games } = Data('details');

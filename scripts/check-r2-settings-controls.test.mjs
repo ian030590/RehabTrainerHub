@@ -74,7 +74,7 @@ test('motor-cortex-rehab: target size and speed are sliders that show their valu
 
 test('drawing-defense: only the inputs for the current choice are shown and HP accepts normal typing', async () => {
   const { input, attribute, condition, source } = await Load('drawing-defense', 'DrawingTowerDefenseGame.tsx');
-  assert.equal(await Version('drawing-defense'), '2.1.3');
+  assert.equal(await Version('drawing-defense'), '2.1.4');
   const duration = input('gameDuration');
   assert.equal(duration.tagName.getText(), 'select');
   assert.match(source, /<option value="custom">\{t\('training\.custom'\)\}<\/option>/, 'Custom is a duration choice.');

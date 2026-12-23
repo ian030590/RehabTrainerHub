@@ -786,7 +786,7 @@ export const migratedBrainGameSpecs = {
   },
   'memory-match': {
     interruptPanel: true,
-    title: { zh: '記憶配對', en: 'Memory Match' },
+    title: { zh: '記憶配對', en: 'Find the Pairs' },
     purpose: 'memory',
     settings: { difficulty: 'easy', timeLimitSec: 60, soundEnabled: true },
     tutorialTargets: ['.mm-card[data-tutorial="move"]', '.mm-pairs', '.mm-clock', '.mm-stop'],
