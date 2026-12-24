@@ -254,7 +254,7 @@ try {
     ...(sensorGame || tongueGame ? ['--autoplay-policy=no-user-gesture-required'] : []),
     `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   let connection;
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < 400; attempt++) {
     try { connection = await (await fetch(debugUrl + '/json/version')).json(); break; } catch { await wait(100); }
   }
   assert.ok(connection, 'Browser debugger did not start.');

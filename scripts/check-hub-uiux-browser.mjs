@@ -103,7 +103,7 @@ const check = async (name, action) => {
 
 try {
   let connection;
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < 400; attempt++) {
     try { connection = await (await fetch(`http://127.0.0.1:${debugPort}/json/version`)).json(); break; } catch { await sleep(100); }
   }
   assert.ok(connection, 'Browser debugger did not start.');
