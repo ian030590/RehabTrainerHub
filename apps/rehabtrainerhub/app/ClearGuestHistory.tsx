@@ -8,7 +8,7 @@ import { ClearGuestLobbyHistory } from './lobbyActivityHistory.js';
 type Step = 'idle' | 'confirm' | 'done' | 'failed';
 
 /** Shows what the guest list in this browser is used for, with a control that clears it after a question. */
-export function ClearGuestHistory({ hasHistory, note }: { hasHistory: boolean; note: string }) {
+export function ClearGuestHistory({ hasHistory, note }: { hasHistory: boolean; note?: string }) {
   const { language } = useHubLanguage();
   const copy = GetHubUiCopy(language).clearGuest;
   const [step, setStep] = useState<Step>('idle');
@@ -43,6 +43,8 @@ export function ClearGuestHistory({ hasHistory, note }: { hasHistory: boolean; n
         className="lobby-history-note"
         onKeyDown={event => {
           if (event.key !== 'Escape') return;
+          // Inside a game window, Escape answers this question and leaves the window open.
+          event.preventDefault();
           event.stopPropagation();
           setStep('idle');
         }}
@@ -58,7 +60,7 @@ export function ClearGuestHistory({ hasHistory, note }: { hasHistory: boolean; n
   }
   return (
     <div className="lobby-history-note">
-      <p>{note}</p>
+      {note && <p>{note}</p>}
       <button data-focus="action" onClick={() => setStep('confirm')} ref={actionRef} type="button">{copy.action}</button>
       {step === 'failed' && <p role="alert">{copy.failed}</p>}
     </div>

@@ -597,14 +597,13 @@ async function RunUiChecks() {
     });
     await check('failed progress has retry and never masquerades as zero', async () => {
       await navigate('/progress/'); await waitFor(`!!document.querySelector('.progress-error')`);
-      const text = await evaluate(`document.querySelector('.progress-metrics').innerText`);
-      assert.doesNotMatch(text, /\b0\b/);
+      assert.equal(await evaluate(`!!document.querySelector('.progress-metrics')`), false);
       const retry = await evaluate(`(()=>{const e=[...document.querySelectorAll('main button')].find(b=>/重試|重新載入|Try again|Retry/i.test(b.innerText));if(!e)return false;e.id='uiux-progress-retry';return true;})()`);
       assert.equal(retry, true); progressFailed = false; holdProgress = true; await click('#uiux-progress-retry');
       for (let attempt = 0; attempt < 50 && !releaseProgress; attempt++) await sleep(100);
       assert.ok(releaseProgress, 'Retry must issue another progress request.');
-      await waitFor(`!document.querySelector('.progress-error')&&[...document.querySelectorAll('.progress-metrics strong')].every(e=>/載入中|Loading/i.test(e.textContent))`);
-      assert.doesNotMatch(await evaluate(`document.querySelector('.progress-metrics').innerText`), /\b0\b/);
+      await waitFor(`!document.querySelector('.progress-error')&&/載入|Loading/i.test(document.querySelector('.progress-state')?.innerText??'')`);
+      assert.equal(await evaluate(`!!document.querySelector('.progress-metrics')`), false);
       holdProgress = false; releaseProgress(); releaseProgress = null;
       await waitFor(`!document.querySelector('.progress-error')&&document.querySelectorAll('.progress-metrics strong').length===2&&[...document.querySelectorAll('.progress-metrics strong')].every(e=>e.textContent.trim()==='1')`);
       assert.match(await evaluate(`document.querySelector('.progress-metrics').innerText`), /1/);

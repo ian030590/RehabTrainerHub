@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CreateIdentityGuard } from '@rehab-trainer/ui/auth/identityGuard';
 import {
+  authChangedEvent,
   FetchRehabProgress,
   GetAuthToken,
   type RehabAchievement,
@@ -22,14 +23,19 @@ import { ActivitySourceDialog } from '../ActivitySourceDialog';
 import { BuildHubGameCatalog, type HubGame } from '../gameCatalog';
 import { FetchPublishedGames, type PublishedGame } from '../publishedGames';
 import { TrophyIcon } from '../TrophyIcon';
+import { ClearGuestHistory } from '../ClearGuestHistory';
+import { useGuestHistory } from '../useGuestHistory';
 import { useNewDay } from '../useNewDay';
+import { BuildGuestProgress } from './guestProgress';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 type GazeFile = { recordId: string; uploadedAt: string; size: number };
 type GazeFailure = { kind: 'list' | 'more' } | { kind: 'download'; recordId: string };
 
 export function ProgressDashboard() {
-  const { user } = useHubAuth();
+  const { user, sessionState, openAccount } = useHubAuth();
+  const guestHistory = useGuestHistory();
+  const stateRef = useRef<HTMLDivElement>(null);
   const privateActionsRef = useRef<AbortController | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -76,7 +82,7 @@ export function ProgressDashboard() {
         if (cancelled || !isCurrentIdentity()) return;
         setProgress(nextProgress);
         setProgressOwnerId(user.id);
-        setStatus(nextProgress ? 'ready' : 'idle');
+        setStatus(nextProgress ? 'ready' : 'error');
       })
       .catch((error) => {
         if (cancelled || !isCurrentIdentity()) return;
@@ -179,12 +185,24 @@ export function ProgressDashboard() {
   };
 
   const visibleProgress = progressOwnerId === user?.id ? progress : null;
-  const totalSessions = visibleProgress?.playCounts?.reduce((total, activity) => total + activity.count, 0);
+  // A failed check, or a stored token without a user, is not the same as being a guest.
+  const isSessionLost = !user && (sessionState === 'failed' || (sessionState === 'known' && Boolean(GetAuthToken())));
+  const isGuest = !user && sessionState === 'known' && !isSessionLost && guestHistory.status !== 'loading';
+  const guest = isGuest && guestHistory.status === 'ready' ? BuildGuestProgress(guestHistory.history) : null;
+  const summary = guest?.summary ?? visibleProgress;
+  const streak = guest?.streak ?? summary?.rehabilitationDays;
+  const totalSessions = guest?.totalSessions ?? visibleProgress?.playCounts?.reduce((total, activity) => total + activity.count, 0);
+  const hasFailed = isSessionLost || (Boolean(user) && status === 'error');
+  const retry = () => {
+    // The button goes away while loading, so focus moves to the line that reports the result.
+    stateRef.current?.focus();
+    if (isSessionLost) window.dispatchEvent(new Event(authChangedEvent));
+    else setRefresh(value => value + 1);
+  };
   const achievements: RehabAchievement[] = visibleProgress?.achievements ?? [];
-  const unavailableValue = user && status !== 'error' ? copy.loadingValue : copy.unavailableValue;
   const visibleGazeFiles = gazeOwnerId === user?.id ? gazeFiles : [];
   const visibleGazeCursor = gazeOwnerId === user?.id ? gazeCursor : null;
-  useNewDay(visibleProgress?.serverDate, visibleProgress?.timeZone, () => setRefresh(value => value + 1));
+  useNewDay(summary?.serverDate, summary?.timeZone, () => setRefresh(value => value + 1));
   const recentIds = (visibleProgress?.recentModules ?? []).map(recentModule => recentModule.moduleId);
   const hasRecent = recentIds.length > 0;
   useEffect(() => {
@@ -227,50 +245,52 @@ export function ProgressDashboard() {
         <h1>{copy.title}</h1>
       </header>
 
-      {!user && (
-        <section className="progress-notice" aria-live="polite">
-          <span className="material-symbols-outlined" aria-hidden="true">lock</span>
-          <div>
-            <h2>{copy.signInTitle}</h2>
-            <p>{copy.signInBody}</p>
+      <div className="progress-state" ref={stateRef} tabIndex={-1}>
+        {hasFailed ? (
+          <div className="progress-error" role="alert">
+            <p>{copy.loadError}</p>
+            <button className="admin-button admin-button-secondary" type="button" onClick={retry}>{copy.retry}</button>
           </div>
+        ) : !summary && !isGuest && <p role="status">{copy.loading}</p>}
+      </div>
+
+      {isGuest && (
+        <section className="progress-notice" aria-labelledby="guest-progress-title">
+          <div>
+            <h2 id="guest-progress-title">{copy.guestTitle}</h2>
+            <p>{copy.guestBody}</p>
+            <p>{copy.guestSignIn}</p>
+          </div>
+          <button className="admin-button admin-button-secondary" type="button" onClick={openAccount}>{copy.signInAction}</button>
         </section>
       )}
 
-      {status === 'error' && (
-        <div className="progress-error" role="alert">
-          <p>{copy.loadError}</p>
-          <button className="admin-button admin-button-secondary" type="button" onClick={() => setRefresh(value => value + 1)}>{copy.retry}</button>
-        </div>
-      )}
-
-      <section className="progress-metrics" aria-label={copy.statistics}>
+      {(summary || isGuest) && <section className="progress-metrics" aria-label={copy.statistics}>
         <article>
-          <strong>{visibleProgress?.rehabilitationDays ?? unavailableValue}</strong>
+          <strong>{streak ?? copy.unavailableValue}</strong>
           <small>{copy.dayStreak}</small>
         </article>
         <article>
-          <strong>{totalSessions ?? (visibleProgress ? copy.unavailableValue : unavailableValue)}</strong>
-          <small>{copy.totalSessions}</small>
+          <strong>{totalSessions ?? copy.unavailableValue}</strong>
+          <small>{isGuest ? copy.guestSessions : copy.totalSessions}</small>
         </article>
-        {totalSessions === 0 && <p>{copy.noRecords}</p>}
-      </section>
+        {totalSessions === 0 && <p>{copy.noRecords} <Link href="/">{copy.chooseActivity}</Link></p>}
+        {isGuest && !guest && <p role="alert">{copy.guestUnreadable}</p>}
+      </section>}
+      {isGuest && <ClearGuestHistory hasHistory={!guest || guestHistory.history.length > 0} />}
 
-      <section className="daily-section" aria-labelledby="daily-title">
+      {summary && <section className="daily-section" aria-labelledby="daily-title">
         <header className="section-title-row">
           <div>
             <h2 id="daily-title">{copy.dailyTasks}</h2>
           </div>
-          {visibleProgress && (
-            <time dateTime={visibleProgress.serverDate}>
-              {dateFormatter.format(new Date(`${visibleProgress.serverDate}T00:00:00Z`))}
-            </time>
-          )}
+          <time dateTime={summary.serverDate}>
+            {dateFormatter.format(new Date(`${summary.serverDate}T00:00:00Z`))}
+          </time>
         </header>
 
         <div className="daily-task-list">
-          {!visibleProgress && <p>{unavailableValue}</p>}
-          {(visibleProgress?.dailyTasks ?? []).map((task) => (
+          {summary.dailyTasks.map((task) => (
             <article className={task.completed ? 'is-complete' : ''} key={task.id}>
               <span className="material-symbols-outlined" aria-hidden="true">
                 {task.completed ? 'check_circle' : 'radio_button_unchecked'}
@@ -293,24 +313,16 @@ export function ProgressDashboard() {
             </article>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <section className="recent-module-section" aria-labelledby="recent-modules-title">
+      {visibleProgress && <><section className="recent-module-section" aria-labelledby="recent-modules-title">
         <header className="section-title-row">
           <div>
             <h2 id="recent-modules-title">{copy.recentlyPlayed}</h2>
           </div>
         </header>
 
-        {!visibleProgress && status !== 'error' && user ? (
-          <div
-            aria-label={copy.loadingRecent}
-            className="recent-module-empty"
-            role="status"
-          >
-            <span className="minimal-loading-spinner" aria-hidden="true" />
-          </div>
-        ) : hasRecent ? (<>
+        {hasRecent ? (<>
           {recentGames.length > 0 && <div className="recent-module-grid" ref={recentGridRef} role="region" tabIndex={0} aria-labelledby="recent-modules-title">
             {recentGames.map(game => {
               const module = game.launch.contract === 'catalog-v1' ? game.launch.module : { catalogId: game.id };
@@ -339,7 +351,7 @@ export function ProgressDashboard() {
             </div>
           )}
         </>) : (
-          <p className="recent-module-empty">{visibleProgress ? copy.noRecent : unavailableValue}</p>
+          <p className="recent-module-empty">{copy.noRecent}</p>
         )}
       </section>
 
@@ -348,10 +360,10 @@ export function ProgressDashboard() {
           <div>
             <h2 id="achievement-title">{copy.achievements}</h2>
           </div>
-          <p>{visibleProgress ? t('progress.achievedCount', {
+          <p>{t('progress.achievedCount', {
             current: achievements.filter((achievement) => achievement.achieved).length,
             total: achievements.length,
-          }) : unavailableValue}</p>
+          })}</p>
         </header>
 
         <div className="achievement-grid">
@@ -362,12 +374,12 @@ export function ProgressDashboard() {
               </div>
               <h3>{t('progress.achievementTitle', { days: achievement.requiredDays })}</h3>
               <p>{achievement.achieved ? copy.achieved : t('progress.daysToGo', {
-                days: Math.max(0, achievement.requiredDays - (visibleProgress?.rehabilitationDays ?? 0)),
+                days: Math.max(0, achievement.requiredDays - visibleProgress.rehabilitationDays),
               })}</p>
             </article>
           ))}
         </div>
-      </section>
+      </section></>}
 
       {user && (
         <section className="daily-section" aria-labelledby="gaze-files-title">

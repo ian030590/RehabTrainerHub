@@ -182,9 +182,9 @@ test('UX-884 clearing guest history removes only that list, and asks first', asy
     assert.equal(focused.at(-1), 'action');
     assert.equal(clears, 0);
     Press(copy.action);
-    let stopped = false;
-    nodes(Render()).find(node => node.props.role === 'group').props.onKeyDown({ key: 'Escape', stopPropagation() { stopped = true; } });
-    assert.ok(!text(Render()).includes(copy.confirm) && stopped);
+    let stopped = false, prevented = false;
+    nodes(Render()).find(node => node.props.role === 'group').props.onKeyDown({ key: 'Escape', stopPropagation() { stopped = true; }, preventDefault() { prevented = true; } });
+    assert.ok(!text(Render()).includes(copy.confirm) && stopped && prevented, 'Escape answers the question without closing a dialog around it');
     works = false;
     Press(copy.action);
     Press(copy.yes);

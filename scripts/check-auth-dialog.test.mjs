@@ -18,7 +18,8 @@ function Text(tree) {
 
 function AuthFixture(signedIn = false) {
   let cursor = 0, dirty = false, pendingEffects = [], tree, token = signedIn ? 'token' : null, currentUser = null;
-  const slots = [], requests = [], timers = new Map(), changes = [], listeners = new Map();
+  const slots = [], requests = [], timers = new Map(), changes = [], checks = [], listeners = new Map();
+  let shared = async () => null;
   let timerId = 0;
   class Element {
     isConnected = true;
@@ -59,8 +60,11 @@ function AuthFixture(signedIn = false) {
     authChangedEvent: 'auth-change', authTokenKey: 'auth-token',
     GetAuthApiOrigin: () => 'https://hub.example', GetAuthToken: () => token,
     GetAuthUserIdFromToken: value => value ? 'player-1' : null,
-    FetchCurrentAuthUser: (origin, signal) => new Promise(resolve => requests.push({ signal, resolve })),
-    FetchSharedAuthSession: async () => null,
+    FetchCurrentAuthUser: (origin, signal) => new Promise((resolve, reject) => {
+      requests.push({ signal, resolve });
+      signal.addEventListener('abort', () => reject(new Error('aborted')));
+    }),
+    FetchSharedAuthSession: () => shared(),
     SetAuthToken: value => { token = value; }, ClearAuthToken: () => { token = null; },
     LogoutAuthSession: async () => {}, IsAuthSessionMessage: () => false,
     LoginPasswordAccount: async () => { changes.push('login'); return { token: 'token', user: currentUser
@@ -88,7 +92,7 @@ function AuthFixture(signedIn = false) {
     setTimeout(callback) { const id = ++timerId; timers.set(id, callback); return id; },
     clearTimeout(id) { timers.delete(id); }, location: { href: 'https://hub.example/' },
   } });
-  const props = { locale: 'en', onAuthChange: user => { currentUser = user; } };
+  const props = { locale: 'en', onAuthChange: user => { currentUser = user; }, onSessionChecked: outcome => { checks.push(outcome); } };
   const Render = () => {
     cursor = 0; dirty = false;
     tree = exports.AuthPanel(props);
@@ -111,7 +115,7 @@ function AuthFixture(signedIn = false) {
   };
   Render();
   const fixture = {
-    requests, changes, trigger, dialogs, document,
+    requests, changes, checks, trigger, dialogs, document,
     Dispatch(name, event = {}) { listeners.get(name)?.forEach(listener => listener(event)); },
     Find: predicate => Nodes(tree).find(predicate), All: predicate => Nodes(tree).filter(predicate),
     Button: label => Nodes(tree).find(node => node.type === 'button' && Text(node) === label),
@@ -122,6 +126,8 @@ function AuthFixture(signedIn = false) {
       }
     },
     async Guest() { requests[0].resolve(null); await fixture.Flush(); },
+    FailShared() { shared = async () => { throw new Error('Status 500'); }; },
+    async TimeOut() { [...timers.values()].forEach(callback => callback()); await fixture.Flush(); },
     async Open() { fixture.Button('Sign up / sign in').props.onClick(); await fixture.Flush(); },
     async ResolveCheck() { requests.at(-1).resolve(null); await fixture.Flush(); },
     async Profile() {
@@ -289,4 +295,29 @@ test('a profile request failure stays inside the dialog and returns focus to its
   assert.match(Text(alert), /Profile could not be saved/);
   assert.equal(fixture.document.activeElement, alert.props.ref?.current);
   fixture.Unmount();
+});
+
+test('the panel reports how a session check ended, and reports nothing before', async () => {
+  const fixture = AuthFixture();
+  await fixture.Flush();
+  assert.deepEqual(fixture.checks, []);
+  await fixture.Open();
+  const dialog = fixture.Find(node => node.type === 'dialog');
+  Nodes(dialog).find(node => node.type === 'button' && /Cancel|Close/.test(Text(node))).props.onClick(); await fixture.Flush();
+  assert.deepEqual(fixture.checks, ['cancelled'], 'Cancelling the first check must not leave a page waiting.');
+  fixture.Unmount();
+  const answered = AuthFixture();
+  await answered.Guest();
+  assert.deepEqual(answered.checks, ['answered']);
+  answered.Unmount();
+  const failed = AuthFixture();
+  failed.FailShared();
+  await failed.Guest();
+  assert.deepEqual(failed.checks, ['failed'], 'A member can have a cookie and no stored token, so an error is not an answer.');
+  failed.Unmount();
+  const slow = AuthFixture();
+  await slow.Flush();
+  await slow.TimeOut();
+  assert.deepEqual(slow.checks, ['failed']);
+  slow.Unmount();
 });

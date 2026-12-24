@@ -25,7 +25,9 @@ import {
   StartRemoteTrainingRecordRetries,
   type AuthUser,
 } from '@rehab-trainer/ui/auth/authClient';
-import { NextIdentityEpoch } from '@rehab-trainer/ui/auth/identityGuard';
+import {
+  NextIdentityEpoch, NextSessionState, type SessionCheckOutcome, type SessionState,
+} from '@rehab-trainer/ui/auth/identityGuard';
 import { PwaRegistration } from '@rehab-trainer/ui/pwa';
 import { GetOrCreateSubjectId } from '@rehab-trainer/ui/storage/subjectId';
 import { ThemeButton } from './ThemeButton';
@@ -53,9 +55,12 @@ function IsStaffUser(user: AuthUser | null): boolean {
 
 interface HubAuthContextValue {
   user: AuthUser | null;
+  /** Without a user, only 'known' means a guest. A failed check can hide a member. */
+  sessionState: SessionState;
+  openAccount: () => void;
 }
 
-const hubAuthContext = createContext<HubAuthContextValue>({ user: null });
+const hubAuthContext = createContext<HubAuthContextValue>({ user: null, sessionState: 'checking', openAccount: () => {} });
 
 export function useHubAuth() {
   return useContext(hubAuthContext);
@@ -75,6 +80,14 @@ function HubShellContent({ children }: { children: ReactNode }) {
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [sessionState, setSessionState] = useState<SessionState>('checking');
+  const handleSessionChecked = useCallback((outcome: SessionCheckOutcome) => {
+    setSessionState(current => NextSessionState(current, outcome));
+  }, []);
+  const openAccount = useCallback(() => {
+    setIsAccountOpen(true);
+    accountButtonRef.current?.focus();
+  }, []);
   const [identityEpoch, setIdentityEpoch] = useState(0);
   const identityIdRef = useRef<string | null>(null);
   const handleAuthChange = useCallback((nextUser: AuthUser | null) => {
@@ -83,6 +96,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
     identityIdRef.current = nextUserId;
     setIdentityEpoch(epoch => NextIdentityEpoch(epoch, previousUserId, nextUserId));
     setUser(nextUser);
+    if (nextUser) setSessionState('known');
   }, []);
   const { language, locale, setLanguage } = useHubLanguage();
   const isStaff = IsStaffUser(user);
@@ -96,6 +110,10 @@ function HubShellContent({ children }: { children: ReactNode }) {
     const handleStoredIdentity = () => {
       if (identityIdRef.current !== null
         && identityIdRef.current !== GetAuthUserIdFromToken(GetAuthToken())) handleAuthChange(null);
+      // The account panel checks the session again after this event.
+      if (identityIdRef.current === null) {
+        setSessionState(current => current === 'failed' || GetAuthToken() ? 'checking' : current);
+      }
     };
     const handleStorage = (event: StorageEvent) => {
       if (event.key === authTokenKey || event.key === null) handleStoredIdentity();
@@ -151,7 +169,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
   }, [isAccountOpen]);
 
   return (
-    <hubAuthContext.Provider value={{ user }}>
+    <hubAuthContext.Provider value={{ user, sessionState, openAccount }}>
       <div className={`hub-shell${isTrainingRoute ? ' hub-shell-training' : ''}`} data-bottom-sheet-page>
         <PwaRegistration />
         {!isTrainingRoute && (
@@ -263,6 +281,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
                     className="hub-auth-panel"
                     locale={locale}
                     onAuthChange={handleAuthChange}
+                    onSessionChecked={handleSessionChecked}
                     privacyHref={`${siteUrls.hub}/privacy/`}
                     turnstileSiteKey={
                       process.env.NEXT_PUBLIC_TURNSTILE_AUTH_REQUIRED === '1'

@@ -23,6 +23,7 @@ import {
 } from '@rehab-trainer/ui/auth/authClient';
 import { GetOrCreateSubjectIdForUser, IsSubjectId, SetAccountSubjectId } from '@rehab-trainer/ui/storage/subjectId';
 import type { PublishedGame } from '../publishedGames';
+import { GuestHistoryNotice } from '../GuestHistoryNotice';
 import { PublishLobbyActivity } from '../lobbyActivityHistory.js';
 import { useHubLanguage } from '../i18n/HubLanguage';
 import { Button } from '@rehab-trainer/ui/components/ui/button';
@@ -61,6 +62,8 @@ export function PackageGameOverlay({ game, onClose }: PackageGameOverlayProps) {
   const [isReady, setIsReady] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [guestSavedAt, setGuestSavedAt] = useState<string | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const sessionNonce = useMemo(CreateSessionNonce, [game.release.id]);
@@ -144,7 +147,9 @@ export function PackageGameOverlay({ game, onClose }: PackageGameOverlayProps) {
         runSession,
         result,
       );
-      PublishLobbyActivity(window, game.slug, playedAt, !token && !GetAuthToken());
+      const isGuest = !token && !GetAuthToken();
+      PublishLobbyActivity(window, game.slug, playedAt, isGuest);
+      if (isGuest) setGuestSavedAt(playedAt);
       setSaveState(state);
     } catch {
       setSaveState('error');
@@ -220,6 +225,7 @@ export function PackageGameOverlay({ game, onClose }: PackageGameOverlayProps) {
         const { phase } = event.data.payload;
         setIsReady(true);
         setIsActive(['started', 'resumed'].includes(phase));
+        if (phase === 'started') setHasStarted(true);
         if (phase === 'completed' || phase === 'aborted') setIsComplete(true);
         return;
       }
@@ -354,7 +360,8 @@ export function PackageGameOverlay({ game, onClose }: PackageGameOverlayProps) {
           src={sourceUrl}
           title={`${game.title}（隔離執行）`}
         />
-      </div></>}
+      </div>
+      {!GetAuthToken() && <GuestHistoryNotice gameId={game.slug} phase={isComplete ? 'result' : hasStarted ? 'active' : 'before'} savedAt={guestSavedAt} />}</>}
     </dialog>
   );
 }

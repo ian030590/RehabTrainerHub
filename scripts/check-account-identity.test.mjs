@@ -83,6 +83,17 @@ test('identity epoch preserves guest sign-in and resets only when leaving a know
   assert.equal(NextIdentityEpoch(2, null, 'account-c'), 2);
 });
 
+test('a cancelled session check keeps an earlier answer, and a failed one never counts as an answer', async () => {
+  const { NextSessionState } = await IdentityHelper();
+  for (const current of ['checking', 'known', 'failed']) {
+    assert.equal(NextSessionState(current, 'answered'), 'known');
+    assert.equal(NextSessionState(current, 'failed'), 'failed');
+  }
+  assert.equal(NextSessionState('known', 'cancelled'), 'known');
+  assert.equal(NextSessionState('checking', 'cancelled'), 'failed');
+  assert.equal(NextSessionState('failed', 'cancelled'), 'failed');
+});
+
 test('admin CSV finishing after account switch is never downloaded', async () => {
   const fixture = PrivateActionFixture();
   const action = LoadAction(adminPath, 'downloadCsv', {

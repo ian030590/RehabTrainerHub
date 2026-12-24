@@ -136,6 +136,7 @@ async function CreateOverlay(options = {}) {
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: {} }) },
     '../lobbyActivityHistory.js': activityHistory,
+    '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
     '../practicePlans.css': {},
     '@rehab-trainer/ui/resultFiles.js': {}, '@rehab-trainer/ui/sensorInput': {},
     '@rehab-trainer/ui/sensorInputBroker.js': { CreateSensorInputBroker: config => ({ Stop() {}, Start() {}, Emit: config.send }) },
@@ -302,15 +303,16 @@ for (const language of ['en', 'zh-TW']) {
     const user = { id: 'owner' };
     const dependencies = {
       react: renderer.hooks, 'react/jsx-runtime': jsxRuntime, 'next/link': { default: 'a' },
-      '@rehab-trainer/ui/auth/authClient': { GetAuthToken: () => 'account-token', FetchRehabProgress: async () => null },
+      '@rehab-trainer/ui/auth/authClient': { GetAuthToken: () => 'account-token', FetchRehabProgress: () => new Promise(() => {}), authChangedEvent: 'auth-changed' },
       '@rehab-trainer/ui/auth/identityGuard': { CreateIdentityGuard },
       '@rehab-trainer/hub-modules/catalog': { trainingCatalog: [] },
-      '../HubNavigation': { useHubAuth: () => ({ user }) },
+      '../HubNavigation': { useHubAuth: () => ({ user, sessionState: 'known' }) },
       '../i18n': { GetHubUiCopy: () => ({ progress: { dailyTaskTitles: {} } }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language, locale: language === 'en' ? 'en-US' : 'zh-TW', t: key => key }) },
       '../gameCatalog': { BuildHubGameCatalog: () => [] },
       '../publishedGames': { FetchPublishedGames: async () => [] },
-      '../useNewDay': { useNewDay() {} },
+      '../useNewDay': { useNewDay() {} }, '../ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
+      '../useGuestHistory': { useGuestHistory: () => ({ status: 'loading', history: [] }) }, './guestProgress': {},
       '../ActivitySourceDialog': { ActivitySourceDialog: 'source-dialog' },
       '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, '../GameModuleCard': { GameModuleCard: 'article' }, '../TrophyIcon': { TrophyIcon: 'svg' },
     };

@@ -101,7 +101,7 @@ function AccountMenu(language, user = null) {
     './i18n/HubLanguage': { HubLanguageProvider: 'language', useHubLanguage: () => ({ language, locale: language, setLanguage() {} }) },
     './tour/hubTour': { useHubTourAutoStart() {} }, './siteUrls': { siteUrls: { hub: 'https://hub.example' } },
     '@rehab-trainer/ui/components/AuthPanel': { AuthPanel: 'auth-panel' },
-    '@rehab-trainer/ui/auth/identityGuard': { NextIdentityEpoch: epoch => epoch },
+    '@rehab-trainer/ui/auth/identityGuard': { NextIdentityEpoch: epoch => epoch, NextSessionState: state => state },
     '@rehab-trainer/ui/storage/subjectId': { GetOrCreateSubjectId() {} },
     '@rehab-trainer/ui/auth/authClient': { StartRemoteTrainingRecordRetries() {}, ConfigureRemoteTrainingRecordVerification() {} },
   })[name] ?? {});

@@ -83,6 +83,7 @@ async function Overlay(options = {}) {
     '@rehab-trainer/ui/fullscreen': { ExitFullscreenIfActive: async () => {} },
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: { captureNotice: 'Adjust settings and press start.' } }) },
+    '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
     '../lobbyActivityHistory.js': activityHistory,
     '@rehab-trainer/ui/rawCoordinateRecorder.js': { CreateRawCoordinateRecorder: () => ({ Files: () => [], Reset() {} }) },
     '@rehab-trainer/ui/sensorInputHost.js': { CreateSensorInputHost: () => null },

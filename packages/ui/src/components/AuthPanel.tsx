@@ -22,7 +22,7 @@ import {
   SaveAuthProfile,
   SetAuthToken,
 } from '../auth/authClient';
-import { CreateIdentityGuard } from '../auth/identityGuard';
+import { CreateIdentityGuard, type SessionCheckOutcome } from '../auth/identityGuard';
 import { TurnstileWidget } from './TurnstileWidget';
 
 interface AuthPanelProps {
@@ -32,6 +32,8 @@ interface AuthPanelProps {
   locale?: AuthLocale;
   privacyHref?: string;
   onAuthChange?: (user: AuthUser | null) => void;
+  /** Called when a session check ends. Only 'answered' says whether someone is signed in. */
+  onSessionChecked?: (outcome: SessionCheckOutcome) => void;
   turnstileSiteKey?: string;
 }
 
@@ -298,6 +300,7 @@ export function AuthPanel({
   locale,
   privacyHref,
   onAuthChange,
+  onSessionChecked,
   turnstileSiteKey,
 }: AuthPanelProps) {
   const labels = text[ToTextKey(locale)];
@@ -370,6 +373,7 @@ export function AuthPanel({
     setError('');
     let token = GetAuthToken();
     let nextUser: AuthUser | null = null;
+    let outcome: SessionCheckOutcome = 'failed';
     try {
       nextUser = await FetchCurrentAuthUser(apiBase, controller.signal);
       if (GetAuthToken() !== token) return null;
@@ -382,6 +386,7 @@ export function AuthPanel({
           nextUser = sharedSession.user;
         }
       }
+      if (!controller.signal.aborted) outcome = 'answered';
     } catch (loadError) {
       if (!controller.signal.aborted) {
         console.warn('Unable to load auth user.', loadError);
@@ -395,8 +400,9 @@ export function AuthPanel({
     applyLoadedUser(nextUser);
     accountCheckRef.current = false;
     setIsCheckingSession(false);
+    onSessionChecked?.(outcome);
     return nextUser;
-  }, [apiBase, applyLoadedUser, cancelLoadUser]);
+  }, [apiBase, applyLoadedUser, cancelLoadUser, onSessionChecked]);
 
   useEffect(() => {
     void loadUser();
@@ -491,6 +497,7 @@ export function AuthPanel({
 
   const closeAccountDialog = () => {
     cancelLoadUser();
+    onSessionChecked?.('cancelled');
     accountCheckRef.current = false;
     setIsCheckingSession(false);
     setAccountDialogMode(null);

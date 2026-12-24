@@ -4,6 +4,7 @@ import trustedRunner from '@rehab-trainer/ui/trustedRunner.json';
 import releases from '@rehab-trainer/ui/officialGameReleases.json';
 import { AcceptGameMessage, CreateGameEscapeControl, IsGameSettings, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '@rehab-trainer/ui/selfContainedGame.js';
 import { GetAuthToken, GetAuthUserIdFromToken, SaveRemoteTrainingRecord } from '@rehab-trainer/ui/auth/authClient';
+import { GuestHistoryNotice, type PracticePhase } from '../GuestHistoryNotice';
 import { PublishLobbyActivity } from '../lobbyActivityHistory.js';
 import { GetOrCreateSubjectIdForUser, IsSubjectId, SetAccountSubjectId } from '@rehab-trainer/ui/storage/subjectId';
 import type { TrainingCatalogModule } from '@rehab-trainer/hub-modules/catalog';
@@ -71,6 +72,8 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
   const saving = useRef<Promise<void> | null>(null);
   const saved = useRef(false);
   const [leaveGuard, setLeaveGuard] = useState(false);
+  const [phase, setPhase] = useState<PracticePhase>('before');
+  const [guestSavedAt, setGuestSavedAt] = useState<string | null>(null);
   const inputRef = useRef<(HandInputBroker & Partial<EyeInputBroker>) | null>(null);
   const sensorRef = useRef<SensorInputHost | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -148,6 +151,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
       if (persisted) PublishLobbyActivity(window, module.runtimeId, playedAt, !identity.token && !GetAuthToken());
       if (sessionRef.current !== selected || portRef.current !== port) return;
       saved.current = true;
+      if (persisted && !identity.token) setGuestSavedAt(playedAt);
       setLeaveGuard(false);
       acknowledge('saved');
       onSaved?.();
@@ -328,8 +332,8 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         return;
       }
       if (!planLaunch && message.type === 'settings') WriteSavedGameSettings(settingsStorage, module.runtimeId, message.payload);
-      if (message.type === 'active') setLeaveGuard(true);
-      if (message.type === 'result') { inputRef.current?.Stop(); sensorRef.current?.Stop(); resultRef.current = message.payload; void save(); }
+      if (message.type === 'active') { setPhase('active'); setLeaveGuard(true); }
+      if (message.type === 'result') { setPhase('result'); inputRef.current?.Stop(); sensorRef.current?.Stop(); resultRef.current = message.payload; void save(); }
       if (message.type === 'retry') void save();
       if (message.type === 'exit') void close();
       if (message.type === 'input-start' && !sensorRef.current?.Handle(message)) void inputRef.current?.Start(message.payload.hand);
@@ -391,7 +395,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         <p role={error ? 'alert' : 'status'}>{error ? (language === 'en' ? 'Game could not be loaded' : '無法載入遊戲') : (language === 'en' ? 'Loading game…' : '正在載入遊戲…')}</p>
         {(error || !captureSettings) && <button className="admin-button admin-button-secondary" type="button"
           onClick={() => void close()}>{language === 'en' ? 'Back to lobby' : '返回大廳'}</button>}
-        {error && <button className="admin-button admin-button-secondary" type="button" onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button>}
+        {error && <button className="admin-button admin-button-secondary" type="button" onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setPhase('before'); setGuestSavedAt(null); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button>}
       </div>}
       {!unavailable && source && <iframe key={generation} ref={frameRef} src={source} title={release.name} onLoad={initialize}
         sandbox="allow-scripts" allow={`autoplay; fullscreen${session?.capabilities?.includes('gamepad') ? '; gamepad *' : ''}`} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
@@ -412,5 +416,6 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         </section>
       </div>}
     </div>
+    {!identity.token && !captureSettings && <GuestHistoryNotice gameId={module.runtimeId} phase={phase} savedAt={guestSavedAt} />}
   </dialog>;
 }

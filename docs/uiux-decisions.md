@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 883 product decisions, with 712 active (709 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 888 product decisions, with 717 active (714 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -30,6 +30,11 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-884 | Lobby history | Let guests clear the list in this browser from the lobby after a question that starts on Cancel. Clear only that list, and update other tabs. | 7d98a009 2026-12-03 | active | `scripts/check-lobby-recommendations.test.mjs` UX-884 clearing guest history removes only that list, and asks first |
 | UX-885 | Lobby cards | From two columns, share the height of each line across a row of cards so the Start buttons line up however far a label wraps. | e9e126a2 2026-12-23 | active | `scripts/check-hub-spacing.test.mjs` UX-885 cards in one row share their row heights so the Start buttons line up |
 | UX-886 | Lobby filters | Tint the whole category block, including the row with its name. | e9e126a2 2026-12-23 | active | `scripts/check-hub-spacing.test.mjs` UX-886 the category tint covers the whole row, including the category name |
+| UX-887 | Guest progress | Show guests the day streak, session count and daily tasks from the list in this browser, counted by the server's rules. Leave out recent activities and achievements. A full list of 200 shows a plus sign, and an unreadable list is not shown as zero. | 7d98a009 2026-12-03 | active | `scripts/check-progress-feedback.test.mjs` UX-887 guests see the totals of this browser and nothing that belongs to an account |
+| UX-888 | Progress states | Keep guest, loading, failed and empty apart. Show no numbers while the session is unknown, and offer a retry when it or the account data cannot be read. | 7d98a009 2026-12-03 | active | `scripts/check-progress-feedback.test.mjs` UX-888 Progress never shows guest totals while the session is unknown, and offers a retry when it cannot be read |
+| UX-889 | Game window | Tell guests that a session is listed only in this browser, only after it is saved. Members and settings capture never see it. | 7d98a009 2026-12-03 | active | `scripts/check-r2-leave-guard.test.mjs` UX-889 the container tells only guests where a session is kept, and only after it is saved |
+| UX-890 | Game window | Before the first practice in a browser, say below the game what it will keep. Hide the line during play, and offer clearing beside the result line. | 7d98a009 2026-12-03 | active | `scripts/check-r2-leave-guard.test.mjs` UX-890 the guest notice warns before the first practice, hides during play and offers clearing afterwards |
+| UX-891 | Privacy text | Say in the lobby, about and privacy texts that Progress uses the list in this browser for guests, and that signing in moves no old records. | 7d98a009 2026-12-03 | active | `scripts/check-raw-data-ui.test.mjs` UX-891 privacy, guide and about texts say where guest records are kept and that signing in moves nothing |
 
 ## Shared frame, progress and guide
 

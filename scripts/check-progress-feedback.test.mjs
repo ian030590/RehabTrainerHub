@@ -4,7 +4,8 @@ import test from 'node:test';
 import ts from 'typescript';
 import { CreateIdentityGuard } from '../packages/ui/src/auth/identityGuard.ts';
 import { MergeHubGames } from '../apps/rehabtrainerhub/app/hubGames.js';
-import { BuildProgressSummary } from '../apps/rehabtrainerhub/functions/_lib/progress.js';
+import * as guestHistory from '../apps/rehabtrainerhub/app/lobbyActivityHistory.js';
+import { BuildProgressSummary, GetServerDate } from '../apps/rehabtrainerhub/functions/_lib/progress.js';
 import officialGameReleases from '../packages/ui/src/officialGameReleases.json' with { type: 'json' };
 
 const appRoot = new URL('../apps/rehabtrainerhub/app/', import.meta.url);
@@ -65,7 +66,11 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
   let user = { id: 'patient-1', role: 'patient' };
   let now = Date.parse(startTime);
   class DeviceDate extends Date { constructor(...values) { super(...(values.length ? values : [now])); } }
-  const window = new EventTarget(), document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+  const stored = new Map();
+  let sessionState = 'known', token, accountOpened = 0;
+  const window = Object.assign(new EventTarget(), { localStorage: {
+    getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key),
+  } }), document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   const Translate = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value),
     key.split('.').reduce((node, part) => node[part], copy));
   const progressRequests = [], csvRequests = [], planRequests = [], catalogRequests = [];
@@ -86,12 +91,15 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
     'next/link': { default: 'a' },
     '@rehab-trainer/ui/auth/identityGuard': { CreateIdentityGuard },
     '@rehab-trainer/ui/auth/authClient': {
-      GetAuthToken: () => user?.id ?? null,
+      GetAuthToken: () => token ?? user?.id ?? null, authChangedEvent: 'auth-changed',
       FetchRehabProgress: () => { const request = Deferred(); progressRequests.push(request); return request.promise; },
     },
     '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules, BuildHubTrainingHref: module => '/train/?module=' + encodeURIComponent(module.catalogId) },
     '@rehab-trainer/ui/officialGameReleases.json': {},
-    '../HubNavigation': { useHubAuth: () => ({ user }) },
+    '../HubNavigation': { useHubAuth: () => ({ user, sessionState, openAccount: () => { accountOpened++; } }) },
+    '../lobbyActivityHistory.js': guestHistory, './lobbyActivityHistory.js': guestHistory,
+    '../ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
+    '../../functions/_lib/progress.js': { BuildProgressSummary, GetServerDate }, '../../../functions/_lib/progress.js': { BuildProgressSummary, GetServerDate },
     './HubNavigation': { useHubAuth: () => ({ user }) },
     '../i18n': { GetHubUiCopy: () => copy }, './i18n': { GetHubUiCopy: () => copy },
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language, t: Translate }) },
@@ -106,6 +114,8 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
     fetch: (url, init) => { const request = Deferred(); csvRequests.push({ ...request, url, init }); return request.promise; },
   };
   dependencies['../useNewDay'] = await Load('useNewDay.ts', dependencies).catch(() => ({}));
+  dependencies['../useGuestHistory'] = await Load('useGuestHistory.ts', dependencies).catch(() => ({}));
+  dependencies['./guestProgress'] = await Load('progress/guestProgress.ts', dependencies).catch(() => ({}));
   const { ProgressDashboard } = await Load('progress/ProgressDashboard.tsx', dependencies);
   const { AssignedPracticePlan } = await Load('AssignedPracticePlan.tsx', dependencies);
   let component = ProgressDashboard;
@@ -118,6 +128,8 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
       (event === 'pageshow' ? window : document).dispatchEvent(new Event(event));
     },
     SetUser(next) { user = next; },
+    SetSession(state, nextToken) { sessionState = state; token = nextToken; },
+    window, stored, AccountOpened: () => accountOpened,
     Render() {
       let tree = hooks.Render(component);
       if (component === AssignedPracticePlan && typeof tree?.type === 'function') tree = hooks.Render(tree.type);
@@ -355,10 +367,12 @@ for (const language of ['en', 'zh-TW']) {
   test(`${language}: progress failure shows unavailable data and retry instead of zero results`, async () => {
     const fixture = await Fixture(language);
     let tree = fixture.Render(); fixture.Flush();
-    assert.ok(!Elements(Metrics(tree)).some(node => node.type === 'strong' && Text(node) === '0'), 'Unresolved data is not a confirmed zero.');
+    assert.equal(Metrics(tree), undefined, 'Unresolved data shows no numbers.');
+    assert.ok(Text(tree).includes(fixture.copy.progress.loading));
     fixture.progressRequests[0].reject(Error('offline')); await Settle();
     tree = fixture.Render();
-    assert.ok(!Text(Metrics(tree)).includes(fixture.copy.progress.noRecords), 'A request error is not an empty record history.');
+    assert.equal(Metrics(tree), undefined, 'A request error is not an empty record history.');
+    assert.ok(!Text(tree).includes(fixture.copy.progress.noRecords) && !Text(tree).includes(fixture.copy.progress.loading));
     assert.equal(Elements(tree).filter(node => node.props?.role === 'progressbar').length, 0, 'Unavailable tasks have no invented zero progress.');
     assert.equal(Elements(tree).filter(node => node.props?.className === 'trophy-mark').length, 0, 'Unavailable achievements are not shown as unearned.');
     const retry = Retry(tree, fixture.copy.progress.retry);
@@ -401,7 +415,7 @@ test('a failed progress refresh preserves the previous confirmed metrics and hid
   assert.ok(Text(Metrics(fixture.Render())).includes('12'));
   fixture.SetUser({ id: 'patient-2', role: 'patient' });
   tree = fixture.Render();
-  assert.ok(!Text(Metrics(tree)).includes('12'), 'A different identity never sees previous account metrics, even before effects run.');
+  assert.ok(!Text(tree).includes('12'), 'A different identity never sees previous account metrics, even before effects run.');
 });
 
 test('a CSV download error keeps the confirmed list while retrying that download', async () => {
@@ -441,6 +455,7 @@ test('a successful empty progress response still displays genuine zeros and empt
   await Settle(); const tree = fixture.Render();
   assert.equal(Elements(Metrics(tree)).filter(node => node.type === 'strong' && Text(node) === '0').length, 2);
   assert.ok(Text(Metrics(tree)).includes(fixture.copy.progress.noRecords));
+  assert.equal(Find(Metrics(tree), node => node.props?.href === '/') && Text(Find(Metrics(tree), node => node.props?.href === '/')), fixture.copy.progress.chooseActivity);
 });
 
 test('the patient plan renders nothing while loading and when no plan exists', async () => {
@@ -510,4 +525,90 @@ test('a failed assigned-list lookup stays in the same row and retries without gu
   assert.equal(fixture.planRequests.length, 2);
   fixture.planRequests[1].resolve(null); await Settle(); tree = fixture.Render();
   assert.equal(tree, null);
+});
+
+const Play = (gameId, playedAt) => ({ gameId, playedAt });
+async function GuestFixture(language, entries, now) {
+  const fixture = await Fixture(language, [], now);
+  fixture.SetUser(null);
+  if (entries !== undefined) fixture.stored.set(guestHistory.guestLobbyHistoryKey, typeof entries === 'string' ? entries : JSON.stringify(entries));
+  fixture.Render(); fixture.Flush();
+  return fixture;
+}
+const Values = tree => Elements(Metrics(tree)).filter(node => node.type === 'strong').map(Text);
+
+test('UX-887 guests see the totals of this browser and nothing that belongs to an account', async () => {
+  for (const language of ['en', 'zh-TW']) {
+    // 2026-11-10 in Taipei. The second entry is 23:30 on the 9th there, although the UTC date is also the 9th.
+    const fixture = await GuestFixture(language, [
+      Play('a', '2026-11-10T03:00:00Z'), Play('b', '2026-11-09T15:30:00Z'), Play('withdrawn-game', '2026-11-08 02:00:00'),
+    ]);
+    const { copy } = fixture;
+    let tree = fixture.Render();
+    assert.deepEqual(Values(tree), ['3', '3']);
+    assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'small').map(Text), [copy.progress.dayStreak, copy.progress.guestSessions]);
+    assert.deepEqual(Elements(tree).filter(node => node.props?.role === 'progressbar').map(bar => bar.props['aria-valuenow']), [1, 1, 1]);
+    for (const text of ['guestTitle', 'guestBody', 'guestSignIn']) assert.ok(Text(tree).includes(copy.progress[text]), text);
+    for (const id of ['recent-modules-title', 'achievement-title', 'gaze-files-title']) {
+      assert.equal(Find(tree, node => node.props?.['aria-labelledby'] === id), undefined, id);
+    }
+    assert.equal(fixture.progressRequests.length + fixture.csvRequests.length + fixture.catalogRequests.length, 0, 'The browser list is never sent.');
+    assert.equal(Find(tree, node => node.type === 'clear-history').props.hasHistory, true);
+    Retry(tree, copy.progress.signInAction).props.onClick();
+    assert.equal(fixture.AccountOpened(), 1);
+
+    guestHistory.PublishLobbyActivity(fixture.window, 'a', '2026-11-10T03:30:00Z', true);
+    assert.deepEqual(Values(fixture.Render()), ['3', '4'], 'An open page follows a new practice.');
+    guestHistory.ClearGuestLobbyHistory(fixture.window);
+    tree = fixture.Render();
+    assert.deepEqual(Values(tree), ['0', '0']);
+    assert.ok(Text(tree).includes(copy.progress.noRecords) && Text(tree).includes(copy.progress.chooseActivity));
+    assert.equal(Find(tree, node => node.type === 'clear-history').props.hasHistory, false);
+  }
+});
+
+test('guest totals stay honest at the 200-entry limit and when the list cannot be read', async () => {
+  const now = Date.parse('2026-11-10T04:00:00Z'), day = 86_400_000;
+  const List = (count, spacing) => Array.from({ length: count }, (_, i) => Play('a', new Date(now - i * spacing).toISOString()));
+  assert.deepEqual(Values((await GuestFixture('en', List(199, day))).Render()), ['199', '199']);
+  assert.deepEqual(Values((await GuestFixture('en', List(200, day))).Render()), ['200+', '200+'], 'The streak may be longer than the list.');
+  const broken = List(200, day / 10).map((play, i) => i < 100 ? play : Play('a', new Date(Date.parse(play.playedAt) - 5 * day).toISOString()));
+  const [streak, sessions] = Values((await GuestFixture('en', broken)).Render());
+  assert.match(streak, /^\d+$/, 'A gap inside the list proves where the streak began.');
+  assert.equal(sessions, '200+');
+  for (const unreadable of ['{broken', '{}']) {
+    const fixture = await GuestFixture('en', unreadable), tree = fixture.Render();
+    assert.deepEqual(Values(tree), [fixture.copy.progress.unavailableValue, fixture.copy.progress.unavailableValue]);
+    assert.ok(Text(tree).includes(fixture.copy.progress.guestUnreadable) && !Text(tree).includes(fixture.copy.progress.noRecords));
+    assert.equal(Elements(tree).filter(node => node.props?.role === 'progressbar').length, 0);
+  }
+});
+
+test('an open guest page starts the new day without another reload', async () => {
+  const fixture = await GuestFixture('en', [Play('a', '2026-11-10T03:00:00Z')], beforeMidnight);
+  fixture.Render(); fixture.Flush();
+  assert.equal(Find(fixture.Render(), node => node.props?.role === 'progressbar').props['aria-valuenow'], 1);
+  fixture.SetNow(afterMidnight);
+  fixture.Return('visibilitychange');
+  assert.equal(Find(fixture.Render(), node => node.props?.role === 'progressbar').props['aria-valuenow'], 0);
+});
+
+test('UX-888 Progress never shows guest totals while the session is unknown, and offers a retry when it cannot be read', async () => {
+  const fixture = await GuestFixture('en', [Play('a', '2026-11-10T03:00:00Z')]);
+  const { copy } = fixture;
+  fixture.SetSession('checking');
+  let tree = fixture.Render();
+  assert.equal(Metrics(tree), undefined);
+  assert.ok(Text(tree).includes(copy.progress.loading) && !Text(tree).includes(copy.progress.guestTitle));
+  for (const [state, token] of [['known', 'stored-token'], ['failed', 'stored-token'], ['failed', undefined]]) {
+    fixture.SetSession(state, token);
+    tree = fixture.Render();
+    assert.equal(Metrics(tree), undefined);
+    assert.ok(Text(tree).includes(copy.progress.loadError) && !Text(tree).includes(copy.progress.guestTitle), `${state} ${token}`);
+  }
+  let checks = 0, focused = 0;
+  fixture.window.addEventListener('auth-changed', () => checks++);
+  Find(tree, node => node.props?.className === 'progress-state').props.ref.current = { focus() { focused++; } };
+  Retry(tree, copy.progress.retry).props.onClick();
+  assert.deepEqual([checks, focused], [1, 1]);
 });

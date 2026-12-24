@@ -90,12 +90,12 @@ async function CreateOverlay(context, { sessionGate, trigger = null, initialize 
     '@rehab-trainer/ui/officialGameReleases.json': { default: { [gameId]: { origin: 'https://games.example', name: gameId } } },
     '@rehab-trainer/ui/selfContainedGame.js': gameMessages,
     '@rehab-trainer/ui/auth/authClient': {
-      GetAuthToken: () => null, GetAuthUserIdFromToken: () => null,
+      GetAuthToken: () => options.token ?? null, GetAuthUserIdFromToken: () => null,
       SaveRemoteTrainingRecord: async (origin, payload) => {
         records.push(payload);
         if (control.saveGate) await control.saveGate;
         if (control.failSave) throw new Error('Record save failed');
-        return true;
+        return !control.queueSave;
       },
     },
     '@rehab-trainer/ui/storage/subjectId': { GetOrCreateSubjectIdForUser: () => subjectId, IsSubjectId: value => value === subjectId },
@@ -104,7 +104,7 @@ async function CreateOverlay(context, { sessionGate, trigger = null, initialize 
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: {} }) },
     '../lobbyActivityHistory.js': activityHistory,
-    '../practicePlans.css': {},
+    '../practicePlans.css': {}, '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
   };
   for (const name of ['handTrackingBroker.js', 'handTrackingInput', 'eyeTrackingBroker.js', 'eyeTrackingInput',
     'saveOculomotorCsv', 'resultFiles.js', 'sensorInputBroker.js', 'sensorInputHost.js', 'sensorInput', 'saveRawCoordinateCsv']) {
@@ -412,4 +412,67 @@ test('a package exit or an unmount cancels the Hub Escape deadline', async conte
     await overlay.renderer.Flush();
     assert.equal(overlay.Closed(), action === 'exit' ? 1 : 0);
   }
+});
+
+test('UX-889 the container tells only guests where a session is kept, and only after it is saved', async context => {
+  const overlay = await CreateOverlay(context);
+  const Notice = () => overlay.renderer.Find(node => node.type === 'guest-notice')?.props;
+  assert.deepEqual({ ...Notice() }, { gameId, phase: 'before', savedAt: null });
+  await overlay.Send('active');
+  assert.equal(Notice().phase, 'active');
+  overlay.control.failSave = true;
+  await overlay.Result();
+  assert.deepEqual([Notice().phase, Notice().savedAt], ['result', null], 'A failed save is never called saved.');
+  overlay.control.failSave = false;
+  await overlay.Send('retry');
+  assert.equal(Notice().savedAt, overlay.records.at(-1).record.savedAt);
+
+  const queued = await CreateOverlay(context);
+  queued.control.queueSave = true;
+  await queued.Result();
+  assert.equal(queued.renderer.Find(node => node.type === 'guest-notice').props.savedAt, null);
+  for (const options of [{ token: 'account' }, { captureSettings() {} }]) {
+    const other = await CreateOverlay(context, options);
+    assert.equal(other.renderer.Find(node => node.type === 'guest-notice'), undefined);
+  }
+});
+
+test('UX-890 the guest notice warns before the first practice, hides during play and offers clearing afterwards', async context => {
+  const copy = { beforeStart: 'Before', savedHere: 'Only here' };
+  const page = Object.assign(new EventTarget(), { localStorage: (values => ({
+    getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key),
+  }))(new Map()) });
+  const LoadApp = (file, dependencies) => {
+    const exports = {};
+    runInNewContext(ts.transpileModule(readFileSync(new URL('../apps/rehabtrainerhub/app/' + file, import.meta.url), 'utf8'), { compilerOptions: {
+      module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText,
+    { exports, window: page, require: name => dependencies[name] });
+    return exports;
+  };
+  const renderer = CreateRenderer(() => {});
+  context.after(() => renderer.Unmount());
+  const history = LoadApp('useGuestHistory.ts', { react: renderer.hooks, './lobbyActivityHistory.js': activityHistory });
+  const { GuestHistoryNotice } = LoadApp('GuestHistoryNotice.tsx', { react: renderer.hooks, 'react/jsx-runtime': jsxRuntime,
+    './useGuestHistory': history, './ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
+    './i18n': { GetHubUiCopy: () => ({ clearGuest: copy }) }, './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) } });
+  const Show = async props => { renderer.Mount(GuestHistoryNotice, { gameId, savedAt: null, ...props }); await renderer.Flush(); };
+  const Before = () => renderer.Find(node => node.props?.children === copy.beforeStart);
+  const Clear = () => renderer.Find(node => node.type === 'clear-history')?.props;
+  await Show({ phase: 'before' });
+  assert.ok(Before());
+  await Show({ phase: 'active' });
+  assert.equal(Before(), undefined);
+  await Show({ phase: 'result' });
+  assert.equal(Before(), undefined, 'Saving is not announced as something that will happen later.');
+  assert.equal(Clear(), undefined);
+  const savedAt = '2026-12-24T01:00:00.000Z';
+  activityHistory.PublishLobbyActivity(page, gameId, savedAt, true);
+  await Show({ phase: 'result', savedAt });
+  assert.deepEqual({ ...Clear() }, { hasHistory: true, note: copy.savedHere });
+  activityHistory.ClearGuestLobbyHistory(page);
+  await renderer.Flush();
+  assert.equal(Clear().hasHistory, false);
+  activityHistory.PublishLobbyActivity(page, 'other', savedAt, true);
+  await Show({ phase: 'before' });
+  assert.equal(Before(), undefined, 'The warning is only for a browser without records.');
 });

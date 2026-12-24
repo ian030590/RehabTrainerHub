@@ -1,11 +1,11 @@
 export const guestLobbyHistoryKey = 'rehabtrainerhub.lobby.activity-history';
 export const lobbyActivitySavedEvent = 'rehab-trainer:lobby-activity-saved';
 
-const guestHistoryLimit = 200;
+export const guestHistoryLimit = 200;
 const gameIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const timestampPattern = /^(\d{4}-\d{2}-\d{2})[T ](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})?$/;
 
-function ParseActivityTime(playedAt) {
+export function ParseActivityTime(playedAt) {
   if (typeof playedAt !== 'string') return NaN;
   const match = timestampPattern.exec(playedAt);
   if (!match) return NaN;
@@ -38,6 +38,15 @@ function ReadStoredGuestHistory(device) {
 export function ReadGuestLobbyHistory(device, knownIds) {
   // The old distinct-activity list uses the same fields, so each entry is one event.
   return NormalizeActivityHistory(ReadStoredGuestHistory(device), knownIds);
+}
+
+/** Tells an empty list apart from one that cannot be read, which must not be shown as zero. */
+export function ReadGuestHistoryState(device) {
+  try {
+    const stored = JSON.parse(device.localStorage.getItem(guestLobbyHistoryKey) ?? '[]');
+    if (Array.isArray(stored)) return { status: 'ready', history: NormalizeActivityHistory(stored, null) };
+  } catch { /* Blocked storage and damaged data look the same to the reader. */ }
+  return { status: 'unreadable', history: [] };
 }
 
 export function ClearGuestLobbyHistory(device) {
