@@ -13,5 +13,7 @@ export function BuildGuestProgress(history: readonly LobbyActivity[]) {
     summary,
     streak: isStreakOpen ? `${summary.rehabilitationDays}+` : summary.rehabilitationDays,
     totalSessions: isFull ? `${history.length}+` : history.length,
+    practiceDays: isFull ? `${summary.totalRehabilitationDays}+` : summary.totalRehabilitationDays,
+    isFull,
   };
 }

@@ -27,6 +27,9 @@ import { ClearGuestHistory } from '../ClearGuestHistory';
 import { useGuestHistory } from '../useGuestHistory';
 import { useNewDay } from '../useNewDay';
 import { BuildGuestProgress } from './guestProgress';
+import { PracticeCalendarDialog } from './PracticeCalendarDialog';
+import type { PracticeRecord } from './practiceRecord';
+import { ShareRecordDialog } from './ShareRecordDialog';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 type GazeFile = { recordId: string; uploadedAt: string; size: number };
@@ -63,7 +66,11 @@ export function ProgressDashboard() {
   const [gazeRefresh, setGazeRefresh] = useState(0);
   const [sourceGame, setSourceGame] = useState<HubGame | null>(null);
   const closeSource = useCallback(() => setSourceGame(null), []);
-  const copy = GetHubUiCopy(language).progress;
+  const [practiceDialog, setPracticeDialog] = useState<{ kind: 'share' | 'calendar'; ownerId: string | null } | null>(null);
+  // A closed window reports it again a moment later, when the other one may already be open.
+  const closeShare = useCallback(() => setPracticeDialog(current => current?.kind === 'share' ? null : current), []);
+  const closeCalendar = useCallback(() => setPracticeDialog(current => current?.kind === 'calendar' ? null : current), []);
+  const { practiceTools: tools, progress: copy } = GetHubUiCopy(language);
 
   useEffect(() => {
     let cancelled = false;
@@ -199,6 +206,20 @@ export function ProgressDashboard() {
     if (isSessionLost) window.dispatchEvent(new Event(authChangedEvent));
     else setRefresh(value => value + 1);
   };
+  const canAddCalendar = !hasFailed && Boolean(summary || isGuest);
+  const record: PracticeRecord | null = !hasFailed && summary?.playCounts?.length && streak !== undefined && totalSessions !== undefined ? {
+    scope: !guest ? 'account' : guest.isFull ? 'full-browser' : 'browser',
+    startedOn: summary.startedOn, serverDate: summary.serverDate, timeZone: summary.timeZone,
+    practiceDays: guest?.practiceDays ?? summary.totalRehabilitationDays, streak, sessions: totalSessions, playCounts: summary.playCounts,
+  } : null;
+  const ownerId = user?.id ?? null;
+  const openPracticeDialog = practiceDialog?.ownerId === ownerId && (practiceDialog.kind === 'share' ? record : canAddCalendar)
+    ? practiceDialog.kind : null;
+  useEffect(() => {
+    // A window that lost its record or its account stays closed when they come back.
+    if (practiceDialog && !openPracticeDialog) setPracticeDialog(null);
+  }, [practiceDialog, openPracticeDialog]);
+  const focusState = useCallback(() => stateRef.current?.focus(), []);
   const achievements: RehabAchievement[] = visibleProgress?.achievements ?? [];
   const visibleGazeFiles = gazeOwnerId === user?.id ? gazeFiles : [];
   const visibleGazeCursor = gazeOwnerId === user?.id ? gazeCursor : null;
@@ -277,6 +298,12 @@ export function ProgressDashboard() {
         {totalSessions === 0 && <p>{copy.noRecords} <Link href="/">{copy.chooseActivity}</Link></p>}
         {isGuest && !guest && <p role="alert">{copy.guestUnreadable}</p>}
       </section>}
+      {canAddCalendar && (
+        <div className="progress-actions">
+          {record && <button className="admin-button admin-button-secondary" onClick={() => setPracticeDialog({ kind: 'share', ownerId })} type="button">{tools.shareOpen}</button>}
+          <button className="admin-button admin-button-secondary" onClick={() => setPracticeDialog({ kind: 'calendar', ownerId })} type="button">{tools.calendarOpen}</button>
+        </div>
+      )}
       {isGuest && <ClearGuestHistory hasHistory={!guest || guestHistory.history.length > 0} />}
 
       {summary && <section className="daily-section" aria-labelledby="daily-title">
@@ -412,6 +439,8 @@ export function ProgressDashboard() {
 
     </main>
     <ActivitySourceDialog game={sourceGame} onClose={closeSource} />
+    <ShareRecordDialog onClose={closeShare} onFocusLost={focusState} open={openPracticeDialog === 'share'} record={record} />
+    <PracticeCalendarDialog onClose={closeCalendar} onFocusLost={focusState} open={openPracticeDialog === 'calendar'} />
     </>
   );
 }

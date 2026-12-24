@@ -142,3 +142,12 @@ test('UX-894 the source line and its window step down from title to citation', (
   styles.walkDecls('font-size', declaration => { if (declaration.value.includes('--type-note')) notes.push(...declaration.parent.selectors); });
   assert.deepEqual(notes.sort(), ['.activity-source-studies .activity-source-reference', '.module-card-source']);
 });
+
+test('the practice windows keep room for enlarged text', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  assert.equal(Value(styles, '.practice-days > div', 'grid-template-columns'), 'repeat(auto-fill, minmax(max(88px, 4.5em), 1fr))');
+  // An em limit follows the reader's text size, so the fixed row never covers most of the window.
+  assert.equal(Value(styles, '.practice-dialog-actions', 'position'), undefined);
+  assert.equal(Value(styles, '.practice-dialog-actions', 'position', '(min-height: 30.0625em)'), 'sticky');
+  assert.match(Value(styles, '.practice-dialog-content', 'scroll-padding-bottom', '(min-height: 30.0625em)') ?? '', /^calc\(96px \+/, 'A focused field stops above the fixed row.');
+});

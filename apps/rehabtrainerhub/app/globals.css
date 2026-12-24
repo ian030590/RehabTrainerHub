@@ -1095,6 +1095,7 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .lobby-guide-link {
+  flex: none;
   margin-inline-start: auto;
   min-height: 44px;
   padding: 0;
@@ -1143,7 +1144,11 @@ html:has(dialog.package-game-overlay[open]) {
   .lobby-welcome h1 { grid-area: 1 / 1; margin: 0; }
   .lobby-heading .module-search { grid-area: 1 / 2; }
   .lobby-description { grid-area: 2 / 1; margin: 0; }
-  .lobby-first-visit { grid-area: 2 / 2; min-width: 0; align-self: last baseline; }
+  .lobby-first-visit { grid-area: 2 / 2; flex-wrap: nowrap; min-width: 0; align-self: last baseline; }
+  :root:lang(en) .lobby-heading {
+    /* The English note and Site Tour need 832px to share one line. */
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 52rem);
+  }
   .lobby-description,
   .lobby-start-note { align-self: last baseline; }
 }
@@ -2425,6 +2430,99 @@ html:has(dialog.package-game-overlay[open]) {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--text-subtle);
+}
+
+.progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-button);
+  margin-bottom: var(--space-group);
+}
+
+/* These windows share only the frame, close button and scroll area of the activity explanation. */
+.practice-dialog .practice-dialog-content { padding-bottom: 0; }
+.practice-dialog .activity-source-controls { padding-bottom: var(--space-group); }
+.practice-dialog .practice-dialog-intro { margin: 0 0 var(--space-group); }
+
+.practice-dialog .practice-record-text {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.practice-dialog-names { margin-bottom: var(--space-group); }
+.practice-dialog-names p { margin: 0 0 var(--space-heading-caption); }
+
+.practice-days { min-width: 0; margin: 0 0 var(--space-field); padding: 0; border: 0; }
+.practice-days legend,
+.practice-time label { display: block; margin-bottom: var(--space-label-input); padding: 0; font-weight: 700; }
+.practice-days > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.5em), 1fr)); gap: var(--space-button); }
+
+.practice-days label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.practice-days label:has(input:checked) { background: var(--primary-soft); font-weight: 700; }
+.practice-days input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--primary); }
+
+.practice-time { margin-bottom: var(--space-group); }
+.practice-time input {
+  min-height: 44px;
+  min-width: 10rem;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+.practice-time input[aria-invalid="true"] { border-color: var(--error); }
+.practice-dialog .practice-field-error { margin: 0; color: var(--error); font-size: var(--type-label); }
+.practice-dialog .practice-field-error:not(:empty) { margin-top: var(--space-input-helper); }
+.practice-dialog-notes { color: var(--text-muted); }
+.practice-dialog .practice-dialog-notes p { margin: 0 0 var(--space-heading-caption); font-size: var(--type-label); }
+
+.practice-dialog .practice-dialog-result p { margin: 0; }
+.practice-dialog .practice-dialog-result p:not(:empty) { margin-top: var(--space-field); }
+
+.practice-dialog-actions {
+  margin-top: var(--space-group);
+  padding-block: 12px max(var(--space-group), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.practice-dialog .practice-dialog-actions > p { margin: 0; font-size: var(--type-label); }
+.practice-dialog .practice-dialog-actions > p:not(:empty) { margin-bottom: 12px; }
+.practice-dialog-actions > div { display: flex; flex-wrap: wrap; gap: var(--space-button); }
+
+:where(:root:not([data-input="pointer"])) .practice-dialog :is(button, input, h2):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Short windows and enlarged text keep the whole area for reading, so the limit is in em. */
+@media (min-height: 30.0625em) {
+  .practice-dialog-actions { position: sticky; bottom: 0; }
+  .practice-dialog-content { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .practice-dialog-content:has(.practice-record-text) { scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 1024px) {
+  .practice-days > div { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .daily-section,
@@ -3752,6 +3850,9 @@ html:has(dialog.package-game-overlay[open]) {
     --hub-mobile-nav-height: calc(53px + env(safe-area-inset-bottom));
     padding-bottom: var(--hub-mobile-nav-height);
   }
+
+  .progress-actions .admin-button,
+  .practice-dialog-actions .admin-button { width: 100%; }
 
   .hub-header {
     grid-template-columns: minmax(0, 1fr) auto;

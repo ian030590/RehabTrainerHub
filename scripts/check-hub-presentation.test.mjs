@@ -1406,3 +1406,12 @@ test('the Chinese interface uses one word for an account', async () => {
   const sources = await Promise.all(files.map(file => readFile(new URL(file, appRoot), 'utf8')));
   assert.deepEqual(files.filter((file, index) => sources[index].includes('帳戶')), []);
 });
+
+test('UX-900 the desktop safety note wraps by itself and Site Tour stays beside it', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  const desktop = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)].map(match => match[1]).join('\n');
+  // A link on its own line pulls the description down with it, because both sides share their last baseline.
+  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /flex-wrap:\s*nowrap;/);
+  assert.match(StyleRules(css, '.lobby-guide-link').join('\n'), /flex:\s*none;/);
+  assert.match(StyleRules(desktop, ':root:lang(en) .lobby-heading').join('\n'), /grid-template-columns:\s*minmax\(18rem, 1fr\) minmax\(0, 52rem\);/);
+});

@@ -54,8 +54,8 @@ async function Load(file, dependencies) {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   } }).outputText;
   const loaded = { exports: {} };
-  new Function('exports', 'require', 'fetch', 'console', 'window', 'document', 'Date', output)(loaded.exports,
-    name => dependencies[name] ?? {}, dependencies.fetch, { warn() {} }, dependencies.window, dependencies.document, dependencies.Date ?? Date);
+  new Function('exports', 'require', 'fetch', 'console', 'window', 'document', 'Date', ...(dependencies.device ? ['navigator', 'URL', 'Blob', 'crypto'] : []), output)(loaded.exports,
+    name => dependencies[name] ?? {}, dependencies.fetch, { warn() {} }, dependencies.window, dependencies.document, dependencies.Date ?? Date, ...(dependencies.device ?? []));
   return loaded.exports;
 }
 
@@ -99,6 +99,7 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
     '../HubNavigation': { useHubAuth: () => ({ user, sessionState, openAccount: () => { accountOpened++; } }) },
     '../lobbyActivityHistory.js': guestHistory, './lobbyActivityHistory.js': guestHistory,
     '../ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
+    './ShareRecordDialog': { ShareRecordDialog: 'share-dialog' }, './PracticeCalendarDialog': { PracticeCalendarDialog: 'calendar-dialog' },
     '../../functions/_lib/progress.js': { BuildProgressSummary, GetServerDate }, '../../../functions/_lib/progress.js': { BuildProgressSummary, GetServerDate },
     './HubNavigation': { useHubAuth: () => ({ user }) },
     '../i18n': { GetHubUiCopy: () => copy }, './i18n': { GetHubUiCopy: () => copy },
@@ -611,4 +612,261 @@ test('UX-888 Progress never shows guest totals while the session is unknown, and
   Find(tree, node => node.props?.className === 'progress-state').props.ref.current = { focus() { focused++; } };
   Retry(tree, copy.progress.retry).props.onClick();
   assert.deepEqual([checks, focused], [1, 1]);
+});
+
+const Tools = fixture => {
+  const tree = fixture.Render(), { shareOpen, calendarOpen } = fixture.copy.practiceTools;
+  return {
+    tree, share: Retry(tree, shareOpen), calendar: Retry(tree, calendarOpen),
+    shareDialog: Find(tree, node => node.type === 'share-dialog').props,
+    calendarDialog: Find(tree, node => node.type === 'calendar-dialog').props,
+  };
+};
+const Shown = fixture => { const tools = Tools(fixture); return [tools.share, tools.calendar].map(Boolean); };
+
+test('UX-898 Progress offers sharing and a calendar time only in the states that can use them', async () => {
+  const member = await Fixture('en');
+  assert.deepEqual(Shown(member), [false, false], 'Loading offers neither.');
+  member.Flush();
+  member.progressRequests[0].resolve({ ...progress, totalRehabilitationDays: 9, playCounts: [{ gameId: 'a', count: 8, lastPlayedAt: '2026-11-10T01:00:00Z' }] });
+  await Settle();
+  assert.deepEqual(Shown(member), [true, true]);
+  const { scope, practiceDays, streak, sessions, startedOn } = Tools(member).shareDialog.record;
+  assert.deepEqual({ scope, practiceDays, streak, sessions, startedOn }, { scope: 'account', practiceDays: 9, streak: 7, sessions: 8, startedOn: '2026-11-01' });
+
+  const empty = await Fixture('en');
+  empty.Render(); empty.Flush();
+  empty.progressRequests[0].resolve({ ...progress, playCounts: [], recentModules: [] }); await Settle();
+  assert.deepEqual(Shown(empty), [false, true], 'Nothing to share yet.');
+
+  const failed = await Fixture('en');
+  failed.Render(); failed.Flush();
+  failed.progressRequests[0].reject(new Error('offline')); await Settle();
+  assert.deepEqual(Shown(failed), [false, false]);
+
+  assert.deepEqual(Shown(await GuestFixture('en', [])), [false, true]);
+  assert.deepEqual(Shown(await GuestFixture('en', '{broken')), [false, true]);
+  const guest = await GuestFixture('en', [Play('a', '2026-11-10T03:00:00Z')]);
+  assert.deepEqual(Shown(guest), [true, true]);
+  assert.equal(Tools(guest).shareDialog.record.scope, 'browser');
+  guest.SetSession('failed');
+  assert.deepEqual(Shown(guest), [false, false]);
+  const full = await GuestFixture('en', Array.from({ length: 200 }, (_, i) => Play('a', new Date(Date.parse('2026-11-10T03:00:00Z') - i * 43_200_000).toISOString())));
+  const { record } = Tools(full).shareDialog;
+  assert.deepEqual([record.scope, record.sessions], ['full-browser', '200+']);
+  assert.match(record.practiceDays, /^\d+\+$/);
+});
+
+test('a share window closes when its list is cleared or the account changes', async () => {
+  const guest = await GuestFixture('en', [Play('a', '2026-11-10T03:00:00Z')]);
+  Tools(guest).share.props.onClick();
+  assert.equal(Tools(guest).shareDialog.open, true);
+  guestHistory.ClearGuestLobbyHistory(guest.window);
+  assert.equal(Tools(guest).shareDialog.open, false);
+  guest.Flush();
+  guestHistory.PublishLobbyActivity(guest.window, 'a', '2026-11-10T03:30:00Z', true);
+  assert.equal(Tools(guest).shareDialog.open, false, 'A new practice does not open it again.');
+  let focused = 0;
+  Find(guest.Render(), node => node.props?.className === 'progress-state').props.ref.current = { focus() { focused++; } };
+  Tools(guest).shareDialog.onFocusLost();
+  assert.equal(focused, 1);
+
+  Tools(guest).calendar.props.onClick();
+  assert.equal(Tools(guest).calendarDialog.open, true);
+  guest.SetUser({ id: 'patient-2', role: 'patient' });
+  assert.equal(Tools(guest).calendarDialog.open, false);
+});
+
+test('a late close event from one window leaves the other window open', async () => {
+  const guest = await GuestFixture('en', [Play('a', '2026-11-10T03:00:00Z')]);
+  Tools(guest).share.props.onClick();
+  const late = Tools(guest).shareDialog;
+  late.onClose();
+  Tools(guest).calendar.props.onClick();
+  assert.equal(Tools(guest).calendarDialog.open, true);
+  late.onClose();
+  assert.equal(Tools(guest).calendarDialog.open, true);
+  Tools(guest).calendarDialog.onClose();
+  assert.equal(Tools(guest).calendarDialog.open, false);
+});
+
+async function Dialog(file, name, language, { props = {}, navigator = {}, published = [], modules = [] } = {}) {
+  const dictionary = await Load(`i18n/${language}.ts`, {});
+  const copy = (dictionary.en ?? dictionary.zhTW).hubUi;
+  const hooks = Hooks(), catalog = [], files = [], focused = [];
+  let uuid = 0;
+  const dependencies = {
+    react: hooks.react, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx, Fragment: 'fragment' },
+    '../i18n': { GetHubUiCopy: () => copy }, '../i18n/HubLanguage': { useHubLanguage: () => ({ language: language === 'en' ? 'en' : 'zh', locale: language }) },
+    '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, './PracticeDialog': { PracticeDialog: 'practice-dialog' },
+    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules },
+    '../publishedGames': { FetchPublishedGames: () => { const request = Deferred(); catalog.push(request); return request.promise; } },
+    '../gameCatalog': { BuildHubGameCatalog: (local, releases, locale) => [...local.map(item => ({ id: item.runtimeId, title: item.copy[locale].title })), ...releases.map(item => ({ id: item.slug, title: item.copy[locale].title }))] },
+    '../lobbyActivityHistory.js': guestHistory, '../../functions/_lib/progress.js': { BuildProgressSummary, GetServerDate },
+    window: { setTimeout() {} },
+    document: { getElementById: id => ({ focus: () => focused.push(id) }), body: { append() {} },
+      createElement: () => ({ click() { files.push({ name: this.download, text: this.href }); }, remove() {} }) },
+    device: [navigator, class extends URL { static createObjectURL(blob) { return blob.parts.join(''); } static revokeObjectURL() {} },
+      class { constructor(parts, { type }) { this.parts = [...parts]; files.type = type; } }, { randomUUID: () => 'id-' + ++uuid }],
+  };
+  dependencies['./practiceRecord'] = await Load('progress/practiceRecord.ts', dependencies);
+  dependencies['./practiceCalendar'] = await Load('progress/practiceCalendar.ts', dependencies);
+  const component = (await Load(file, dependencies))[name];
+  const Render = () => hooks.Render(component, { open: true, onClose() {}, onFocusLost() {}, ...props });
+  Render(); hooks.Flush();
+  if (published) { catalog[0]?.resolve(published); await Settle(); }
+  return { copy: copy.practiceTools, Render, Flush: () => hooks.Flush(), catalog, files, focused, Notice: role => Elements(Render()).filter(node => node.props?.role === role).map(Text).join('') };
+}
+const sharedRecord = { scope: 'browser', startedOn: '2026-11-09', serverDate: '2026-11-10', timeZone: 'Asia/Taipei', practiceDays: 2, streak: 2, sessions: 3,
+  playCounts: [{ gameId: 'digit-search', count: 2, lastPlayedAt: '2026-11-10T01:00:00Z' }, { gameId: 'drawing-defense', count: 1, lastPlayedAt: '2026-11-09T01:00:00Z' }] };
+const ShareDialog = (language, options) => Dialog('progress/ShareRecordDialog.tsx', 'ShareRecordDialog', language,
+  { props: { record: sharedRecord }, modules: [localModule('drawing-defense')], published: [OfficialRelease('digit-search')], ...options });
+const Preview = tree => Text(Find(tree, node => node.props?.className === 'practice-record-text'));
+
+test('the shared, copied and previewed text are the same, and sharing starts inside the press', async () => {
+  for (const language of ['en', 'zh-TW']) {
+    const sent = [], copied = [];
+    const fixture = await ShareDialog(language, { navigator: {
+      canShare: () => true, share: data => { sent.push(data); return Promise.resolve(); }, clipboard: { writeText: async text => { copied.push(text); } },
+    } });
+    const tree = fixture.Render(), text = Preview(tree);
+    assert.ok(text.includes('digit-search ' + language) && text.includes('https://hub.example/'));
+    Retry(tree, fixture.copy.shareSend).props.onClick();
+    assert.deepEqual(sent, [{ text }], 'Nothing is awaited first, and only text is passed.');
+    await Settle();
+    assert.equal(fixture.Notice('status') + fixture.Notice('alert'), '', 'A finished share does not prove delivery.');
+    Retry(tree, fixture.copy.shareCopy).props.onClick(); await Settle();
+    assert.deepEqual(copied, [text]);
+    assert.equal(fixture.Notice('status'), fixture.copy.shareCopied);
+  }
+});
+
+test('a cancelled share says nothing, a failed one points to Copy, and no share support leaves only Copy', async () => {
+  for (const [name, message] of [['AbortError', ''], ['InvalidStateError', ''], ['NotAllowedError', 'shareFailed'], ['DataError', 'shareFailed']]) {
+    const fixture = await ShareDialog('en', { navigator: { canShare: () => true, share: () => Promise.reject(Object.assign(new Error(), { name })) } });
+    Retry(fixture.Render(), fixture.copy.shareSend).props.onClick(); await Settle();
+    assert.equal(fixture.Notice('alert'), fixture.copy[message] ?? '', name);
+  }
+  for (const navigator of [{}, { share() {} }, { share() {}, canShare: () => false }]) {
+    const fixture = await ShareDialog('en', { navigator });
+    assert.equal(Retry(fixture.Render(), fixture.copy.shareSend), undefined);
+    Retry(fixture.Render(), fixture.copy.shareCopy).props.onClick(); await Settle();
+    assert.equal(fixture.Notice('alert'), fixture.copy.shareCopyFailed, 'A missing clipboard is explained too.');
+  }
+});
+
+test('the share window waits for activity names, and offers a retry when some cannot be loaded', async () => {
+  const fixture = await ShareDialog('en', { published: null });
+  assert.equal(fixture.Notice('status'), fixture.copy.shareLoading);
+  assert.equal(Preview(fixture.Render()), '');
+  assert.equal(Elements(fixture.Render()).filter(node => node.type === 'button').length, 0);
+  fixture.catalog[0].reject(new Error('offline')); await Settle();
+  assert.equal(fixture.Notice('alert'), fixture.copy.shareNamesFailed);
+  assert.match(Preview(fixture.Render()), /drawing-defense: 1 session.*\nActivities without an available name: 2 sessions/);
+  Retry(fixture.Render(), fixture.copy.retry).props.onClick();
+  assert.equal(fixture.focused.length, 1, 'The button goes away, so focus moves to the heading.');
+  fixture.Render(); fixture.Flush();
+  assert.equal(fixture.Notice('status'), fixture.copy.shareLoading);
+  fixture.catalog[1].resolve([OfficialRelease('digit-search')]); await Settle();
+  assert.equal(fixture.Notice('alert'), '');
+  assert.match(Preview(fixture.Render()), /digit-search en: 2 sessions/);
+});
+
+const CalendarDialog = (language, options) => Dialog('progress/PracticeCalendarDialog.tsx', 'PracticeCalendarDialog', language, options);
+test('UX-899 the calendar form starts empty, names what is missing and then makes a new file', async () => {
+  for (const language of ['en', 'zh-TW']) {
+    const fixture = await CalendarDialog(language), { copy } = fixture;
+    const Boxes = () => Elements(fixture.Render()).filter(node => node.props?.type === 'checkbox');
+    const Time = () => Find(fixture.Render(), node => node.props?.type === 'time');
+    const Submit = () => Find(fixture.Render(), node => node.type === 'form').props.onSubmit({ preventDefault() {} });
+    const Described = node => (node.props['aria-describedby'] ?? '').split(' ').filter(Boolean)
+      .map(id => Text(Find(fixture.Render(), item => item.props?.id === id))).join('');
+    const Days = () => Find(fixture.Render(), node => node.type === 'fieldset');
+    assert.deepEqual(Boxes().map(box => box.props['aria-label']), ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map(day => copy.weekdayNames[day]));
+    assert.ok(Boxes().every(box => !box.props.checked) && Time().props.value === '');
+    const focus = [];
+    Boxes()[0].props.ref.current = { focus: () => focus.push('day') };
+    Time().props.ref.current = { focus: () => focus.push('time') };
+    Submit();
+    assert.deepEqual([Described(Days()), Described(Time()), Time().props['aria-invalid']], [copy.calendarNoDay, copy.calendarNoTime, true]);
+    Boxes()[2].props.onChange();
+    assert.equal(Described(Days()), '', 'A message goes away once its field is filled.');
+    Submit();
+    assert.deepEqual([focus, fixture.files.length], [['day', 'time'], 0]);
+    Time().props.onChange({ target: { value: '19:05' } });
+    Submit(); Submit();
+    assert.equal(fixture.Notice('status'), copy.calendarDone);
+    assert.deepEqual([fixture.files.length, fixture.files[0].name, fixture.files.type], [2, 'practice-time.ics', 'text/calendar;charset=utf-8']);
+    const [first, second] = fixture.files.map(file => file.text.replaceAll('\r\n ', ''));
+    assert.match(first, /RRULE:FREQ=WEEKLY;BYDAY=WE\r\n/);
+    assert.ok(first.includes('SUMMARY:' + copy.calendarEventTitle) && first.includes('DURATION:PT30M') && first.includes('https://hub.example/'));
+    assert.notEqual(first.match(/UID:.*/)[0], second.match(/UID:.*/)[0], 'A second file must not replace the first event.');
+  }
+});
+
+test('a calendar result stays in the scrolling text, comes into view, and goes away when a choice changes', async () => {
+  const fixture = await CalendarDialog('en'), { copy } = fixture;
+  const Field = type => Find(fixture.Render(), node => node.props?.type === type);
+  const Submit = () => Find(fixture.Render(), node => node.type === 'form').props.onSubmit({ preventDefault() {} });
+  const Result = () => Find(fixture.Render(), node => node.props?.className === 'practice-dialog-result');
+  Field('checkbox').props.onChange();
+  Field('time').props.onChange({ target: { value: '19:05' } });
+  let shown = 0;
+  Result().props.ref.current = { scrollIntoView: options => { assert.deepEqual(options, { block: 'nearest' }); shown++; } };
+  for (const changeField of [() => Field('time').props.onChange({ target: { value: '08:00' } }), () => Elements(fixture.Render()).filter(node => node.props?.type === 'checkbox')[1].props.onChange()]) {
+    Submit(); fixture.Render(); fixture.Flush();
+    assert.equal(Text(Result()).trim(), copy.calendarDone);
+    changeField(); fixture.Render(); fixture.Flush();
+    assert.equal(fixture.Notice('status') + fixture.Notice('alert'), '', 'The old file does not hold the new choice.');
+  }
+  assert.equal(shown, 2);
+  const actions = Find(fixture.Render(), node => node.props?.className === 'practice-dialog-actions');
+  assert.equal(Elements(actions).filter(node => node.props?.role).length, 0, 'The fixed row holds only the button.');
+});
+
+test('the calendar window explains the iPhone Home Screen case instead of showing the form', async () => {
+  const fixture = await CalendarDialog('en', { navigator: { standalone: true } });
+  assert.ok(Text(fixture.Render()).includes(fixture.copy.calendarHomeScreen));
+  assert.equal(Find(fixture.Render(), node => node.type === 'form'), undefined);
+});
+
+test('a closed practice window hands focus on when the button that opened it is gone', async () => {
+  const body = {}, heading = {}, opener = {};
+  const page = { body, activeElement: body };
+  const { PracticeDialog } = await Load('progress/PracticeDialog.tsx', {
+    react: Hooks().react, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx }, document: page,
+    '../i18n': { GetHubUiCopy: () => ({ practiceTools: {} }) }, '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
+    '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {} }) },
+  });
+  let lost = 0;
+  const { onClose } = PracticeDialog({ open: false, onClose() {}, onFocusLost() { lost++; }, title: '', titleId: 'title' }).props;
+  const Close = (activeElement, open = false) => {
+    lost = 0;
+    page.activeElement = activeElement;
+    onClose({ currentTarget: { open, contains: element => element === heading } });
+    return lost;
+  };
+  // The browser still reports the hidden heading as focused when the close event runs.
+  assert.deepEqual([Close(heading), Close(body), Close(null)], [1, 1, 1]);
+  assert.equal(Close(opener), 0, 'The browser has already returned focus.');
+  assert.equal(Close(heading, true), 0, 'A layout change closes and opens the window again.');
+});
+
+test('a practice window keeps its title beside the close button, above the scrolling text', async () => {
+  const focused = [];
+  const dialogRef = { current: { querySelector: selector => ({ focus: () => focused.push(selector) }) } };
+  let isMobile = true;
+  const { PracticeDialog } = await Load('progress/PracticeDialog.tsx', {
+    react: Hooks().react, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx }, document: {},
+    '../i18n': { GetHubUiCopy: () => ({ practiceTools: {} }) }, '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
+    '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef, isMobile }) },
+  });
+  const Window = () => PracticeDialog({ open: false, onClose() {}, onFocusLost() {}, title: 'Record', titleId: 'title' });
+  const Part = name => Find(Window(), node => String(node.props?.className ?? '').split(' ').includes(name));
+  const Title = tree => Find(tree, node => node.type === 'h2');
+  assert.equal(Text(Title(Part('activity-source-controls'))), 'Record');
+  assert.equal(Title(Part('activity-source-content')), undefined);
+  // The title sits after the handle, so Tab from it has to reach the first control of the window.
+  for (isMobile of [true, false]) Title(Window()).props.onKeyDown({ key: 'Tab', preventDefault() {} });
+  assert.deepEqual(focused, ['.activity-source-handle', '.activity-source-close']);
 });

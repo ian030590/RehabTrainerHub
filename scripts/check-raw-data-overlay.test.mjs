@@ -314,6 +314,7 @@ for (const language of ['en', 'zh-TW']) {
       '../useNewDay': { useNewDay() {} }, '../ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
       '../useGuestHistory': { useGuestHistory: () => ({ status: 'loading', history: [] }) }, './guestProgress': {},
       '../ActivitySourceDialog': { ActivitySourceDialog: 'source-dialog' },
+      './ShareRecordDialog': { ShareRecordDialog: 'share-dialog' }, './PracticeCalendarDialog': { PracticeCalendarDialog: 'calendar-dialog' },
       '../siteUrls': { siteUrls: { hub: 'https://hub.example' } }, '../GameModuleCard': { GameModuleCard: 'article' }, '../TrophyIcon': { TrophyIcon: 'svg' },
     };
     const downloads = [];
