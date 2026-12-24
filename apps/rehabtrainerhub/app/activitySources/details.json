@@ -1016,6 +1016,51 @@
       "journal": "Perception & Psychophysics",
       "year": 1974,
       "kind": "task-origin"
+    },
+    "42776925": {
+      "pmid": "42776925",
+      "doi": "10.1044/2026_JSLHR-26-00097",
+      "authors": "Hula W, Dickey MW, et al.",
+      "title": "A Randomized Comparative Effectiveness Trial of Many-Features and Few-Features Variants of Semantic Feature Analysis Treatment for Naming Impairment in Aphasia.",
+      "journal": "Journal of speech, language, and hearing research : JSLHR",
+      "year": 2026,
+      "kind": "training-trial"
+    },
+    "40958192": {
+      "pmid": "40958192",
+      "doi": "10.2196/67711",
+      "authors": "Kim ES, Laird L, et al.",
+      "title": "Outcomes of an App-Based Intervention to Target Naming Among Individuals With Poststroke Aphasia: Virtual Randomized Controlled Trial.",
+      "journal": "JMIR mHealth and uHealth",
+      "year": 2025,
+      "kind": "training-trial"
+    },
+    "26578936": {
+      "pmid": "26578936",
+      "doi": "10.3389/fnhum.2015.00592",
+      "authors": "Rose NS, Rendell PG, et al.",
+      "title": "Cognitive and neural plasticity in older adults' prospective memory following training with the Virtual Week computer game.",
+      "journal": "Frontiers in human neuroscience",
+      "year": 2015,
+      "kind": "training-trial"
+    },
+    "24495854": {
+      "pmid": "24495854",
+      "doi": "10.1017/S1041610214000027",
+      "authors": "Niedźwieńska A, Rendell PG, et al.",
+      "title": "Only social feedback reduces age-related prospective memory deficits in \"Virtual Week\".",
+      "journal": "International psychogeriatrics",
+      "year": 2014,
+      "kind": "observational"
+    },
+    "35543836": {
+      "pmid": "35543836",
+      "doi": "10.1007/s11065-022-09536-5",
+      "authors": "Tse ZCK, Cao Y, et al.",
+      "title": "Prospective Memory Training in Older Adults: A Systematic Review and Meta-Analysis.",
+      "journal": "Neuropsychology review",
+      "year": 2023,
+      "kind": "systematic-review"
     }
   },
   "games": {
@@ -3234,6 +3279,87 @@
       "limits": {
         "zh-TW": "目前沒有找到直接測試本活動的研究。預設的 3 × 3 魔方陣不是數獨，透析期間做數獨的研究結果，不能套用到這裡的三種方格或一般居家練習。",
         "en": "We found no studies that directly tested this activity. The default 3 × 3 magic square is not a Sudoku, and findings from Sudoku during dialysis cannot be applied to the three puzzles here or to home practice."
+      }
+    },
+    "find-the-word": {
+      "mechanism": {
+        "zh-TW": "看圖先想名稱，再想這樣東西的類別、樣子和用途，最後再想一次名稱。過程中要從認得的東西找出相關的意思，再找出對應的詞。",
+        "en": "You try to name a picture, think about what the object is, how it looks and what it is for, then try the name again. The task asks you to move from what you know about an object to the word for it."
+      },
+      "steps": [
+        {
+          "zh-TW": "看圖，說出或在心裡想名稱。",
+          "en": "Look at the picture and say or think its name."
+        },
+        {
+          "zh-TW": "依序想它的特徵，需要時才看提示。",
+          "en": "Think about its features one by one, with hints if you want them."
+        },
+        {
+          "zh-TW": "再想一次名稱，翻開後自己核對。",
+          "en": "Try the name again, uncover it and check yourself."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "42776925",
+          "zh-TW": "41 名中風後至少半年的失語症成人隨機分成兩組，每張圖說出 5 項或 11 項特徵，三週共練 42 小時，1 人中途退出。練過的物件命名進步大，沒練過但意思相關的進步小。說較多特徵的一組沒有比較好。兩組都有練習，無法和不練習相比。",
+          "en": "41 adults with aphasia at least six months after a stroke were randomly assigned to give 5 or 11 features per picture over 42 hours in three weeks. One dropped out. Naming rose a lot for practised objects and a little for related, unpractised ones. Giving more features made no reliable difference. Both groups practised, so the study cannot show the effect compared with no practice."
+        },
+        {
+          "ref": "40958192",
+          "zh-TW": "38 名中風後失語症成人隨機分成先練或後練，37 人完成。他們在家用平板看圖，練習想特徵和字音，五週平均約 20 小時。主要的命名測驗平均多 1.6 分，但 95% 區間是 −0.3 到 3.6，可能沒有差別。其他命名測驗有進步，整體語言能力沒有顯著改變。",
+          "en": "38 adults with aphasia after stroke were randomly assigned to practise first or later, and 37 finished. At home on a tablet they worked on features and word sounds for about 20 hours over five weeks. The main naming test rose by 1.6 points, but the 95% interval ran from -0.3 to 3.6, so there may be no difference. Other naming tests improved. Overall language ability did not change significantly."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。研究中有人聽回答並調整提示，這裡由你自己核對名稱，選對特徵也不能證明能獨立說出物品名稱。",
+        "en": "We found no studies that directly tested this activity. A clinician listened and adjusted cues in the study, while here you check your own answer, so choosing a matching feature cannot show whether you named the object independently."
+      }
+    },
+    "errands-along-the-way": {
+      "mechanism": {
+        "zh-TW": "先記住幾件事要在哪裡做，再過模擬的一天。你一邊做日常選擇，一邊要在走到對的地方時想起該做的事，畫面不會提醒。",
+        "en": "Learn which errand belongs to which place, then go through a pretend day. While you make everyday choices, you need to think of each errand when you reach the right place. The screen will not remind you."
+      },
+      "steps": [
+        {
+          "zh-TW": "記住每件事要在哪裡做。",
+          "en": "Learn where each errand is to be done."
+        },
+        {
+          "zh-TW": "一幕一幕往下走，選你想做的日常活動。",
+          "en": "Go through the day scene by scene, choosing what you would like to do."
+        },
+        {
+          "zh-TW": "走到該辦事的地方，按「辦事情」選出那件事。",
+          "en": "When you reach the place for an errand, press Do an errand and pick it."
+        },
+        {
+          "zh-TW": "一天結束後，看哪些在對的地方選了，哪些太早、太晚、選錯或漏掉。",
+          "en": "At the end, see which errands you picked at the right place, too early, too late, wrongly or not at all."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "26578936",
+          "zh-TW": "59 名 60 至 79 歲健康成人參加，其中一組在一個月內玩 12 次模擬一天的遊戲，每次一小時。和上音樂課或沒安排活動的人相比，他們在新的模擬日記得較多事，回電遲到的時間也縮短，不過兩組在練習前就有差距。早餐規劃等作業沒有差別。人數少，分組也不是完全隨機。",
+          "en": "In a study of 59 healthy adults aged 60 to 79, one group played a simulated-day game for 12 one-hour sessions over a month. Compared with people who took music lessons or had no activity, they remembered more on new simulated days. Their return calls also became less late, although the groups already differed before practice. A breakfast planning task showed no difference. Groups were small and not fully random."
+        },
+        {
+          "ref": "24495854",
+          "zh-TW": "年輕和年長成人玩同類遊戲。有實驗人員陪著看回饋時，年長者表現較好。只看電腦顯示的回饋，和沒有回饋差不多。",
+          "en": "Younger and older adults played the same kind of game. Older adults did better when an experimenter went through the feedback with them. Feedback shown only on the computer was no better than none."
+        },
+        {
+          "ref": "35543836",
+          "zh-TW": "這篇回顧合併 29 項年長者的隨機試驗，各試驗的練習方法不同。練習剛結束時有中等幅度的差別，長期則沒有顯著差別。",
+          "en": "This review pooled 29 randomised trials in older adults using various kinds of practice. There was a moderate difference straight after practice and no significant difference in the long term."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。研究中的一天較長，還要看時間辦事，也有人帶領。這裡只有走到某個地方才做的事，回饋也只顯示在畫面上，選對不代表平常也會記得。",
+        "en": "We found no studies that directly tested this activity. The study used longer days, errands set by the clock and a trainer. Here errands depend only on places and feedback appears only on screen, so picking an errand at the right place does not show that you would remember it in daily life."
       }
     }
   }

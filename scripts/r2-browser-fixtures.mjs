@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { onRequestGet as readAccount } from '../apps/rehabtrainerhub/functions/api/auth/me.js';
+import { onRequestGet as readProgress } from '../apps/rehabtrainerhub/functions/api/progress.js';
 import { onRequestPost as createSession } from '../apps/rehabtrainerhub/functions/api/official-game-sessions.js';
 import { onRequestPost as saveRecord } from '../apps/rehabtrainerhub/functions/api/records.js';
 import { onRequestPost as saveCsv } from '../apps/rehabtrainerhub/functions/api/oculomotor-data.js';
@@ -12,6 +14,9 @@ export const browserApiHandlers = {
   '/api/oculomotor-data': saveCsv,
   '/api/raw-data': uploadRaw,
 };
+
+// The lobby clears the login when either of these answers 401.
+export const accountApiHandlers = { '/api/auth/me': readAccount, '/api/progress': readProgress };
 
 export function CreateBrowserDatabase(sqlite) {
   return { prepare(sql) {

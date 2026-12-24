@@ -1,0 +1,31 @@
+import type { zh } from './zh';
+
+export const en: typeof zh = {
+  title: 'Errands Along the Way', settings: 'Practice settings', confirm: 'Confirm settings', start: 'Start practice', backSettings: 'Back to settings',
+  settingsHelp: 'Learn a few errands, then go through a pretend day. When you reach the right place, pick the errand that belongs there.',
+  errandCount: 'Errands to remember', errands: count => `${count}`,
+  sceneCount: 'Places in the day', scenes: count => `${count}`,
+  lookAgain: 'Allow another look at the errands', lookAgainHelp: 'Adds a Look again button at every place. The record shows how often it was used.', on: 'On', off: 'Off',
+  preparing: 'Learn the errands first', progress: (index, total) => `Place ${index} of ${total}`,
+  learnStep: (index, total) => `Errand ${index} of ${total}`, learnHelp: 'Take your time. Nothing is timed.',
+  learnNext: 'Got it, next errand', learnDone: 'Got them all', learnBack: 'Previous errand',
+  matchStep: left => `Quick check, ${left} to go`, matchAsk: place => `${place}: what will you do there?`,
+  matchMissed: 'Not that one. Here it is again.', matchNext: 'Got it',
+  readyTitle: 'Ready to go out', readyHelp: 'This is a pretend day, so there is nothing to do in real life. When you reach a place with an errand, press Do an errand. The screen will not remind you.', begin: 'Go out',
+  doErrand: 'Do an errand', next: 'Move on', finish: 'End the day', chooseFirst: 'Choose one first. Any answer is fine.',
+  noted: errand => `Noted: ${errand}`,
+  listTitle: 'Which errand?', listHelp: 'One errand per place. You can change it before you leave.', listClose: 'None for now, go back', listKeep: 'Keep it, go back', listClear: 'Undo my choice', listPicked: 'Your choice',
+  look: 'Look at the errands again', lookTitle: 'Errands for today', lookClose: 'Done, go back',
+  rightPlace: 'Picked at the right place', earlyOrLate: 'Picked too early or too late', otherOpened: 'List opened at other places', notPicked: 'Errands not picked', times: count => count === 1 ? '1 time' : `${count} times`,
+  of: (part, total) => `${part} of ${total}`, missing: 'N/A',
+  resultHelp: 'This counts picks in a pretend day. It does not show that you would remember in daily life. Opening the list at every place also makes this easier.',
+  errandsTitle: 'Your errands',
+  outcomes: {
+    rightPlace: 'Picked at the right place', early: place => `Too early: ${place}`, late: place => `Too late: ${place}`,
+    instead: errand => `Picked instead: ${errand}`, missed: 'Nothing was picked there',
+  },
+  looked: count => count === 1 ? 'You looked at the errands again once.' : `You looked at the errands again ${count} times.`,
+  dayTitle: 'Look back at the day', dayChoice: choice => `You chose: ${choice}`, dayErrand: errand => `Errand: ${errand}`,
+  saving: 'Saving this record…', saved: 'Record saved', error: 'Could not save this record. Try again.', retry: 'Retry save',
+  localRecord: 'This record is only shown here.',
+};

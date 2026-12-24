@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "find-the-word",
+  "trainer": "brain",
+  "category": "language",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "看圖找詞", "description": "看一張日用品的圖，先想它叫什麼，再想它的類別、樣子和用途，最後核對名稱。想不到時可以一步一步看提示，全程不計時。" },
+    "en": { "title": "Find the Word", "description": "Look at an everyday object and think of its name. Describe what it is, how it looks and what it is for, then check the word. Hints open one step at a time, with no time limit." }
+  }
+}

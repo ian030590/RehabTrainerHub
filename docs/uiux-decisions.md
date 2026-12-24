@@ -1700,6 +1700,8 @@ UX-406 describes standalone settings. Lobby launches keep initial focus in the H
 | `driving-rehab` | `scripts/check-driving-rehab-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `every-ball-response` | `scripts/check-every-ball-response-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `exploratory-saccade` | `scripts/check-exploratory-saccade-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
+| `find-the-word` | `apps/rehabtrainerhub/games/find-the-word/find-the-word.test.mjs` find-the-word Escape pauses play, guards repeated presses and waits for saving |
+| `errands-along-the-way` | `apps/rehabtrainerhub/games/errands-along-the-way/errands-along-the-way.test.mjs` errands-along-the-way Escape pauses play, guards repeated presses and waits for saving |
 | `flanker` | `scripts/check-flanker-game.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `gabor-patching` | `scripts/check-gabor-patching-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |
 | `gesture-battler` | `scripts/check-gesture-battler-migration.test.mjs` UX-868 routes local and forwarded Escape through the current screen and save state |

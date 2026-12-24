@@ -54,6 +54,7 @@
     "complex-search": 0.5144,
     "conjunction-search": 0.5144,
     "digit-search": 0.5541,
+    "errands-along-the-way": 0.5158,
     "exploratory-saccade": 0.5776,
     "flanker": 0.5539,
     "hex-schulte": 0.6419,
@@ -194,6 +195,7 @@
     "whack-a-mole": 0.5437
   },
   "digit-span": {
+    "errands-along-the-way": 0.8583,
     "keep-track": 0.6992,
     "letter-memory": 0.8217,
     "n-back": 0.6664,
@@ -228,6 +230,12 @@
     "popout-search": 0.5662,
     "ufov": 0.5624,
     "whack-a-mole": 0.5162
+  },
+  "errands-along-the-way": {
+    "keep-track": 0.7667,
+    "letter-memory": 0.6973,
+    "n-back": 0.5652,
+    "reading-training": 0.6736
   },
   "every-ball-response": {
     "flanker": 0.5352,

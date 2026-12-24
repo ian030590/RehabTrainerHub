@@ -1,3 +1,5 @@
+import findTheWordCatalog from './find-the-word/public/game.json';
+import errandsCatalog from './errands-along-the-way/public/game.json';
 import gaborPatchingCatalog from './gabor-patching/public/game.json';
 import readingTrainingCatalog from './reading-training/public/game.json';
 import hartChartCatalog from './hart-chart/public/game.json';
@@ -859,6 +861,26 @@ const seeds: readonly TrainingCatalogSeed[] = [
     en: [digitSearchCatalog.copy.en.title, digitSearchCatalog.copy.en.description],
     titleKey: 'home.module.digitSearch.title',
     descriptionKey: 'home.module.digitSearch.desc',
+  },
+  {
+    id: 'find-the-word',
+    trainer: findTheWordCatalog.trainer as 'brain',
+    purpose: findTheWordCatalog.category as 'language',
+    imagePath: `/assets/game-previews/find-the-word/${findTheWordCatalog.preview}`,
+    kind: 'brain-route',
+    path: '/language-training?game=find-the-word',
+    zh: [findTheWordCatalog.copy['zh-TW'].title, findTheWordCatalog.copy['zh-TW'].description],
+    en: [findTheWordCatalog.copy.en.title, findTheWordCatalog.copy.en.description],
+  },
+  {
+    id: 'errands-along-the-way',
+    trainer: errandsCatalog.trainer as 'brain',
+    purpose: errandsCatalog.category as 'memory',
+    imagePath: `/assets/game-previews/errands-along-the-way/${errandsCatalog.preview}`,
+    kind: 'brain-route',
+    path: '/memory-training?game=errands-along-the-way',
+    zh: [errandsCatalog.copy['zh-TW'].title, errandsCatalog.copy['zh-TW'].description],
+    en: [errandsCatalog.copy.en.title, errandsCatalog.copy.en.description],
   },
 ] as const;
 

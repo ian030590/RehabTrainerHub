@@ -418,5 +418,19 @@
       "zh-TW": "拉丁方陣、魔方陣與數獨",
       "en": "Latin square, magic square and Sudoku"
     }
+  },
+  "find-the-word": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "語意特徵分析",
+      "en": "Semantic Feature Analysis"
+    }
+  },
+  "errands-along-the-way": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "在模擬的一天裡記得辦事",
+      "en": "Errands in a simulated day"
+    }
   }
 }

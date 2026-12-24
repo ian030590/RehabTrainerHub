@@ -225,6 +225,8 @@ const nativeBrainGames = [
   ['minesweeper', 'MinesweeperGame', 'MinesweeperTutorial'],
   ['antisaccade', 'AntisaccadeGame', 'AntisaccadeTutorial'],
   ['keep-track', 'KeepTrackRecall', 'KeepTrackTutorial'],
+  ['find-the-word', 'FindTheWordGame', 'FindTheWordTutorial'],
+  ['errands-along-the-way', 'ErrandsAlongTheWayGame', 'ErrandsTutorial'],
   ['letter-memory', 'LetterMemoryRecall', 'LetterMemoryTutorial'],
   ['plus-minus', 'PlusMinusSwitch', 'PlusMinusTutorial'],
   ['ufov', 'UfovGame', 'UfovTutorial'],

@@ -544,5 +544,23 @@
     "screenshotHeight": 720,
     "screenshotSha256": "4ebb0e131b5e5b33aba06352e00929a919f85cb71d15b8684abe14c923b1a885",
     "previewSha256": "6d32654fddec6e9d9a6d4fd9b29de2e5b5dad910e7f010346eb0dfc473b7e8bc"
+  },
+  {
+    "gameId": "find-the-word",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "6e34eca95c4d0a39f11a2a8ca6b7a21e49f1d7668f20df66cbb9512513df2818",
+    "previewSha256": "02a1d4431afd1c40e24124cf51e4fb8a5ba1781fa964bdd9d6c39e7b10a7a86e"
+  },
+  {
+    "gameId": "errands-along-the-way",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "e1965e83a7f992e9e3198474069f5ac78c346e08039f9a721211fd9289e3bd96",
+    "previewSha256": "10d9d63b38d54f6c0c25d8967ccaf72ce5cd341f726782aace448274a5679cab"
   }
 ]

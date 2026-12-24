@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "errands-along-the-way",
+  "trainer": "brain",
+  "category": "memory",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "遇到時記得做", "description": "先記住幾件事要在哪裡辦，再走過模擬的一天。走到那個地方時，從清單選出該辦的事。畫面不會提醒，也不計時。" },
+    "en": { "title": "Errands Along the Way", "description": "Learn a few errands, then go through a pretend day. When you reach the right place, pick the errand that belongs there. The screen does not remind you, and nothing is timed." }
+  }
+}

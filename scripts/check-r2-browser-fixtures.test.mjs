@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { CreateRawDataEnvironment } from '../apps/rehabtrainerhub/functions/_lib/rawDataTestFixtures.mjs';
 import { CreateSessionForUser } from '../apps/rehabtrainerhub/functions/_lib/auth.js';
 import { EnsureAccountSubjectId } from '../apps/rehabtrainerhub/functions/_lib/subjects.js';
 import { rawCoordinateColumns } from '../packages/ui/src/rawCoordinateRecorder.js';
-import { browserApiHandlers, CreateBrowserDatabase, ReadSavedGameRecord, VerifyRemotePreview } from './r2-browser-fixtures.mjs';
+import { accountApiHandlers, browserApiHandlers, CreateBrowserDatabase, ReadSavedGameRecord, VerifyRemotePreview } from './r2-browser-fixtures.mjs';
 import { CheckResultsPresentation } from './r2-game-results-browser.mjs';
 import { CloseHartQrAfterDisplay } from './hart-chart-browser.mjs';
 import { CheckDrivingResultDetails } from './driving-rehab-r2-browser.mjs';
@@ -73,6 +74,8 @@ for (const [gameId, kind, capabilities] of [
   ['glyph-discrimination', null, ['keyboard', 'pointer', 'touch']],
   ['visual-perception', null, ['keyboard', 'pointer', 'touch']],
   ['digit-search', null, ['keyboard', 'pointer', 'touch']],
+  ['find-the-word', null, ['keyboard', 'pointer', 'touch']],
+  ['errands-along-the-way', null, ['keyboard', 'pointer', 'touch']],
 ]) test(`${gameId}: browser fixture uploads coordinates and verifies persisted rounds from private CSV`, async t => {
   const fixture = CreateRawDataEnvironment(gameId, capabilities);
   t.after(() => fixture.sqlite.close());
@@ -217,4 +220,21 @@ test('remote preview preflight rejects an unpublished candidate or different imm
   await assert.rejects(() => VerifyRemotePreview(manifest, catalog, runnerOrigin,
     async () => new Response(Buffer.from('different bytes'))), /preview.*(size|sha-256)/i);
   await VerifyRemotePreview(manifest, catalog, runnerOrigin, async () => new Response(bytes));
+});
+
+test('a signed-in lobby reads its account from the real endpoints, so a valid login is never cleared', async () => {
+  const sqlite = new DatabaseSync(':memory:');
+  const migrations = new URL('../apps/rehabtrainerhub/migrations/', import.meta.url);
+  for (const file of readdirSync(migrations).filter(name => name.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(file, migrations), 'utf8'));
+  const env = { REHAB_DB: CreateBrowserDatabase(sqlite), AUTH_SESSION_SECRET: 'browser-fixture-secret-abcdefghijklmnopqrstuvwxyz' };
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  sqlite.prepare('INSERT INTO app_users (id,display_name,created_at,updated_at) VALUES (?,?,?,?)').run(id, 'Local browser account', now, now);
+  const token = await CreateSessionForUser(env, { id });
+  assert.deepEqual(Object.keys(accountApiHandlers), ['/api/auth/me', '/api/progress']);
+  for (const [path, handler] of Object.entries(accountApiHandlers)) {
+    const read = headers => handler({ request: new Request(`https://trainerhub.cc${path}`, { headers }), env });
+    assert.equal((await read({ Authorization: `Bearer ${token}` })).status, 200, path);
+    assert.equal((await read({})).status, 401, path);
+  }
 });

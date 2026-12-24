@@ -4503,6 +4503,122 @@
         "visual_perception.scanning": "玩家在散布的數字中逐一尋找所有指定數字，找到最後一個時停止本輪計時（search.ts、DigitSearchGame.tsx）。",
         "attention.selective": "玩家只選指定數字並略過其他數字。點到干擾數字時，遊戲記一次錯誤點擊（DigitSearchGame.tsx、score.ts）。"
       }
+    },
+    "find-the-word": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "language.naming": 2,
+        "language.reading": 1
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 2,
+        "pacing.externally_paced": 0,
+        "movement_continuity.discrete": 0,
+        "movement_continuity.serial": 2,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 1,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 2,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "language.naming": "玩家看日用品圖片，先後兩次說出或在心裡想它的名稱，翻開名稱後自己核對（StageView.tsx、session.ts）。"
+      }
+    },
+    "errands-along-the-way": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "working_memory.phonological_loop": 2,
+        "language.reading": 1
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 2,
+        "pacing.externally_paced": 0,
+        "movement_continuity.discrete": 0,
+        "movement_continuity.serial": 2,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 1,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 2,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "working_memory.phonological_loop": "玩家先記住每件事要在哪裡辦，隔幾個地方後再從清單選出那件事（session.ts、StageView.tsx）。"
+      }
     }
   }
 }

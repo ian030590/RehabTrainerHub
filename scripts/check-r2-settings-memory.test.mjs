@@ -20,6 +20,8 @@ const games = {
   'glyph-discrimination': { version: '1.0.0', file: 'GlyphDiscriminationGame.tsx', settings: 'settings.ts' },
   'visual-perception': { version: '1.0.0', file: 'VisualPerceptionGame.tsx', settings: 'settings.ts' },
   'digit-search': { version: '1.0.0', file: 'DigitSearchGame.tsx', settings: 'settings.ts' },
+  'find-the-word': { version: '1.0.0', file: 'FindTheWordGame.tsx', settings: 'settings.ts' },
+  'errands-along-the-way': { version: '1.0.0', file: 'ErrandsAlongTheWayGame.tsx', settings: 'settings.ts' },
   'seagull-flight': { version: '1.1.3', file: 'SeagullFlightGame.tsx', settings: 'settings.ts' },
   'hart-chart': { version: '2.2.3', file: 'HartChartPage.tsx', settings: 'settings.ts' },
   'driving-rehab': { version: '2.2.3', file: 'DrivingRehabGame.tsx', settings: 'settings.ts' },

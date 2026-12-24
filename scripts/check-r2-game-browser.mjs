@@ -9,9 +9,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { BuildOfficialGameRelease } from './publish-official-game.mjs';
 import { HandleRequest } from '../apps/usergamerunner/functions/[[path]].js';
 import { ContentTypeForPath } from '../apps/usergamerunner/functions/_lib/release.js';
-import { browserApiHandlers, CreateBrowserDatabase, ReadSavedGameRecord, VerifyRemotePreview } from './r2-browser-fixtures.mjs';
+import { accountApiHandlers, browserApiHandlers, CreateBrowserDatabase, ReadSavedGameRecord, VerifyRemotePreview } from './r2-browser-fixtures.mjs';
 import { onRequestGet as listGames } from '../apps/rehabtrainerhub/functions/api/games.js';
-import { onRequestGet as readAccount } from '../apps/rehabtrainerhub/functions/api/auth/me.js';
 import { CreateSessionForUser } from '../apps/rehabtrainerhub/functions/_lib/auth.js';
 
 import { CheckAsteroidShield } from './asteroid-shield-browser.mjs';
@@ -28,6 +27,8 @@ import { CheckLineOrientation } from './line-orientation-browser.mjs';
 import { CheckGlyphDiscrimination } from './glyph-discrimination-browser.mjs';
 import { CheckVisualPerception } from './visual-perception-browser.mjs';
 import { CheckDigitSearch } from './digit-search-browser.mjs';
+import { CheckFindTheWord } from './find-the-word-browser.mjs';
+import { CheckErrandsAlongTheWay } from './errands-along-the-way-browser.mjs';
 import { CheckHartChart } from './hart-chart-browser.mjs';
 import { CheckMovingCard } from './moving-card-browser.mjs';
 import { CheckBrainGame, brainGameSpecs } from './brain-r2-browser.mjs';
@@ -44,6 +45,8 @@ const visionFixtures = {
   'glyph-discrimination': { check: CheckGlyphDiscrimination, radio: 'level' },
   'visual-perception': { check: CheckVisualPerception, radio: 'stimulusType' },
   'digit-search': { check: CheckDigitSearch },
+  'find-the-word': { check: CheckFindTheWord, radio: 'pictureCount', purpose: 'language' },
+  'errands-along-the-way': { check: CheckErrandsAlongTheWay, radio: 'errandCount', purpose: 'memory' },
 };
 const gameIndex = process.argv.indexOf('--game');
 const gameId = gameIndex < 0 ? 'drawing-defense' : process.argv[gameIndex + 1];
@@ -51,11 +54,11 @@ const visionFixture = Object.hasOwn(visionFixtures, gameId) ? visionFixtures[gam
 assert.ok(['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'drawing-defense', 'asteroid-shield', 'gesture-battler', 'motor-cortex-rehab', 'moving-card', 'oculomotor-training', 'every-ball-response', 'tongue-catch', 'seagull-flight', ...Object.keys(visionFixtures), ...Object.keys(brainGameSpecs)].includes(gameId), 'Unknown browser game fixture');
 const brainGame = Object.hasOwn(brainGameSpecs, gameId);
 const specTrainer = brainGame ? (brainGameSpecs[gameId].trainer ?? 'brain') : 'brain';
-const visionGame = ['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'moving-card', 'oculomotor-training', 'seagull-flight'].includes(gameId) || Boolean(visionFixture);
+const visionGame = ['hart-chart', 'driving-rehab', 'reading-training', 'gabor-patching', 'moving-card', 'oculomotor-training', 'seagull-flight'].includes(gameId) || Boolean(visionFixture && !visionFixture.purpose);
 const handGame = ['gesture-battler', 'motor-cortex-rehab'].includes(gameId);
 // Every Ball uses the container's pose and microphone proxies; it sits with the attention games.
 const sensorGame = gameId === 'every-ball-response';
-const brainPurpose = brainGame ? brainGameSpecs[gameId].purpose : sensorGame ? 'attention' : null;
+const brainPurpose = brainGame ? brainGameSpecs[gameId].purpose : sensorGame ? 'attention' : visionFixture?.purpose ?? null;
 // Tongue Catch uses the container's face and tongue proxy and is the only mouth game.
 const tongueGame = gameId === 'tongue-catch';
 const phasePrefix = brainGame ? (brainGameSpecs[gameId].phasePrefix ?? gameId) : gameId;
@@ -187,8 +190,8 @@ try {
     try {
       const url = new URL(request.url, hubOrigin);
       if (handFixtures.has(url.pathname)) { response.writeHead(200, { 'Content-Type': 'image/jpeg' }); response.end(handFixtures.get(url.pathname)); return; }
-      if (url.pathname === '/api/auth/me' && signedIn) {
-        await Respond(response, await readAccount({ request: new Request('https://trainerhub.cc/api/auth/me', { headers: request.headers }), env: environment }));
+      if (signedIn && request.method === 'GET' && Object.hasOwn(accountApiHandlers, url.pathname)) {
+        await Respond(response, await accountApiHandlers[url.pathname]({ request: new Request('https://trainerhub.cc' + url.pathname, { headers: request.headers }), env: environment }));
         return;
       }
       if (Object.hasOwn(browserApiHandlers, url.pathname) && request.method === 'POST') {
@@ -457,7 +460,7 @@ try {
   if (lobby && !standalone) {
     await selectLobbyGame();
     assert.equal(await evaluate(`document.querySelectorAll(".module-card[data-runtime-id=${gameId}]").length`), 1);
-    assert.match(await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}] .module-subcategory-tag").textContent`), brainPurpose ? { attention: english ? /attention/i : /注意力/, memory: english ? /memory/i : /記憶/, vision: english ? /vision/i : /視覺/, 'higher-cognition': english ? /higher cognition/i : /高階認知/ }[brainPurpose] : tongueGame ? (english ? /oral/i : /口腔/) : visionGame ? (english ? /vision/i : /視覺/) : (english ? /upper/i : /上肢動作/));
+    assert.match(await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}] .module-subcategory-tag").textContent`), brainPurpose ? { attention: english ? /attention/i : /注意力/, memory: english ? /memory/i : /記憶/, vision: english ? /vision/i : /視覺/, language: english ? /language/i : /語言/, 'higher-cognition': english ? /higher cognition/i : /高階認知/ }[brainPurpose] : tongueGame ? (english ? /oral/i : /口腔/) : visionGame ? (english ? /vision/i : /視覺/) : (english ? /upper/i : /上肢動作/));
     await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}]").scrollIntoView()`);
     await until(() => evaluate(`(() => { const image = document.querySelector(".module-card[data-runtime-id=${gameId}] img"); return image?.complete && image.naturalWidth > 0; })()`), 'game-owned preview loaded');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.module-card[data-runtime-id=${gameId}] img')).objectFit`), 'contain', 'The Hub shows the entire gameplay screenshot, including edge controls.');
@@ -474,7 +477,8 @@ try {
   if (sessionFailure && !standalone) {
     await until(() => evaluate('Boolean(document.querySelector("dialog [role=alert]"))'), 'session failure feedback');
     assert.equal(await evaluate('document.querySelectorAll("dialog iframe").length'), 0, 'Unavailable sessions must not mount an unbound game.');
-    await evaluate('document.querySelector("dialog [role=alert] button").click()');
+    // The retry button stands after the message and the way back to the lobby.
+    await evaluate('document.querySelector("dialog .training-loading-stage button:last-child").click()');
   }
   await until(() => evaluate('Boolean(document.querySelector("iframe"))'), 'Hub game iframe');
   console.log('Hub iframe ready.');
