@@ -80,7 +80,7 @@ export const ufovBrowserSpec = {
       URL.createObjectURL = function (blob) { const url = create.call(this, blob); blobs.set(url, blob); return url; };
       const click = HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click = function () {
-        if (this.download?.startsWith('ufov-')) window.ufovDownloads.push({ name: this.download, blob: blobs.get(this.href) });
+        if (this.download?.startsWith('peripheral-vision-')) window.ufovDownloads.push({ name: this.download, blob: blobs.get(this.href) });
         else click.call(this);
       };
     })()`);

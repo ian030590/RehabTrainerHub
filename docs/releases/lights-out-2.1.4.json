@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "lights-out",
+  "version": "2.1.4",
+  "name": "熄燈解題",
+  "description": "點一格會切換它和上下左右格子的亮滅，想辦法讓所有燈都熄滅。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-Defx0Oba.js",
+      "size": 571809,
+      "sha256": "cdad91be8ecf10a7e04cc83bf5a9fa5d3c607c97290735f759f3791a438c1b2b",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CWLpSTGG.css",
+      "size": 21345,
+      "sha256": "635deb11e8eac031e3276a0a02c6a1fcbdeb44b6875d7688e6714dcc65e4fb6e",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 481,
+      "sha256": "ed8db746ef857c498495198048712d25c54370046c21329b86732f945fb2fa63",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "9d2d4ef7be53fb6194255e087dd4f299c8b91f9fb99f141dbe15bd84551f6c41",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 7530,
+      "sha256": "ad43e95f15ebcb1ea4e6447243e2bdbc2b85e64e8037ce5ee32a7e6ed21da3b8",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "724ee48d6a2df7b16db7f43b2ea6c359171f879c54443b084a90384d1fc6f520",
+  "approvedAt": "2026-12-24T07:59:42.065Z"
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "drawing-defense",
+  "version": "2.1.4",
+  "name": "畫畫塔防",
+  "description": "繪製指定圖形，練習上肢精細動作與手眼協調。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/StarSky-COfhhfcH.png",
+      "size": 4650499,
+      "sha256": "21e2cef5f8bf18a6429599b02d18e976a8b5668de2d91b08f4e7af431121950d",
+      "contentType": "image/png"
+    },
+    {
+      "path": "assets/index-t4vo5SRg.js",
+      "size": 1153590,
+      "sha256": "2cd454ac83e0c5aabba679eeb6651f6e541511e462ee327fbc77df8bfac24bf1",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CNCbrYwX.css",
+      "size": 18604,
+      "sha256": "34401f0171fb9e88a3eca40bab674f09d66f12b9280fd9ef6c5f9cee44c10778",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 482,
+      "sha256": "2a1aec7503f51c6d937807e27f19da82da75660b355c7efc00c55e1fa6f3d709",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "ff3ba81c5ce3d00a0c89f0c6efe8e8ccc822ff9f61c0756dd55f128a52045e77",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 65958,
+      "sha256": "147b8016a239b52b0b089548d4ab9d22d16dd42438da83200b65030bc4c4c894",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "b28dca331d8ff3af6b56af5af1f6ccbb19f1f943c787892a5c76be2dc5d97b3c",
+  "approvedAt": "2026-12-24T07:52:29.115Z"
+}

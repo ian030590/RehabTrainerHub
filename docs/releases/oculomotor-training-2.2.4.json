@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "oculomotor-training",
+  "version": "2.2.4",
+  "name": "眼動練習",
+  "description": "選擇中央目標辨識、平滑追蹤、跳視或凝視，依設定進行目標活動。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "eye-tracking",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-8UzQ2uf3.css",
+      "size": 24049,
+      "sha256": "30f2000fe77a46f825da846b9b3e1a192c7b73f34be8d5ecabb6fdb0ca93b4f3",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "assets/index-CktrMbER.js",
+      "size": 499511,
+      "sha256": "2b5cc8cbe4ff8e0b84c01db2370fbcfc9ccc46050a42a06c320f5a8828b87e44",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 530,
+      "sha256": "4e671b0605775be540c9149b655d8b71608367e53246265b92f5eee2f669f45a",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 585,
+      "sha256": "13536cc1c779893fd193469250828e86a48a425d216f18823d2145c4fab7d643",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 2740,
+      "sha256": "1efa12db6159b1842933013f3a57b437963d0235b1ceeb568d903a029c75b1f6",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "reference/LICENSE-OcuTrain.txt",
+      "size": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "reference/experiment.js",
+      "size": 102478,
+      "sha256": "34db63b60e8ddd542295ceae45218d18bbd098eab8b443a766eed0100f2542d4",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "reference/gazeAdapter.js",
+      "size": 3763,
+      "sha256": "1065d911b6cabb4899e37701f8ba3e3c1fa882ff80f55ac305455a8e87c2cc35",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "reference/index.html",
+      "size": 570,
+      "sha256": "490807650509a1b05d9e9ac52da5f80ec0a0d8ef0f8cb072ed828a4a451f07d3",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "reference/jspsych.js",
+      "size": 80994,
+      "sha256": "0ec03e513351fd0f2b59a192fea85aafe6ef1b21e0e2648f5ded475acdcc418c",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "reference/style.css",
+      "size": 31333,
+      "sha256": "2d99973ceb1ddbf9970bd653d585ead6f1c80b78db3fabfb9d81e478d66da1f8",
+      "contentType": "text/css; charset=utf-8"
+    }
+  ],
+  "contentSha256": "00e22b1ef9487f2125d27e30bdb29fc877ed8e5db8d0746bf062523752dbbcac",
+  "approvedAt": "2026-12-24T07:53:47.776Z"
+}

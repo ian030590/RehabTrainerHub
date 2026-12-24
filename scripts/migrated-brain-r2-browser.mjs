@@ -294,7 +294,7 @@ export const migratedBrainGameSpecs = {
   },
   connect4: {
     interruptPanel: true,
-    title: { zh: '四子棋', en: 'Connect 4' },
+    title: { zh: '四子棋', en: 'Four in a Row' },
     purpose: 'higher-cognition',
     settings: { difficulty: 'hard', soundEnabled: true },
     tutorialTargets: ['.c4-column[data-tutorial="move"]', '.c4-goal', '.c4-turn', '.c4-stop'],
@@ -510,7 +510,7 @@ export const migratedBrainGameSpecs = {
   },
   'lights-out': {
     interruptPanel: true,
-    title: { zh: '熄燈解題', en: 'Lights Out' },
+    title: { zh: '熄燈解題', en: 'Light Switch Puzzle' },
     purpose: 'higher-cognition',
     settings: { difficulty: 'easy', timeLimitSec: 60, soundEnabled: true },
     tutorialTargets: ['.lo-cell[data-tutorial="move"]', '.lo-left', '.lo-clock', '.lo-stop'],
@@ -877,7 +877,7 @@ export const migratedBrainGameSpecs = {
   },
   'simon-says': {
     interruptPanel: true,
-    title: { zh: '順序記憶', en: 'Simon Says' },
+    title: { zh: '順序記憶', en: 'Sequence Memory' },
     purpose: 'memory',
     settings: { difficulty: 'easy', lives: 3, soundEnabled: true },
     tutorialTargets: ['.ss-pad[data-tutorial="move"]', '.ss-status', '.ss-lives', '.ss-stop'],

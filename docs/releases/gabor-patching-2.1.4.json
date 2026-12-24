@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "gabor-patching",
+  "version": "2.1.4",
+  "name": "蓋伯斑塊練習",
+  "description": "尋找逐漸浮現的蓋伯斑塊，練習對比辨識與視覺反應。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BMXMmjlo.js",
+      "size": 1144449,
+      "sha256": "6739af64c9d23ba41bd34a8c8f66c274355851814a22b783b2fcb5be6c602a1c",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-bYsnlHxc.css",
+      "size": 19404,
+      "sha256": "74de1a34366cde3710b8c0f52896b2243722d251631db9b3b41d087fa05762c2",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 490,
+      "sha256": "2cfec8a94ab9533a115c5e1e0ad67aae11717760ae199762fd4d34b21cc2e45e",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 408,
+      "sha256": "4eb847ce004c76559050b865aa178e6615fe529a4c2dc75042e979217362db95",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5032,
+      "sha256": "155b1c84a920e29ec9a52124fc34a57250280a82f2ecd7dd760c7c8f1c2bfdd4",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "41df302375e922cf5329ad24824ade9c6ba4fa9751a533ccd0859984b9f86b93",
+  "approvedAt": "2026-12-24T07:55:17.288Z"
+}
