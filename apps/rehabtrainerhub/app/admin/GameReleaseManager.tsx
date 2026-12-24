@@ -278,7 +278,7 @@ export function GameReleaseManager() {
                       }))}
                       type="checkbox"
                     />
-                    已在隔離、無帳戶資料的環境完成試玩
+                    已在隔離、無帳號資料的環境完成試玩
                   </label>
                   <label>
                     <input

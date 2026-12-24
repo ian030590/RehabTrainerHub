@@ -97,3 +97,9 @@ test('UX-892 the header and footer wrap instead of overflowing when text is enla
   assert.equal(Value(styles, '.hub-footer-inner > span', 'flex'), '1 1 28em');
   assert.equal(Value(styles, '.account-button-label', 'max-width'), '7.5em');
 });
+
+test('UX-893 shared buttons are 44px high, and the guest line takes no extra height in a short window', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  assert.equal(Value(styles, '.admin-button', 'min-height'), '44px');
+  assert.equal(Value(styles, '.guest-history-bar', 'padding-block', '(max-height: 480px)'), '0');
+});

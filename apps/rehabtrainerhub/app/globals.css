@@ -1639,6 +1639,10 @@ html:has(dialog.package-game-overlay[open]) {
 .guest-history-bar > p,
 .guest-history-bar .lobby-history-note { margin: 0; }
 
+@media (max-height: 480px) {
+  .guest-history-bar { padding-block: 0; }
+}
+
 .lobby-active-filters {
   display: flex;
   flex-wrap: wrap;
@@ -2291,7 +2295,6 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .progress-notice .admin-button {
-  min-height: 44px;
   flex: 0 0 auto;
 }
 
@@ -2823,7 +2826,7 @@ html:has(dialog.package-game-overlay[open]) {
 
 .admin-button {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;

@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 889 product decisions, with 718 active (715 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 890 product decisions, with 719 active (716 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -36,6 +36,7 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-890 | Game window | Before the first practice in a browser, say below the game what it will keep. Hide the line during play, and offer clearing beside the result line. | 7d98a009 2026-12-03 | active | `scripts/check-r2-leave-guard.test.mjs` UX-890 the guest notice warns before the first practice, hides during play and offers clearing afterwards |
 | UX-891 | Privacy text | Say in the lobby, about and privacy texts that Progress uses the list in this browser for guests, and that signing in moves no old records. | 7d98a009 2026-12-03 | active | `scripts/check-raw-data-ui.test.mjs` UX-891 privacy, guide and about texts say where guest records are kept and that signing in moves nothing |
 | UX-892 | Shared frame | Let the header links, the footer statement and the footer links wrap when text is enlarged to 200%, so nothing runs off the page. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-892 the header and footer wrap instead of overflowing when text is enlarged |
+| UX-893 | Shared controls | Make buttons shared by the Hub pages at least 44px high. In windows 480px high or less, the guest line under a game has no padding above or below, so the result keeps more height. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-893 shared buttons are 44px high, and the guest line takes no extra height in a short window |
 
 ## Shared frame, progress and guide
 

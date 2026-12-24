@@ -1399,3 +1399,10 @@ test('lobby catalog fits one, two and three columns', async () => {
   assert.match(rules[0], /grid-template-columns: minmax\(0, 1fr\)/);
   for (const columns of [2, 3]) assert.ok(rules.some(rule => rule.includes('repeat(' + columns + ', minmax(0, 1fr))')));
 });
+
+test('the Chinese interface uses one word for an account', async () => {
+  const files = (await readdir(appRoot, { recursive: true })).filter(file => /\.tsx?$/.test(file));
+  assert.ok(files.length > 50);
+  const sources = await Promise.all(files.map(file => readFile(new URL(file, appRoot), 'utf8')));
+  assert.deepEqual(files.filter((file, index) => sources[index].includes('帳戶')), []);
+});
