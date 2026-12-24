@@ -106,9 +106,10 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
                 {lobby.start}
                 <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span>
               </button>
-              <p>{shown.requirement === 'none' ? lobby.deviceFree : lobby.requirements[shown.requirement]}</p>
+              <ShareActivityButton id={shown.id} title={shown.title} open={!!game}>
+                <p>{shown.requirement === 'none' ? lobby.deviceFree : lobby.requirements[shown.requirement]}</p>
+              </ShareActivityButton>
             </div>
-            <ShareActivityButton id={shown.id} title={shown.title} open={!!game} />
             <div className="activity-source-background">
               <section className="activity-source-text">
                 <h3>{copy.templateTitle}</h3>

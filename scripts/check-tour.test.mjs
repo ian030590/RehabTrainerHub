@@ -245,12 +245,12 @@ test('the navigation tour identifies the phone icons in destination order', () =
   assert.match(dictionaries.en.tour.steps.navigation.text, /phone.*bottom.*left to right/i);
 });
 
-test('tour activity instructions explain the camera label and the independent window link', () => {
+test('tour activity instructions explain the camera label and Share', () => {
   const { dictionaries } = HubTour();
   assert.equal(dictionaries.zh.tour.steps.activityCards.text,
-    '點選「開始訓練」開啟設定並開始練習。需要攝影機或麥克風的活動，卡片上會標示；想用獨立視窗使用，可點選「安裝遊戲」。');
+    '點選「開始訓練」開啟設定並開始練習。需要攝影機或麥克風的活動，卡片上會標示；想傳給別人，可點選「分享遊戲」。');
   assert.equal(dictionaries.en.tour.steps.activityCards.text,
-    'Select "Start training" to adjust the settings and begin. Cards list camera or microphone requirements when applicable. To use an activity in its own window, select "Install game".');
+    'Select "Start training" to adjust the settings and begin. Cards list camera or microphone requirements when applicable. To send an activity to someone, select "Share game".');
 });
 
 const emojiRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;

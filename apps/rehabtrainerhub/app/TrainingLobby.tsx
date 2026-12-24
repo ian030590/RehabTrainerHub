@@ -296,7 +296,17 @@ export function TrainingLobby() {
     <main className="lobby-page" id="main-content">
       <section className="lobby-heading" aria-labelledby="lobby-title">
         <div className="lobby-welcome">
-          <h1 id="lobby-title"><span className="sr-only">{copy.kicker} </span>{copy.title}</h1>
+          <div className="lobby-title-row">
+            <h1 id="lobby-title"><span className="sr-only">{copy.kicker} </span>{copy.title}</h1>
+            <button
+              type="button"
+              id="hub-guide-button"
+              className="lobby-guide-link"
+              onClick={() => StartHubTour(language, { force: true })}
+            >
+              {copy.guideButton}
+            </button>
+          </div>
           <p className="lobby-description">{copy.description}</p>
         </div>
 
@@ -326,17 +336,7 @@ export function TrainingLobby() {
               </button>
             )}
           </div>
-          <div className="lobby-first-visit">
-            <p className="lobby-start-note">{copy.intro}</p>
-            <button
-              type="button"
-              id="hub-guide-button"
-              className="lobby-guide-link"
-              onClick={() => StartHubTour(language, { force: true })}
-            >
-              {copy.guideButton}
-            </button>
-          </div>
+          <p className="lobby-start-note">{copy.intro}</p>
         </div>
       </section>
       <AssignedPracticePlan />

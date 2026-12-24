@@ -293,7 +293,7 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
         const first = document.querySelector('.module-grid article');
         const preview = first.querySelector('.module-card-visual').getBoundingClientRect();
         const title = first.querySelector('h3').getBoundingClientRect();
-        const help = document.querySelector('.lobby-first-visit');
+        const help = document.querySelector('.lobby-title-row');
         const plan = document.querySelector('.assigned-practice-plan');
         if (plan) {
           const rect = plan.getBoundingClientRect();
@@ -342,8 +342,8 @@ async function CheckViewport({ width, height, mobile, columns, account }) {
     for (const item of layout.items) {
       assert.equal(item.hasOrderCue, false, `${item.id} should omit the order cue.`);
       assert.deepEqual(item.targets.map(target => [target.tag, target.href]), [
-        ['BUTTON', null], ['A', `/games/${item.id}/`],
-      ], `${item.id} should have Start and Install in the footer.`);
+        ['BUTTON', null], ['BUTTON', null],
+      ], `${item.id} should have Start and Share in the footer.`);
       for (const target of item.targets) {
         assert.ok(target.name?.includes(item.title), `${item.id} action should name the activity.`);
         assert.ok(target.width >= 44 && target.height >= 44, `${target.name} is ${target.width}x${target.height}.`);

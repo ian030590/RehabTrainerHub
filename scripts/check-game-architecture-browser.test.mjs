@@ -51,7 +51,8 @@ test('Brave phone and tablet filters resize, dismiss, preserve values and restor
         const trigger = document.querySelector('.filter-mobile-trigger');
         const grabber = document.querySelector('.filter-sheet-handle');
         const content = document.querySelector('.filter-category-groups');
-        const input = content.querySelector('input');
+        // The first category has fewer activities than one page, so the card count drops.
+        const input = content.querySelector('.filter-category-header input');
         const fullCount = document.querySelectorAll('.module-card').length;
         check(innerWidth <= ${width}, 'Viewport does not expand horizontally');
         check(matchMedia('(prefers-reduced-motion: reduce)').matches === ${reducedMotion}, 'Motion preference is applied');
@@ -87,7 +88,9 @@ test('Brave phone and tablet filters resize, dismiss, preserve values and restor
         check(panel.matches(':modal') && panel.contains(document.activeElement), 'Native focus trap is active');
         check(new DOMMatrix(getComputedStyle(document.querySelector('.hub-shell')).transform).a < 0.99 || matchMedia('(prefers-reduced-motion: reduce)').matches, 'Presenting page recedes behind the sheet');
         check(document.body.style.position === 'fixed', 'Lobby is locked against iOS background scrolling');
-        check(panel.dataset.sheetDetent === 'medium', 'Sheet opens at medium height');
+        check(panel.dataset.sheetDetent === 'large', 'Filter sheet opens at full height');
+        grabber.click(); await wait();
+        check(panel.dataset.sheetDetent === 'medium', 'Grabber collapses to medium height');
         const mediumHeight = panel.getBoundingClientRect().height;
         check(mediumHeight >= Math.min(320, innerHeight - 24) && mediumHeight < innerHeight - 12, 'Medium sheet height');
         const footer = panel.querySelector('.filter-sheet-footer').getBoundingClientRect();
@@ -113,6 +116,8 @@ test('Brave phone and tablet filters resize, dismiss, preserve values and restor
         await open();
         check(input.checked, 'Selections survive dismissal');
         grabber.click(); await wait();
+        check(panel.dataset.sheetDetent === 'medium', 'Grabber collapses after reopening');
+        grabber.click(); await wait();
         check(panel.dataset.sheetDetent === 'large', 'Grabber supports keyboard and assistive technology');
         panel.dispatchEvent(new Event('cancel', { cancelable: true })); await wait();
         check(!panel.open, 'Escape dismisses');
@@ -136,7 +141,7 @@ test('Brave phone and tablet filters resize, dismiss, preserve values and restor
   const touch = await Run(process.execPath, [browserSmokeScript,
     '--url', `http://127.0.0.1:${server.address().port}/`, '--storage', 'rehab_hub_tour_seen=1',
     '--viewportWidth', '390', '--viewportHeight', '700', '--viewportBeforeClick', 'true',
-    '--allSelectors', '.filter-panel', '--clickSelectors', '.filter-mobile-trigger,.filter-sheet-handle',
+    '--allSelectors', '.filter-panel', '--clickSelectors', '.filter-mobile-trigger,.filter-sheet-handle,.filter-sheet-handle',
     '--touchScrollSelector', '.filter-category-groups',
     '--browserAssertion', `document.querySelector('.filter-panel').matches(':modal')
       && document.querySelector('.filter-panel').dataset.sheetDetent === 'large'
@@ -193,8 +198,9 @@ test('Brave presents reviewed releases and all existing games in one grid on des
         await new Promise(resolveWait => setTimeout(resolveWait, 300));
         const reviewed = document.querySelector('.module-card[data-runtime-id="reviewed-game"]');
         if (!reviewed || document.querySelectorAll('.module-card').length !== 1
-          || reviewed.querySelector('.official-game-actions a').href !== '${game.release.installUrl}') {
-          throw new Error('Reviewed games remain searchable with their own install destination.');
+          || reviewed.querySelectorAll('.official-game-actions button').length !== 1
+          || reviewed.querySelector('.official-game-actions a, .module-card-share')) {
+          throw new Error('Reviewed games remain searchable with Start as their only action.');
         }
         document.querySelector('.module-search-clear').click();
         await new Promise(resolveWait => setTimeout(resolveWait, 300));

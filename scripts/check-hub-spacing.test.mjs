@@ -62,7 +62,6 @@ test('UX-875 phone cards and the results heading use less height, and card tags 
     ['.module-grid .module-card-content > p', 'margin-bottom', '12px', phone],
     ['.result-header h2', 'font-size', 'var(--type-title)', phone],
     ['.result-header p', 'font-size', 'var(--type-label)', phone],
-    ['.lobby-start-note', 'flex-basis', '14rem', phone]
   ]) assert.equal(Value(styles, selector, property, media), value, selector + ' ' + property);
 });
 
@@ -124,7 +123,7 @@ test('UX-894 the source line and its window step down from title to citation', (
     ['.module-card-source', 'font-size', 'var(--type-note)'], ['.module-card-source', 'font-weight', '400'],
     ['.module-card-source', 'color', 'var(--text-subtle)'], ['.module-card-source', 'min-height', '44px'],
     ['.module-card-content > p', 'font-weight', '400'], ['.module-card-meta > .module-network-requirement', 'font-weight', '400'],
-    ['.official-game-actions > a:last-child', 'font-weight', '500'],
+    ['.official-game-actions > .module-card-share', 'font-weight', '500'],
     ['.activity-source-controls h2', 'font-size', 'var(--type-title)'],
     ['.activity-source-controls h2', 'font-size', 'clamp(var(--type-title), 2vw, var(--type-headline))', desktop],
     ['.activity-source-lead p', 'font-size', 'var(--type-lead)'], ['.activity-source-lead p', 'font-weight', '500'],

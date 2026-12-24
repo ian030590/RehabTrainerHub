@@ -100,9 +100,6 @@ export function InstallAppPage({
         <section className="install-guide-card">
           <h2>{copy.androidTitle}</h2>
           <p>{copy.androidBody}</p>
-          <button className="install-app-button" disabled={installed} onClick={() => void handleInstall()} type="button">
-            {installed ? copy.installedButton : withAppName(copy.androidInstall)}
-          </button>
           <img alt={copy.androidAlt} height="417" loading="lazy" src={`${guideAssetBaseUrl}/android-install.png`} width="800" />
           <SourceLink href={webDevSource} label={copy.desktopSource} prefix={copy.sourcePrefix} />
         </section>

@@ -744,8 +744,10 @@ test('UX-874 cards put the source after the actions and the internet label in th
   const order = content.props.children.flat().filter(Boolean).map(node => node.props.className ?? node.type);
   assert.deepEqual(order, ['module-card-meta', 'h3', 'p', 'module-card-requirement',
     'module-card-footer official-game-actions', 'module-card-more']);
-  const more = content.props.children.flat().filter(Boolean).at(-1).props.children.flat().filter(Boolean);
-  assert.deepEqual(more.map(node => node.props.className ?? node.type), ['module-card-source', 'share-activity'], 'The source comes before Share.');
+  const [actions, more] = content.props.children.flat().filter(Boolean).slice(-2)
+    .map(node => [node.props.children].flat(2).filter(Boolean).map(child => child.props.className ?? child.type));
+  assert.deepEqual(actions, ['button', 'share-activity'], 'Share follows Start.');
+  assert.deepEqual(more, ['module-card-source']);
   const tags = content.props.children[0].props.children.filter(Boolean).map(node => node.props.className);
   assert.deepEqual(tags, ['module-card-labels', 'module-theme-badge', 'module-network-requirement']);
 });
@@ -966,8 +968,7 @@ test('the search column includes the complete safety note under the search field
     assert.equal(row.props.children.length, 2);
     const [search, help] = row.props.children;
     assert.equal(search.props.className, 'module-search');
-    assert.equal(help.props.className, 'lobby-first-visit');
-    const [note] = help.props.children;
+    const note = help;
     assert.equal(note.props.className, 'lobby-start-note');
     assert.equal(note.type, 'p');
     assert.equal(note.props.hidden, undefined);
@@ -975,20 +976,15 @@ test('the search column includes the complete safety note under the search field
   }
 });
 
+test('zh-TW lobby link labels carry their underline separately from the icons', async () => {
+  const source = await readFile(new URL('ShareActivityButton.tsx', appRoot), 'utf8');
+  assert.match(source, /<span className="lobby-link-label">\{copy\.shareShort\}<\/span>\s*<svg aria-hidden="true"/);
+});
+
 for (const [language, noneYet] of [
   ['zh-TW', '尚無'],
   ['en', 'None yet'],
 ]) {
-  test(`${language} lobby link labels carry their underline separately from the icons`, async () => {
-    const { render } = await Lobby(language);
-    const elements = render();
-    const node = elements.find(node => node.type === 'a' && node.props.href === games[0].installUrl);
-    const label = Elements(node).find(child => child.props?.className === 'lobby-link-label');
-    assert.ok(label, 'Only the label, rather than the neighboring icon glyph, should carry an underline.');
-    assert.equal(label.type, 'span');
-    assert.equal(Elements(label).some(child => child.props?.className?.includes('material-symbols-outlined')), false);
-    assert.ok(Text(label).trim().length > 0);
-  });
   test(`${language} first visit omits duplicate tour and guide controls with the safety note visible`, async () => {
     const { render, copy, tourStarts } = await Lobby(language);
     const elements = render();
@@ -999,8 +995,10 @@ for (const [language, noneYet] of [
     const [opener] = openers;
     const [search, next] = content.find(node => node.props?.className === 'lobby-search-row').props.children;
     assert.equal(search.props.className, 'module-search');
-    assert.equal(next.props.className, 'lobby-first-visit');
-    assert.deepEqual(Elements(next).filter(node => ['button', 'a'].includes(node.type)), [opener]);
+    assert.equal(next.props.className, 'lobby-start-note');
+    const titleRow = content.find(node => node.props?.className === 'lobby-title-row');
+    assert.deepEqual(Elements(titleRow).filter(node => ['h1', 'button', 'a'].includes(node.type)).map(node => node.type), ['h1', 'button']);
+    assert.ok(Elements(titleRow).includes(opener));
     opener.props.onClick();
     assert.deepEqual(tourStarts, [[language === 'en' ? 'en' : 'zh', { force: true }]]);
     assert.equal(opener.type, 'button');
@@ -1060,11 +1058,8 @@ for (const [language, noneYet] of [
           assert.ok(Text(details).includes(developer.author));
           assert.ok(Text(details).includes(developer.version));
         }
-        const install = content.find(node => node.type === 'a');
-        assert.equal(install.props.href, [official, developer][index].installUrl);
-        assert.equal(install.props.target, '_blank');
-        assert.equal(install.props.rel, 'noopener noreferrer');
-        assert.ok(install.props['aria-label'].includes([official, developer][index].title));
+        assert.equal(content.some(node => node.type === 'a'), false);
+        assert.equal(content.filter(node => node.type === 'share-activity').length, index === 0 ? 1 : 0);
         const preview = content.find(node => node.type === 'img' && node.props.src === '/preview.webp');
         assert.equal(preview.props.alt, `${[official, developer][index].title} ${language === 'en' ? 'activity screen' : '活動畫面'}`);
         assert.ok(!preview.props.alt.includes(official.summary));
@@ -1210,22 +1205,21 @@ test('desktop lobby description, safety note share their last baseline', async (
   for (const selector of ['.lobby-description', '.lobby-start-note']) {
     assert.match(StyleRules(desktop, selector).join('\n'), /align-self:\s*last baseline;/, selector);
   }
-  assert.doesNotMatch(StyleRules(desktop, '.lobby-first-visit').join('\n'), /display:\s*contents;/);
-  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /grid-area:\s*2 \/ 2;/);
+  assert.match(StyleRules(desktop, '.lobby-start-note').join('\n'), /grid-area:\s*2 \/ 2;/);
   assert.match(StyleRules(desktop, '.lobby-description').join('\n'), /grid-area:\s*2 \/ 1;/);
-  assert.equal(StyleRules(desktop, '.lobby-guide-link').length, 0, 'The site tour link stays inside the safety note row.');
+  assert.match(StyleRules(desktop, '.lobby-title-row').join('\n'), /grid-area:\s*1 \/ 1;/);
 });
 
-test('site tour sits right of the safety note and wraps right-aligned when it does not fit', async () => {
+test('UX-917 Site Tour sits at the end of the title row and the safety note takes its own line', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const row = StyleRules(css, '.lobby-first-visit').join('\n');
+  const row = StyleRules(css, '.lobby-title-row').join('\n');
   assert.match(row, /display:\s*flex;/);
-  assert.match(row, /flex-wrap:\s*wrap;/);
-  assert.match(row, /align-items:\s*last baseline;/, 'Note and link share one baseline group.');
+  assert.match(row, /justify-content:\s*space-between;/);
+  // Top aligned from 1024px, so the lobby title starts at the same height as every other page title.
+  assert.match(css, /\.lobby-title-row \{ grid-area: 1 \/ 1; align-items: flex-start;/);
   assert.match(row, /column-gap:\s*var\(--space-button\);/);
-  assert.match(StyleRules(css, '.lobby-start-note').join('\n'), /flex:\s*1 1 auto;/);
-  assert.match(StyleRules(css, '.lobby-guide-link').join('\n'), /margin-inline-start:\s*auto;/);
-  assert.doesNotMatch(css, /\.lobby-start-note\s*\{\s*display:\s*inline;/);
+  assert.match(StyleRules(css, '.lobby-guide-link').join('\n'), /flex:\s*none;/);
+  assert.doesNotMatch(css, /\.lobby-first-visit\b/);
 });
 
 test('the first view compacts spacing while preserving readable text and compact controls', async () => {
@@ -1234,7 +1228,6 @@ test('the first view compacts spacing while preserving readable text and compact
 
   assert.ok(Number(heading.match(/gap:\s*(\d+)px/)[1]) <= 16, 'The heading row gap must be at most 16px.');
   assert.match(StyleRules(css, '.lobby-start-note').join('\n'), /font-size:\s*var\(--type-label\)/);
-  assert.match(StyleRules(css, '.lobby-first-visit')[0], /font-size:\s*var\(--type-body\)/);
 
 });
 
@@ -1253,9 +1246,9 @@ test('the lobby heading and results share the responsive page gutter', async () 
   }
 });
 
-test('install is an underlined neutral link beside a wider primary start button', async () => {
+test('UX-914 card Share is an underlined neutral link beside a wider primary start button', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const link = StyleRules(css, '.official-game-actions > a:last-child').join('\n');
+  const link = StyleRules(css, '.official-game-actions > .module-card-share').join('\n');
   assert.match(link, /text-decoration:\s*none;/);
 
   const label = StyleRules(css, '.lobby-link-label').join('\n');
@@ -1269,7 +1262,11 @@ test('install is an underlined neutral link beside a wider primary start button'
   assert.match(link, /min-width:\s*44px;/);
   assert.match(link, /min-height:\s*44px;/);
   assert.match(StyleRules(css, '.official-game-actions > :first-child').join('\n'), /flex:\s*1 1 (?:0|auto);/);
-  assert.match(StyleRules(css, '.module-card-footer a:focus-visible').join('\n'), /outline:\s*3px solid var\(/);
+  assert.match(StyleRules(css, '.module-card-footer button:focus-visible').join('\n'), /outline:\s*3px solid var\(/);
+  // A message takes a line of its own without stretching the buttons of the cards beside it, and nothing when empty.
+  assert.match(StyleRules(css, '.official-game-actions').join('\n'), /align-content:\s*flex-start;/);
+  assert.match(StyleRules(css, '.official-game-actions > p').join('\n'), /flex-basis:\s*100%;/);
+  assert.match(StyleRules(css, '.official-game-actions > p:empty').join('\n'), /margin-top:\s*calc\(-1 \* var\(--space-button\)\);/);
 });
 
 test('filters use tinted selections and bold neutral labels without colored side stripes', async () => {
@@ -1380,15 +1377,14 @@ test('lobby cards omit retired activity detail links', async () => {
     && node.props.href.startsWith('/activities/')).map(node => node.props.href)), []);
 });
 
-test('game actions retain their install destinations and open and close the original overlay', async () => {
+test('game actions offer Share and open and close the original overlay', async () => {
   const { render, copy } = await Lobby();
   let elements = render();
   const card = elements.find(node => node.type === 'article');
   const actions = Elements(card);
-  assert.ok(actions.some(node => node.type === 'a' && node.props.href === games[0].installUrl));
+  assert.ok(actions.some(node => node.type === 'share-activity'));
   const start = actions.find(node => node.type === 'button' && node.props.children.includes(copy.lobby.start));
   assert.equal(start.props['aria-label'], `${copy.lobby.start}: ${games[0].title}`);
-  assert.ok(actions.find(node => node.type === 'a' && node.props.href === games[0].installUrl).props['aria-label'].includes(games[0].title));
   start.props.onClick({ currentTarget: { closest: () => ({ isConnected: true }) } });
   elements = render();
   const overlay = elements.find(node => node.props?.game === games[0]);
@@ -1411,11 +1407,45 @@ test('the Chinese interface uses one word for an account', async () => {
   assert.deepEqual(files.filter((file, index) => sources[index].includes('帳戶')), []);
 });
 
-test('UX-900 the desktop safety note wraps by itself and Site Tour stays beside it', async () => {
+
+test('UX-915 phone progress buttons share a row and only the main one of three takes it whole', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const desktop = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)].map(match => match[1]).join('\n');
-  // A link on its own line pulls the description down with it, because both sides share their last baseline.
-  assert.match(StyleRules(desktop, '.lobby-first-visit').join('\n'), /flex-wrap:\s*nowrap;/);
-  assert.match(StyleRules(css, '.lobby-guide-link').join('\n'), /flex:\s*none;/);
-  assert.match(StyleRules(desktop, ':root:lang(en) .lobby-heading').join('\n'), /grid-template-columns:\s*minmax\(18rem, 1fr\) minmax\(0, 52rem\);/);
+  assert.match(css, /\n  \.progress-actions \.admin-button \{ flex: 1 1 auto; \}/);
+  assert.match(css, /\.progress-actions > \.admin-button-primary:has\(~ \.admin-button ~ \.admin-button\) \{ flex-basis: 100%; \}/);
+  assert.doesNotMatch(css, /\.(?:progress|practice-dialog)-actions \.admin-button[^{]*\{[^}]*width:\s*100%/);
+  assert.match(StyleRules(css, '.practice-dialog-actions > div > .admin-button').join('\n'), /flex:\s*1 1 0;\s*min-width:\s*fit-content;/);
+});
+
+test('UX-916 the download page offers one install button', async () => {
+  const page = await readFile(new URL('../packages/ui/src/components/InstallAppPage.tsx', import.meta.url), 'utf8');
+  assert.equal(page.match(/className="install-app-button"/g).length, 1);
+  for (const [language, sentence] of [['zh', '也可以按本頁上方的安裝按鈕。'], ['en', 'You can also use the install button at the top of this page.']]) {
+    const copy = await readFile(new URL(`../packages/ui/src/i18n/installApp/${language}.ts`, import.meta.url), 'utf8');
+    assert.ok(copy.match(/androidBody: '([^']*)'/)[1].endsWith(sentence), language);
+    assert.doesNotMatch(copy, /androidInstall:/);
+  }
+});
+
+test('UX-918 the two About links wrap as whole links', async () => {
+  const page = await readFile(new URL('about/AboutContent.tsx', appRoot), 'utf8');
+  assert.match(page, /<p className="about-links">\s*<a href=\{repositoryUrl\}[^>]*>\s*\{copy\.repositoryLink\}\s*<\/a>\s*<a href=\{issuesUrl\}/);
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  assert.match(StyleRules(css, '.about-links').join('\n'), /display:\s*flex;\s*flex-wrap:\s*wrap;\s*gap:\s*var\(--space-button\) 16px;/);
+  assert.match(StyleRules(css, '.about-links a').join('\n'), /white-space:\s*nowrap;/);
+});
+
+test('UX-919 long reading pages keep each line to 40 Chinese characters', async () => {
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  // WCAG 1.4.8: at most 40 CJK characters or 80 Latin ones. The text is limited, never the column or the card.
+  // On the Education page the note follows the title, as the introduction does on About.
+  assert.match(css, /\.qa-page \.page-heading:has\(\+ \.education-articles-section\) \{ margin-bottom: 0; \}\s*\.qa-page \.education-articles-section \{ margin-top: 0; \}/);
+  assert.match(css, /\.qa-page \.page-heading h1 \{ margin-bottom: var\(--space-heading-caption\); \}\s*\.qa-page \.education-articles-source \{ margin-top: 0; \}/);
+  assert.match(css, /\.qa-page p,\s*\.policy-page p,\s*\.policy-page li \{ max-width: 40em; \}/);
+  assert.doesNotMatch(css, /\.(?:qa|policy)-page[^{}]*\{[^}]*max-width:\s*46rem/);
+  // From 1024px the About and Education cards share the page width in two columns, in reading order.
+  const two = css.match(/@media \(min-width: 1024px\) \{\s*\.qa-page \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(two, /display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(two, /\.qa-page > \* \{ grid-column: 1 \/ -1; \}/);
+  assert.match(two, /\.qa-page > \.about-site-section \{ grid-column: auto; \}/);
+  assert.doesNotMatch(two, /policy-page|order:|dense/);
 });

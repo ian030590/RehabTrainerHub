@@ -342,7 +342,7 @@ test('UX-903 five activities have descriptive public names that collide with no 
 test('UX-904 the explanation window shares only the activity name and its public address', async () => {
   const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.activitySource;
   const url = 'https://hub.example/train/?activity=peripheral-vision&openExternalBrowser=1';
-  const Button = navigator => {
+  const Button = (navigator, compact) => {
     const { react, Render } = Renderer();
     const exports = {};
     const { outputText } = ts.transpileModule(Read('ShareActivityButton.tsx'), { compilerOptions: {
@@ -354,7 +354,7 @@ test('UX-904 the explanation window shares only the activity name and its public
       './openExternally': External(),
       './i18n': { GetHubUiCopy: () => ({ activitySource: zh }) }, './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'zh' }) } };
     new Function('exports', 'require', 'navigator', outputText)(exports, name => dependencies[name], navigator);
-    const Show = () => Render(() => exports.ShareActivityButton({ id: 'ufov', title: '周邊視野', open: true }));
+    const Show = () => Render(() => exports.ShareActivityButton({ id: 'ufov', title: '周邊視野', open: true, compact, children: 'note' }));
     const Role = role => Text(Nodes(Show()).find(node => node.props.role === role) ?? '');
     const Press = async () => {
       Nodes(Show()).find(node => node.type === 'button').props.onClick();
@@ -370,6 +370,13 @@ test('UX-904 the explanation window shares only the activity name and its public
   await system.Press();
   assert.deepEqual(shared, [{ text: '周邊視野', url }]);
   assert.equal(system.Role('status') + system.Role('alert'), '');
+  assert.match(Text(system.Show()), /^分享這個活動\s*note/, 'The requirement comes before the messages.');
+
+  const onCard = Nodes(Button({}, true).Show()).find(node => node.type === 'button');
+  assert.equal(onCard.props.className, 'module-card-share');
+  assert.equal(onCard.props['aria-label'], '分享遊戲：周邊視野');
+  assert.equal(Text(Nodes(onCard).find(node => node.props.className === 'lobby-link-label')), '分享遊戲');
+  assert.ok(!Text(Button({}, true).Show()).includes('note'));
 
   const cancelled = Button({ canShare: () => true, share: Fail('AbortError') });
   await cancelled.Press();
@@ -398,13 +405,42 @@ const Run = (file, dependencies, globals = {}) => {
 const External = () => Run('openExternally.ts', {});
 const Element = (type, props) => ({ type, props });
 
-test('UX-905 official cards offer Share beside the source line, and submissions do not', () => {
+test('UX-905 official cards offer one Share at the end of the actions, and submissions do not', () => {
   const { GameModuleCard } = Load('GameModuleCard.tsx', Fixture('task'));
-  const More = item => Nodes(GameModuleCard({ game: item, language: 'en', onShowSource() {} })).find(node => node.props.className === 'module-card-more');
-  const [source, share] = Nodes(More(game)).slice(1).filter(node => node.type === 'button' || node.type === 'share-activity');
-  assert.equal(source.props.className, 'module-card-source');
+  const start = { type: 'button', props: { id: 'start' } };
+  const Card = item => Nodes(GameModuleCard({ game: item, language: 'en', children: start, onShowSource() {} }));
+  const Actions = item => Card(item).find(node => node.props.className === 'module-card-footer official-game-actions');
+  const [first, share] = Actions(game).props.children.filter(Boolean);
+  assert.equal(first, start);
   assert.deepEqual([share.type, share.props.id, share.props.title, share.props.compact], ['share-activity', game.id, game.title, true]);
-  assert.equal(More({ ...game, id: 'missing', launch: { contract: 'package-v1' } }), undefined);
+  assert.equal(Card(game).filter(node => node.type === 'share-activity').length, 1);
+  assert.equal(Card(game).some(node => node.type === 'a'), false, 'Cards no longer link to an install page.');
+  const submitted = { ...game, id: 'missing', launch: { contract: 'package-v1' } };
+  assert.deepEqual(Actions(submitted).props.children.filter(Boolean), [start]);
+  assert.equal(Card(submitted).some(node => node.props.className === 'module-card-more'), false);
+});
+
+test('UX-913 Start and Share sit in one wrapping row, with the requirement below it', () => {
+  const { react, Render } = Renderer();
+  const { ActivitySourceDialog } = Load('ActivitySourceDialog.tsx', {
+    ...Fixture('task'), react, './ShareActivityButton': { ShareActivityButton: 'share-activity' }, '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {} }) },
+  });
+  const tree = Render(() => ActivitySourceDialog({ game: { ...game, requirement: 'camera' }, onClose() {} }));
+  const row = Nodes(tree).find(node => node.props.className === 'activity-source-start');
+  const [start, share] = row.props.children;
+  assert.equal(start.type, 'button');
+  assert.equal(share.type, 'share-activity');
+  assert.equal(Text(share.props.children), 'Camera required');
+
+  const css = Read('globals.css');
+  const Rule = selector => css.match(new RegExp('(?:^|\\n)\\s*' + selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}'))?.[1] ?? '';
+  assert.match(Rule('.activity-source-start'), /display: flex;[\s\S]*flex-wrap: wrap;/);
+  assert.match(Rule('.activity-source-start > p'), /flex-basis: 100%;/);
+  assert.match(Rule('.activity-source-start > p:empty'), /margin-top: calc\(-1 \* var\(--space-button\)\);/);
+  assert.doesNotMatch(css, /\.activity-source-share\b/);
+  // An address to copy makes the row tall. It scrolls with the text then, and comes into view.
+  assert.equal(css.match(/\.activity-source-content > div > \.activity-source-start:has\(\[role="alert"\]\) \{ position: static; \}/g)?.length, 1);
+  assert.match(Read('ShareActivityButton.tsx'), /<p className="activity-source-address" ref=\{Reveal\}>/);
 });
 
 test('UX-906 shared addresses ask LINE to open them in the phone browser', () => {

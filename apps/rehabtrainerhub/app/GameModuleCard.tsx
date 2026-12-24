@@ -78,14 +78,12 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
   const platformCopy = language === 'en'
     ? {
         author: 'Author',
-        install: 'Install game',
         requiresInternet: 'Requires internet',
         summaryFallback: 'A home-practice activity.',
         version: 'Version',
       }
     : {
         author: '作者',
-        install: '安裝遊戲',
         requiresInternet: '需要網路',
         summaryFallback: '居家練習活動。',
         version: '版本',
@@ -146,27 +144,21 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
         </p>}
         <div className="module-card-footer official-game-actions">
           {children}
-          <a aria-label={platformCopy.install + ': ' + game.title} href={game.installUrl} rel="noopener noreferrer" target="_blank">
-            <span className="lobby-link-label">{platformCopy.install}</span>
-            <span className="material-symbols-outlined" aria-hidden="true">download</span>
-          </a>
+          {game.launch.contract !== 'package-v1' && <ShareActivityButton compact id={game.id} title={game.title} />}
         </div>
-        {game.launch.contract !== 'package-v1' && <div className="module-card-more">
-          {sourceLabel && onShowSource && (
-            <button
-              aria-haspopup="dialog"
-              className="module-card-source"
-              onClick={event => {
-                event.currentTarget.focus({ preventScroll: true });
-                onShowSource(game);
-              }}
-              type="button"
-            >
-              <span className="module-card-source-label">{sourceLabel}</span>
-              <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
-            </button>
-          )}
-          <ShareActivityButton compact id={game.id} title={game.title} />
+        {game.launch.contract !== 'package-v1' && sourceLabel && onShowSource && <div className="module-card-more">
+          <button
+            aria-haspopup="dialog"
+            className="module-card-source"
+            onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              onShowSource(game);
+            }}
+            type="button"
+          >
+            <span className="module-card-source-label">{sourceLabel}</span>
+            <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
+          </button>
         </div>}
       </div>
     </article>

@@ -256,7 +256,7 @@ test('lobby actions expose game titles and connect the card to an isolated dialo
   const overlay = await readFile(new URL('train/GameOverlay.tsx', appRoot), 'utf8');
   assert.match(lobby, /aria-label=\{[^\n]*copy\.start[^\n]*game\.title/);
   const card = await readFile(new URL('GameModuleCard.tsx', appRoot), 'utf8');
-  assert.match(card, /aria-label=\{[^\n]*platformCopy\.install[^\n]*game\.title/);
+  assert.match(card, /<ShareActivityButton compact id=\{game\.id\} title=\{game\.title\} \/>/);
   assert.match(lobby, /AnimateVisibleGameCards/); assert.match(lobby, /TransitionGameSurface/);
   assert.match(overlay, /hub-game-transition-surface/);
   assert.match(overlay, /aria-hidden="true"/);

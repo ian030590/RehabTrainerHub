@@ -20,7 +20,6 @@ export interface InstallAppCopy {
   androidTitle: string;
   androidBody: string;
   androidAlt: string;
-  androidInstall: string;
   sourcePrefix: string;
   desktopSource: string;
   firefoxSource: string;

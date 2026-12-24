@@ -40,11 +40,10 @@ export function AboutContent() {
       >
         <h2 id="about-contact-title">{copy.contactTitle}</h2>
         <p>{copy.contactBody}</p>
-        <p>
+        <p className="about-links">
           <a href={repositoryUrl} rel="noopener noreferrer" target="_blank">
             {copy.repositoryLink}
           </a>
-          {' · '}
           <a href={issuesUrl} rel="noopener noreferrer" target="_blank">
             {copy.issuesLink}
           </a>
