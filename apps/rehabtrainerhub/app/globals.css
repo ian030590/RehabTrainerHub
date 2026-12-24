@@ -1865,6 +1865,16 @@ html:has(dialog.package-game-overlay[open]) {
   transform: none;
 }
 
+/* Many previews have a white background. Multiplying warms and dims it while dark lines and words stay readable. */
+:root[data-theme="dark"] .module-card-visual:has(> .card-image-placeholder)::after {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 72%, var(--heading));
+  mix-blend-mode: multiply;
+  content: "";
+  pointer-events: none;
+}
+
 .module-card-content {
   display: flex;
   min-height: 0;

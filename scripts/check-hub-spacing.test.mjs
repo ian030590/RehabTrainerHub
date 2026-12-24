@@ -103,3 +103,15 @@ test('UX-893 shared buttons are 44px high, and the guest line takes no extra hei
   assert.equal(Value(styles, '.admin-button', 'min-height'), '44px');
   assert.equal(Value(styles, '.guest-history-bar', 'padding-block', '(max-height: 480px)'), '0');
 });
+
+test('UX-895 dark mode covers bright previews with a warm tint and changes nothing else about them', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  const dark = ':root[data-theme="dark"]';
+  const picture = '.module-card-visual:has(> .card-image-placeholder)::after';
+  const cover = dark + ' ' + picture;
+  assert.equal(Value(styles, picture, 'background'), undefined, 'Light mode shows the picture as it is.');
+  // Multiplying keeps dark lines and words dark, so everything in the picture stays readable.
+  for (const [property, value] of [['mix-blend-mode', 'multiply'], ['background', 'color-mix(in srgb, var(--primary) 72%, var(--heading))'], ['inset', '0'], ['pointer-events', 'none']]) {
+    assert.equal(Value(styles, cover, property), value, property);
+  }
+});

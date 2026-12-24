@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 890 product decisions, with 719 active (716 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 891 product decisions, with 720 active (717 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -37,6 +37,7 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-891 | Privacy text | Say in the lobby, about and privacy texts that Progress uses the list in this browser for guests, and that signing in moves no old records. | 7d98a009 2026-12-03 | active | `scripts/check-raw-data-ui.test.mjs` UX-891 privacy, guide and about texts say where guest records are kept and that signing in moves nothing |
 | UX-892 | Shared frame | Let the header links, the footer statement and the footer links wrap when text is enlarged to 200%, so nothing runs off the page. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-892 the header and footer wrap instead of overflowing when text is enlarged |
 | UX-893 | Shared controls | Make buttons shared by the Hub pages at least 44px high. In windows 480px high or less, the guest line under a game has no padding above or below, so the result keeps more height. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-893 shared buttons are 44px high, and the guest line takes no extra height in a short window |
+| UX-895 | Lobby cards | In dark mode, lay a warm tint over activity previews so white backgrounds do not glare. Keep the full 16:9 picture, and leave light mode unchanged. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-895 dark mode covers bright previews with a warm tint and changes nothing else about them |
 
 ## Shared frame, progress and guide
 
