@@ -2,29 +2,29 @@
   "antisaccade": {
     "basis": "training",
     "template": {
-      "zh-TW": "反向眼跳作業（看向對側並辨認箭頭）",
+      "zh-TW": "反向眼跳作業",
       "en": "Antisaccade with arrows"
     }
   },
   "attention-network-task": {
     "basis": "training",
     "template": {
-      "zh-TW": "注意力網絡測驗（ANT）",
-      "en": "Attention Network Test (ANT)"
+      "zh-TW": "注意力網絡作業",
+      "en": "Attention network task"
     }
   },
   "attentional-blink": {
     "basis": "training",
     "template": {
-      "zh-TW": "注意力眨眼作業（快速閃過的字母和數字）",
-      "en": "Attentional blink (RSVP)"
+      "zh-TW": "注意力眨眼作業",
+      "en": "Attentional blink"
     }
   },
   "continuous-performance": {
     "basis": "task",
     "template": {
-      "zh-TW": "連續表現作業（X 與 AX）",
-      "en": "Continuous performance (X/AX)"
+      "zh-TW": "連續表現作業",
+      "en": "Continuous performance"
     }
   },
   "digit-span": {
@@ -44,7 +44,7 @@
   "every-ball-response": {
     "basis": "task",
     "template": {
-      "zh-TW": "看球做動作的 Go/No-Go 作業（該動才動）",
+      "zh-TW": "看球 Go/No-Go 作業",
       "en": "Ball Go/No-Go"
     }
   },
@@ -58,7 +58,7 @@
   "go-nogo": {
     "basis": "training",
     "template": {
-      "zh-TW": "視覺 Go/No-Go 作業（該按才按）",
+      "zh-TW": "視覺 Go/No-Go 作業",
       "en": "Visual Go/No-Go task"
     }
   },
@@ -79,7 +79,7 @@
   "letter-memory": {
     "basis": "training",
     "template": {
-      "zh-TW": "字母滾動記憶作業（記住最後四個）",
+      "zh-TW": "字母滾動記憶作業",
       "en": "Running letter memory"
     }
   },
@@ -93,7 +93,7 @@
   "n-back": {
     "basis": "training",
     "template": {
-      "zh-TW": "字母 N-back 作業（和前幾個比對）",
+      "zh-TW": "字母 N-back 作業",
       "en": "Letter N-back"
     }
   },
@@ -114,8 +114,8 @@
   "sart": {
     "basis": "task",
     "template": {
-      "zh-TW": "持續注意反應作業（SART）",
-      "en": "Sustained Attention to Response Task (SART)"
+      "zh-TW": "持續注意反應作業",
+      "en": "Sustained attention response task"
     }
   },
   "schulte-grid": {
@@ -135,8 +135,8 @@
   "simon-task": {
     "basis": "task",
     "template": {
-      "zh-TW": "Simon 作業（位置會干擾按鍵）",
-      "en": "Simon spatial compatibility task"
+      "zh-TW": "Simon 作業",
+      "en": "Simon task"
     }
   },
   "spatial-span": {
@@ -205,7 +205,7 @@
   "digit-search": {
     "basis": "task",
     "template": {
-      "zh-TW": "數字劃消（找出並標記指定數字）",
+      "zh-TW": "數字劃消",
       "en": "Digit cancellation"
     }
   },
@@ -233,7 +233,7 @@
   "gabor-patching": {
     "basis": "task",
     "template": {
-      "zh-TW": "蓋伯斑塊偵測（找出淡淡的條紋）",
+      "zh-TW": "蓋伯斑塊偵測",
       "en": "Gabor patch detection"
     }
   },
@@ -282,8 +282,8 @@
   "oculomotor-training": {
     "basis": "task",
     "template": {
-      "zh-TW": "平滑追蹤、跳視與凝視（眼睛跟著看、跳著看、定著看）",
-      "en": "Smooth pursuit, saccades and fixation"
+      "zh-TW": "追視、跳視與凝視",
+      "en": "Pursuit, saccades and fixation"
     }
   },
   "popout-search": {
@@ -296,8 +296,8 @@
   "reading-training": {
     "basis": "training",
     "template": {
-      "zh-TW": "快速連續呈現文字的閱讀法（RSVP）",
-      "en": "Rapid serial visual presentation (RSVP)"
+      "zh-TW": "快速連續呈現閱讀",
+      "en": "Rapid serial presentation"
     }
   },
   "seagull-flight": {

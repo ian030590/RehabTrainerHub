@@ -69,28 +69,23 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
           onClick={toggleDetent}
           type="button"
         />
+        <h2 id="activity-source-title" ref={titleRef} tabIndex={-1} onKeyDown={event => {
+          if (event.key !== 'Tab' || event.shiftKey) return;
+          event.preventDefault();
+          dialogRef.current?.querySelector<HTMLButtonElement>(
+            isMobile ? '.activity-source-handle' : '.activity-source-close',
+          )?.focus();
+        }}>{shown?.title}</h2>
         <button aria-label={copy.close} className="activity-source-close" onClick={onClose} type="button">
           <span className="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </div>
       <div className="activity-source-content" data-bottom-sheet-content>
-        <div className="activity-source-header">
-          <h2 id="activity-source-title" ref={titleRef} tabIndex={-1} onKeyDown={event => {
-            if (event.key !== 'Tab' || event.shiftKey) return;
-            event.preventDefault();
-            dialogRef.current?.querySelector<HTMLButtonElement>(
-              isMobile ? '.activity-source-handle' : '.activity-source-close',
-            )?.focus();
-          }}>{shown?.title}</h2>
-          <div className="module-card-labels">
-            {shown?.categoryLabel && <span className="module-category-tag">{shown.categoryLabel}</span>}
-            <span className="module-subcategory-tag">{shown?.subcategoryLabel}</span>
-          </div>
-        </div>
         {shown && summary && (
           <div key={shown.id}>
-            <section className="activity-source-mechanism">
-              <h3>{copy.mechanismTitle}</h3>
+            <p className="activity-source-kind">{[shown.categoryLabel, shown.subcategoryLabel].filter(Boolean).join(' · ')}</p>
+            <section className="activity-source-lead">
+              <h3 className="sr-only">{copy.mechanismTitle}</h3>
               {details ? <p>{details.mechanism[locale]}</p> : failed || data ? (
                 <div role="alert">
                   <p>{copy.loadError}</p>
@@ -112,53 +107,60 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
               </button>
               <p>{shown.requirement === 'none' ? lobby.deviceFree : lobby.requirements[shown.requirement]}</p>
             </div>
-            <dl className="activity-source-facts">
-              <div><dt>{copy.templateTitle}</dt><dd>{summary.template[locale]}</dd></div>
-              <div><dt>{copy.basisTitle}</dt><dd>{copy.basisLong[summary.basis]}</dd></div>
-            </dl>
-            <div className="activity-source-scope">
-              {details && <>
-                <h3>{copy.limitsTitle}</h3>
-                <p>{details.limits[locale]}</p>
-              </>}
-              <p>{copy.scopeNote}</p>
+            <div className="activity-source-background">
+              <section className="activity-source-text">
+                <h3>{copy.templateTitle}</h3>
+                <p className="activity-source-name">{summary.template[locale]}</p>
+                <p className="activity-source-small">{copy.basisLong[summary.basis]}</p>
+              </section>
+              <section className="activity-source-text">
+                {details && <>
+                  <h3>{copy.limitsTitle}</h3>
+                  <p>{details.limits[locale]}</p>
+                </>}
+                <p className="activity-source-small">{copy.scopeNote}</p>
+              </section>
+              {details && data && (
+                <div className="activity-source-more">
+                  <details>
+                    <summary><h3>{copy.stepsTitle}</h3></summary>
+                    <ol className="activity-source-steps">
+                      {details.steps.map((step, index) => (
+                        <li key={index}><span aria-hidden="true">{index + 1}</span>{step[locale]}</li>
+                      ))}
+                    </ol>
+                  </details>
+                  <details>
+                    <summary>
+                      <h3>{copy.studiesTitle}</h3>
+                      <span className="activity-source-count">
+                        {copy.studiesCount[details.findings.length === 1 ? 'one' : 'other'].replace('{count}', String(details.findings.length))}
+                      </span>
+                    </summary>
+                    <ul className="activity-source-studies">
+                      {details.findings.map(finding => {
+                        const reference = data.references[finding.ref];
+                        const href = reference.pmid
+                          ? 'https://pubmed.ncbi.nlm.nih.gov/' + reference.pmid + '/'
+                          : 'https://doi.org/' + reference.doi;
+                        return (
+                          <li key={finding.ref}>
+                            <p className="activity-source-small">{copy.kinds[reference.kind]} · {reference.year}</p>
+                            <p>{finding[locale]}</p>
+                            <p className="activity-source-reference" lang="en">
+                              <a href={href} rel="noopener noreferrer" target="_blank">
+                                {reference.title}<span className="sr-only" lang={locale}>{copy.newTab}</span>
+                              </a>
+                              {reference.authors} · {reference.journal}
+                            </p>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                </div>
+              )}
             </div>
-            {details && data && (
-              <div className="lobby-guide-details">
-                <details>
-                  <summary><h3>{copy.stepsTitle}</h3></summary>
-                  <ol className="activity-source-steps">
-                    {details.steps.map((step, index) => (
-                      <li key={index}><span aria-hidden="true">{index + 1}</span>{step[locale]}</li>
-                    ))}
-                  </ol>
-                </details>
-                <details>
-                  <summary><h3>{copy.studiesTitle}</h3></summary>
-                  <ul className="activity-source-studies">
-                    {details.findings.map(finding => {
-                      const reference = data.references[finding.ref];
-                      const href = reference.pmid
-                        ? 'https://pubmed.ncbi.nlm.nih.gov/' + reference.pmid + '/'
-                        : 'https://doi.org/' + reference.doi;
-                      return (
-                        <li key={finding.ref}>
-                          <strong>{copy.kinds[reference.kind]} · {reference.year}</strong>
-                          <p>{finding[locale]}</p>
-                          <p className="activity-source-reference" lang="en">
-                            {reference.authors}{' '}
-                            <a href={href} rel="noopener noreferrer" target="_blank">
-                              {reference.title}<span className="sr-only" lang={locale}>{copy.newTab}</span>
-                            </a>{' '}
-                            {reference.journal}
-                          </p>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </details>
-              </div>
-            )}
           </div>
         )}
       </div>

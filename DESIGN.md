@@ -50,6 +50,11 @@ typography:
     fontWeight: 700
     lineHeight: 1.4
     letterSpacing: "-0.015em"
+  lead:
+    fontFamily: "Noto Sans TC, PingFang TC, Microsoft JhengHei, Microsoft JhengHei UI, Arial, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 500
+    lineHeight: 1.7
   body:
     fontFamily: "Noto Sans TC, PingFang TC, Microsoft JhengHei, Microsoft JhengHei UI, Arial, sans-serif"
     fontSize: "1rem"
@@ -60,6 +65,11 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 700
     lineHeight: 1.3
+  note:
+    fontFamily: "Noto Sans TC, PingFang TC, Microsoft JhengHei, Microsoft JhengHei UI, Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.6
   code:
     fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace"
     fontSize: "0.875rem"
@@ -228,17 +238,19 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 2。安靜不喧嘩；大廳的卡片網格�
 - **Display**（`display`，`--type-display`）：每頁唯一的 H1。大廳 H1 以 `clamp(var(--type-headline), 3.5vw, var(--type-display))` 縮放；手機為 headline 尺寸，可自然換行。
 - **Headline**（`headline`，`--type-headline`）：區段 H2，含大廳「所有練習活動」結果標題（手機為 title 尺寸，與旁邊的選類別按鈕同高）。
 - **Title**（`title`，`--type-title`）：卡片標題、篩選面板標題、指南小標與次區段 H3；H2 語意不因縮為 title 尺寸而改變。
+- **Lead**（`lead`，`--type-lead`）：做法說明視窗的第一段，18px、字重 500，只用在這裡。
 - **Body**（`body`，`--type-body`）：內文、表單、按鈕、品牌中文名。至少 16px；長文每行約 30 到 45 個中文字。強調連結與操作文字用 700 到 800。
-- **Label**（`label`，`--type-label`）：分類標籤、篩選計數、手機底部分頁文字、品牌英文副名、頁尾。計數使用 `tabular-nums`。這是全站最小字級。
+- **Label**（`label`，`--type-label`）：分類標籤、篩選計數、手機底部分頁文字、品牌英文副名、頁尾。計數使用 `tabular-nums`。必要資訊最小用到這一級。
+- **Note**（`note`，`--type-note`）：13px、字重 400，只給略過也不影響練習的文字：卡片的做法參考與研究出處。
 
-五個角色在 `globals.css` 的 `:root` 定義為 `--type-*` token；`globals.css` 與 `practicePlans.css` 的每個文字 `font-size` 都取這五個 token，或兩個 token 之間的 `clamp()`（圖示字形的 px 尺寸除外），由 `check-hub-presentation.test.mjs` 檢查。Display 只給每頁的 H1；進度統計並排顯示數值與標籤，分別使用 body 與 label；開發者頁 H1 以 `clamp(var(--type-headline), 5.6vw, var(--type-display))` 縮放，區段 H2 在各寬度都是 headline。管理後台的表格與欄位說明、開發者頁的程式碼區塊是密集資料，用 label。
+七個角色在 `globals.css` 的 `:root` 定義為 `--type-*` token；`globals.css` 與 `practicePlans.css` 的每個文字 `font-size` 都取這些 token，或兩個 token 之間的 `clamp()`（圖示字形的 px 尺寸除外），由 `check-hub-presentation.test.mjs` 檢查。Display 只給每頁的 H1；進度統計並排顯示數值與標籤，分別使用 body 與 label；開發者頁 H1 以 `clamp(var(--type-headline), 5.6vw, var(--type-display))` 縮放，區段 H2 在各寬度都是 headline。管理後台的表格與欄位說明、開發者頁的程式碼區塊是密集資料，用 label。
 
 `h1` 到 `h3` 一律 700、`letter-spacing: -0.015em`、`text-wrap: wrap`；段落使用 `text-wrap: pretty`。繁中開發者標題依 `:lang(zh)`（涵蓋 `zh-TW`、`zh-Hant-TW`）調整行高與手機字級，保留自然換行。
 
 `training-panel` 維持倉庫要求：H2、H3、P 與有序規則清單，文字字重至少 700，對應設定表單基準放大 1.15 倍，保留可讀行高。
 
 ### Named Rules
-**The Readable Floor Rule.** 必要資訊不小於 14px，內文、表單、按鈕不小於 16px；不照搬參照文件的 14 到 15px 貼文內文或 11 到 13px 關鍵標籤。必要資料不可只靠圖示或 tooltip 傳達。
+**The Readable Floor Rule.** 必要資訊不小於 14px（13px 的 note 不放必要資訊），內文、表單、按鈕不小於 16px；不照搬參照文件的 14 到 15px 貼文內文或 11 到 13px 關鍵標籤。必要資料不可只靠圖示或 tooltip 傳達。
 
 **The Semantic Heading Rule.** 每頁一個 H1，區段 H2，卡片與次區段 H3；層級由語意決定，視覺縮放不改變標籤。
 
@@ -299,6 +311,8 @@ Dial: ENERGY 1 / RHYTHM 1 / MOTION 2。安靜不喧嘩；大廳的卡片網格�
 - **進度頁的四種狀態**：訪客、載入中、讀取失敗、沒有紀錄各用不同文字。還不知道是否登入時只寫載入中，不先顯示訪客畫面或數字。讀取失敗提供「重新載入」，不寫 0。真的沒有紀錄才寫 0，並附「去選一個活動」。統計格數字在上、說明在下，字詞不從中間斷開。訪客看到這個瀏覽器的連續天數、練習次數與每日任務，不顯示近期遊玩和成就。清單滿 200 次時數字加上「+」。
 - **訪客的紀錄提示**：放在遊戲框下方的一行，不蓋住成績或返回按鈕。這個瀏覽器第一次練習前說明會留下什麼，練習開始就收起。確認存檔後才寫「這次只列在這個瀏覽器」，旁邊可以清除紀錄。登入的人不會看到。
 - **遊戲卡**（`card-game`）：白表面、`border` 細邊、16px 圓角、最小高度 390px，手機不設最小高度。上方 16:9 預覽區以分類淡底襯底，第一張卡的預覽圖優先載入。下方 20px 內距（手機上下 12px、左右 16px）依序放可換行的標籤列（分類、主題徽章、網路需求）、H3 名稱、上次練習日期、玩法簡介、裝置需求、操作列、做法參考。兩欄以上時同一排卡片用 subgrid 共用各行高度，開始鈕對齊。官方卡不顯示作者與版本：先說做什麼、需要什麼。
+- **做法參考**：卡片最後一行，只寫「做法參考：」與做法名稱，不加括號；note 字級、`text-subtle`、字重 400，觸控高度仍有 44px。卡片上只有分類、名稱與開始鈕用粗體。
+- **做法說明視窗**：標題與關閉鈕固定在上方，下方由大到小依序是：分類、18px 的玩法機制、開始鈕、一條分隔線、參考的做法、和研究的差別，以及兩個可展開的段落（一回合怎麼進行、參考的研究）。每篇研究依序寫類型與年份、發現、出處，彼此用細線分開，不加外框。
 - **裝置需求**：有攝影機或麥克風需求時才顯示一行輔助文字色的純文字加圖示（不是 chip）。官方卡取 `moduleFlowManifest` 的 `mediaPermission`，第三方卡由 release capabilities 推得；文案為「需要攝影機」「可選用攝影機」「需要攝影機或麥克風」「需要攝影機和麥克風」「需要麥克風」，搭配對應裝置圖示。
 - **預覽圖替代文字**：「{名稱} 活動畫面」，不重複簡介；卡上主題標誌為裝飾圖，替代文字為空。
 - **深色模式的預覽圖**：蓋一層由 `primary` 與 `heading` 混出的暖米色（色彩增值），白底不刺眼，圖中的字和線條仍可辨識。淺色模式照原圖顯示，兩種模式都不裁切。

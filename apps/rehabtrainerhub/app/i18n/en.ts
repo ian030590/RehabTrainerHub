@@ -103,15 +103,8 @@ export const en = {
     activitySource: {
       mechanismTitle: 'How this activity works',
       cardLabel: 'Modelled on: {template}',
-      cardBasis: ' ({basis})',
       forActivity: ', about {title}',
-      basisShort: {
-        training: 'practice studies',
-        task: 'research task',
-        play: 'familiar game'
-      },
       templateTitle: 'Modelled on',
-      basisTitle: 'Background',
       basisLong: {
         training: 'Training studies have used this kind of practice.',
         task: 'Researchers use this kind of task to observe or measure performance. Whether repeated practice changes anything is not established.',
@@ -120,6 +113,7 @@ export const en = {
       scopeNote: 'Study results come from the people and methods in each study. They do not mean this activity gives the same results.',
       stepsTitle: 'How one round works',
       studiesTitle: 'Studies referenced',
+      studiesCount: { one: '1 study', other: '{count} studies' },
       limitsTitle: 'How this activity differs',
       kinds: {
         'task-origin': 'Source of the method',

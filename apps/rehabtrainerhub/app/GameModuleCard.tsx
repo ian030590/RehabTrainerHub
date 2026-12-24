@@ -73,8 +73,7 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
   const { lobby: copy, activitySource: sourceCopy } = GetHubUiCopy(language);
   const locale = language === 'en' ? 'en' : 'zh-TW';
   const source = GetActivitySummary(game);
-  const sourceLabel = source && sourceCopy.cardLabel
-    .replace('{template}', source.template[locale].replace(/\s*[（(][^（）()]*[）)]$/, ''));
+  const sourceLabel = source && sourceCopy.cardLabel.replace('{template}', source.template[locale]);
   const platformCopy = language === 'en'
     ? {
         author: 'Author',
@@ -161,10 +160,7 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
             }}
             type="button"
           >
-            <span className="lobby-link-label">
-              {sourceLabel}
-              <span className="module-card-source-basis">{sourceCopy.cardBasis.replace('{basis}', sourceCopy.basisShort[source.basis])}</span>
-            </span>
+            <span className="module-card-source-label">{sourceLabel}</span>
             <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
           </button>
         )}

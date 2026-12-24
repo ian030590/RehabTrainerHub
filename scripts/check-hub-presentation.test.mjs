@@ -45,7 +45,7 @@ test('every site text size uses a type role while verified glyph selectors keep 
     for (const { selector, body } of SiteRules(css)) {
       if (/material-symbols-outlined|-icon\b|\bsvg\b/.test(selector)) continue;
       for (const [, value] of body.matchAll(/\bfont-size:\s*([^;]+);/g)) {
-        const token = /^var\(--type-(display|headline|title|body|label)\)$/;
+        const token = /^var\(--type-(display|headline|title|lead|body|label|note)\)$/;
         const clamp = /^clamp\(var\(--type-(display|headline|title|body|label)\),\s*[\d.]+vw,\s*var\(--type-(display|headline|title|body|label)\)\)$/;
         if (!token.test(value.trim()) && !clamp.test(value.trim()) && !/^(inherit|100%)$/.test(value.trim())) {
           failures.push(`${file} ${selector}: ${value}`);
@@ -53,7 +53,7 @@ test('every site text size uses a type role while verified glyph selectors keep 
       }
     }
   }
-  assert.deepEqual(failures, [], 'Site text must use the shared roles with a 14px label floor.');
+  assert.deepEqual(failures, [], 'Site text must use the shared roles.');
 });
 
 test('Hub page headings and install instructions omit eyebrow labels and their obsolete styles', async () => {
@@ -402,10 +402,10 @@ test('site colors use shared tokens outside the two root palettes', async () => 
   assert.deepEqual(failures, []);
 });
 
-test('the Hub declares five type roles in its first root block and reuses them for lobby text', async () => {
+test('the Hub declares its type roles in its first root block and reuses them for lobby text', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const root = css.match(/:root\s*\{([^}]*)\}/)[1];
-  for (const [role, value] of Object.entries({ display: '2.8125rem', headline: '1.875rem', title: '1.375rem', body: '1rem', label: '0.875rem' })) {
+  for (const [role, value] of Object.entries({ display: '2.8125rem', headline: '1.875rem', title: '1.375rem', lead: '1.125rem', body: '1rem', label: '0.875rem', note: '0.8125rem' })) {
     assert.match(root, new RegExp(`--type-${role}:\\s*${value.replace('.', '\\.')}\\s*;`));
   }
   const modern = css.match(/@supports\s*\(color:\s*oklch\([^)]*\)\)\s*\{\s*:root\s*\{([^}]+)\}/)[1];
@@ -419,12 +419,12 @@ test('every lobby text size uses a type role while icon glyphs retain their own 
   for (const { selector, body } of LobbyRules(css)) {
     for (const [, value] of body.matchAll(/\bfont-size:\s*([^;]+);/g)) {
       if (/material-symbols-outlined|-icon/.test(selector)) continue;
-      const token = /^var\(--type-(display|headline|title|body|label)\)$/;
+      const token = /^var\(--type-(display|headline|title|lead|body|label|note)\)$/;
       const clamp = /^clamp\(var\(--type-(display|headline|title|body|label)\),\s*[\d.]+vw,\s*var\(--type-(display|headline|title|body|label)\)\)$/;
       if (!token.test(value.trim()) && !clamp.test(value.trim())) failures.push(`${selector}: ${value}`);
     }
   }
-  assert.deepEqual(failures, [], 'Lobby text must use the five type roles, including its phone and tablet rules.');
+  assert.deepEqual(failures, [], 'Lobby text must use the type roles, including its phone and tablet rules.');
 });
 
 test('lobby corners use the radius scale instead of literal pixel radii', async () => {
@@ -733,7 +733,7 @@ test('UX-874 cards put the source after the actions and the internet label in th
     '@rehab-trainer/ui/components/CardImagePlaceholder': { CardImagePlaceholder: 'img' },
     './activitySources': { GetActivitySummary: () => ({ basis: 'task', template: { en: 'Example task' } }) },
     './i18n': { GetHubUiCopy: () => ({ lobby: { requirements: { camera: 'Camera required' } }, activitySource: {
-      cardLabel: '{template}', cardBasis: ' ({basis})', basisShort: { task: 'research task' }, forActivity: ', {title}' } }) },
+      cardLabel: '{template}', forActivity: ', {title}' } }) },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
   })[name]);
   const tree = loaded.exports.GameModuleCard({ language: 'en', onShowSource() {}, children: { type: 'button', props: {} },
@@ -1258,7 +1258,7 @@ test('install is an underlined neutral link beside a wider primary start button'
   assert.match(label, /text-decoration:\s*underline;/);
   assert.match(label, /text-decoration-thickness:\s*1px;/);
   assert.match(label, /text-underline-offset:\s*4px;/);
-  assert.match(link, /color:\s*var\(--text\);/);
+  assert.match(link, /color:\s*var\(--text-muted\);/);
   assert.match(link, /background:\s*transparent;/);
   assert.match(link, /border:\s*0;/);
   assert.match(link, /flex:\s*0 0 auto;/);

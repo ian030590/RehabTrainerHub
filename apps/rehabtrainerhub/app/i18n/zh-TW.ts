@@ -102,16 +102,9 @@ export const zhTW = {
     },
     activitySource: {
       cardLabel: '做法參考：{template}',
-      cardBasis: '（{basis}）',
       forActivity: '，{title}的做法說明',
-      basisShort: {
-        training: '練習研究',
-        task: '研究觀察用',
-        play: '一般遊戲'
-      },
       mechanismTitle: '這個活動怎麼做',
       templateTitle: '參考的做法',
-      basisTitle: '這種做法的背景',
       basisLong: {
         training: '有訓練研究採用過這類練習。',
         task: '研究人員用這類活動觀察或測量表現。反覆練習能否帶來改變，尚未確立。',
@@ -120,6 +113,7 @@ export const zhTW = {
       scopeNote: '研究結果來自研究中的對象與做法，不代表使用這個活動會有相同結果。',
       stepsTitle: '一回合怎麼進行',
       studiesTitle: '參考的研究',
+      studiesCount: { one: '1 篇', other: '{count} 篇' },
       limitsTitle: '和研究的差別',
       kinds: {
         'task-origin': '研究方法來源',

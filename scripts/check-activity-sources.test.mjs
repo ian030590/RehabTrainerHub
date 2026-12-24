@@ -89,7 +89,7 @@ const game = { id: 'fixture', launch: { contract: 'catalog-v1' }, title: 'Sample
   requirement: 'none', categoryLabel: 'Category', subcategoryLabel: 'Subcategory', theme: {} };
 
 function Fixture(basis) {
-  const summaries = { fixture: { basis, template: Label('Example task (plain words)') } };
+  const summaries = { fixture: { basis, template: Label('Example task') } };
   const copy = Load('i18n/en.ts', {}).en.hubUi;
   return {
     'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
@@ -124,9 +124,8 @@ test('AG-COPY-09 activity titles do not borrow brand names', () => {
   }
 });
 
-test('UX-869 official cards pair each template with its basis and exclude same-slug submissions', () => {
+test('UX-869 official cards name only the template in one quiet line and exclude same-slug submissions', () => {
   const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.activitySource;
-  assert.deepEqual(zh.basisShort, { training: '練習研究', task: '研究觀察用', play: '一般遊戲' });
   assert.equal(zh.kinds['task-origin'], '研究方法來源');
   assert.equal(zh.kinds.observational, '實驗或觀察研究');
   assert.equal(Load('i18n/en.ts', {}).en.hubUi.activitySource.kinds.observational, 'Experimental or observational study');
@@ -134,15 +133,17 @@ test('UX-869 official cards pair each template with its basis and exclude same-s
   assert.equal(Load('i18n/en.ts', {}).en.hubUi.activitySource.kinds['game-analysis'], 'Analysis of the game');
   assert.equal(zh.limitsTitle, '和研究的差別');
   assert.equal(zh.studiesTitle, '參考的研究');
-  for (const [basis, label] of Object.entries({ training: 'practice studies', task: 'research task', play: 'familiar game' })) {
+  for (const { template } of Object.values(Data('summary'))) {
+    for (const name of Object.values(template)) assert.doesNotMatch(name, /[（()）]/, 'Method names carry no brackets');
+  }
+  for (const basis of ['training', 'task', 'play']) {
     const { GameModuleCard } = Load('GameModuleCard.tsx', Fixture(basis));
     let selected;
     const Button = item => Nodes(GameModuleCard({ game: item, language: 'en', onShowSource: value => { selected = value; } }))
       .find(node => node.props['aria-haspopup'] === 'dialog');
     const button = Button(game);
     assert.equal(button.props.className, 'module-card-source');
-    assert.ok(Text(button).includes('Modelled on: Example task (' + label + ')'));
-    assert.equal(Text(Nodes(button).find(node => node.props.className === 'module-card-source-basis')).trim(), '(' + label + ')');
+    assert.equal(Text(Nodes(button).find(node => node.props.className === 'module-card-source-label')), 'Modelled on: Example task');
     button.props.onClick({ currentTarget: { focus() {} } });
     assert.equal(selected, game);
     assert.equal(Button({ ...game, launch: { contract: 'package-v1' } }), undefined);
@@ -176,6 +177,7 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
   const tools = Nodes(loading).find(node => node.props['data-bottom-sheet-drag-region']);
   assert.ok(!Nodes(content).includes(tools), 'Dragging the handle must work even when the content is scrolled');
   assert.equal(Nodes(tools).filter(node => node.type === 'button').length, 2);
+  assert.ok(Nodes(tools).some(node => node.type === 'h2'), 'The title stays in view while the text scrolls');
   assert.ok(Nodes(loading).some(node => node.props.role === 'status'));
   assert.ok(Text(loading).includes(scope));
   requests[0].reject(new Error('offline'));
@@ -197,7 +199,7 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
   const ready = Show(game);
   assert.ok(Text(ready).includes(scope));
   assert.ok(Text(ready).includes('Mechanism'));
-  assert.ok(Text(ready).includes('Example task (plain words)'));
+  assert.ok(Text(ready).includes('Example task'));
   assert.ok(Text(ready).includes('Subcategory'));
   const sections = Nodes(ready).filter(node => node.type === 'details');
   assert.equal(sections.length, 2);
@@ -207,6 +209,7 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
   assert.ok(sections.every(node => !Text(node).includes('Limits here')));
   assert.match(Text(ready), /How this activity differs.*Limits here.*How one round works.*Studies referenced/);
   assert.match(Text(sections[1]), /Source of the method.*2001.*Finding A.*Citation A.*Measurement study.*2002.*Finding B.*Citation B/);
+  assert.equal(Text(Nodes(sections[1]).find(node => node.type === 'summary')), 'Studies referenced2 studies');
   assert.deepEqual(Nodes(ready).filter(node => node.type === 'a').map(node => node.props.href),
     ['https://pubmed.ncbi.nlm.nih.gov/123/', 'https://doi.org/10.0000/fixture']);
   Show(null);
@@ -231,12 +234,13 @@ test('UX-882 the explanation says how the activity works, then offers one Start 
   const Start = tree => Nodes(tree).filter(node => node.type === 'button' && /Start training/.test(Text(node)));
   assert.equal(Start(Show({ ...game, requirement: 'camera' })).length, 1, 'Start is ready before the details load');
   request.resolve({
-    games: { fixture: { mechanism: Label('Mechanism'), steps: [Label('First'), Label('Second')], limits: Label('Limits here'), findings: [] } },
-    references: {},
+    games: { fixture: { mechanism: Label('Mechanism'), steps: [Label('First'), Label('Second')], limits: Label('Limits here'), findings: [{ ref: 'a', ...Label('Finding A') }] } },
+    references: { a: { kind: 'task-origin', year: 2001, pmid: '123', title: 'Citation A' } },
   });
   await new Promise(resolve => setImmediate(resolve));
   const ready = Show({ ...game, requirement: 'camera' });
   assert.match(Text(ready), /Sample.*How this activity works.*Mechanism.*Start training.*Camera required.*Modelled on.*Example task.*Limits here.*How one round works/);
+  assert.match(Text(ready), /Studies referenced1 study/);
   assert.match(Text(Show(game)), /Start training.*No camera or microphone needed/);
 
   const clicks = [], previous = globalThis.document;
@@ -256,7 +260,7 @@ test('UX-882 the explanation says how the activity works, then offers one Start 
   } finally { globalThis.document = previous; }
 
   const css = Read('globals.css');
-  const sticky = [...css.matchAll(/@media ([^{]+)\{\s*([^{}]*\.activity-source-start)\s*\{[^}]*position: sticky;\s*top: calc\(-1 \* /g)].map(match => match[1] + match[2]);
+  const sticky = [...css.matchAll(/@media ([^{]+)\{\s*([^{}]*\.activity-source-start)\s*\{[^}]*position: sticky;\s*top: 0;/g)].map(match => match[1] + match[2]);
   assert.equal(sticky.length, 2);
   assert.ok(sticky.every(rule => rule.includes('(min-height: 481px)')));
   assert.ok(sticky.some(rule => rule.includes('(min-width: 1024px)')));

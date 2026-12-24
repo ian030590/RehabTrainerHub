@@ -57,7 +57,6 @@ test('UX-875 phone cards and the results heading use less height, and card tags 
     ['.module-card-meta > *', 'min-width', '0'],
     ['.module-card-labels > span', 'white-space', 'normal'],
     ['.module-card-labels > span', 'overflow-wrap', 'anywhere'],
-    ['.module-card-source-basis', 'white-space', 'nowrap'],
     ['.module-grid .module-card-content', 'padding', '12px 16px', phone],
     ['.module-grid .module-card', 'min-height', '0', phone],
     ['.module-grid .module-card-content > p', 'margin-bottom', '12px', phone],
@@ -114,4 +113,32 @@ test('UX-895 dark mode covers bright previews with a warm tint and changes nothi
   for (const [property, value] of [['mix-blend-mode', 'multiply'], ['background', 'color-mix(in srgb, var(--primary) 72%, var(--heading))'], ['inset', '0'], ['pointer-events', 'none']]) {
     assert.equal(Value(styles, cover, property), value, property);
   }
+});
+
+test('UX-894 the source line and its window step down from title to citation', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  const desktop = '(min-width: 1024px)';
+  const phone = '(max-width: 1023px)';
+  for (const [selector, property, value, media] of [
+    // Few people open the source, so its line is the quietest text on the card.
+    ['.module-card-source', 'font-size', 'var(--type-note)'], ['.module-card-source', 'font-weight', '400'],
+    ['.module-card-source', 'color', 'var(--text-subtle)'], ['.module-card-source', 'min-height', '44px'],
+    ['.module-card-content > p', 'font-weight', '400'], ['.module-card-meta > .module-network-requirement', 'font-weight', '400'],
+    ['.official-game-actions > a:last-child', 'font-weight', '500'],
+    ['.activity-source-controls h2', 'font-size', 'var(--type-title)'],
+    ['.activity-source-controls h2', 'font-size', 'clamp(var(--type-title), 2vw, var(--type-headline))', desktop],
+    ['.activity-source-lead p', 'font-size', 'var(--type-lead)'], ['.activity-source-lead p', 'font-weight', '500'],
+    ['.activity-source-text h3', 'font-size', 'var(--type-body)'], ['.activity-source-text h3', 'font-weight', '700'],
+    ['.activity-source-text p', 'font-size', 'var(--type-body)'], ['.activity-source-text p', 'font-weight', '400'],
+    ['.activity-source-text p', 'color', 'var(--text-muted)'],
+    ['.activity-source-text .activity-source-name', 'color', 'var(--text)'], ['.activity-source-text .activity-source-name', 'font-weight', undefined],
+    ['.activity-source-text .activity-source-small', 'font-size', 'var(--type-label)'],
+    // The shared sheet styles have two attribute selectors, so the bar needs a third to sit above the title.
+    ['.activity-source-dialog[open] .activity-source-handle', 'place-items', 'start center', phone],
+    ['.activity-source-studies .activity-source-reference', 'font-size', 'var(--type-note)'],
+  ]) assert.equal(Value(styles, selector, property, media), value, `${selector} ${property}`);
+  // 13px is below the floor for text a reader needs, so only these two may use it.
+  const notes = [];
+  styles.walkDecls('font-size', declaration => { if (declaration.value.includes('--type-note')) notes.push(...declaration.parent.selectors); });
+  assert.deepEqual(notes.sort(), ['.activity-source-studies .activity-source-reference', '.module-card-source']);
 });

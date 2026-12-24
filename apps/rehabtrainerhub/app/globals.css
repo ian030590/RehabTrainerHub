@@ -64,8 +64,10 @@
   --type-display: 2.8125rem;
   --type-headline: 1.875rem;
   --type-title: 1.375rem;
+  --type-lead: 1.125rem;
   --type-body: 1rem;
   --type-label: 0.875rem;
+  --type-note: 0.8125rem;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Microsoft JhengHei UI", Arial, sans-serif;
 
   /* Shared AuthPanel tokens */
@@ -1928,7 +1930,7 @@ html:has(dialog.package-game-overlay[open]) {
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .module-theme-badge {
@@ -1949,8 +1951,9 @@ html:has(dialog.package-game-overlay[open]) {
 .module-card-content > p {
   flex: 1 1 auto;
   margin-bottom: 16px;
-  color: var(--text-subtle);
+  color: var(--text-muted);
   font-size: var(--type-body);
+  font-weight: 400;
   line-height: 1.6;
 }
 
@@ -1958,23 +1961,25 @@ html:has(dialog.package-game-overlay[open]) {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0 0 12px;
   color: var(--text-muted);
-  font-size: var(--type-body);
+  font-size: var(--type-label);
+  font-weight: 500;
 }
 
 .module-card-requirement-icon {
   font-size: var(--type-body);
 }
 
-.module-network-requirement {
+.module-card-meta > .module-network-requirement {
   display: flex;
   align-items: center;
   gap: var(--space-input-helper);
-  color: var(--text-muted);
+  padding-block: 2px;
+  color: var(--text-subtle);
   font-size: var(--type-label);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .module-network-requirement-icon {
@@ -1986,36 +1991,52 @@ html:has(dialog.package-game-overlay[open]) {
   margin-bottom: var(--space-heading-caption);
   color: var(--text-muted);
   font-size: var(--type-label);
-  font-weight: 700;
+  font-weight: 500;
 }
 
+/* Few people open the source. It is the quietest line on the card, and its 44px touch area reaches into the padding below. */
 .module-card-source {
-  min-height: max(44px, 3.2em);
+  min-height: 44px;
   padding: 0;
-  margin-top: var(--space-heading-caption);
+  margin: 0 0 -12px;
   border: 0;
   background: none;
-  color: var(--text-muted);
-  font-size: var(--type-label);
-  font-weight: 700;
-  line-height: 1.6;
+  color: var(--text-subtle);
+  font-size: var(--type-note);
+  font-weight: 400;
+  line-height: 1.5;
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.module-card-source-basis { white-space: nowrap; }
-
 .module-card-source:is(:hover, :active) { color: var(--primary); }
+.module-card-source:is(:hover, :active) .module-card-source-label { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Drawn with borders, so the icon font needs no more glyphs. */
+.module-card-source-label::after,
+.activity-source-more summary::after {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-inline: 6px 2px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  vertical-align: 0.12em;
+  rotate: -45deg;
+}
 
 :where(:root:not([data-input="pointer"])) .module-card-source:focus-visible,
-:where(:root:not([data-input="pointer"])) .activity-source-dialog :is(a, button, h2):focus-visible {
+:where(:root:not([data-input="pointer"])) .activity-source-dialog :is(a, button, h2, summary):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
 .activity-source-dialog {
   --category-fill-lift: 0%;
+  --hairline: color-mix(in srgb, var(--border) 40%, var(--surface));
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -2025,16 +2046,33 @@ html:has(dialog.package-game-overlay[open]) {
 
 .activity-source-dialog[open] { display: flex; flex-direction: column; }
 
+/* The title and the close button stay in view while the text scrolls. */
+.activity-source-controls {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-button);
+  padding: var(--space-group) var(--space-inset) 0;
+}
+
+.activity-source-controls h2 {
+  min-width: 0;
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: var(--type-title);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .activity-source-content {
   min-height: 0;
-  padding: var(--space-group) var(--space-group) max(var(--space-group), env(safe-area-inset-bottom));
+  padding: 0 var(--space-inset) max(var(--space-group), env(safe-area-inset-bottom));
   overflow-y: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }
-
-.activity-source-header { margin-bottom: var(--space-group); }
-.activity-source-header h2 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-title); }
 
 .activity-source-close,
 .activity-source-retry {
@@ -2050,10 +2088,8 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .activity-source-close {
-  position: absolute;
-  top: var(--space-group);
-  right: var(--space-group);
   display: grid;
+  flex: none;
   width: 44px;
   padding: 0;
   place-items: center;
@@ -2065,27 +2101,29 @@ html:has(dialog.package-game-overlay[open]) {
   background: var(--surface-strong);
 }
 
-.activity-source-content :is(p, li, dd) { font-size: var(--type-body); line-height: 1.75; }
-.activity-source-scope h3 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-body); }
-.activity-source-scope p:last-child { font-size: var(--type-label); }
-.activity-source-scope p + p { margin-top: var(--space-heading-caption); }
+.activity-source-content p { margin: 0; }
 .activity-source-content a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 .activity-source-content a:is(:hover, :active) { text-decoration-thickness: 2px; }
 
-.activity-source-mechanism h3 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-body); }
-.activity-source-mechanism p { margin: 0; }
+.activity-source-kind { color: var(--text-muted); font-size: var(--type-label); }
 
+/* Two lines are kept free while the text loads, so Start does not move under a finger. */
+.activity-source-lead { min-height: calc(2 * 1.7 * var(--type-lead)); margin-top: 16px; }
+.activity-source-lead p { font-size: var(--type-lead); font-weight: 500; line-height: 1.7; }
+
+/* The only full divider: above it is what to do now, below it is background. */
 .activity-source-start {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-button) 16px;
-  padding-block: 12px;
-  margin-bottom: var(--space-heading-caption);
+  padding-block: 16px 20px;
+  margin-bottom: var(--space-group);
+  border-bottom: 1px solid var(--hairline);
   background: var(--surface);
 }
 
-.activity-source-start p { margin: 0; color: var(--text-muted); font-size: var(--type-label); font-weight: 700; }
+.activity-source-start p { color: var(--text-muted); font-size: var(--type-label); }
 
 .activity-source-start button {
   display: inline-flex;
@@ -2105,74 +2143,85 @@ html:has(dialog.package-game-overlay[open]) {
 
 .activity-source-start button:is(:hover, :active) { background: var(--trainer-color-dark); }
 
-/* The offset cancels the padding of the scroll area, so no text shows above the row.
-   Windows shorter than 481px keep the whole area for reading. */
+/* Windows shorter than 481px keep the whole area for reading. */
 @media (min-width: 1024px) and (min-height: 481px) {
-  .activity-source-start { position: sticky; top: calc(-1 * var(--space-group)); z-index: 1; }
+  .activity-source-start { position: sticky; top: 0; z-index: 1; }
   .activity-source-content { scroll-padding-top: 96px; }
 }
 
 @media (max-width: 1023px) and (min-height: 481px) {
-  .activity-source-dialog[data-sheet-detent="large"] .activity-source-start { position: sticky; top: calc(-1 * var(--space-heading-caption)); z-index: 1; }
+  .activity-source-dialog[data-sheet-detent="large"] .activity-source-start { position: sticky; top: 0; z-index: 1; }
   .activity-source-dialog[data-sheet-detent="large"] .activity-source-content { scroll-padding-top: 96px; }
 }
 
-.activity-source-facts { display: grid; gap: var(--space-field); margin: 0 0 var(--space-field); }
-.activity-source-facts dt { color: var(--text-muted); font-size: var(--type-label); font-weight: 700; }
-.activity-source-facts dd { margin: var(--space-input-helper) 0 0; }
+.activity-source-background { display: grid; gap: var(--space-group); }
+.activity-source-text h3 { margin: 0 0 var(--space-input-helper); font-size: var(--type-body); font-weight: 700; }
+.activity-source-text p { color: var(--text-muted); font-size: var(--type-body); font-weight: 400; line-height: 1.75; }
+.activity-source-text .activity-source-name { color: var(--text); }
+.activity-source-text .activity-source-small { font-size: var(--type-label); line-height: 1.7; }
+.activity-source-text p + .activity-source-small { margin-top: var(--space-input-helper); }
 
-.activity-source-scope {
-  padding: 12px 16px;
-  margin-block: var(--space-field);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-muted);
+.activity-source-more > details { border-top: 1px solid var(--hairline); }
+
+.activity-source-more summary {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  color: var(--heading);
+  list-style: none;
+  cursor: pointer;
 }
+
+.activity-source-more summary::-webkit-details-marker { display: none; }
+.activity-source-more summary:is(:hover, :active) { color: var(--primary); }
+.activity-source-more summary h3 { margin: 0; margin-inline-end: auto; color: inherit; font-size: var(--type-body); font-weight: 700; }
+.activity-source-count { color: var(--text-muted); font-size: var(--type-label); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.activity-source-more summary::after {
+  width: 8px;
+  height: 8px;
+  margin: -4px 6px 0 14px;
+  color: var(--text-muted);
+  rotate: 45deg;
+  transition: rotate 180ms ease, margin 180ms ease;
+}
+
+.activity-source-more details[open] > summary::after { margin-top: 4px; rotate: 225deg; }
 
 .activity-source-steps,
-.activity-source-studies {
-  padding: 0;
-  margin: var(--space-heading-caption) 0 var(--space-field);
-  list-style: none;
-}
+.activity-source-studies { padding: 0 0 var(--space-field); margin: 0; list-style: none; }
 
 .activity-source-steps li {
-  position: relative;
   display: grid;
   grid-template-columns: 1.75em 1fr;
   gap: 12px;
+  font-weight: 400;
+  line-height: 1.75;
 }
 
-.activity-source-steps li:not(:last-child) { padding-bottom: var(--space-field); }
-.activity-source-steps li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  inset: 1.75em auto 0 0.875em;
-  width: 1px;
-  background: var(--border);
-}
+.activity-source-steps li + li { margin-top: 12px; }
 
 .activity-source-steps span {
   height: 1.75em;
   border-radius: var(--radius-pill);
-  background: var(--trainer-color);
-  color: var(--category-ink);
+  color: var(--heading);
+  background: var(--surface-muted);
   font-weight: 700;
   text-align: center;
 }
 
-.activity-source-studies li {
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.activity-source-studies li + li { padding-top: var(--space-field); margin-top: var(--space-field); border-top: 1px solid var(--hairline); }
+.activity-source-studies p { font-weight: 400; line-height: 1.75; }
+.activity-source-studies .activity-source-small { color: var(--text-muted); font-size: var(--type-label); font-weight: 600; }
+
+.activity-source-studies .activity-source-reference {
+  margin-top: var(--space-input-helper);
+  color: var(--text-subtle);
+  font-size: var(--type-note);
+  line-height: 1.6;
 }
 
-.activity-source-studies li + li { margin-top: var(--space-field); }
-.activity-source-studies p { padding: 0; margin-top: var(--space-heading-caption); }
-.activity-source-studies .activity-source-reference {
-  color: var(--text-muted);
-  font-size: var(--type-label);
-}
+.activity-source-reference a { display: block; padding-block: 4px; color: var(--text-muted); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 .module-card-footer {
   display: flex;
@@ -2244,9 +2293,9 @@ html:has(dialog.package-game-overlay[open]) {
   padding: 10px 4px;
   border: 0;
   border-radius: 0;
-  color: var(--text);
+  color: var(--text-muted);
   background: transparent;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -3581,7 +3630,7 @@ html:has(dialog.package-game-overlay[open]) {
     border-radius: var(--radius-xl);
   }
   .activity-source-dialog::backdrop { background: var(--bg-overlay); }
-  .activity-source-content { padding-right: calc(var(--space-group) + 44px + var(--space-button)); }
+  .activity-source-controls h2 { font-size: clamp(var(--type-title), 2vw, var(--type-headline)); }
 }
 
 @media (max-width: 1023px) {
@@ -3592,9 +3641,18 @@ html:has(dialog.package-game-overlay[open]) {
     border-width: 1px 1px 0;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
-  .activity-source-controls { position: relative; flex: none; padding-top: var(--space-button); }
-  .activity-source-close { top: var(--space-button); right: var(--space-inset); }
-  .activity-source-content { padding: var(--space-heading-caption) var(--space-inset) max(var(--space-group), env(safe-area-inset-bottom)); }
+  .activity-source-controls { padding-top: 16px; }
+  .activity-source-dialog[open] .activity-source-handle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    place-items: start center;
+    padding-top: 8px;
+    margin: 0;
+    translate: -50% 0;
+  }
+  /* Half open, the last lines fade so the text never looks finished at the edge. */
+  .activity-source-dialog[data-sheet-detent="medium"] .activity-source-content { mask-image: linear-gradient(var(--text) calc(100% - 40px), transparent); }
 }
 
 @media (max-width: 720px) {
