@@ -558,3 +558,37 @@ test('phone assigned-plan headings keep their width and long action labels trunc
   assert.match(phone, /summary\.assigned-practice-plan-row > span\s*\{[^}]*min-width: 0;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
   assert.match(phone, /\.assigned-practice-plan-row\s*\{[^}]*min-height: 44px;/);
 });
+
+test('old module links open the same activity and move to its public address once', async () => {
+  const publicActivity = await import('../apps/rehabtrainerhub/games/publicActivity.js');
+  const catalog = [{ catalogId: 'brain:ufov', runtimeId: 'ufov', copy: module.copy }];
+  const Open = async query => {
+    const hooks = Hooks(), replaced = [];
+    let params = new URLSearchParams(query);
+    const router = { replace: (href, options) => { replaced.push([href, options]); params = new URLSearchParams(href.split('?')[1]); } };
+    const { EmbeddedTraining } = await Load('train/EmbeddedTraining.tsx', {
+      react: hooks.hooks, 'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
+      'next/navigation': { useRouter: () => router, useSearchParams: () => params },
+      '@rehab-trainer/hub-modules/catalog': { ...publicActivity, trainingCatalog: catalog },
+      '@rehab-trainer/ui/officialGameReleases.json': { ufov: {} },
+      '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
+      '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
+      '../publishedGames': { FetchPublishedGames: async () => [] },
+      './R2GameOverlay': { R2GameOverlay: 'official' }, './TrainingOverlay': { TrainingOverlay: 'legacy' },
+    });
+    let tree;
+    for (let pass = 0; pass < 3; pass++) { tree = hooks.Render(EmbeddedTraining); hooks.Flush(); await Settle(); }
+    return { tree, replaced };
+  };
+  for (const query of [{ module: 'brain:ufov' }, { module: 'ufov' }, { activity: 'ufov' }]) {
+    const { tree, replaced } = await Open(query);
+    assert.equal(tree.type, 'legacy', JSON.stringify(query));
+    assert.deepEqual(replaced, [['/train/?activity=peripheral-vision', { scroll: false }]], JSON.stringify(query));
+  }
+  const current = await Open({ activity: 'peripheral-vision' });
+  assert.equal(current.tree.type, 'legacy');
+  assert.deepEqual(current.replaced, []);
+  const unknown = await Open({ activity: 'no-such-activity' });
+  assert.equal(unknown.tree.type, 'main');
+  assert.deepEqual(unknown.replaced, []);
+});

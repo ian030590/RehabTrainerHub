@@ -6,6 +6,7 @@ import { BuildHubGameCatalog } from '../gameCatalog';
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
 import { FetchPublishedGames, type PublishedGame } from '../publishedGames';
+import { CanShare, Share } from '../shareText';
 import { siteUrls } from '../siteUrls';
 import { PracticeDialog, type PracticeDialogProps } from './PracticeDialog';
 import { BuildPracticeRecordText, type PracticeRecord } from './practiceRecord';
@@ -44,15 +45,12 @@ export function ShareRecordDialog({ record, ...dialog }: PracticeDialogProps & {
     ? BuildPracticeRecordText(record, names, practiceRecord, locale, new URL('/', siteUrls.hub).href)
     : null;
   const hasMissingNames = hasFailed && [...ids].some(id => !names.has(id));
-  const canShare = text !== null && typeof navigator.share === 'function'
-    && typeof navigator.canShare === 'function' && navigator.canShare({ text });
+  const canShare = text !== null && CanShare({ text });
 
   const share = () => {
     setNotice(null);
     // The browser only opens its share window straight from the press, so nothing is awaited first.
-    navigator.share({ text: text! }).catch((error: { name?: string } | null) => {
-      if (error?.name !== 'AbortError' && error?.name !== 'InvalidStateError') setNotice('shareFailed');
-    });
+    void Share({ text: text! }).then(shared => { if (!shared) setNotice('shareFailed'); });
   };
   const copyText = async () => {
     setNotice(null);

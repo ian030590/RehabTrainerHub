@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import * as publicActivity from '../games/publicActivity.js';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -245,8 +246,8 @@ test('an unseeded official current owns its slug in either API response order', 
 test('unavailable post-freeze deep links show the missing activity after release lookup', async () => {
   for (const key of [visionSeed.catalogId, visionSeed.runtimeId]) {
     const { EmbeddedTraining } = await ImportHubModule('./train/EmbeddedTraining.tsx', {
-      '@rehab-trainer/hub-modules/catalog': { trainingCatalog: [visionSeed] },
-      react: { useState: () => [{ key }, () => {}], useEffect() {}, useCallback: callback => callback },
+      '@rehab-trainer/hub-modules/catalog': { ...publicActivity, trainingCatalog: [visionSeed] },
+      react: { useState: () => [{ key: visionSeed.runtimeId }, () => {}], useEffect() {}, useCallback: callback => callback, useMemo: factory => factory() },
       'react/jsx-runtime': { jsx: type => type, jsxs: type => type },
       'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: key }) },
       'next/link': 'link', '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
@@ -272,7 +273,7 @@ async function DeepLink(context, firstKey) {
   let cursor = 0, key = firstKey, tree;
   const jsx = (type, props) => ({ type, props });
   const { EmbeddedTraining } = await ImportHubModule('./train/EmbeddedTraining.tsx', {
-    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: [] },
+    '@rehab-trainer/hub-modules/catalog': { ...publicActivity, trainingCatalog: [] },
     react: {
       useState(initial) {
         const slot = slots[cursor++] ??= { value: initial };
@@ -285,9 +286,10 @@ async function DeepLink(context, firstKey) {
         effects.push(() => { slot.cleanup?.(); slot.cleanup = effect(); });
       },
       useCallback: callback => callback,
+      useMemo: factory => factory(),
     },
     'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': { default: 'link', __esModule: true },
-    'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: key }) },
+    'next/navigation': { useRouter: () => ({ replace() {} }), useSearchParams: () => new URLSearchParams({ module: key }) },
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
     '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: { notFoundTitle: 'missing', loadErrorTitle: 'failed', retry: 'retry' } }) },
     '../publishedGames': { FetchPublishedGames: signal => new Promise((resolve, reject) => { lookups.push({ signal, resolve, reject }); }) },

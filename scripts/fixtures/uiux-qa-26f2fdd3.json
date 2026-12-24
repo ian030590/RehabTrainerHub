@@ -1,7 +1,7 @@
 {
   "en": {
     "questions": {
-      "title": "Frequently asked questions",
+      "title": "Education",
       "aboutTitle": "About this website",
       "aboutBody": "Rehab Trainer Hub brings together motor, vision, cognitive, and oral self-practice tools. Without signing in, you can view the session count and daily tasks kept in this browser. New records made after signing in can be viewed across devices. Results reflect only the current activity and are not medical assessments, diagnoses, or measures of treatment effectiveness.",
       "professionalTitle": "Author background and accountability",
@@ -19,7 +19,7 @@
   },
   "zh-TW": {
     "questions": {
-      "title": "常見問答",
+      "title": "衛教資訊",
       "aboutTitle": "關於這個網站",
       "aboutBody": "居家訓練網整合動作、視覺、認知與口腔自主練習工具。不登入也能查看這個瀏覽器的練習次數與每日任務，登入後的新紀錄可以跨裝置查看。所有結果只反映當次操作，不是醫療評估、診斷或療效指標。",
       "professionalTitle": "作者背景與內容責任",

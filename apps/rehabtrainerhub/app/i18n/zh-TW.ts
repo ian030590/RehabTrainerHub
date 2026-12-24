@@ -105,6 +105,9 @@ export const zhTW = {
     activitySource: {
       cardLabel: '做法參考：{template}',
       forActivity: '，{title}的做法說明',
+      share: '分享這個活動',
+      shareCopied: '已複製，可貼到訊息傳給對方',
+      shareFailed: '無法自動分享，請選取下面的網址複製。',
       mechanismTitle: '這個活動怎麼做',
       templateTitle: '參考的做法',
       basisLong: {
@@ -346,7 +349,7 @@ export const zhTW = {
       opensInNewTab: '（在新分頁開啟）',
     },
     questions: {
-      title: '常見問答',
+      title: '衛教資訊',
       aboutTitle: '關於這個網站',
       aboutBody: '居家訓練網整合動作、視覺、認知與口腔自主練習工具。不登入也能查看這個瀏覽器的練習次數與每日任務，登入後的新紀錄可以跨裝置查看。所有結果只反映當次操作，不是醫療評估、診斷或療效指標。',
       professionalTitle: '作者背景與內容責任',

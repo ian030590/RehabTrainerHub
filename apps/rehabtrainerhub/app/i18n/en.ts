@@ -103,6 +103,9 @@ export const en = {
       savedHere: 'This session is listed only in this browser. Signing in later will not add it to an account.'
     },
     activitySource: {
+      share: 'Share this activity',
+      shareCopied: 'Copied. Paste it into a message to send it.',
+      shareFailed: 'Sharing did not work. Select the address below to copy it.',
       mechanismTitle: 'How this activity works',
       cardLabel: 'Modelled on: {template}',
       forActivity: ', about {title}',
@@ -346,7 +349,7 @@ export const en = {
       opensInNewTab: '(opens in a new tab)',
     },
     questions: {
-      title: 'Frequently asked questions',
+      title: 'Education',
       aboutTitle: 'About this website',
       aboutBody: 'Rehab Trainer Hub brings together motor, vision, cognitive, and oral self-practice tools. Without signing in, you can view the session count and daily tasks kept in this browser. New records made after signing in can be viewed across devices. Results reflect only the current activity and are not medical assessments, diagnoses, or measures of treatment effectiveness.',
       professionalTitle: 'Author background and accountability',

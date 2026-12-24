@@ -249,3 +249,11 @@ test('a valid nonofficial id returns the invalid official session response', asy
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: 'Invalid official game session.' });
 });
+
+test('third-party submissions cannot take an official code or a public activity name', async () => {
+  const { IsReservedGameSlug, IsOfficialGameId } = await import('../_lib/officialGames.js');
+  const env = { GAME_RELEASE_BUCKET: { head: () => null } };
+  for (const name of ['peripheral-vision', 'target-click', 'ufov']) assert.equal(await IsReservedGameSlug(env, name), true, name);
+  assert.equal(await IsReservedGameSlug(env, 'someone-elses-game'), false);
+  assert.equal(await IsOfficialGameId(env, 'peripheral-vision'), false, 'A public name is not an official record code.');
+});

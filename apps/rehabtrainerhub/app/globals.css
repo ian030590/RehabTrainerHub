@@ -2158,6 +2158,11 @@ html:has(dialog.package-game-overlay[open]) {
   .activity-source-dialog[data-sheet-detent="large"] .activity-source-content { scroll-padding-top: 96px; }
 }
 
+/* Sharing belongs with Start, so the divider sits below both. */
+.activity-source-start:has(+ .activity-source-share) { margin-bottom: 0; padding-bottom: var(--space-button); border-bottom: 0; }
+.activity-source-share { padding-bottom: 20px; margin-bottom: var(--space-group); border-bottom: 1px solid var(--hairline); }
+.activity-source-share p:not(:empty) { margin-top: var(--space-heading-caption); color: var(--text-muted); font-size: var(--type-label); }
+.activity-source-address { user-select: all; }
 .activity-source-background { display: grid; gap: var(--space-group); }
 .activity-source-text h3 { margin: 0 0 var(--space-input-helper); font-size: var(--type-body); font-weight: 700; }
 .activity-source-text p { color: var(--text-muted); font-size: var(--type-body); font-weight: 400; line-height: 1.75; }

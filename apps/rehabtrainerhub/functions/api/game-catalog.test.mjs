@@ -624,14 +624,18 @@ test('brand-new-game publishes, lists, opens and saves before revocation while i
   sqlite.prepare('INSERT INTO app_users (id, created_at, updated_at) VALUES (?, ?, ?)').run('owner', 'now', 'now');
   const token = await CreateSessionForUser(env, { id: 'owner' });
   env.GAME_QUARANTINE_BUCKET = { put: assert.fail };
-  const submission = () => {
+  const submission = (slug = gameId) => {
     const form = new FormData();
-    for (const [key, value] of Object.entries({ slug: gameId, version: '1.0.0', title: 'Game', developerName: 'Owner',
+    for (const [key, value] of Object.entries({ slug, version: '1.0.0', title: 'Game', developerName: 'Owner',
       trainer: 'brain', category: 'attention', jsPsychVersion: 'none' })) form.set(key, value);
     return submit({ env, request: new Request('https://trainerhub.cc/api/game-submissions', { method: 'POST', body: form,
       headers: { Origin: 'https://trainerhub.cc', Cookie: authCookieName + '=' + token, 'Content-Length': '1024' } }) });
   };
   assert.equal((await submission()).status, 409);
+  // Public activity names are reserved too, without a lookup in storage.
+  for (const name of ['peripheral-vision', 'four-in-a-row', 'sequence-memory', 'target-click', 'light-switch-puzzle']) {
+    assert.equal((await submission(name)).status, 409, name);
+  }
   env.GAME_RELEASE_BUCKET = { head: async () => { throw Error('offline'); } };
   assert.equal((await submission()).status, 503);
   assert.equal((await launch()).status, 503);

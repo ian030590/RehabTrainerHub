@@ -9,14 +9,14 @@ export function EducationArticles() {
 
   return (
     <section className="education-articles-section" aria-labelledby="education-articles-title">
-      <header className="section-title-row">
+      <header className="sr-only">
         <div>
           <h2 id="education-articles-title">{copy.title}</h2>
         </div>
       </header>
       <p className="education-articles-source">{copy.sourceNote}</p>
-      <p className="professional-website-link">
-        <a href="https://ian.trainerhub.cc/blog" rel="noopener" target="_blank">
+      <p>
+        <a className="admin-button admin-button-primary" href="https://ian.trainerhub.cc/blog" rel="noopener" target="_blank">
           {copy.blogLink}
           <span className="sr-only"> {copy.opensInNewTab}</span>
         </a>

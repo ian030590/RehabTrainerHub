@@ -6,6 +6,7 @@ import { GetActivitySummary, LoadActivityDetails, type ActivityDetails } from '.
 import type { HubGame } from './gameCatalog';
 import { GetHubUiCopy } from './i18n';
 import { useHubLanguage } from './i18n/HubLanguage';
+import { ShareActivityButton } from './ShareActivityButton';
 import { BuildTrainingThemeStyle } from './trainingThemeStyle';
 
 export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; onClose: () => void }) {
@@ -107,6 +108,7 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
               </button>
               <p>{shown.requirement === 'none' ? lobby.deviceFree : lobby.requirements[shown.requirement]}</p>
             </div>
+            <ShareActivityButton id={shown.id} title={shown.title} open={!!game} />
             <div className="activity-source-background">
               <section className="activity-source-text">
                 <h3>{copy.templateTitle}</h3>

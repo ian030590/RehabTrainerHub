@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 898 product decisions, with 727 active (724 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 901 product decisions, with 730 active (727 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -45,6 +45,9 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-899 | Practice calendar | Choose no day or time in advance, because a default can read as advice. Name each missing choice next to its field. | 7d98a009 2026-12-03 | active | `scripts/check-progress-feedback.test.mjs` UX-899 the calendar form starts empty, names what is missing and then makes a new file |
 | UX-900 | Lobby heading | From 1024px, keep Site Tour beside the safety note and let the note wrap by itself, so the description stays near the title. In English the right column may be 832px wide. | 7d98a009 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` UX-900 the desktop safety note wraps by itself and Site Tour stays beside it |
 | UX-901 | Progress layout | Show guests the totals under the browser heading before any explanation. Under the totals, lead with one primary button back to the activities, for guests and members, and hide that row while loading or after a failure. Daily tasks follow that row, then the storage facts, sign-in and clearing. Keep the storage facts short, with the account fact beside the sign-in button. | 4f990671 2026-12-24 | active | `scripts/check-progress-feedback.test.mjs` UX-901 guests read the totals, the next step and the daily tasks before the explanation |
+| UX-902 | Education page | Name the page as the navigation does and put the education blog first, as the primary button with its new-tab note. Keep the other sections and their text (approved by the owner on 2026-12-24). | a2ccbc01 2026-12-24 | active | `scripts/check-uiux-decisions.test.mjs` UX-902 the Education page opens with the blog as its primary button, under the navigation name |
+| UX-903 | Activity addresses | Address an activity as /train/?activity=name. Five activities use a descriptive name, the others their code. Old ?module= links keep working and move to the new address without a history entry. Submissions cannot take those names (approved by the owner on 2026-12-24). | a2ccbc01 2026-12-24 | active | `scripts/check-activity-sources.test.mjs` UX-903 five activities have descriptive public names that collide with no game code |
+| UX-904 | Explanation window | Below the Start row, offer a secondary button that shares the activity name and its public address, or copies them. Stay silent on cancel, and show the address when it fails (approved by the owner on 2026-12-24). | a2ccbc01 2026-12-24 | active | `scripts/check-activity-sources.test.mjs` UX-904 the explanation window shares only the activity name and its public address |
 
 ## Shared frame, progress and guide
 
@@ -53,7 +56,7 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-001 | Shared frame, progress and guide | Non-training pages share a centered 1440px frame and aligned headings | 7ef7d556 2026-11-02, f30f90f8 2026-12-03 | active | `scripts/check-uiux-decisions.test.mjs` UX-001 Non-training pages share a centered 1440px frame and aligned headings |
 | UX-002 | Shared frame, progress and guide | Progress presents streak and total sessions as two text-only statistics | 7d98a009 2026-12-03 | active | `scripts/check-uiux-decisions.test.mjs` UX-002 Progress presents streak and total sessions as two text-only statistics |
 | UX-003 | Shared frame, progress and guide | Lobby ends with six initially closed native guide disclosures | f30f90f8 2026-12-03, 1ff30046 2026-08-27 | active | `scripts/check-uiux-decisions.test.mjs` UX-003 Lobby ends with six initially closed native guide disclosures |
-| UX-004 | Shared frame, progress and guide | FAQ and education copy match the restored bilingual content | 7d98a009 2026-12-03, e2551e5b 2026-07-27, 8e7d22db 2026-08-24 | active | `scripts/check-uiux-decisions.test.mjs` UX-004 FAQ and education copy match the restored bilingual content |
+| UX-004 | Shared frame, progress and guide | FAQ and education copy match the restored bilingual content, except the page title: it is 衛教資訊 / Education, the word the navigation uses, because the page holds no questions and answers (approved by the owner on 2026-12-24). | a2ccbc01 2026-12-24, 7d98a009 2026-12-03, e2551e5b 2026-07-27, 8e7d22db 2026-08-24 | active | `scripts/check-uiux-decisions.test.mjs` UX-004 FAQ and education copy match the restored bilingual content |
 
 ## hub-presentation
 

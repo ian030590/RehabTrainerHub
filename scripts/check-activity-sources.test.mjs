@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
 import { ReadR2GameReleases } from './r2-game-releases.mjs';
+import * as publicActivity from '../apps/rehabtrainerhub/games/publicActivity.js';
 
 const app = new URL('../apps/rehabtrainerhub/app/', import.meta.url);
 const Read = path => readFileSync(new URL(path, app), 'utf8');
@@ -161,7 +162,7 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
     return request.promise;
   };
   const { ActivitySourceDialog } = Load('ActivitySourceDialog.tsx', {
-    ...deps, react, '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {} }) },
+    ...deps, react, './ShareActivityButton': { ShareActivityButton: 'share-activity' }, '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {} }) },
   });
   let titleFocus = 0;
   const Show = item => Render(() => {
@@ -224,7 +225,7 @@ test('UX-882 the explanation says how the activity works, then offers one Start 
   deps['./activitySources'].LoadActivityDetails = () => request.promise;
   let expanded = 0, closed = 0;
   const { ActivitySourceDialog } = Load('ActivitySourceDialog.tsx', {
-    ...deps, react, '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {}, toggleDetent: () => expanded++ }) },
+    ...deps, react, './ShareActivityButton': { ShareActivityButton: 'share-activity' }, '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {}, toggleDetent: () => expanded++ }) },
   });
   const Show = item => Render(() => {
     const tree = ActivitySourceDialog({ game: item, onClose: () => closed++ });
@@ -321,5 +322,66 @@ test('UX-881 the filter sheet opens at full height while other sheets open at ha
     assert.equal(sheet.isExpanded, detent === 'large');
     sheet.toggleDetent(); Show(true);
     assert.equal(dialog.dataset.sheetDetent, detent === 'large' ? 'medium' : 'large');
+  }
+});
+
+test('UX-903 five activities have descriptive public names that collide with no game code', () => {
+  const { publicActivityNames: names, PublicActivityName, ActivityIdFromName, BuildHubTrainingHref } = publicActivity;
+  assert.deepEqual(names, { ufov: 'peripheral-vision', connect4: 'four-in-a-row', 'simon-says': 'sequence-memory',
+    'whack-a-mole': 'target-click', 'lights-out': 'light-switch-puzzle' });
+  const ids = Object.keys(ReadR2GameReleases());
+  for (const id of Object.keys(names)) assert.ok(ids.includes(id), id);
+  assert.equal(new Set(ids.map(PublicActivityName)).size, ids.length);
+  for (const name of Object.values(names)) assert.ok(!ids.includes(name), name);
+  for (const id of ids) assert.equal(ActivityIdFromName(PublicActivityName(id)), id);
+  assert.equal(BuildHubTrainingHref({ catalogId: 'brain:ufov' }), '/train/?activity=peripheral-vision');
+  assert.equal(BuildHubTrainingHref({ catalogId: 'digit-search' }), '/train/?activity=digit-search');
+});
+
+test('UX-904 the explanation window shares only the activity name and its public address', async () => {
+  const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.activitySource;
+  const url = 'https://hub.example/train/?activity=peripheral-vision';
+  const Button = navigator => {
+    const { react, Render } = Renderer();
+    const exports = {};
+    const { outputText } = ts.transpileModule(Read('ShareActivityButton.tsx'), { compilerOptions: {
+      module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } });
+    const shareExports = {};
+    new Function('exports', 'navigator', ts.transpileModule(Read('shareText.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(shareExports, navigator);
+    const dependencies = { react, 'react/jsx-runtime': Fixture('task')['react/jsx-runtime'], './shareText': shareExports,
+      '@rehab-trainer/hub-modules/catalog': publicActivity, './siteUrls': { siteUrls: { hub: 'https://hub.example' } },
+      './i18n': { GetHubUiCopy: () => ({ activitySource: zh }) }, './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'zh' }) } };
+    new Function('exports', 'require', 'navigator', outputText)(exports, name => dependencies[name], navigator);
+    const Show = () => Render(() => exports.ShareActivityButton({ id: 'ufov', title: '周邊視野', open: true }));
+    const Role = role => Text(Nodes(Show()).find(node => node.props.role === role) ?? '');
+    const Press = async () => {
+      Nodes(Show()).find(node => node.type === 'button').props.onClick();
+      await new Promise(resolve => setImmediate(resolve));
+    };
+    return { Show, Role, Press };
+  };
+  const shared = [], copied = [];
+  const Fail = name => () => Promise.reject(Object.assign(new Error(), { name }));
+
+  const system = Button({ canShare: () => true, share: async data => { shared.push(data); } });
+  assert.equal(Text(Nodes(system.Show()).find(node => node.type === 'button')), zh.share);
+  await system.Press();
+  assert.deepEqual(shared, [{ text: '周邊視野', url }]);
+  assert.equal(system.Role('status') + system.Role('alert'), '');
+
+  const cancelled = Button({ canShare: () => true, share: Fail('AbortError') });
+  await cancelled.Press();
+  assert.equal(cancelled.Role('alert'), '');
+
+  const copy = Button({ clipboard: { writeText: async text => { copied.push(text); } } });
+  await copy.Press();
+  assert.deepEqual(copied, ['周邊視野\n' + url]);
+  assert.equal(copy.Role('status'), zh.shareCopied);
+
+  for (const navigator of [{}, { clipboard: { writeText: Fail('NotAllowedError') } }, { canShare: () => true, share: Fail('NotAllowedError') }]) {
+    const failed = Button(navigator);
+    await failed.Press();
+    assert.equal(failed.Role('alert'), zh.shareFailed);
+    assert.ok(Text(failed.Show()).includes(url), 'The address stays on screen to select by hand.');
   }
 });

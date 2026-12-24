@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { trainingCatalog } from '@rehab-trainer/hub-modules/catalog';
+import { ActivityIdFromName, BuildHubTrainingHref, PublicActivityName, trainingCatalog } from '@rehab-trainer/hub-modules/catalog';
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
 import { TrainingLoading } from './TrainingLoading';
@@ -19,11 +19,11 @@ export function EmbeddedTraining() {
   const router = useRouter();
   const { language } = useHubLanguage();
   const copy = GetHubUiCopy(language).embeddedTraining;
-  const module = trainingCatalog.find(
-    (candidate) => candidate.catalogId === searchParams.get('module'),
-  );
-
-  const key = searchParams.get('module');
+  const activity = searchParams.get('activity');
+  // Old links carry ?module= with a catalog ID such as brain:ufov, or the code alone.
+  const legacy = searchParams.get('module');
+  const key = activity ? ActivityIdFromName(activity) : legacy?.slice(legacy.lastIndexOf(':') + 1) || null;
+  const module = trainingCatalog.find((candidate) => candidate.runtimeId === key);
   const registered = module && Object.hasOwn(releases, module.runtimeId);
   const [lookup, setLookup] = useState<{ key: string; game?: PublishedGame; failed?: true }>();
   const [attempt, setAttempt] = useState(0);
@@ -32,21 +32,30 @@ export function EmbeddedTraining() {
     const controller = new AbortController();
     const timeout = setTimeout(() => { controller.abort(); setLookup({ key, failed: true }); }, 12000);
     void FetchPublishedGames(controller.signal).then(games => {
-      const game = games.find(game => game.release.presentation === 'game'
-        && (game.slug === key || `${game.trainer}:${game.slug}` === key || module?.runtimeId === game.slug));
+      const game = games.find(game => game.release.presentation === 'game' && game.slug === key);
       if (!controller.signal.aborted) setLookup({ key, game });
     }).catch(() => { if (!controller.signal.aborted) setLookup({ key, failed: true }); })
       .finally(() => clearTimeout(timeout));
     return () => { controller.abort(); clearTimeout(timeout); };
   }, [attempt, key, module, registered]);
 
+  const published = lookup?.key === key ? lookup?.game : undefined;
+  const foundId = registered ? module.runtimeId : published?.copy ? published.slug : null;
+  useEffect(() => {
+    if (!foundId || (legacy === null && activity === PublicActivityName(foundId))) return;
+    router.replace(BuildHubTrainingHref({ catalogId: foundId }), { scroll: false });
+  }, [foundId, activity, legacy, router]);
+  const publishedModule = useMemo(
+    () => published?.copy && { runtimeId: published.slug, copy: published.copy }, [published],
+  );
+
   const handleClose = useCallback(() => {
     router.push('/');
   }, [router]);
 
   if (key && !registered && lookup?.key !== key) return <TrainingLoading />;
-  if (lookup?.key === key && lookup?.game?.copy) {
-    return <R2GameOverlay module={{ runtimeId: lookup.game.slug, copy: lookup.game.copy }} onClose={handleClose} />;
+  if (publishedModule) {
+    return <R2GameOverlay module={publishedModule} onClose={handleClose} />;
   }
   if (!registered && lookup?.key === key && lookup?.failed) {
     return (

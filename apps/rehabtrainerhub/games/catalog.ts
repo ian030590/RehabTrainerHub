@@ -957,9 +957,7 @@ export function BuildTrainingModuleImageSrc(
   return `${defaultSiteUrls.hub}${module.imagePath}`;
 }
 
-export function BuildHubTrainingHref(module: Pick<TrainingCatalogModule, 'catalogId'>): string {
-  return `/train/?module=${encodeURIComponent(module.catalogId)}`;
-}
+export { ActivityIdFromName, BuildHubTrainingHref, PublicActivityName } from './publicActivity.js';
 
 export type TrainingThemeLookup =
   | { purpose?: string | null }

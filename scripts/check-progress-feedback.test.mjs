@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import * as publicActivity from '../apps/rehabtrainerhub/games/publicActivity.js';
 import ts from 'typescript';
 import { CreateIdentityGuard } from '../packages/ui/src/auth/identityGuard.ts';
 import { MergeHubGames } from '../apps/rehabtrainerhub/app/hubGames.js';
@@ -94,7 +95,7 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
       GetAuthToken: () => token ?? user?.id ?? null, authChangedEvent: 'auth-changed',
       FetchRehabProgress: () => { const request = Deferred(); progressRequests.push(request); return request.promise; },
     },
-    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules, BuildHubTrainingHref: module => '/train/?module=' + encodeURIComponent(module.catalogId) },
+    '@rehab-trainer/hub-modules/catalog': { trainingCatalog: modules, BuildHubTrainingHref: publicActivity.BuildHubTrainingHref },
     '@rehab-trainer/ui/officialGameReleases.json': {},
     '../HubNavigation': { useHubAuth: () => ({ user, sessionState, openAccount: () => { accountOpened++; } }) },
     '../lobbyActivityHistory.js': guestHistory, './lobbyActivityHistory.js': guestHistory,
@@ -174,7 +175,7 @@ for (const language of ['en', 'zh-TW']) {
   test(`${language}: recently played keeps record order across new and older official activities`, async () => {
     const fixture = await RecentFixture(language, ['digit-search', 'drawing-defense', 'line-orientation'], [localModule('drawing-defense')]);
     const { copy } = fixture;
-    assert.deepEqual(CardLinks(fixture.Render()), [['drawing-defense', '/train/?module=motor%3Adrawing-defense']],
+    assert.deepEqual(CardLinks(fixture.Render()), [['drawing-defense', '/train/?activity=drawing-defense']],
       'A known activity stays usable while the catalog loads.');
     const notice = RecentNotice(fixture.Render());
     assert.equal(notice?.props.role, 'status');
@@ -182,9 +183,9 @@ for (const language of ['en', 'zh-TW']) {
     fixture.catalogRequests[0].resolve([OfficialRelease('line-orientation'), OfficialRelease('unrelated'), OfficialRelease('digit-search')]);
     await Settle();
     assert.deepEqual(CardLinks(fixture.Render()), [
-      ['digit-search', '/train/?module=digit-search'],
-      ['drawing-defense', '/train/?module=motor%3Adrawing-defense'],
-      ['line-orientation', '/train/?module=line-orientation'],
+      ['digit-search', '/train/?activity=digit-search'],
+      ['drawing-defense', '/train/?activity=drawing-defense'],
+      ['line-orientation', '/train/?activity=line-orientation'],
     ]);
     assert.equal(RecentNotice(fixture.Render()), undefined);
     assert.ok(Cards(fixture.Render()).every(card => typeof card.props.onShowSource === 'function'));
@@ -212,7 +213,7 @@ for (const language of ['en', 'zh-TW']) {
     Find(tree, node => node.props?.className === 'recent-module-grid').props.ref.current = { focus: options => gridFocus.push(options) };
     fixture.Flush();
     assert.deepEqual(gridFocus, [{ preventScroll: true }], 'A successful retry moves focus to the restored cards.');
-    assert.deepEqual(CardLinks(tree), [['visual-perception', '/train/?module=visual-perception']]);
+    assert.deepEqual(CardLinks(tree), [['visual-perception', '/train/?activity=visual-perception']]);
   });
 
   test(`${language}: a withdrawn activity is explained and a same-name submission never replaces it`, async () => {
@@ -709,6 +710,7 @@ async function Dialog(file, name, language, { props = {}, navigator = {}, publis
     device: [navigator, class extends URL { static createObjectURL(blob) { return blob.parts.join(''); } static revokeObjectURL() {} },
       class { constructor(parts, { type }) { this.parts = [...parts]; files.type = type; } }, { randomUUID: () => 'id-' + ++uuid }],
   };
+  dependencies['../shareText'] = await Load('shareText.ts', dependencies);
   dependencies['./practiceRecord'] = await Load('progress/practiceRecord.ts', dependencies);
   dependencies['./practiceCalendar'] = await Load('progress/practiceCalendar.ts', dependencies);
   const component = (await Load(file, dependencies))[name];

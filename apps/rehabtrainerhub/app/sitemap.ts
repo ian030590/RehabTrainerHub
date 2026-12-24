@@ -8,6 +8,7 @@ export const publicSitemapPaths = ['/', '/about/', '/qa/', '/privacy/', '/downlo
 export const pageLastModified: Record<string, string> = {
   '/': '2026-12-24',
   '/about/': '2026-08-27',
+  '/qa/': '2026-12-24',
 };
 
 export default function Sitemap(): MetadataRoute.Sitemap {

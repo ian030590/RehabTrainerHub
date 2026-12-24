@@ -171,7 +171,7 @@ test('the FAQ renders the blog and separate author website links without loading
   assert.match(html, /href="https:\/\/ian\.trainerhub\.cc\/blog"/);
   assert.match(html, /href="https:\/\/ian\.trainerhub\.cc\/" rel="me"/);
   assert.match(html, /id="professional-background"/);
-  assert.match(html, /<h1>常見問答<\/h1>/);
+  assert.match(html, /<h1>衛教資訊<\/h1>/);
   assert.doesNotMatch(html, /education-article-list|凝視穩定運動/);
 });
 

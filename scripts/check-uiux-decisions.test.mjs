@@ -78,3 +78,16 @@ test('UX-634 Hub language changes update the document language for assistive tec
   assert.match(language, /document\.documentElement\.lang\s*=\s*lang === 'en' \? 'en' : 'zh-TW'/);
   assert.match(language, /<HubDocumentLanguage>\{children\}<\/HubDocumentLanguage>/);
 });
+
+test('UX-902 the Education page opens with the blog as its primary button, under the navigation name', () => {
+  const content = ReadApp('qa/QuestionsContent.tsx');
+  const order = ['</header>', '<EducationArticles />', 'about-site-title', 'professional-background-title'].map(part => content.indexOf(part));
+  assert.ok(order.every((index, i) => index > (order[i - 1] ?? -1)), String(order));
+  assert.match(ReadApp('qa/EducationArticles.tsx'), /<a className="admin-button admin-button-primary" href="https:\/\/ian\.trainerhub\.cc\/blog"/);
+  for (const [language, label] of [['zh-TW', '衛教資訊'], ['en', 'Education']]) {
+    assert.match(ReadApp(`i18n/${language}.ts`), new RegExp(`questions: \\{\\s*title: '${label}'`));
+  }
+  const page = ReadApp('qa/page.tsx');
+  assert.match(page, /pageName = '衛教資訊'/);
+  assert.doesNotMatch(page, /常見問答/);
+});

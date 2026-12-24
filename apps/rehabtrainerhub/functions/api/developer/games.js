@@ -20,7 +20,7 @@ import {
   gamePackageRuntimeContract,
 } from '../../_lib/gamePackages.js';
 import { IsGameTagPair } from '../../../games/gameTags.js';
-import { IsOfficialGameId } from '../../_lib/officialGames.js';
+import { IsReservedGameSlug } from '../../_lib/officialGames.js';
 import { CreateGameReviewDigest } from '../../_lib/gameReview.js';
 import { CreateGameReviewIssueStatements } from '../../_lib/gameReviewIssues.js';
 
@@ -117,7 +117,7 @@ export async function onRequestPost({ request, env }) {
     const input = NormalizeSubmissionInput(formData);
     if (!input) return ErrorResponse(request, env, 'Invalid game submission metadata.', 400);
     let reserved;
-    try { reserved = await IsOfficialGameId(env, input.slug); }
+    try { reserved = await IsReservedGameSlug(env, input.slug); }
     catch { return ErrorResponse(request, env, 'Game release storage is unavailable.', 503); }
     if (reserved) {
       return ErrorResponse(request, env, 'This game slug is reserved for an official game.', 409);
