@@ -336,6 +336,12 @@ The upload scanner explicitly rejects bundled copies of jsPsych and the game
 bridge. It is only triage, not a security boundary; approval still requires human
 source review and a play test in an isolated browser profile or disposable VM.
 
+## Theme in official R2 games
+
+The Hub adds `theme: 'light' | 'dark'` to its private `trainerhub.game/v1` init message: the choice
+shown in the Hub when the game opens. The standalone launcher sends no `theme`, so a supporting game
+follows the device there. Games that ignore the field are unaffected.
+
 ## Escape in official R2 games
 
 The Hub and the official standalone launcher offer `escapeCommand: true` in their private

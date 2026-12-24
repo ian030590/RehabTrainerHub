@@ -88,7 +88,7 @@ async function Overlay(options = {}) {
     '@rehab-trainer/ui/rawCoordinateRecorder.js': { CreateRawCoordinateRecorder: () => ({ Files: () => [], Reset() {} }) },
     '@rehab-trainer/ui/sensorInputHost.js': { CreateSensorInputHost: () => null },
     window: { localStorage: storage, location: { origin: 'https://hub.example' }, addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, scrollTo() {} },
-    document: { addEventListener() {}, removeEventListener() {}, activeElement: null },
+    document: { addEventListener() {}, removeEventListener() {}, activeElement: null, documentElement: { dataset: { theme: 'dark' } } },
     fetch: async (url, init) => { requests.push([url, init]); return { ok: true, json: async () => ({ ...session, ...options.session }) }; },
     MessageChannel: class {
       constructor() { port = this.port1 = { postMessage: message => posted.push(message), start() {}, close() {} }; this.port2 = {}; }

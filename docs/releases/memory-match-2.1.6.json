@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "memory-match",
+  "version": "2.1.6",
+  "name": "翻牌配對",
+  "description": "翻開卡片找出字母相同的兩張，記住每張卡片的位置。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CKQ9dudD.js",
+      "size": 573900,
+      "sha256": "b861ee210abfe2bb8431d9670e9d49a7fc4fc6bfe74904fe32ce57d625d0ab3b",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-8AEb3sQe.css",
+      "size": 23766,
+      "sha256": "680bf5853c2cebf65811e3f14d2acd7e2a60b241762ca32be97b1d88eefe9498",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 449,
+      "sha256": "f4a45cc3b10d61a2da8dfc4fc4b4a4dd8c85054bf8523869e2bb7245a7e1f5a9",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "b5fb5023b8b4a1f320e4ec5a276cd7f77a39f74ca318f4c2ab864398f5589475",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 10958,
+      "sha256": "2cba97d3eddc961ca9fba420ca2c8203ae64293acedf2253123f7668349c41fd",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "08a6222a97015675b99d25ae3356a394e752e521569b3ce96e52466fa9f43f2b",
+  "approvedAt": "2026-12-24T18:47:53.330Z"
+}

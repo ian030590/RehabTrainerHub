@@ -82,6 +82,8 @@ const english = process.argv.includes('--english');
 // --light and --dark show the run as a device set to that mode, in the page and in the sandboxed game frame.
 const scheme = ['light', 'dark'].find(value => process.argv.includes('--' + value));
 const schemeMedia = scheme ? { features: [{ name: 'prefers-color-scheme', value: scheme }] } : null;
+// --hub-light and --hub-dark store that choice in the Hub first, so it can differ from the device's.
+const hubTheme = ['light', 'dark'].find(value => process.argv.includes('--hub-' + value));
 const viewportMode = process.argv.includes('--mobile') ? 'mobile' : process.argv.includes('--tablet') ? 'tablet' : 'desktop';
 const movingCardScreenshots = resolve(root, '.tmp/moving-card-validation', `${standalone ? 'standalone' : 'lobby'}-${viewportMode}-${signedIn ? 'account' : 'guest'}${english ? '-en' : ''}${process.argv.includes('--wide') ? '-wide' : ''}${process.argv.includes('--windowed') ? '-windowed' : ''}`);
 const rendererFailure = process.argv.includes('--renderer-failure');
@@ -429,6 +431,7 @@ try {
   }
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try {
     localStorage.setItem('rehab_hub_tour_seen','1');
+    ${hubTheme ? `localStorage.setItem('rehabtrainerhub.theme', ${JSON.stringify(hubTheme)});` : ''}
     localStorage.setItem('rehab-trainer-hub-language', ${JSON.stringify(english ? 'en' : 'zh')});
     localStorage.setItem('rehabtrainerhub.subject-id.v1', ${JSON.stringify(guestSubjectId)});
     ${signedIn ? `localStorage.setItem('rehabtrainerhub.auth.token', ${JSON.stringify(accountToken)});` : ''}
@@ -516,6 +519,12 @@ try {
   }, 'game-owned settings');
   await findGameSettings();
   console.log('Game settings ready.');
+  if ((scheme || hubTheme) && existsSync(resolve(root, 'apps/rehabtrainerhub/games', gameId, 'runtime/theme.ts'))) {
+    const expected = standalone ? scheme : hubTheme ?? scheme;
+    const shown = await evaluate(`getComputedStyle(document.querySelector(".game-settings-dialog, .training-panel")).colorScheme`, gameContext);
+    if (expected) assert.equal(shown, expected, 'The settings panel uses the Hub choice, or the device setting on its own.');
+    console.log(`Panel theme: ${shown} (Hub ${standalone ? 'absent' : hubTheme ?? 'system'}, device ${scheme ?? 'default'}).`);
+  }
   if (settingsMemory) {
     // The container (Hub page or standalone launcher) keeps confirmed settings in its own localStorage.
     const storageKey = `trainerhub.game-settings/v1:${gameId}`;

@@ -150,7 +150,7 @@ async function CreateOverlay(options = {}) {
   const { R2GameOverlay } = LoadModule('../apps/rehabtrainerhub/app/train/R2GameOverlay.tsx', dependencies, {
     fetch, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
     window: { location: { origin: 'https://hub.example' }, scrollX: 0, scrollY: 0, scrollTo() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} },
-    document: { addEventListener() {}, removeEventListener() {}, activeElement: null }, navigator: { onLine: true },
+    document: { addEventListener() {}, removeEventListener() {}, activeElement: null, documentElement: { dataset: { theme: 'dark' } } }, navigator: { onLine: true },
     HTMLElement: class {},
     MessageChannel: class {
       constructor() {

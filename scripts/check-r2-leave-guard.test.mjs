@@ -121,7 +121,7 @@ async function CreateOverlay(context, { sessionGate, trigger = null, initialize 
       return dependencies[name];
     },
     AbortController, Uint8Array, crypto: globalThis.crypto, window: page,
-    document: { activeElement: trigger, addEventListener() {}, removeEventListener() {} },
+    document: { documentElement: { dataset: { theme: 'dark' } }, activeElement: trigger, addEventListener() {}, removeEventListener() {} },
     HTMLElement: LaunchTrigger, navigator: { onLine: true },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
     fetch: async (url, init) => {

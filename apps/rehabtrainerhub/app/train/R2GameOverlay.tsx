@@ -362,7 +362,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     // The iframe has an opaque origin. Transfer only to its captured window;
     // the game verifies the parent's source and origin before accepting this port.
     frameRef.current?.contentWindow?.postMessage({ schema: 'trainerhub.game/v1', type: 'init',
-      gameId: module.runtimeId, version: session.version, sessionNonce: nonce, language, escapeCommand: true,
+      gameId: module.runtimeId, version: session.version, sessionNonce: nonce, language, theme: document.documentElement.dataset.theme, escapeCommand: true,
       ...(savedSettings ? { settings: savedSettings } : {}) }, '*', [channel.port2]);
   };
   useEffect(() => { if (cameraConsent) consentButtonRef.current?.focus(); }, [cameraConsent]);

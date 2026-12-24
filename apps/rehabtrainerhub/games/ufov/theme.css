@@ -1,6 +1,6 @@
-/* Colours for settings, tutorial, confirmation, pause, exit question and results: warm and low-glare, dark when the device is.
+/* Colours for settings, tutorial, confirmation, pause, exit question and results: warm and low-glare, with a dark version.
    The play screen keeps the values on :root, so what is practised looks the same in either mode.
-   The sandboxed frame only sees the device setting, not the Hub's own light or dark switch. */
+   runtime/theme.ts picks the mode: the Hub's choice inside the Hub, the device setting otherwise. */
 .game-settings-dialog, .training-panel, .game-tour, .game-tour-spotlight, .experiment-container, .game-interrupt-overlay, .game-interrupt-panel {
   color-scheme: light;
   --background: #f8f3e7; --surface: #fbf6ee; --text: #302920; --heading: #272118;
@@ -9,13 +9,11 @@
   --error: #982f29; --success: #266044; --bg-overlay: rgba(30, 23, 16, 0.54);
 }
 
-@media (prefers-color-scheme: dark) {
-  .game-settings-dialog, .training-panel, .game-tour, .game-tour-spotlight, .experiment-container, .game-interrupt-overlay, .game-interrupt-panel {
-    color-scheme: dark;
-    --background: #211c18; --surface: #2a241e; --text: #f5eee2; --heading: #ffffff;
-    --text-muted: #c2b49f; --border: #9d8973; --border-strong: #b49e85; --text-on-accent: #2d251c;
-    --primary: color-mix(in srgb, #7a4a24 45%, #ffffff); --primary-hover: color-mix(in srgb, #7a4a24 30%, #ffffff);
-    --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--surface));
-    --error: #f1a399; --success: #a4cfac; --bg-overlay: rgba(22, 17, 13, 0.72);
-  }
+:root[data-theme="dark"] :is(.game-settings-dialog, .training-panel, .game-tour, .game-tour-spotlight, .experiment-container, .game-interrupt-overlay, .game-interrupt-panel) {
+  color-scheme: dark;
+  --background: #211c18; --surface: #2a241e; --text: #f5eee2; --heading: #ffffff;
+  --text-muted: #c2b49f; --border: #9d8973; --border-strong: #b49e85; --text-on-accent: #2d251c;
+  --primary: color-mix(in srgb, #7a4a24 45%, #ffffff); --primary-hover: color-mix(in srgb, #7a4a24 30%, #ffffff);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  --error: #f1a399; --success: #a4cfac; --bg-overlay: rgba(22, 17, 13, 0.72);
 }

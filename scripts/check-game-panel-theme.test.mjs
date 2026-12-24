@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 
 const gamesRoot = new URL('../apps/rehabtrainerhub/games/', import.meta.url);
@@ -31,10 +32,12 @@ function Contrast(first, second) {
 
 async function ReadThemes(game) {
   const source = (await Read(`${game}/theme.css`)).replace(/\/\*[\s\S]*?\*\//g, '');
+  const dark = /:root\[data-theme="dark"\] :is\(([^()]*)\)/;
   const rules = [...source.matchAll(/([^{}@]+)\{([^{}]*)\}/g)];
   assert.equal(rules.length, 2, `${game}: one light and one dark block`);
   return rules.map(([, selector, body], index) => {
-    assert.deepEqual(selector.split(',').map(part => part.trim()).filter(part => part !== '.drawing-tutorial-navigation'),
+    if (index) assert.match(selector, dark, `${game}: dark follows the chosen theme`);
+    assert.deepEqual(selector.replace(dark, '$1').split(',').map(part => part.trim()).filter(part => part !== '.drawing-tutorial-navigation'),
       panels, `${game}: only the panels change, never the play screen`);
     const tokens = Object.fromEntries(body.split(';').map(line => line.split(':').map(part => part.trim()))
       .filter(([name]) => name));
@@ -47,7 +50,6 @@ test('UX-910 the panels use a warm low-glare palette with a readable dark mode',
   for (const game of games) {
     const main = await Read(`${game}/main.tsx`);
     assert.ok(main.indexOf("'./theme.css'") > main.indexOf("'./results.css'"), `${game}: theme.css comes last`);
-    assert.match(await Read(`${game}/theme.css`), /@media \(prefers-color-scheme: dark\)/);
     const themes = await ReadThemes(game);
     for (const [index, tokens] of themes.entries()) {
       const mode = `${game} ${index ? 'dark' : 'light'}`;
@@ -117,4 +119,44 @@ test('UX-933 the ufov settings window opens on its title, which draws no ring', 
   assert.match(game, /<h2 id="ufov-settings-title" ref=\{settingsTitleRef\} tabIndex=\{-1\}>/);
   assert.match(game, /dialogRef\.current\?\.showModal\(\);\s*\/\/[^\n]*\n\s*settingsTitleRef\.current\?\.focus\(\);/);
   assert.match(await Read('ufov/rules.css'), /#ufov-settings-title:focus \{ outline: none; \}/);
+});
+
+test('UX-934 a game takes the Hub theme and follows the device when opened on its own', async () => {
+  const overlay = await readFile(new URL('../apps/rehabtrainerhub/app/train/R2GameOverlay.tsx', import.meta.url), 'utf8');
+  assert.match(overlay, /sessionNonce: nonce, language, theme: document\.documentElement\.dataset\.theme, escapeCommand: true/);
+  const sources = await Promise.all(games.map(game => Read(`${game}/runtime/theme.ts`)));
+  assert.equal(new Set(sources).size, 1, 'the three copies match');
+  for (const game of games) {
+    const bridge = await Read(`${game}/runtime/hubBridge.ts`);
+    assert.match(bridge, /window\.dispatchEvent\(new CustomEvent\('game:theme', \{ detail: message\.theme \}\)\);/, game);
+    const main = await Read(`${game}/main.tsx`);
+    assert.ok(main.indexOf('InstallPanelTheme();') > 0 && main.indexOf('InstallPanelTheme();') < main.indexOf('InstallHubBridge();'), game);
+  }
+  const Start = deviceDark => {
+    const window = new EventTarget();
+    const media = Object.assign(new EventTarget(), { matches: deviceDark });
+    window.matchMedia = () => media;
+    const document = { documentElement: { dataset: {} } };
+    const code = stripTypeScriptTypes(sources[0]).replace('export function', 'function');
+    new Function('window', 'document', `${code}\nInstallPanelTheme();`)(window, document);
+    return {
+      theme: () => document.documentElement.dataset.theme,
+      hub: detail => window.dispatchEvent(new CustomEvent('game:theme', { detail })),
+      device: dark => { media.matches = dark; media.dispatchEvent(new Event('change')); },
+    };
+  };
+  const alone = Start(true);
+  assert.equal(alone.theme(), 'dark');
+  alone.hub(undefined);
+  assert.equal(alone.theme(), 'dark', 'an older or standalone host names no theme');
+  alone.device(false);
+  assert.equal(alone.theme(), 'light');
+  const inHub = Start(true);
+  inHub.hub('light');
+  assert.equal(inHub.theme(), 'light', 'the Hub choice wins over a dark device');
+  inHub.device(true);
+  assert.equal(inHub.theme(), 'light', 'a later device change does not undo it');
+  const odd = Start(false);
+  odd.hub('purple');
+  assert.equal(odd.theme(), 'light', 'unknown values are ignored');
 });
