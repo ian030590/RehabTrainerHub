@@ -202,6 +202,7 @@ test('UX-870 the explanation keeps scope visible through loading and retry, then
   const sections = Nodes(ready).filter(node => node.type === 'details');
   assert.equal(sections.length, 2);
   assert.ok(sections.every(node => !node.props.open && !Text(node).includes(scope)));
+  assert.ok(!Nodes(ready).some(node => node.type === 'header'), 'A header in a dialog is announced as a second page banner');
   assert.ok(Nodes(sections[0]).some(node => node.type === 'ol' && /First.*Second/.test(Text(node))));
   assert.ok(sections.every(node => !Text(node).includes('Limits here')));
   assert.match(Text(ready), /How this activity differs.*Limits here.*How one round works.*Studies referenced/);

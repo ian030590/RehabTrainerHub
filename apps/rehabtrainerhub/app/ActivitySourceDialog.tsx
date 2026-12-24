@@ -74,7 +74,7 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
         </button>
       </div>
       <div className="activity-source-content" data-bottom-sheet-content>
-        <header className="activity-source-header">
+        <div className="activity-source-header">
           <h2 id="activity-source-title" ref={titleRef} tabIndex={-1} onKeyDown={event => {
             if (event.key !== 'Tab' || event.shiftKey) return;
             event.preventDefault();
@@ -86,7 +86,7 @@ export function ActivitySourceDialog({ game, onClose }: { game: HubGame | null; 
             {shown?.categoryLabel && <span className="module-category-tag">{shown.categoryLabel}</span>}
             <span className="module-subcategory-tag">{shown?.subcategoryLabel}</span>
           </div>
-        </header>
+        </div>
         {shown && summary && (
           <div key={shown.id}>
             <section className="activity-source-mechanism">
