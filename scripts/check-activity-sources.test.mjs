@@ -95,6 +95,7 @@ function Fixture(basis) {
   return {
     'react/jsx-runtime': { jsx: Jsx, jsxs: Jsx },
     '@rehab-trainer/ui/components/CardImagePlaceholder': { CardImagePlaceholder: 'img' },
+    './ShareActivityButton': { ShareActivityButton: 'share-activity' },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({ '--trainer-color': 'fixture' }) },
     './i18n': { GetHubUiCopy: () => copy },
     './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en', locale: 'en' }) },
@@ -340,7 +341,7 @@ test('UX-903 five activities have descriptive public names that collide with no 
 
 test('UX-904 the explanation window shares only the activity name and its public address', async () => {
   const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.activitySource;
-  const url = 'https://hub.example/train/?activity=peripheral-vision';
+  const url = 'https://hub.example/train/?activity=peripheral-vision&openExternalBrowser=1';
   const Button = navigator => {
     const { react, Render } = Renderer();
     const exports = {};
@@ -350,6 +351,7 @@ test('UX-904 the explanation window shares only the activity name and its public
     new Function('exports', 'navigator', ts.transpileModule(Read('shareText.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(shareExports, navigator);
     const dependencies = { react, 'react/jsx-runtime': Fixture('task')['react/jsx-runtime'], './shareText': shareExports,
       '@rehab-trainer/hub-modules/catalog': publicActivity, './siteUrls': { siteUrls: { hub: 'https://hub.example' } },
+      './openExternally': External(),
       './i18n': { GetHubUiCopy: () => ({ activitySource: zh }) }, './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'zh' }) } };
     new Function('exports', 'require', 'navigator', outputText)(exports, name => dependencies[name], navigator);
     const Show = () => Render(() => exports.ShareActivityButton({ id: 'ufov', title: '周邊視野', open: true }));
@@ -384,4 +386,89 @@ test('UX-904 the explanation window shares only the activity name and its public
     assert.equal(failed.Role('alert'), zh.shareFailed);
     assert.ok(Text(failed.Show()).includes(url), 'The address stays on screen to select by hand.');
   }
+});
+
+const Transpile = file => ts.transpileModule(Read(file), { compilerOptions: {
+  module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+const Run = (file, dependencies, globals = {}) => {
+  const exports = {};
+  new Function('exports', 'require', ...Object.keys(globals), Transpile(file))(exports, name => dependencies[name], ...Object.values(globals));
+  return exports;
+};
+const External = () => Run('openExternally.ts', {});
+const Element = (type, props) => ({ type, props });
+
+test('UX-905 official cards offer Share beside the source line, and submissions do not', () => {
+  const { GameModuleCard } = Load('GameModuleCard.tsx', Fixture('task'));
+  const More = item => Nodes(GameModuleCard({ game: item, language: 'en', onShowSource() {} })).find(node => node.props.className === 'module-card-more');
+  const [source, share] = Nodes(More(game)).slice(1).filter(node => node.type === 'button' || node.type === 'share-activity');
+  assert.equal(source.props.className, 'module-card-source');
+  assert.deepEqual([share.type, share.props.id, share.props.title, share.props.compact], ['share-activity', game.id, game.title, true]);
+  assert.equal(More({ ...game, id: 'missing', launch: { contract: 'package-v1' } }), undefined);
+});
+
+test('UX-906 shared addresses ask LINE to open them in the phone browser', () => {
+  const { ExternalBrowserUrl } = External();
+  assert.equal(ExternalBrowserUrl('https://hub.example/'), 'https://hub.example/?openExternalBrowser=1');
+  assert.equal(ExternalBrowserUrl('https://hub.example/train/?activity=ufov'), 'https://hub.example/train/?activity=ufov&openExternalBrowser=1');
+  assert.match(Read('progress/ShareRecordDialog.tsx'), /ExternalBrowserUrl\(new URL\('\/', siteUrls\.hub\)\.href\)/);
+});
+
+test('UX-907 the LINE parameter leaves the address bar without a new history entry', () => {
+  const Drop = href => {
+    const calls = [];
+    const window = { location: new URL(href), history: { length: 1, state: null, replaceState: (...args) => calls.push(args[2]) } };
+    Run('openExternally.ts', {}, { window }).DropExternalBrowserParameter();
+    return calls;
+  };
+  assert.deepEqual(Drop('https://hub.example/train/?activity=ufov&openExternalBrowser=1#top'), ['/train/?activity=ufov#top']);
+  assert.deepEqual(Drop('https://hub.example/?openExternalBrowser=1'), ['/']);
+  assert.deepEqual(Drop('https://hub.example/?activity=ufov'), []);
+  assert.match(Read('layout.tsx'), /<ExternalBrowserParameter \/>/);
+});
+
+test('UX-908 LINE is told before an activity that needs the camera or microphone, and no other activity changes', () => {
+  const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.lineBrowser;
+  const line = 'Mozilla/5.0 (iPhone) Mobile/15E148 Safari Line/13.1.0';
+  const Gate = userAgent => {
+    const { react, Render } = Renderer();
+    const exports = Run('LineBrowserGate.tsx', { react, 'react/jsx-runtime': { jsx: Element, jsxs: Element, Fragment: 'fragment' },
+      '@rehab-trainer/hub-modules/catalog': publicActivity, './openExternally': External(), './siteUrls': { siteUrls: { hub: 'https://hub.example' } },
+      './progress/PracticeDialog': { PracticeDialog: 'practice-dialog' },
+      './i18n': { GetHubUiCopy: () => ({ lineBrowser: zh }) }, './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'zh' }) },
+    }, { navigator: { userAgent } });
+    return { ...exports, Render };
+  };
+  const activity = requirement => ({ id: 'ufov', title: '周邊視野', requirement });
+  for (const userAgent of ['Mozilla/5.0 Safari', 'Mozilla/5.0 Online/1', line]) {
+    const { WithLineNotice } = Gate(userAgent);
+    for (const requirement of ['none', 'camera-optional', undefined]) assert.equal(WithLineNotice('game', activity(requirement), () => {}), 'game');
+    if (userAgent !== line) assert.equal(WithLineNotice('game', activity('camera'), () => {}), 'game');
+  }
+  for (const [requirement, title] of [['camera', zh.title.camera], ['microphone', zh.title.microphone], ['camera-and-microphone', zh.title['camera-and-microphone']]]) {
+    const { WithLineNotice, Render } = Gate(line);
+    const wrapped = WithLineNotice('game', activity(requirement), () => {});
+    const Show = () => Render(() => wrapped.type(wrapped.props));
+    const notice = Show();
+    assert.equal(notice.type, 'practice-dialog');
+    assert.equal(notice.props.title, title);
+    const open = Nodes(notice).find(node => node.type === 'a');
+    assert.equal(open.props.href, 'https://hub.example/train/?activity=peripheral-vision&openExternalBrowser=1');
+    assert.equal(Text(open), zh.open);
+    Nodes(notice).find(node => node.type === 'button' && Text(node) === zh.stay).props.onClick();
+    assert.match(JSON.stringify(Show()), /game/);
+    assert.notEqual(Show().type, 'practice-dialog');
+  }
+  assert.equal(zh.title.camera, 'LINE 裡的瀏覽器不能使用攝影機');
+  // Only the camera was tried in LINE, so the others do not state it as fact.
+  for (const key of ['microphone', 'camera-and-microphone']) assert.match(zh.title[key], /可能無法/);
+  const window = Gate(line);
+  const shown = window.WithLineNotice('game', activity('camera'), () => {});
+  assert.ok(Text(window.Render(() => shown.type(shown.props))).includes(zh.hint), 'A way on when the button does nothing.');
+  // On phones the sheet is as tall as its text, so the buttons stay near the thumb.
+  assert.match(Read('globals.css'), /\.practice-dialog\[data-bottom-sheet\]:modal:has\(\.line-browser-hint\) \{ height: auto; max-height: calc\(100dvh - var\(--sheet-safe-top\) - 10px\); \}/);
+  // The window colours its links, which would hide the label on the filled button.
+  assert.match(Read('globals.css'), /\.practice-dialog-actions a\.admin-button-primary \{ color: var\(--surface\); text-decoration: none; \}/);
+  // The lobby and the plan open activities through GameOverlay; Progress and shared links arrive at /train/.
+  for (const file of ['train/GameOverlay.tsx', 'train/EmbeddedTraining.tsx']) assert.match(Read(file), /WithLineNotice\(/, file);
 });

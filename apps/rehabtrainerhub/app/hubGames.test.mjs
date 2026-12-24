@@ -252,7 +252,8 @@ test('unavailable post-freeze deep links show the missing activity after release
       'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ module: key }) },
       'next/link': 'link', '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
-      '../publishedGames': {}, './TrainingLoading': {}, './TrainingOverlay': { TrainingOverlay: 'legacy' }, './R2GameOverlay': { R2GameOverlay: 'official' },
+      '../publishedGames': {}, './TrainingLoading': {}, './TrainingOverlay': { TrainingOverlay: 'legacy' }, '../LineBrowserGate': { WithLineNotice: overlay => overlay }, '../gameCatalog': { GetPackageRequirement: () => 'none' },
+      './R2GameOverlay': { R2GameOverlay: 'official' },
     });
     assert.equal(EmbeddedTraining(), 'main', key);
   }
@@ -294,7 +295,8 @@ async function DeepLink(context, firstKey) {
     '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: { notFoundTitle: 'missing', loadErrorTitle: 'failed', retry: 'retry' } }) },
     '../publishedGames': { FetchPublishedGames: signal => new Promise((resolve, reject) => { lookups.push({ signal, resolve, reject }); }) },
     './TrainingLoading': { TrainingLoading: 'loading' }, './TrainingOverlay': { TrainingOverlay: 'legacy' },
-    './R2GameOverlay': { R2GameOverlay: 'official' },
+    '../LineBrowserGate': { WithLineNotice: overlay => overlay }, '../gameCatalog': { GetPackageRequirement: () => 'none' },
+      './R2GameOverlay': { R2GameOverlay: 'official' },
   });
   const All = node => Array.isArray(node) ? node.flatMap(All)
     : node && typeof node === 'object' ? [node, ...All(node.props?.children)] : [];

@@ -102,10 +102,27 @@ export const en = {
       beforeStart: 'When you finish, this browser keeps the date and changes the activity order. You can clear this in the lobby.',
       savedHere: 'This session is listed only in this browser. Signing in later will not add it to an account.'
     },
+    lineBrowser: {
+      title: {
+        camera: 'The browser inside LINE cannot use the camera',
+        microphone: 'The browser inside LINE may not be able to use the microphone',
+        'camera-and-microphone': 'The browser inside LINE may not be able to use the camera or microphone'
+      },
+      body: {
+        camera: '“{title}” needs the camera. Open it in your phone’s browser instead.',
+        microphone: '“{title}” needs the microphone. Open it in your phone’s browser instead.',
+        'camera-and-microphone': '“{title}” needs the camera and microphone. Open it in your phone’s browser instead.'
+      },
+      open: 'Leave LINE and open in phone browser',
+      stay: 'Open here anyway',
+      hint: 'If nothing happens, use the menu in LINE to open this page in your browser.'
+    },
     activitySource: {
       share: 'Share this activity',
       shareCopied: 'Copied. Paste it into a message to send it.',
       shareFailed: 'Sharing did not work. Select the address below to copy it.',
+      shareShort: 'Share',
+      shareNamed: 'Share: {title}',
       mechanismTitle: 'How this activity works',
       cardLabel: 'Modelled on: {template}',
       forActivity: ', about {title}',

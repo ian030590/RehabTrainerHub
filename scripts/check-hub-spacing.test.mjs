@@ -76,7 +76,7 @@ test('UX-885 cards in one row share their row heights so the Start buttons line 
     assert.equal(Value(styles, selector, 'grid-template-rows', wide), 'subgrid', selector);
   }
   const rows = ['.module-card-meta', 'h3', '.module-card-last-played', 'p', '.community-game-details', '.module-card-requirement',
-    '.module-card-footer', '.module-card-source'].map(name => Value(styles, '.module-grid .module-card-content > ' + name, 'grid-row', wide));
+    '.module-card-footer', '.module-card-more'].map(name => Value(styles, '.module-grid .module-card-content > ' + name, 'grid-row', wide));
   assert.deepEqual(rows, ['1', '2', '3', '4', '5', '6', '7', '8']);
 });
 

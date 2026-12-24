@@ -102,12 +102,29 @@ export const zhTW = {
       beforeStart: '完成後，這個瀏覽器會留下日期並調整活動順序。回大廳可以清除。',
       savedHere: '這次只列在這個瀏覽器。之後登入，也不會補進帳號。'
     },
+    lineBrowser: {
+      title: {
+        camera: 'LINE 裡的瀏覽器不能使用攝影機',
+        microphone: 'LINE 裡的瀏覽器可能無法使用麥克風',
+        'camera-and-microphone': 'LINE 裡的瀏覽器可能無法使用攝影機和麥克風'
+      },
+      body: {
+        camera: '「{title}」需要攝影機。請改用手機的瀏覽器開啟。',
+        microphone: '「{title}」需要麥克風。請改用手機的瀏覽器開啟。',
+        'camera-and-microphone': '「{title}」需要攝影機和麥克風。請改用手機的瀏覽器開啟。'
+      },
+      open: '跳出 LINE，用手機瀏覽器開啟',
+      stay: '仍要在這裡開啟',
+      hint: '按了沒有反應時，請從 LINE 畫面的選單改用瀏覽器開啟。'
+    },
     activitySource: {
       cardLabel: '做法參考：{template}',
       forActivity: '，{title}的做法說明',
       share: '分享這個活動',
       shareCopied: '已複製，可貼到訊息傳給對方',
       shareFailed: '無法自動分享，請選取下面的網址複製。',
+      shareShort: '分享',
+      shareNamed: '分享：{title}',
       mechanismTitle: '這個活動怎麼做',
       templateTitle: '參考的做法',
       basisLong: {

@@ -1808,7 +1808,7 @@ html:has(dialog.package-game-overlay[open]) {
     .module-grid .module-card-content > .community-game-details { grid-row: 5; }
     .module-grid .module-card-content > .module-card-requirement { grid-row: 6; }
     .module-grid .module-card-content > .module-card-footer { grid-row: 7; }
-    .module-grid .module-card-content > .module-card-source { grid-row: 8; align-self: start; }
+    .module-grid .module-card-content > .module-card-more { grid-row: 8; align-self: start; }
   }
 }
 
@@ -2002,7 +2002,7 @@ html:has(dialog.package-game-overlay[open]) {
 .module-card-source {
   min-height: 44px;
   padding: 0;
-  margin: 0 0 -12px;
+  margin: 0;
   border: 0;
   background: none;
   color: var(--text-subtle);
@@ -2015,6 +2015,38 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .module-card-source:is(:hover, :active) { color: var(--primary); }
+
+/* One line for the source and Share. The messages below take no room until they say something. */
+.module-card-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-button);
+  margin-bottom: -12px;
+}
+.module-card-more > .module-card-source { min-width: 0; flex: 1 1 0; }
+.module-card-more > p { flex-basis: 100%; margin: 0; color: var(--text-muted); font-size: var(--type-label); overflow-wrap: anywhere; }
+.module-card-share {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  color: var(--text-muted);
+  background: none;
+  font: inherit;
+  font-size: var(--type-label);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.module-card-share:is(:hover, :active) { color: var(--primary); }
+.module-card-share svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:where(:root:not([data-input="pointer"])) .module-card-share:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .module-card-source:is(:hover, :active) .module-card-source-label { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Drawn with borders, so the icon font needs no more glyphs. */
@@ -2503,6 +2535,9 @@ html:has(dialog.package-game-overlay[open]) {
 .practice-dialog .practice-dialog-actions > p { margin: 0; font-size: var(--type-label); }
 .practice-dialog .practice-dialog-actions > p:not(:empty) { margin-bottom: 12px; }
 .practice-dialog-actions > div { display: flex; flex-wrap: wrap; gap: var(--space-button); }
+.practice-dialog-actions a.admin-button-primary { color: var(--surface); text-decoration: none; }
+.practice-dialog .activity-source-controls h2 { text-wrap: balance; }
+.practice-dialog .practice-dialog-actions > p.line-browser-hint { margin: var(--space-field) 0 0; color: var(--text-muted); font-size: var(--type-label); }
 
 :where(:root:not([data-input="pointer"])) .practice-dialog :is(button, input, h2):focus-visible {
   outline: 3px solid var(--focus);
@@ -3744,6 +3779,8 @@ html:has(dialog.package-game-overlay[open]) {
     margin: 0;
     translate: -50% 0;
   }
+  /* A short notice needs no half or full detent. */
+  .practice-dialog[data-bottom-sheet]:modal:has(.line-browser-hint) { height: auto; max-height: calc(100dvh - var(--sheet-safe-top) - 10px); }
   /* Half open, the last lines fade so the text never looks finished at the edge. */
   .activity-source-dialog[data-sheet-detent="medium"] .activity-source-content { mask-image: linear-gradient(var(--text) calc(100% - 40px), transparent); }
 }

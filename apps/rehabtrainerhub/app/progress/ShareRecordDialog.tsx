@@ -5,6 +5,7 @@ import { trainingCatalog } from '@rehab-trainer/hub-modules/catalog';
 import { BuildHubGameCatalog } from '../gameCatalog';
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
+import { ExternalBrowserUrl } from '../openExternally';
 import { FetchPublishedGames, type PublishedGame } from '../publishedGames';
 import { CanShare, Share } from '../shareText';
 import { siteUrls } from '../siteUrls';
@@ -42,7 +43,7 @@ export function ShareRecordDialog({ record, ...dialog }: PracticeDialogProps & {
     .map(game => [game.id, game.title]));
   // One string for the preview, Share and Copy, so what is shown is what is sent.
   const text = record && (games || hasFailed)
-    ? BuildPracticeRecordText(record, names, practiceRecord, locale, new URL('/', siteUrls.hub).href)
+    ? BuildPracticeRecordText(record, names, practiceRecord, locale, ExternalBrowserUrl(new URL('/', siteUrls.hub).href))
     : null;
   const hasMissingNames = hasFailed && [...ids].some(id => !names.has(id));
   const canShare = text !== null && CanShare({ text });

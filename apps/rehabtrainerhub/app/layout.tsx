@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { CloudflareWebAnalytics } from '@rehab-trainer/ui/components/CloudflareWebAnalytics';
+import { ExternalBrowserParameter } from './ExternalBrowserParameter';
 import { HubShell } from './HubNavigation';
 import { hubLocalName, hubSeoTitle } from './hubBrand';
 import { siteDescription } from './seo';
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <HubShell>{children}</HubShell>
+        <ExternalBrowserParameter />
         <CloudflareWebAnalytics token={process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN} />
       </body>
     </html>

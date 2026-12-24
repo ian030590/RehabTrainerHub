@@ -540,6 +540,7 @@ test('dynamic official deep links render the R2 overlay with or without a local 
       '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
       '../publishedGames': { FetchPublishedGames: async () => [game] },
+      '../LineBrowserGate': { WithLineNotice: overlay => overlay }, '../gameCatalog': { GetPackageRequirement: () => 'none' },
       './R2GameOverlay': { R2GameOverlay: 'official' }, './TrainingOverlay': { TrainingOverlay: 'legacy' },
     });
     hooks.Render(EmbeddedTraining);
@@ -574,6 +575,7 @@ test('old module links open the same activity and move to its public address onc
       '../i18n': { GetHubUiCopy: () => ({ embeddedTraining: {} }) },
       '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
       '../publishedGames': { FetchPublishedGames: async () => [] },
+      '../LineBrowserGate': { WithLineNotice: overlay => overlay }, '../gameCatalog': { GetPackageRequirement: () => 'none' },
       './R2GameOverlay': { R2GameOverlay: 'official' }, './TrainingOverlay': { TrainingOverlay: 'legacy' },
     });
     let tree;

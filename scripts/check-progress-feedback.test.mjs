@@ -711,6 +711,7 @@ async function Dialog(file, name, language, { props = {}, navigator = {}, publis
       class { constructor(parts, { type }) { this.parts = [...parts]; files.type = type; } }, { randomUUID: () => 'id-' + ++uuid }],
   };
   dependencies['../shareText'] = await Load('shareText.ts', dependencies);
+  dependencies['../openExternally'] = await Load('openExternally.ts', dependencies);
   dependencies['./practiceRecord'] = await Load('progress/practiceRecord.ts', dependencies);
   dependencies['./practiceCalendar'] = await Load('progress/practiceCalendar.ts', dependencies);
   const component = (await Load(file, dependencies))[name];

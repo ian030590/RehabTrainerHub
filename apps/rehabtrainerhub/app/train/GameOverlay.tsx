@@ -3,11 +3,18 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { HubGame } from '../gameCatalog';
+import { WithLineNotice } from '../LineBrowserGate';
 import { TrainingOverlay } from './TrainingOverlay';
 import { PackageGameOverlay } from './PackageGameOverlay';
 import { R2GameOverlay, type PracticeOverlayModes } from './R2GameOverlay';
 
-export function GameOverlay({ game, onClose, planLaunch, captureSettings, onSaved }: { game: HubGame; onClose: () => void } & PracticeOverlayModes) {
+type GameOverlayProps = { game: HubGame; onClose: () => void } & PracticeOverlayModes;
+
+export function GameOverlay(props: GameOverlayProps) {
+  return WithLineNotice(<OpenGame key={props.game.id} {...props} />, props.game, props.onClose);
+}
+
+function OpenGame({ game, onClose, planLaunch, captureSettings, onSaved }: GameOverlayProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   useLayoutEffect(() => { setDialog(hostRef.current?.querySelector('dialog') ?? null); }, [game.id]);

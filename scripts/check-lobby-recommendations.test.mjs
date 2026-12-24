@@ -261,6 +261,7 @@ test('lobby cards keep their personal order and launch action during search and 
     '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({}) },
     './i18n': { GetHubUiCopy: () => en.hubUi },
     './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en', locale: 'en', t: key => key }) },
+    './ShareActivityButton': { ShareActivityButton: 'share-activity' },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
     './lobbyResults.js': lobbyResults,
     './lobbyRecommendations.js': await ranking(),

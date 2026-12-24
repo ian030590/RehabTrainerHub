@@ -76,7 +76,7 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
   return MergeHubGames(catalogGames, available.map(PublishedEntry));
 }
 
-function GetPackageRequirement(capabilities: readonly string[]): HubGame['requirement'] {
+export function GetPackageRequirement(capabilities: readonly string[]): HubGame['requirement'] {
   const camera = ['hand-tracking', 'eye-tracking', 'pose-tracking', 'tongue-tracking', 'head-tracking']
     .some(capability => capabilities.includes(capability));
   const microphone = capabilities.includes('microphone-level');

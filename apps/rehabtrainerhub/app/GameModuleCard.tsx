@@ -6,6 +6,7 @@ import type { HubGame } from './gameCatalog';
 import { GetActivitySummary } from './activitySources';
 import { GetHubUiCopy } from './i18n';
 import { BuildTrainingThemeStyle } from './trainingThemeStyle';
+import { ShareActivityButton } from './ShareActivityButton';
 
 function TrainingThemeIcon({
   decorative = false,
@@ -150,20 +151,23 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
             <span className="material-symbols-outlined" aria-hidden="true">download</span>
           </a>
         </div>
-        {sourceLabel && onShowSource && (
-          <button
-            aria-haspopup="dialog"
-            className="module-card-source"
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true });
-              onShowSource(game);
-            }}
-            type="button"
-          >
-            <span className="module-card-source-label">{sourceLabel}</span>
-            <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
-          </button>
-        )}
+        {game.launch.contract !== 'package-v1' && <div className="module-card-more">
+          {sourceLabel && onShowSource && (
+            <button
+              aria-haspopup="dialog"
+              className="module-card-source"
+              onClick={event => {
+                event.currentTarget.focus({ preventScroll: true });
+                onShowSource(game);
+              }}
+              type="button"
+            >
+              <span className="module-card-source-label">{sourceLabel}</span>
+              <span className="sr-only">{sourceCopy.forActivity.replace('{title}', game.title)}</span>
+            </button>
+          )}
+          <ShareActivityButton compact id={game.id} title={game.title} />
+        </div>}
       </div>
     </article>
   );

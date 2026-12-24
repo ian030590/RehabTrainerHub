@@ -7,17 +7,19 @@ import { useSearchParams } from 'next/navigation';
 import { ActivityIdFromName, BuildHubTrainingHref, PublicActivityName, trainingCatalog } from '@rehab-trainer/hub-modules/catalog';
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
+import { WithLineNotice } from '../LineBrowserGate';
 import { TrainingLoading } from './TrainingLoading';
 import { TrainingOverlay } from './TrainingOverlay';
 
 import releases from '@rehab-trainer/ui/officialGameReleases.json';
+import { GetPackageRequirement } from '../gameCatalog';
 import { FetchPublishedGames, type PublishedGame } from '../publishedGames';
 import { R2GameOverlay } from './R2GameOverlay';
 
 export function EmbeddedTraining() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { language } = useHubLanguage();
+  const { language, locale } = useHubLanguage();
   const copy = GetHubUiCopy(language).embeddedTraining;
   const activity = searchParams.get('activity');
   // Old links carry ?module= with a catalog ID such as brain:ufov, or the code alone.
@@ -55,7 +57,9 @@ export function EmbeddedTraining() {
 
   if (key && !registered && lookup?.key !== key) return <TrainingLoading />;
   if (publishedModule) {
-    return <R2GameOverlay module={publishedModule} onClose={handleClose} />;
+    return WithLineNotice(<R2GameOverlay module={publishedModule} onClose={handleClose} />,
+      { id: publishedModule.runtimeId, title: publishedModule.copy?.[locale]?.title ?? '',
+        requirement: GetPackageRequirement(published?.release.capabilities ?? []) }, handleClose);
   }
   if (!registered && lookup?.key === key && lookup?.failed) {
     return (
@@ -78,5 +82,6 @@ export function EmbeddedTraining() {
     );
   }
 
-  return <TrainingOverlay module={module} onClose={handleClose} />;
+  return WithLineNotice(<TrainingOverlay module={module} onClose={handleClose} />,
+    { id: module.runtimeId, title: module.copy?.[locale]?.title ?? '', requirement: module.mediaPermission }, handleClose);
 }

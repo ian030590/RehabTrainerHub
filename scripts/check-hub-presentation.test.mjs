@@ -622,6 +622,7 @@ async function Lobby(language = 'en', catalog = games, { fetchCatalog = false, s
     './ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
     './ActivitySourceDialog': { ActivitySourceDialog: 'source-dialog' },
     '../recommendation/generated/lobbySimilarity.json': { default: similarityScores },
+    './ShareActivityButton': { ShareActivityButton: 'share-activity' },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
     '@rehab-trainer/ui/hooks/useBottomSheet': { useBottomSheet: () => ({ dialogRef: {}, isMobile: false }) },
     '@rehab-trainer/hub-modules/catalog': {
@@ -734,6 +735,7 @@ test('UX-874 cards put the source after the actions and the internet label in th
     './activitySources': { GetActivitySummary: () => ({ basis: 'task', template: { en: 'Example task' } }) },
     './i18n': { GetHubUiCopy: () => ({ lobby: { requirements: { camera: 'Camera required' } }, activitySource: {
       cardLabel: '{template}', forActivity: ', {title}' } }) },
+    './ShareActivityButton': { ShareActivityButton: 'share-activity' },
     './trainingThemeStyle': { BuildTrainingThemeStyle: () => ({}) },
   })[name]);
   const tree = loaded.exports.GameModuleCard({ language: 'en', onShowSource() {}, children: { type: 'button', props: {} },
@@ -741,7 +743,9 @@ test('UX-874 cards put the source after the actions and the internet label in th
   const content = Elements(tree).find(node => node.props.className === 'module-card-content');
   const order = content.props.children.flat().filter(Boolean).map(node => node.props.className ?? node.type);
   assert.deepEqual(order, ['module-card-meta', 'h3', 'p', 'module-card-requirement',
-    'module-card-footer official-game-actions', 'module-card-source']);
+    'module-card-footer official-game-actions', 'module-card-more']);
+  const more = content.props.children.flat().filter(Boolean).at(-1).props.children.flat().filter(Boolean);
+  assert.deepEqual(more.map(node => node.props.className ?? node.type), ['module-card-source', 'share-activity'], 'The source comes before Share.');
   const tags = content.props.children[0].props.children.filter(Boolean).map(node => node.props.className);
   assert.deepEqual(tags, ['module-card-labels', 'module-theme-badge', 'module-network-requirement']);
 });
