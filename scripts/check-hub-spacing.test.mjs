@@ -85,3 +85,15 @@ test('UX-886 the category tint covers the whole row, including the category name
   const styles = read('apps/rehabtrainerhub/app/globals.css');
   assert.equal(Value(styles, '.filter-category-group > legend', 'float'), 'left');
 });
+
+test('UX-892 the header and footer wrap instead of overflowing when text is enlarged', () => {
+  const styles = read('apps/rehabtrainerhub/app/globals.css');
+  assert.equal(Value(styles, '.hub-nav', 'flex-wrap'), 'wrap');
+  // A max-content column cannot shrink, so enlarged links would push the account button off the page.
+  assert.equal(Value(styles, '.hub-header', 'grid-template-columns', '(min-width: 768px) and (max-width: 1279px)'), 'minmax(0, auto) minmax(0, 1fr) auto');
+  assert.equal(Value(styles, '.hub-footer-inner', 'flex-wrap'), 'wrap');
+  assert.equal(Value(styles, '.hub-footer-inner nav', 'flex-wrap'), 'wrap');
+  // An em basis moves the links to their own row as text grows, before the statement becomes a narrow column.
+  assert.equal(Value(styles, '.hub-footer-inner > span', 'flex'), '1 1 28em');
+  assert.equal(Value(styles, '.account-button-label', 'max-width'), '7.5em');
+});

@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 888 product decisions, with 717 active (714 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 889 product decisions, with 718 active (715 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -35,6 +35,7 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-889 | Game window | Tell guests that a session is listed only in this browser, only after it is saved. Members and settings capture never see it. | 7d98a009 2026-12-03 | active | `scripts/check-r2-leave-guard.test.mjs` UX-889 the container tells only guests where a session is kept, and only after it is saved |
 | UX-890 | Game window | Before the first practice in a browser, say below the game what it will keep. Hide the line during play, and offer clearing beside the result line. | 7d98a009 2026-12-03 | active | `scripts/check-r2-leave-guard.test.mjs` UX-890 the guest notice warns before the first practice, hides during play and offers clearing afterwards |
 | UX-891 | Privacy text | Say in the lobby, about and privacy texts that Progress uses the list in this browser for guests, and that signing in moves no old records. | 7d98a009 2026-12-03 | active | `scripts/check-raw-data-ui.test.mjs` UX-891 privacy, guide and about texts say where guest records are kept and that signing in moves nothing |
+| UX-892 | Shared frame | Let the header links, the footer statement and the footer links wrap when text is enlarged to 200%, so nothing runs off the page. | 7d98a009 2026-12-03 | active | `scripts/check-hub-spacing.test.mjs` UX-892 the header and footer wrap instead of overflowing when text is enlarged |
 
 ## Shared frame, progress and guide
 

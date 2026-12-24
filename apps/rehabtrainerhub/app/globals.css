@@ -692,13 +692,15 @@ html:has(dialog.package-game-overlay[open]) {
 
 .hub-footer-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   width: min(100%, var(--page-max));
-  padding-inline: var(--page-gutter);
+  padding: 12px var(--page-gutter);
   min-height: 64px;
   margin: 0 auto;
   gap: var(--space-group);
+  row-gap: var(--space-heading-caption);
   color: var(--text-muted);
   font-size: var(--type-label);
 }
@@ -708,8 +710,14 @@ html:has(dialog.package-game-overlay[open]) {
   white-space: nowrap;
 }
 
+.hub-footer-inner > span {
+  flex: 1 1 28em;
+  min-width: 0;
+}
+
 .hub-footer-inner nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-button);
 }
@@ -778,6 +786,7 @@ html:has(dialog.package-game-overlay[open]) {
   display: flex;
   align-items: stretch;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
 }
@@ -884,7 +893,7 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .account-button-label {
-  max-width: 120px;
+  max-width: 7.5em;
   overflow: hidden;
   font-size: var(--type-body);
   font-weight: 700;
@@ -3606,7 +3615,7 @@ html:has(dialog.package-game-overlay[open]) {
 
 @media (min-width: 768px) and (max-width: 1279px) {
   .hub-header {
-    grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
   }
 
   .hub-brand small {
