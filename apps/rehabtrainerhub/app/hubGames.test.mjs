@@ -42,7 +42,7 @@ function CurrentGame(slug = 'drawing-defense', version = '2.0.3') {
   const base = `https://trainerhubgames.rainbowh9490.workers.dev/games/${slug}/`;
   return { id: slug, slug, title: 'Reviewed drawing', summary: 'Upper-limb practice.',
     trainer: 'motor', category: 'upper-limb', developerName: 'Studio', copy: {
-      'zh-TW': { title: '畫畫塔防', description: '上肢動作練習。' },
+      'zh-TW': { title: '畫圖守城', description: '上肢動作練習。' },
       en: { title: 'Reviewed drawing', description: 'Upper-limb practice.' },
     }, previewUrl: `${base}${version}/package/preview.webp`,
     release: { id: `${slug}@${version}`, version, presentation: 'game', contentSha256: 'a'.repeat(64),

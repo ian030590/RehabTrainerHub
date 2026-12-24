@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { dictionaries } from './index';
+import { GetGameLanguage } from '../runtime/hubBridge';
 export type TranslationKey = keyof typeof dictionaries.zh;
 const languageContext = createContext<'zh' | 'en'>('zh');
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -7,6 +8,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const change = (event: Event) => setLang((event as CustomEvent).detail === 'en' ? 'en' : 'zh');
     window.addEventListener('game:language', change);
+    // Init can arrive before this effect; replay the language from the validated private channel.
+    const initializedLanguage = GetGameLanguage();
+    if (initializedLanguage) setLang(initializedLanguage);
     return () => window.removeEventListener('game:language', change);
   }, []);
   return <languageContext.Provider value={lang}>{children}</languageContext.Provider>;

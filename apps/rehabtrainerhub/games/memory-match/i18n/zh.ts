@@ -1,3 +1,3 @@
 export const zh = {
-  'game.title': '記憶配對',
+  'game.title': '翻牌配對',
 } as const;

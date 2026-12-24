@@ -88,7 +88,7 @@ test('drawing-defense owns its upper-limb tags, localized copy and gameplay prev
   assert.equal(metadata.gameId, 'drawing-defense');
   assert.equal(metadata.trainer, 'motor');
   assert.equal(metadata.category, 'upper-limb');
-  assert.equal(metadata.copy['zh-TW'].title, '畫畫塔防');
+  assert.equal(metadata.copy['zh-TW'].title, '畫圖守城');
   const preview = await readFile(new URL(`public/${metadata.preview}`, gameRoot));
   assert.equal(preview.subarray(0, 4).toString(), 'RIFF');
   assert.equal(preview.subarray(8, 12).toString(), 'WEBP');
@@ -101,7 +101,7 @@ test('game catalog metadata rejects incompatible tags and previews outside the r
   const { ParseGameCatalogMetadata } = await import('../apps/rehabtrainerhub/games/gameCatalogMetadata.js');
   const value = { schemaVersion: 1, gameId: 'drawing-defense', trainer: 'motor', category: 'upper-limb',
     author: 'Studio', preview: 'preview.webp', copy: {
-      'zh-TW': { title: '畫畫塔防', description: '上肢動作練習。' },
+      'zh-TW': { title: '畫圖守城', description: '上肢動作練習。' },
       en: { title: 'Drawing defense', description: 'Upper-limb practice.' },
     } };
   const paths = new Set(['preview.webp', 'index.html']);

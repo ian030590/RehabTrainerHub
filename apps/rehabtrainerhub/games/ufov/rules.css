@@ -378,16 +378,11 @@
 }
 
 @media (max-width: 639px) {
-  .training-config-navigation-buttons {
-    flex-direction: column;
-    width: 100%;
-  }
-
+  /* Buttons of one group share a line and wrap only when their labels cannot fit. */
+  .training-config-navigation-buttons { flex-wrap: wrap; width: 100%; gap: 8px; }
   .training-config-navigation-buttons .btn.btn-ghost,
   .training-config-navigation-buttons .btn.btn-primary,
-  .training-config-navigation-buttons .config-start-btn {
-    width: 100%;
-  }
+  .training-config-navigation-buttons .config-start-btn { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding-inline: 12px; font-size: calc(0.875rem * 1.15); }
 }
 
 /* Settings and the final confirmation follow the same game-owned layout. */
@@ -400,6 +395,8 @@
 .training-config-navigation-buttons .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
 .ufov-phase-menu .training-config-header { align-items: center; }
+.ufov-phase-menu .training-config-body:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+#ufov-settings-title:focus { outline: none; }
 .ufov-phase-menu .training-config-header h2 { flex: 1 1 42%; }
 .ufov-phase-menu .config-summary { flex: 1 1 58%; min-width: 0; }
 .ufov-phase-menu .config-summary span, .ufov-phase-menu .training-setting-header > span, .ufov-value {
@@ -457,6 +454,7 @@
   .ufov-phase-menu .training-config-body { gap: 12px; }
   .ufov-phase-menu .training-setting, .ufov-phase-menu .training-config-header { padding: 12px; }
   .ufov-flow-columns { grid-template-columns: minmax(0, 1fr); }
+  .ufov-options-subtestId { grid-template-columns: minmax(0, 1fr); }
   .ufov-option-grid, .ufov-number-row, .ufov-compass, .ufov-geometry-info { gap: 8px; }
   .ufov-option { padding-inline: 6px; }
 }

@@ -47,7 +47,7 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-ARCH-02] 遊戲各自擁有 Vite entry、設定、教學、runtime、規則、i18n、樣式與結果。R2 與新遊戲禁止依賴平台套件或其他遊戲程式。
 - [AG-ARCH-03] Hub 只組合容器、私有通訊、身份、保存與離開流程。遊戲專屬 defaults、validation、引擎與 lifecycle 留在各自 workspace。
 - [AG-ARCH-04] R2 遊戲以 workspace 的 rehabTrainer 設定辨識，保留既有 catalog。改 catalog 或 workspace 後執行 `npm run sync:games`，依賴異動同步 lockfile。
-- [AG-ARCH-05] `officialGameReleases.json` 凍結既有 56 款的名稱、可信 origin 與順序。新官方遊戲由 R2 current 發現。開啟前從核准 R2 manifest 與 current 固定版本、雜湊、recordId 及 token。
+- [AG-ARCH-05] `officialGameReleases.json` 凍結既有 56 款的可信 origin 與順序，名稱經擁有者核准才可改。新官方遊戲由 R2 current 發現。開啟前從核准 R2 manifest 與 current 固定版本、雜湊、recordId 及 token。
 - [AG-ARCH-06] R2 不建立 `settings.json`／`score.json`。Hub 建置只留 R2 PWA 連結，已遷移舊資產回 410。
 - [AG-ARCH-07] 保留舊官方遊戲的同源 JSON／`OfficialGameShell` 契約與既有依賴。舊流程 `reason` 使用固定代碼及 Hub 自有提示。
 - [AG-ARCH-08] R2 目錄文案、分類、預覽圖由遊戲 `public/game.json` 宣告並隨版本 SHA-256 驗證。舊版回退以遊戲自有資料為準。

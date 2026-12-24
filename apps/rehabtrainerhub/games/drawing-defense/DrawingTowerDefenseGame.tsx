@@ -665,6 +665,10 @@ export function DrawingTowerDefenseGame({ onExit }: DrawingTowerDefenseGameProps
         return () => {
             cancelled = true;
             window.removeEventListener('resize', onResize);
+            // The destroy below takes every layer and enemy with it; the next app must build its own.
+            backgroundLayerRef.current = null;
+            drawingLayerRef.current = null;
+            enemiesRef.current = [];
             if (initialized)
                 app.destroy(true, { children: true, texture: true });
             appRef.current = null;

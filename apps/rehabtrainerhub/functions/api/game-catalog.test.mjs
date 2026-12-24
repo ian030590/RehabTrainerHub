@@ -11,7 +11,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 function Fixture(gameId = 'drawing-defense', version = '2.0.3', catalogFields = {}) {
   const metadata = { schemaVersion: 1, gameId, trainer: 'motor', category: 'upper-limb',
     author: 'Game author', preview: 'preview.webp', copy: {
-      'zh-TW': { title: '畫畫塔防', description: '上肢動作練習。' },
+      'zh-TW': { title: '畫圖守城', description: '上肢動作練習。' },
       en: { title: 'Drawing defense', description: 'Upper-limb practice.' },
     } };
   if (gameId === 'driving-rehab') Object.assign(metadata, { trainer: 'vision', category: 'vision', copy: {"zh-TW": {"title": "\u99d5\u99db\u6ce8\u610f\u529b\u6a21\u64ec\u7df4\u7fd2", "description": "\u5728\u9001\u8ca8\u4efb\u52d9\u4e2d\u56de\u61c9\u7a81\u767c\u4e8b\u4ef6\uff1b\u7d00\u9304\u50c5\u53cd\u6620\u7576\u6b21\u64cd\u4f5c\uff0c\u4e0d\u5224\u5b9a\u99d5\u99db\u80fd\u529b\u3002"}, "en": {"title": "Driving Attention Simulation Practice", "description": "Respond to hazards during a delivery route; records reflect only the current activity and do not determine driving ability."}} });

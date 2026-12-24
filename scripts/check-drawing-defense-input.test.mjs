@@ -218,3 +218,43 @@ test('UX-868 routes local and forwarded Escape through the current screen and sa
   assert.match(component, /再按一次 Esc 結束遊戲/);
   assert.match(component, /const resume = [\s\S]*?setConfirmingExit\(false\)/);
 });
+
+test('rebuilding the Pixi app drops the layers it destroys, so the next app never clears a destroyed one', async () => {
+  const source = await readFile(resolve(gameRoot, 'DrawingTowerDefenseGame.tsx'), 'utf8');
+  const syntax = ts.createSourceFile('game.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let effect;
+  const visit = node => {
+    if (ts.isCallExpression(node) && node.expression.getText(syntax) === 'useEffect'
+      && node.arguments[0].getText(syntax).includes('new Application()')) effect = node.arguments[0].getText(syntax);
+    ts.forEachChild(node, visit);
+  };
+  visit(syntax);
+  assert.ok(effect, 'the game creates its Pixi app in an effect');
+  const code = ts.transpileModule(`const effect = ${effect};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+
+  const refs = { backgroundLayerRef: { current: null }, drawingLayerRef: { current: null }, enemiesRef: { current: [] }, appRef: { current: null } };
+  const seenAtDestroy = [];
+  class Application {
+    canvas = {};
+    ticker = { add: () => {} };
+    async init() {}
+    destroy() { seenAtDestroy.push([refs.backgroundLayerRef.current, refs.drawingLayerRef.current, refs.enemiesRef.current.length]); }
+  }
+  const drawLayout = () => { refs.backgroundLayerRef.current = {}; refs.drawingLayerRef.current = {}; };
+  const names = ['Application', 'pixiHostRef', 'drawLayout', 'window', ...Object.keys(refs)];
+  const values = [Application, { current: { appendChild: () => {} } }, drawLayout,
+    { devicePixelRatio: 1, addEventListener: () => {}, removeEventListener: () => {} }, ...Object.values(refs)];
+  const cleanup = new Function(...names, `${code}; return effect();`)(...values);
+  await new Promise(resolve => setImmediate(resolve));
+  refs.enemiesRef.current = [{}];
+  cleanup();
+  assert.deepEqual(seenAtDestroy, [[null, null, 0]]);
+});
+
+test('the language sent at start is replayed to a provider that mounts after it', async () => {
+  const bridge = await readFile(resolve(gameRoot, 'runtime/hubBridge.ts'), 'utf8');
+  const provider = await readFile(resolve(gameRoot, 'i18n/useT.tsx'), 'utf8');
+  assert.match(bridge, /gameLanguage = message\.language === 'en' \? 'en' : 'zh';/);
+  assert.match(bridge, /export function GetGameLanguage\(\) \{ return gameLanguage; \}/);
+  assert.match(provider, /addEventListener\('game:language', change\);[\s\S]*const initializedLanguage = GetGameLanguage\(\);\s*if \(initializedLanguage\) setLang\(initializedLanguage\);/);
+});

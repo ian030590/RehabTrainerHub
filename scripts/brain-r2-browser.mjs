@@ -1572,6 +1572,7 @@ export async function CheckBrainGame(gameId, { game, evaluate, send, until, stan
     const panel = '.game-interrupt-panel';
     const continueFocused = () => game(`Boolean(document.querySelector('${panel} .btn-primary')) && document.activeElement === document.querySelector('${panel} .btn-primary')`);
     await until(continueFocused, 'Escape pauses play and focuses Continue', 3000);
+    await capture('paused');
     assert.equal(await game(`document.querySelector('${panel}').getAttribute('role')`), 'dialog');
     assert.equal(await game(`document.querySelector('${panel}').getAttribute('aria-modal')`), 'true');
     assert.equal(await game(`document.querySelector(${JSON.stringify(spec.runningSelector)}).inert`), true);
@@ -1582,6 +1583,7 @@ export async function CheckBrainGame(gameId, { game, evaluate, send, until, stan
     await press('Escape', 'Escape', 27);
     await until(() => game(`document.querySelector('${panel}')?.textContent.includes(${JSON.stringify(confirmText)})`), 'Escape shows the exit confirmation', 3000);
     assert.ok(await continueFocused(), 'Confirmation returns focus to Continue.');
+    await capture('confirm-exit');
     await new Promise(resolve => setTimeout(resolve, 550));
     await press('Escape', 'Escape', 27);
     await until(() => standalone ? game(`Boolean(document.querySelector('form.training-config'))`)

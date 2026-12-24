@@ -79,6 +79,9 @@ assert.ok(!pwaCache || (!remote && handGame), '--pwa-cache uses a local gesture-
 const sessionFailure = process.argv.includes('--session-failure');
 const signedIn = process.argv.includes('--signed-in');
 const english = process.argv.includes('--english');
+// --light and --dark show the run as a device set to that mode, in the page and in the sandboxed game frame.
+const scheme = ['light', 'dark'].find(value => process.argv.includes('--' + value));
+const schemeMedia = scheme ? { features: [{ name: 'prefers-color-scheme', value: scheme }] } : null;
 const viewportMode = process.argv.includes('--mobile') ? 'mobile' : process.argv.includes('--tablet') ? 'tablet' : 'desktop';
 const movingCardScreenshots = resolve(root, '.tmp/moving-card-validation', `${standalone ? 'standalone' : 'lobby'}-${viewportMode}-${signedIn ? 'account' : 'guest'}${english ? '-en' : ''}${process.argv.includes('--wide') ? '-wide' : ''}${process.argv.includes('--windowed') ? '-windowed' : ''}`);
 const rendererFailure = process.argv.includes('--renderer-failure');
@@ -338,6 +341,7 @@ try {
         await Promise.all([send('Runtime.enable', {}, childSession), send('Network.enable', {}, childSession),
           pwaCache && isIframe && send('Page.enable', {}, childSession)]);
         if (gameId === 'oculomotor-training' && process.argv.includes('--gaze')) await send('Fetch.enable', { patterns: [{urlPattern:'*/__eye-test/*',requestStage:'Request'}] }, childSession);
+        if (schemeMedia && isIframe) await send('Emulation.setEmulatedMedia', schemeMedia, childSession);
         // UFOV reads touch support once when it mounts, so its paused iframe gets touch emulation before any script runs.
         if (emulateTouch && isIframe) {
           await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, childSession);
@@ -366,6 +370,7 @@ try {
   await send('Runtime.enable', {}, session);
   await send('Network.enable', {}, session);
   await send('Page.enable', {}, session);
+  if (schemeMedia) await send('Emulation.setEmulatedMedia', schemeMedia, session);
   if (pwaCache) await send('Target.setDiscoverTargets', { discover: true, filter: [{ type: 'service_worker' }, { exclude: true }] });
   if (handGame || sensorGame) await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     if (window === window.top && location.origin === ${JSON.stringify(standalone ? runnerOrigin : remote ? 'https://trainerhub.cc' : hubOrigin)}) {
@@ -415,6 +420,8 @@ try {
   if (process.argv.includes('--full-hd')) await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, screenWidth: 1920, screenHeight: 1080, deviceScaleFactor: 1, mobile: false }, session);
   if (process.argv.includes('--screen-3-2')) await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, screenWidth: 1440, screenHeight: 960, deviceScaleFactor: 1, mobile: false }, session);
   if (process.argv.includes('--mobile')) await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
+  // --narrow with --mobile is the smallest phone width the panels support.
+  if (process.argv.includes('--narrow')) await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 1, mobile: true }, session);
   if (process.argv.includes('--tablet')) await send('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: false }, session);
   // A phone or tablet has touch in the whole page, not only in the game iframe.
   if (emulateTouch) {
@@ -795,11 +802,15 @@ try {
   await game('document.querySelector(".drawing-stop").click()');
   await until(() => game('Boolean(document.querySelector(".game-interrupt-panel"))'), 'drawing interrupt panel');
   assert.equal(await game('document.activeElement === document.querySelector(".game-interrupt-panel .btn-primary")'), true);
+  const pauseShots = resolve(root, '.tmp/drawing-defense-validation/pause');
+  await mkdir(pauseShots, { recursive: true });
+  await makeCapture(pauseShots)('paused');
   await wait(1200);
   assert.equal(await game('Boolean(document.querySelector(".drawing-defense-phase-playing"))'), true);
   await game("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
   await until(() => game(`['Press Esc again to end the game', '再按一次 Esc 結束遊戲'].includes(document.querySelector('.game-interrupt-panel [role=status]')?.textContent)`), 'Escape confirms exit');
   assert.equal(await game(`document.activeElement === document.querySelector('.game-interrupt-panel .btn-primary')`), true);
+  await makeCapture(pauseShots)('confirm-exit');
   await game(`document.querySelector('.game-interrupt-panel .btn-primary').click()`);
   await until(() => game('!document.querySelector(".game-interrupt-panel")'), 'Continue resumes play');
   assert.equal(await game('document.activeElement === document.querySelector(".drawing-stop")'), true);
@@ -824,9 +835,9 @@ try {
     const screenshot = await send('Page.captureScreenshot', { format: 'png' }, session);
     await writeFile(resolve(resultScreenshots, `${name}.png`), Buffer.from(screenshot.data, 'base64'));
   };
-  await CheckResultsPresentation(game, { defaultMetric: 'reactionSeconds', alternateMetric: 'defeated', capture: captureResults });
+  await CheckResultsPresentation(game, { defaultMetric: 'reactionSeconds', alternateMetric: 'defeated', english, capture: captureResults });
   if (standalone) {
-    assert.ok(await game('document.body.textContent.includes("獨立練習，成果未保存至 Hub")'));
+    assert.ok(await game(`document.body.textContent.includes(${JSON.stringify(english ? 'Local play. Results are not saved to the Hub.' : '獨立練習，成果未保存至 Hub')})`));
     await game('document.querySelector(".score-return-button").click()');
     await until(() => game('Boolean(document.querySelector(".drawing-defense-phase-menu"))'), 'standalone return to settings');
     assert.equal(await evaluate('document.fullscreenElement'), null, 'Returning to settings exits fullscreen.');
@@ -837,9 +848,9 @@ try {
   const clientRoundCount = await game('Number(document.querySelector(".score-quality-item dd").textContent)');
   assert.ok(Number.isSafeInteger(clientRoundCount) && clientRoundCount >= 1, 'The client results must contain real recorded rounds before saving.');
   assert.equal(await game('document.querySelectorAll(".results-table tbody tr").length'), Math.min(clientRoundCount, 50));
-  await until(() => game('Boolean(Array.from(document.querySelectorAll("button")).find(button=>button.textContent.includes("重試保存")))'), 'failed save feedback');
-  await game('Array.from(document.querySelectorAll("button")).find(button=>button.textContent.includes("重試保存")).click()');
-  await until(() => game('document.body.textContent.includes("紀錄已保存")'), 'Hub D1 save acknowledgement');
+  await until(() => game(`Boolean(Array.from(document.querySelectorAll("button")).find(button=>button.textContent.includes(${JSON.stringify(english ? 'Retry saving' : '重試保存')})))`), 'failed save feedback');
+  await game(`Array.from(document.querySelectorAll("button")).find(button=>button.textContent.includes(${JSON.stringify(english ? 'Retry saving' : '重試保存')})).click()`);
+  await until(() => game(`document.body.textContent.includes(${JSON.stringify(english ? 'Record saved' : '紀錄已保存')})`), 'Hub D1 save acknowledgement');
   const rows = sqlite.prepare('SELECT payload_json,summary_json,subject_id FROM training_records').all();
   assert.equal(rows.length, 1);
   assert.equal(rows[0].payload_json, rows[0].summary_json, 'Both D1 columns store the same summary without raw rounds.');

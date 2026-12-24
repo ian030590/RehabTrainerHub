@@ -118,7 +118,10 @@ test('form control borders reach 3:1 against their surfaces in the Hub and every
   for (const game of r2Games) {
     const files = [...SourceFiles(join(gamesRoot, game))].filter(path => path.endsWith('.css'));
     const css = files.map(path => read(path)).join('\n');
-    const strong = [...css.matchAll(/--border-strong:\s*(#[0-9a-f]{3,6})/gi)].map(match => match[1]);
+    // The dark block of a theme.css sits on dark surfaces; check-game-panel-theme.test.mjs measures it there.
+    const lightCss = files.map(path => path.endsWith('theme.css')
+      ? read(path).split('@media (prefers-color-scheme: dark)')[0] : read(path)).join('\n');
+    const strong = [...lightCss.matchAll(/--border-strong:\s*(#[0-9a-f]{3,6})/gi)].map(match => match[1]);
     assert.ok(strong.length > 0, `${game} defines --border-strong`);
     for (const value of strong) {
       assert.ok(Contrast(value, '#ffffff') >= 3 && Contrast(value, '#f6f7f9') >= 3, `${game} --border-strong ${value}`);

@@ -105,7 +105,7 @@ export function DrawingDefenseTutorial({ onStart, onBack, summaryItems }: Drawin
           className="ui-button"
           onClick={onBack}
           style={{ 
-            backgroundColor: 'rgba(255,255,255,0.9)', 
+            backgroundColor: 'var(--surface)',
             border: 'none', 
             padding: '8px 16px', 
             borderRadius: '4px',

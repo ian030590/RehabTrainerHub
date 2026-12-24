@@ -30,7 +30,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-interrupt-panel { width: min(28rem, 100%); padding: 24px; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(20, 33, 43, .12); font-size: 1.15rem; font-weight: 700; line-height: 1.6; }
 .game-interrupt-panel h2 { margin: 0; color: var(--heading); }
 .game-interrupt-panel button { margin: 8px 8px 0 0; }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
 .ufov-stage { position: absolute; inset: 0; overflow: hidden; background: var(--ufov-field); color: var(--ufov-stimulus); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .ufov-hud { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
 .ufov-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -80,6 +86,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-tour h2 { margin: 0; }
 .game-tour p { line-height: 1.6; }
 .game-tour button { margin: 8px 8px 0 0; }
+/* A wider, tighter panel fits between the answers and the edge of a short window, so it covers neither. */
+@media (max-height: 480px) and (min-width: 640px) {
+  .game-tour { width: min(calc(100% - 16px), 44rem); }
+}
 @media (max-height: 600px), (max-width: 480px) {
   .game-tour { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; line-height: 1.35; }
   .game-tour h2, .game-tour p { flex: 0 0 100%; margin: 0; }

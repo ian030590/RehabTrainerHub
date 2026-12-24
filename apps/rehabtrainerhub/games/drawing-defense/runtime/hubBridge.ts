@@ -44,6 +44,9 @@ export function RegisterGameEscape(getScreen: () => string, actions: EscapeActio
   };
 }
 
+let gameLanguage: 'zh' | 'en' | null = null;
+export function GetGameLanguage() { return gameLanguage; }
+
 export function InstallHubBridge() {
   if (window.parent === window) return;
   const initialize = (event: MessageEvent) => {
@@ -57,7 +60,8 @@ export function InstallHubBridge() {
     port = event.ports[0];
     standalone = message.mode === 'standalone';
     savedSettings = message.settings && typeof message.settings === 'object' && !Array.isArray(message.settings) ? message.settings : null;
-    window.dispatchEvent(new CustomEvent('game:language', { detail: message.language }));
+    gameLanguage = message.language === 'en' ? 'en' : 'zh';
+    window.dispatchEvent(new CustomEvent('game:language', { detail: gameLanguage }));
     const supportsEscape = message.escapeCommand === true;
     let lastEscapeId = 0;
     port.onmessage = ({ data }) => {

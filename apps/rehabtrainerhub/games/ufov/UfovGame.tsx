@@ -72,6 +72,7 @@ export function UfovGame() {
   const activity = (handheld ? 1 : settings.subtestId) as Activity;
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const settingsTitleRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLParagraphElement>(null);
@@ -167,6 +168,8 @@ export function UfovGame() {
   useEffect(() => {
     if (phase !== 'menu') return;
     dialogRef.current?.showModal();
+    // The panel is long, so reading starts at its title; Tab moves on to the scroll area.
+    settingsTitleRef.current?.focus();
     return () => dialogRef.current?.close();
   }, [phase]);
   useEffect(() => {
@@ -358,7 +361,7 @@ export function UfovGame() {
       onCancel={event => { event.preventDefault(); HandleGameEscape(); }}>
       <form ref={formRef} className="training-config" onSubmit={event => { event.preventDefault(); confirmSettings(); }}
         onKeyDown={event => { if (event.key === 'Enter' && (event.target as HTMLElement).tagName !== 'BUTTON') { event.preventDefault(); confirmSettings(); } }}>
-        <header className="training-config-header"><h2 id="ufov-settings-title">{en ? 'Peripheral Visual Field Training Settings' : '周邊視野訓練設定'}</h2>
+        <header className="training-config-header"><h2 id="ufov-settings-title" ref={settingsTitleRef} tabIndex={-1}>{en ? 'Peripheral Visual Field Training Settings' : '周邊視野訓練設定'}</h2>
           <div className="config-summary">
             <span>{en ? 'Activity' : '活動'} · {activityLabel}</span>
             <span>{en ? 'Contrast' : '對比度'} {measure('contrastPercent')}</span>
