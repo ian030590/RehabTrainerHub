@@ -456,7 +456,7 @@ test('a successful empty progress response still displays genuine zeros and empt
   await Settle(); const tree = fixture.Render();
   assert.equal(Elements(Metrics(tree)).filter(node => node.type === 'strong' && Text(node) === '0').length, 2);
   assert.ok(Text(Metrics(tree)).includes(fixture.copy.progress.noRecords));
-  assert.equal(Find(Metrics(tree), node => node.props?.href === '/') && Text(Find(Metrics(tree), node => node.props?.href === '/')), fixture.copy.progress.chooseActivity);
+  assert.equal(Text(Find(tree, node => node.props?.href === '/')), fixture.copy.progress.chooseActivity);
 });
 
 test('the patient plan renders nothing while loading and when no plan exists', async () => {
@@ -869,4 +869,46 @@ test('a practice window keeps its title beside the close button, above the scrol
   // The title sits after the handle, so Tab from it has to reach the first control of the window.
   for (isMobile of [true, false]) Title(Window()).props.onKeyDown({ key: 'Tab', preventDefault() {} });
   assert.deepEqual(focused, ['.activity-source-handle', '.activity-source-close']);
+});
+
+const Primary = tree => Elements(tree).filter(node => String(node.props?.className ?? '').includes('admin-button-primary'));
+const HomeLinks = tree => Elements(tree).filter(node => node.props?.href === '/');
+const Row = tree => Find(tree, node => node.props?.className === 'progress-actions');
+
+test('UX-901 guests read the totals, the next step and the daily tasks before the explanation', async () => {
+  for (const language of ['en', 'zh-TW']) {
+    for (const entries of [[Play('a', '2026-11-10T03:00:00Z')], []]) {
+      const fixture = await GuestFixture(language, entries);
+      const { copy } = fixture, tree = fixture.Render(), nodes = Elements(tree);
+      const At = (name, predicate) => { const index = nodes.findIndex(predicate); assert.notEqual(index, -1, name); return index; };
+      const order = [
+        At('title', node => node.props?.id === 'guest-progress-title'),
+        At('totals', node => node.props?.className === 'progress-metrics'),
+        At('actions', node => node.props?.className === 'progress-actions'),
+        At('daily tasks', node => node.props?.['aria-labelledby'] === 'daily-title'),
+        At('explanation', node => node.type === 'p' && Text(node) === copy.progress.guestBody),
+        At('sign-in note', node => node.type === 'p' && Text(node) === copy.progress.guestSignIn),
+        At('sign-in button', node => node.type === 'button' && Text(node) === copy.progress.signInAction),
+        At('clear', node => node.type === 'clear-history'),
+      ];
+      assert.deepEqual(order, [...order].sort((a, b) => a - b));
+      // One primary button leads back to the activities, and nothing else on the page repeats it.
+      assert.deepEqual(Primary(tree).map(node => [node.props.href, Text(node)]), [['/', copy.progress.chooseActivity]]);
+      assert.equal(Elements(Row(tree))[1], Primary(tree)[0], 'It comes first in the row.');
+      assert.equal(HomeLinks(tree).length, 1);
+    }
+  }
+
+  // Members get the same row, and it is absent while loading or after a failure.
+  const member = await Fixture('en');
+  assert.equal(Row(member.Render()), undefined, 'Loading');
+  member.Flush();
+  member.progressRequests[0].resolve(progress); await Settle();
+  assert.equal(Primary(Row(member.Render())).length, 1);
+
+  const guest = await GuestFixture('en', []);
+  guest.SetSession('checking');
+  assert.equal(Row(guest.Render()), undefined);
+  guest.SetSession('failed');
+  assert.equal(Row(guest.Render()), undefined);
 });

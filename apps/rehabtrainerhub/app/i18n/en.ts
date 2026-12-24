@@ -238,8 +238,8 @@ export const en = {
     progress: {
       title: 'Progress',
       guestTitle: 'Practice records in this browser',
-      guestBody: 'Kept only in this browser, up to the latest 200 sessions. Anyone using this browser can see them, and the browser may remove them.',
-      guestSignIn: 'New records made after signing in can be viewed across devices. Records already here do not move into an account.',
+      guestBody: 'Kept only in this browser, up to the latest 200 sessions. People sharing the browser can see them, and the browser may remove them.',
+      guestSignIn: 'New records made after signing in can be viewed across devices; records here do not move into the account.',
       guestSessions: 'Sessions',
       guestUnreadable: 'Records in this browser could not be read.',
       signInAction: 'Sign in',

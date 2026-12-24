@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 897 product decisions, with 726 active (723 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 898 product decisions, with 727 active (724 automated, 3 manual) and 171 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -44,6 +44,7 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-898 | Progress states | Offer sharing only when there are records, and the calendar also without records. Show neither while loading or after a failure. Close both windows when the account changes. | 7d98a009 2026-12-03 | active | `scripts/check-progress-feedback.test.mjs` UX-898 Progress offers sharing and a calendar time only in the states that can use them |
 | UX-899 | Practice calendar | Choose no day or time in advance, because a default can read as advice. Name each missing choice next to its field. | 7d98a009 2026-12-03 | active | `scripts/check-progress-feedback.test.mjs` UX-899 the calendar form starts empty, names what is missing and then makes a new file |
 | UX-900 | Lobby heading | From 1024px, keep Site Tour beside the safety note and let the note wrap by itself, so the description stays near the title. In English the right column may be 832px wide. | 7d98a009 2026-12-03 | active | `scripts/check-hub-presentation.test.mjs` UX-900 the desktop safety note wraps by itself and Site Tour stays beside it |
+| UX-901 | Progress layout | Show guests the totals under the browser heading before any explanation. Under the totals, lead with one primary button back to the activities, for guests and members, and hide that row while loading or after a failure. Daily tasks follow that row, then the storage facts, sign-in and clearing. Keep the storage facts short, with the account fact beside the sign-in button. | 4f990671 2026-12-24 | active | `scripts/check-progress-feedback.test.mjs` UX-901 guests read the totals, the next step and the daily tasks before the explanation |
 
 ## Shared frame, progress and guide
 

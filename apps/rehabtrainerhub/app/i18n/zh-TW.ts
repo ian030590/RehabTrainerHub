@@ -238,8 +238,8 @@ export const zhTW = {
     progress: {
       title: '進度追蹤',
       guestTitle: '這個瀏覽器的練習紀錄',
-      guestBody: '只存在這個瀏覽器，最多保留最近 200 次，使用同一個瀏覽器的人都看得到。瀏覽器也可能自動清掉這些紀錄。',
-      guestSignIn: '登入後的新紀錄可以跨裝置查看，這裡的舊紀錄不會轉入帳號。',
+      guestBody: '只存在這個瀏覽器，最多保留最近 200 次。共用的人看得到，瀏覽器也可能清掉。',
+      guestSignIn: '登入後的新紀錄可跨裝置查看，舊紀錄不轉入帳號。',
       guestSessions: '練習次數',
       guestUnreadable: '無法讀取這個瀏覽器的紀錄。',
       signInAction: '登入帳號',
@@ -251,7 +251,7 @@ export const zhTW = {
       dayStreak: '連續天數',
       totalSessions: '累計練習次數',
       noRecords: '還沒有練習紀錄。',
-      chooseActivity: '去選一個活動',
+      chooseActivity: '去練習',
       dailyTasks: '每日任務',
       dailyTaskTitles: {
         'complete-one': '完成 1 次訓練',

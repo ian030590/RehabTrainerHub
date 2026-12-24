@@ -275,16 +275,7 @@ export function ProgressDashboard() {
         ) : !summary && !isGuest && <p role="status">{copy.loading}</p>}
       </div>
 
-      {isGuest && (
-        <section className="progress-notice" aria-labelledby="guest-progress-title">
-          <div>
-            <h2 id="guest-progress-title">{copy.guestTitle}</h2>
-            <p>{copy.guestBody}</p>
-            <p>{copy.guestSignIn}</p>
-          </div>
-          <button className="admin-button admin-button-secondary" type="button" onClick={openAccount}>{copy.signInAction}</button>
-        </section>
-      )}
+      {isGuest && <h2 className="progress-guest-title" id="guest-progress-title">{copy.guestTitle}</h2>}
 
       {(summary || isGuest) && <section className="progress-metrics" aria-label={copy.statistics}>
         <article>
@@ -295,16 +286,16 @@ export function ProgressDashboard() {
           <strong>{totalSessions ?? copy.unavailableValue}</strong>
           <small>{isGuest ? copy.guestSessions : copy.totalSessions}</small>
         </article>
-        {totalSessions === 0 && <p>{copy.noRecords} <Link href="/">{copy.chooseActivity}</Link></p>}
+        {totalSessions === 0 && <p>{copy.noRecords}</p>}
         {isGuest && !guest && <p role="alert">{copy.guestUnreadable}</p>}
       </section>}
       {canAddCalendar && (
         <div className="progress-actions">
+          <Link className="admin-button admin-button-primary" href="/">{copy.chooseActivity}</Link>
           {record && <button className="admin-button admin-button-secondary" onClick={() => setPracticeDialog({ kind: 'share', ownerId })} type="button">{tools.shareOpen}</button>}
           <button className="admin-button admin-button-secondary" onClick={() => setPracticeDialog({ kind: 'calendar', ownerId })} type="button">{tools.calendarOpen}</button>
         </div>
       )}
-      {isGuest && <ClearGuestHistory hasHistory={!guest || guestHistory.history.length > 0} />}
 
       {summary && <section className="daily-section" aria-labelledby="daily-title">
         <header className="section-title-row">
@@ -341,6 +332,17 @@ export function ProgressDashboard() {
           ))}
         </div>
       </section>}
+
+      {isGuest && (
+        <section className="progress-notice" aria-labelledby="guest-progress-title">
+          <p>{copy.guestBody}</p>
+          <div>
+            <p>{copy.guestSignIn}</p>
+            <button className="admin-button admin-button-secondary" type="button" onClick={openAccount}>{copy.signInAction}</button>
+          </div>
+        </section>
+      )}
+      {isGuest && <ClearGuestHistory hasHistory={!guest || guestHistory.history.length > 0} />}
 
       {visibleProgress && <><section className="recent-module-section" aria-labelledby="recent-modules-title">
         <header className="section-title-row">
