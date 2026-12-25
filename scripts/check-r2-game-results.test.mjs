@@ -18,6 +18,7 @@ const cases = [
   { id: 'errands-along-the-way', defaultMetric: 'opened', alternate: 'outcome', row: { trial: 1, errand: 3, place: 5, scene: 3, outcome: 0, pickedAt: null, instead: null, opened: 2 } },
   { id: 'daily-machines', defaultMetric: 'errors', alternate: 'seconds', row: { trial: 1, task: 1, step: 2, errors: 2, prompts: 2, seconds: 4 } },
   { id: 'hear-read', defaultMetric: 'correct', alternate: 'shownMs', row: { trial: 1, group: 1, word: 1, kind: 0, picture: 0, shownMs: 2000, answer: 1, correct: 2 } },
+  { id: 'remember-name', defaultMetric: 'recalled', alternate: 'between', row: { trial: 1, person: 1, phase: 2, gap: 1, between: 2, choice: 0, recalled: 2 } },
   { id: 'popout-search', defaultMetric: 'rtMs', alternate: 'correct', row: { trial: 1, block: 1, setSize: 8, present: 1, targetSide: 0, targetQuadrant: 0, response: 1, correct: 1, rtMs: 2, timeLimitMs: 1500 } },
   { id: 'complex-search', defaultMetric: 'rtMs', alternate: 'correct', row: { trial: 1, block: 1, setSize: 8, present: 1, targetSide: 0, targetQuadrant: 0, response: 1, correct: 1, rtMs: 2, timeLimitMs: 1500 } },
   { id: 'conjunction-search', defaultMetric: 'rtMs', alternate: 'correct', row: { trial: 1, block: 1, setSize: 8, present: 1, targetSide: 0, targetQuadrant: 0, response: 1, correct: 1, rtMs: 2, timeLimitMs: 1500 } },

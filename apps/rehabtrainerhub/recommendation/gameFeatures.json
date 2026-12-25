@@ -4737,6 +4737,81 @@
       "evidence": {
         "language.reading": "玩家看一個單字，判斷是否就是聽到的詞或圖上的東西（StageView.tsx、session.ts）。"
       }
+    },
+    "remember-name": {
+      "reviewStatus": "draft",
+      "functionTags": {
+        "attention.divided": 0,
+        "executive.inhibition": 0,
+        "executive.shifting": 0,
+        "executive.updating": 0,
+        "working_memory.visuospatial_sketchpad": 0,
+        "quantitative.calculation": 0,
+        "time.time_experience": 0,
+        "visual_perception.oculomotor.fixation": 0,
+        "visual_perception.visual_field": 0,
+        "visual_perception.acuity_contrast": 0,
+        "visual_perception.scanning": 0,
+        "visual_perception.pattern_recognition": 1,
+        "visual_perception.visual_memory": 2,
+        "motor.reaching": 0,
+        "motor.fine_hand_use": 0,
+        "motor.head_neck_control": 0,
+        "motor.foot_use": 0,
+        "language.reading": 0,
+        "oral_swallowing.tongue_movement": 0
+      },
+      "taskDemandTags": {
+        "environment.stationary": 2,
+        "environment.in_motion": 0,
+        "intertrial_variability.absent": 0,
+        "intertrial_variability.present": 2,
+        "pacing.self_paced": 2,
+        "pacing.externally_paced": 0,
+        "movement_continuity.discrete": 0,
+        "movement_continuity.serial": 2,
+        "movement_continuity.continuous": 0,
+        "stimulus_modality.visual": 2,
+        "stimulus_modality.auditory": 0,
+        "stimulus_modality.tactile": 0,
+        "response_modality.manual_selection": 2,
+        "response_modality.arm_movement": 0,
+        "response_modality.hand_gesture": 0,
+        "response_modality.head_movement": 0,
+        "response_modality.eye_movement": 0,
+        "response_modality.orofacial_movement": 0,
+        "response_modality.foot": 0,
+        "response_modality.voice": 0,
+        "reaction_type.simple_reaction": 0,
+        "reaction_type.choice_reaction": 1,
+        "reaction_type.go_no_go": 0,
+        "reaction_type.continuous_tracking": 0,
+        "reaction_type.recall_reproduction": 1,
+        "reaction_type.self_paced_problem_solving": 0
+      },
+      "supportedSetups": [
+        {
+          "id": "pointer",
+          "allCapabilities": [
+            "input.pointer"
+          ]
+        },
+        {
+          "id": "touch",
+          "allCapabilities": [
+            "input.touch"
+          ]
+        },
+        {
+          "id": "keyboard",
+          "allCapabilities": [
+            "input.keyboard"
+          ]
+        }
+      ],
+      "evidence": {
+        "visual_perception.visual_memory": "看臉回想名字（StageView.tsx、session.ts）。"
+      }
     }
   }
 }

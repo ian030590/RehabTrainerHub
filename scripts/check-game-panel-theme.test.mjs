@@ -14,7 +14,7 @@ const games = ['drawing-defense', 'memory-match', 'ufov', 'attention-network-tas
   'driving-rehab', 'gesture-battler', 'motor-cortex-rehab', 'oculomotor-training', 'seagull-flight', 'tongue-catch',
   'digit-search', 'glyph-discrimination', 'line-orientation', 'visual-perception'];
 // These keep their own warm palette on :root, so the whole game turns dark.
-const fullThemeGames = ['errands-along-the-way', 'find-the-word', 'daily-machines', 'hear-read'];
+const fullThemeGames = ['errands-along-the-way', 'find-the-word', 'daily-machines', 'hear-read', 'remember-name'];
 const panels = ['.game-settings-dialog', '.training-panel', '.game-tour', '.game-tour-spotlight', '.experiment-container',
   '.game-interrupt-overlay', '.game-interrupt-panel'];
 // Cards a game shows between rounds or parts of the session, and the drawing tutorial's back button.

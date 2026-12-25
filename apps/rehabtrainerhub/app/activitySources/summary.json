@@ -446,5 +446,12 @@
       "zh-TW": "聽詞看字配對練習",
       "en": "Spoken and written word matching"
     }
+  },
+  "remember-name": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "間隔提取的臉名練習",
+      "en": "Spaced retrieval of face and name pairs"
+    }
   }
 }

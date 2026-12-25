@@ -2,6 +2,7 @@ import findTheWordCatalog from './find-the-word/public/game.json';
 import errandsCatalog from './errands-along-the-way/public/game.json';
 import dailyMachinesCatalog from './daily-machines/public/game.json';
 import hearReadCatalog from './hear-read/public/game.json';
+import rememberNameCatalog from './remember-name/public/game.json';
 import gaborPatchingCatalog from './gabor-patching/public/game.json';
 import readingTrainingCatalog from './reading-training/public/game.json';
 import hartChartCatalog from './hart-chart/public/game.json';
@@ -563,6 +564,16 @@ const seeds: readonly TrainingCatalogSeed[] = [
     path: '/memory-training?game=memory-match',
     zh: [memoryMatchCatalog.copy['zh-TW'].title, memoryMatchCatalog.copy['zh-TW'].description],
     en: [memoryMatchCatalog.copy.en.title, memoryMatchCatalog.copy.en.description],
+  },
+  {
+    id: 'remember-name',
+    trainer: rememberNameCatalog.trainer as 'brain',
+    purpose: rememberNameCatalog.category as 'memory',
+    imagePath: `/assets/game-previews/remember-name/${rememberNameCatalog.preview}`,
+    kind: 'brain-route',
+    path: '/memory-training?game=remember-name',
+    zh: [rememberNameCatalog.copy['zh-TW'].title, rememberNameCatalog.copy['zh-TW'].description],
+    en: [rememberNameCatalog.copy.en.title, rememberNameCatalog.copy.en.description],
   },
   {
     id: 'simon-says',

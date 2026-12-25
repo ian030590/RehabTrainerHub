@@ -604,5 +604,14 @@
     "screenshotHeight": 720,
     "screenshotSha256": "20010b0cdb599ac8cfa89660739b407dbf9b8d4f0a8acf12083c731614309a8e",
     "previewSha256": "e9023cf8e7f1588e2e61b330cc92274cdedfde6e50986227679e1316010db57c"
+  },
+  {
+    "gameId": "remember-name",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "c8fa495ae9a6e750c33e2636308af1fc897f74e884b105ab2be4c238d9258a4b",
+    "previewSha256": "beafc5f91e8a7b354bbbfc34414cf19b7139c85db6b1edbcf6008356a85d653d"
   }
 ]

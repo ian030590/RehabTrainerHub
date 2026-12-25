@@ -1594,6 +1594,10 @@
       },
       "neighbors": [
         {
+          "gameId": "remember-name",
+          "score": 0.8807
+        },
+        {
           "gameId": "glyph-discrimination",
           "score": 0.681
         },
@@ -1608,10 +1612,6 @@
         {
           "gameId": "spatial-span",
           "score": 0.5475
-        },
-        {
-          "gameId": "popout-search",
-          "score": 0.5413
         }
       ],
       "reviewStatus": "confirmed"
@@ -2150,6 +2150,53 @@
         }
       ],
       "reviewStatus": "confirmed"
+    },
+    "remember-name": {
+      "derivedFunctionTags": {
+        "attention.divided": 0,
+        "executive.inhibition": 0,
+        "executive.shifting": 0,
+        "executive.updating": 0,
+        "language.reading": 0,
+        "motor.fine_hand_use": 0,
+        "motor.foot_use": 0,
+        "motor.head_neck_control": 0,
+        "motor.reaching": 0,
+        "oral_swallowing.tongue_movement": 0,
+        "quantitative.calculation": 0,
+        "time.time_experience": 0,
+        "visual_perception.acuity_contrast": 0,
+        "visual_perception.oculomotor": 0,
+        "visual_perception.oculomotor.fixation": 0,
+        "visual_perception.pattern_recognition": 1,
+        "visual_perception.scanning": 0,
+        "visual_perception.visual_field": 0,
+        "visual_perception.visual_memory": 2,
+        "working_memory.visuospatial_sketchpad": 0
+      },
+      "neighbors": [
+        {
+          "gameId": "memory-match",
+          "score": 0.8807
+        },
+        {
+          "gameId": "line-orientation",
+          "score": 0.6335
+        },
+        {
+          "gameId": "glyph-discrimination",
+          "score": 0.5873
+        },
+        {
+          "gameId": "card-sorting",
+          "score": 0.5264
+        },
+        {
+          "gameId": "popout-search",
+          "score": 0.4971
+        }
+      ],
+      "reviewStatus": "draft"
     },
     "sart": {
       "derivedFunctionTags": {
@@ -2957,7 +3004,7 @@
       "reviewStatus": "confirmed"
     }
   },
-  "inputSha256": "e1159086fcf013a31b9513f04d87f1aab826d4a223d58a30a488f356748ef80e",
+  "inputSha256": "8b4bedf7296c5d751b95203ae5d0a58417955b38a2e03c55c3115541c4f9e36d",
   "similarityScores": {
     "antisaccade": {
       "attention-network-task": 0.6615,
@@ -3055,6 +3102,7 @@
       "pattern-memory": 0.5416,
       "plus-minus": 0.6062,
       "popout-search": 0.5816,
+      "remember-name": 0.5264,
       "simon-task": 0.5816,
       "stroop": 0.5116
     },
@@ -3266,6 +3314,7 @@
       "number-letter": 0.5356,
       "pattern-memory": 0.9166,
       "popout-search": 0.5871,
+      "remember-name": 0.5873,
       "simon-says": 0.8784,
       "simon-task": 0.5871,
       "spatial-span": 0.6451,
@@ -3335,6 +3384,7 @@
       "number-letter": 0.5488,
       "pattern-memory": 0.65,
       "popout-search": 0.6571,
+      "remember-name": 0.6335,
       "simon-says": 0.6032,
       "simon-task": 0.6571,
       "stroop": 0.5071
@@ -3350,6 +3400,7 @@
     "memory-match": {
       "pattern-memory": 0.548,
       "popout-search": 0.5413,
+      "remember-name": 0.8807,
       "simon-says": 0.6615,
       "spatial-span": 0.5475
     },

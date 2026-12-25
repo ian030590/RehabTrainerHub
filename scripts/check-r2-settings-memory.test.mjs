@@ -24,6 +24,7 @@ const games = {
   'errands-along-the-way': { version: '1.0.2', file: 'ErrandsAlongTheWayGame.tsx', settings: 'settings.ts' },
   'daily-machines': { version: '1.0.1', file: 'DailyMachinesGame.tsx', settings: 'settings.ts' },
   'hear-read': { version: '1.0.0', file: 'HearReadGame.tsx', settings: 'settings.ts' },
+  'remember-name': { version: '1.0.0', file: 'RememberNameGame.tsx', settings: 'settings.ts' },
   'seagull-flight': { version: '1.1.5', file: 'SeagullFlightGame.tsx', settings: 'settings.ts' },
   'hart-chart': { version: '2.2.5', file: 'HartChartPage.tsx', settings: 'settings.ts' },
   'driving-rehab': { version: '2.2.5', file: 'DrivingRehabGame.tsx', settings: 'settings.ts' },

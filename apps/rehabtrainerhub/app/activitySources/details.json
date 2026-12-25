@@ -1133,6 +1133,33 @@
       "journal": "Brain : a journal of neurology",
       "year": 2013,
       "kind": "observational"
+    },
+    "21229436": {
+      "pmid": "21229436",
+      "doi": "10.1080/13803395.2010.533155",
+      "authors": "Haslam C, Hodder KI, Yates PJ",
+      "title": "Errorless learning and spaced retrieval: how do these methods fare in healthy and clinical populations?",
+      "journal": "Journal of clinical and experimental neuropsychology",
+      "year": 2011,
+      "kind": "task-origin"
+    },
+    "11236819": {
+      "pmid": "11236819",
+      "doi": "10.1097/00002093-200101000-00001",
+      "authors": "Davis RN, Massman PJ, Doody RS",
+      "title": "Cognitive intervention in Alzheimer disease: a randomized placebo-controlled study.",
+      "journal": "Alzheimer disease and associated disorders",
+      "year": 2001,
+      "kind": "training-trial"
+    },
+    "28825510": {
+      "pmid": "28825510",
+      "doi": "10.1080/13825585.2017.1366971",
+      "authors": "Pike KE, Ong B, Clare L, Kinsella GJ",
+      "title": "Face-name memory training in subjective memory decline: how does office-based training translate to everyday situations?",
+      "journal": "Neuropsychology, development, and cognition. Section B, Aging, neuropsychology and cognition",
+      "year": 2018,
+      "kind": "training-trial"
     }
   },
   "games": {
@@ -3538,6 +3565,47 @@
       "limits": {
         "zh-TW": "目前沒有找到直接測試本活動的研究。上述研究用英文、時數多很多、部分時段有人在場；中文版本、合成語音與看圖版都沒有受過測試。",
         "en": "We found no study testing this activity. The studies above used English, far more hours and, in part, face-to-face sessions. The Chinese words, synthetic voice and picture version are untested."
+      }
+    },
+    "remember-name": {
+      "mechanism": {
+        "zh-TW": "學一張臉和名字，隔幾題再自己想一次，答得出就隔久一點。",
+        "en": "Learn a face and a name, recall it a few turns later, and wait longer each time you get it."
+      },
+      "steps": [
+        {
+          "zh-TW": "看臉和名字，幫自己找一個聯想。",
+          "en": "Look at the face and name, and find your own link between them."
+        },
+        {
+          "zh-TW": "隔幾題會再問你，答得出就隔久一點。",
+          "en": "You are asked again a few turns later, and the wait grows each time you get it."
+        },
+        {
+          "zh-TW": "最後全部再想一次。",
+          "en": "At the end, recall everyone once more."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "21229436",
+          "zh-TW": "實驗室比較中，健康成人 60 人、後天腦傷 30 人、失智 15 人學臉和名字。隔一段再回想的做法，比邊猜邊學或避免猜錯的做法記得多。這是三個實驗室實驗，不是訓練成效試驗。",
+          "en": "Across the experiments, 60 healthy adults, 30 people with acquired brain injury and 15 with dementia learned face and name pairs. Recalling at spaced intervals led to better name recall than trial and error or errorless learning. These were three laboratory experiments, not a trial of a training programme."
+        },
+        {
+          "ref": "11236819",
+          "zh-TW": "37 名可能阿茲海默病者隨機分派，接受 5 週臉名訓練、間隔提取與認知刺激，或安慰活動。教過的個人資料和臉名回想有進步，一項注意測驗也有，作者稱進步幅度小。其他認知測驗（語文與視覺記憶、詞彙產生、動作速度、失智程度）和照顧者評的生活品質沒有跟著進步。",
+          "en": "37 people with probable Alzheimer disease were randomly assigned to five weeks of face and name training, spaced retrieval and cognitive stimulation, or a placebo activity. Recall of taught personal details and names improved, as did one attention test. Gains were described as small. Other cognitive measures and caregiver-rated quality of life did not improve."
+        },
+        {
+          "ref": "28825510",
+          "zh-TW": "主觀記憶下降者與健康長者做一次臉名訓練，研究室裡的測驗中間隔提取對記名字有幫助，兩類參加者之間沒有差異；約兩個月後在日常情境裡看不到訓練效果。",
+          "en": "People with subjective memory decline and healthy older adults had one session of face and name training. Spaced retrieval helped on tests in the office, with no differences between the participant groups, but about two months later no training effect was seen in a naturalistic setting."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。上述研究的臉、間隔和帶領方式與這裡不同；練習記住虛構人物，不代表日常生活裡更記得住人名。自己核對的結果是自評。也有小型隨機試驗看不到間隔提取組和另一種學法的差別。",
+        "en": "We found no study testing this activity. Faces, intervals and guidance differed in the studies above. Practising invented people does not show that names are easier to remember in daily life. Self-checked answers are your own report. A small randomised trial found no difference between a spaced retrieval approach and another way of learning."
       }
     }
   }

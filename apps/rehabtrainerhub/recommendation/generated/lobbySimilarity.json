@@ -95,6 +95,7 @@
     "pattern-memory": 0.5416,
     "plus-minus": 0.6062,
     "popout-search": 0.5816,
+    "remember-name": 0.5264,
     "simon-task": 0.5816,
     "stroop": 0.5116
   },
@@ -306,6 +307,7 @@
     "number-letter": 0.5356,
     "pattern-memory": 0.9166,
     "popout-search": 0.5871,
+    "remember-name": 0.5873,
     "simon-says": 0.8784,
     "simon-task": 0.5871,
     "spatial-span": 0.6451,
@@ -375,6 +377,7 @@
     "number-letter": 0.5488,
     "pattern-memory": 0.65,
     "popout-search": 0.6571,
+    "remember-name": 0.6335,
     "simon-says": 0.6032,
     "simon-task": 0.6571,
     "stroop": 0.5071
@@ -390,6 +393,7 @@
   "memory-match": {
     "pattern-memory": 0.548,
     "popout-search": 0.5413,
+    "remember-name": 0.8807,
     "simon-says": 0.6615,
     "spatial-span": 0.5475
   },

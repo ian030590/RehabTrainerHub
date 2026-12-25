@@ -11,6 +11,7 @@ export const en = {
       errandsAlongTheWay: { title: 'Errands Along the Way', desc: 'Learn a few errands, then go through a pretend day. When you reach the right place, pick the errand that belongs there. The screen does not remind you, and nothing is timed.' },
       dailyMachines: { title: 'Everyday Machine Practice', desc: 'Follow a task sheet on a pretend ticket machine, phone menu and pill box. Nothing is timed, a wrong press brings a hint, and every detail is made up.' },
       hearRead: { title: 'Hear It, Read It', desc: 'Study Chinese words with a picture, the character and the spoken word, then hear a word, see a character and say whether they match. One question at a time with no answer time limit, and a picture version without sound.' },
+      rememberName: { title: 'Remember a Name', desc: 'Learn the name that goes with an invented face, then recall it a few turns later. One person at a time with no time limit, answering aloud or from four choices.' },
     },
   },
   hubUi: {

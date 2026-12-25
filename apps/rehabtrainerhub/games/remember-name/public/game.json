@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "remember-name",
+  "trainer": "brain",
+  "category": "memory",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "記住新朋友", "description": "看虛構人物的臉學名字，隔幾題再自己想一次。一次一位、不限時，可以自己說再核對，或從四個名字裡選。" },
+    "en": { "title": "Remember a Name", "description": "Learn the name that goes with an invented face, then recall it a few turns later. One person at a time with no time limit, answering aloud or from four choices." }
+  }
+}
