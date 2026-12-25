@@ -230,6 +230,7 @@ const nativeBrainGames = [
   ['daily-machines', 'DailyMachinesGame', 'MachineTutorial'],
   ['hear-read', 'HearReadGame', 'HearReadTutorial'],
   ['remember-name', 'RememberNameGame', 'RememberNameTutorial'],
+  ['story-recall', 'StoryRecallGame', 'StoryRecallTutorial'],
   ['letter-memory', 'LetterMemoryRecall', 'LetterMemoryTutorial'],
   ['plus-minus', 'PlusMinusSwitch', 'PlusMinusTutorial'],
   ['ufov', 'UfovGame', 'UfovTutorial'],

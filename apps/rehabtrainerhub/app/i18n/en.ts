@@ -12,6 +12,7 @@ export const en = {
       dailyMachines: { title: 'Everyday Machine Practice', desc: 'Follow a task sheet on a pretend ticket machine, phone menu and pill box. Nothing is timed, a wrong press brings a hint, and every detail is made up.' },
       hearRead: { title: 'Hear It, Read It', desc: 'Study Chinese words with a picture, the character and the spoken word, then hear a word, see a character and say whether they match. One question at a time with no answer time limit, and a picture version without sound.' },
       rememberName: { title: 'Remember a Name', desc: 'Learn the name that goes with an invented face, then recall it a few turns later. One person at a time with no time limit, answering aloud or from four choices.' },
+      storyRecall: { title: 'Make a Story of It', desc: 'Read a short story, picture the underlined words, then follow the story to bring them back. Or make your own story from a few words. One question at a time, no time limit.' },
     },
   },
   hubUi: {

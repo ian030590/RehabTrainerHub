@@ -453,5 +453,12 @@
       "zh-TW": "間隔提取的臉名練習",
       "en": "Spaced retrieval of face and name pairs"
     }
+  },
+  "story-recall": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "用畫面與情境記詞的練習",
+      "en": "Learning words with imagery and context"
+    }
   }
 }

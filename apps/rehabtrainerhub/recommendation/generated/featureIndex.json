@@ -500,6 +500,10 @@
       },
       "neighbors": [
         {
+          "gameId": "story-recall",
+          "score": 0.8336
+        },
+        {
           "gameId": "hear-read",
           "score": 0.7792
         },
@@ -514,10 +518,6 @@
         {
           "gameId": "keep-track",
           "score": 0.5816
-        },
-        {
-          "gameId": "find-the-word",
-          "score": 0.5483
         }
       ],
       "reviewStatus": "draft"
@@ -931,6 +931,10 @@
       },
       "neighbors": [
         {
+          "gameId": "story-recall",
+          "score": 0.6475
+        },
+        {
           "gameId": "hear-read",
           "score": 0.5776
         },
@@ -945,10 +949,6 @@
         {
           "gameId": "errands-along-the-way",
           "score": 0.4297
-        },
-        {
-          "gameId": "keep-track",
-          "score": 0.3933
         }
       ],
       "reviewStatus": "draft"
@@ -1231,6 +1231,10 @@
       },
       "neighbors": [
         {
+          "gameId": "story-recall",
+          "score": 0.8912
+        },
+        {
           "gameId": "daily-machines",
           "score": 0.7792
         },
@@ -1245,10 +1249,6 @@
         {
           "gameId": "find-the-word",
           "score": 0.5776
-        },
-        {
-          "gameId": "keep-track",
-          "score": 0.4609
         }
       ],
       "reviewStatus": "draft"
@@ -2133,6 +2133,10 @@
           "score": 0.7708
         },
         {
+          "gameId": "story-recall",
+          "score": 0.7574
+        },
+        {
           "gameId": "hear-read",
           "score": 0.7149
         },
@@ -2143,10 +2147,6 @@
         {
           "gameId": "keep-track",
           "score": 0.5506
-        },
-        {
-          "gameId": "n-back",
-          "score": 0.5469
         }
       ],
       "reviewStatus": "confirmed"
@@ -2583,6 +2583,53 @@
       ],
       "reviewStatus": "confirmed"
     },
+    "story-recall": {
+      "derivedFunctionTags": {
+        "attention.divided": 0,
+        "executive.inhibition": 0,
+        "executive.shifting": 0,
+        "executive.updating": 0,
+        "language.reading": 2,
+        "motor.fine_hand_use": 0,
+        "motor.foot_use": 0,
+        "motor.head_neck_control": 0,
+        "motor.reaching": 0,
+        "oral_swallowing.tongue_movement": 0,
+        "quantitative.calculation": 0,
+        "time.time_experience": 0,
+        "visual_perception.acuity_contrast": 0,
+        "visual_perception.oculomotor": 0,
+        "visual_perception.oculomotor.fixation": 0,
+        "visual_perception.pattern_recognition": 0,
+        "visual_perception.scanning": 0,
+        "visual_perception.visual_field": 0,
+        "visual_perception.visual_memory": 0,
+        "working_memory.visuospatial_sketchpad": 0
+      },
+      "neighbors": [
+        {
+          "gameId": "hear-read",
+          "score": 0.8912
+        },
+        {
+          "gameId": "daily-machines",
+          "score": 0.8336
+        },
+        {
+          "gameId": "reading-training",
+          "score": 0.7574
+        },
+        {
+          "gameId": "find-the-word",
+          "score": 0.6475
+        },
+        {
+          "gameId": "errands-along-the-way",
+          "score": 0.6372
+        }
+      ],
+      "reviewStatus": "draft"
+    },
     "stroop": {
       "derivedFunctionTags": {
         "attention.divided": 0,
@@ -3005,7 +3052,7 @@
       "reviewStatus": "confirmed"
     }
   },
-  "inputSha256": "2c3e3226e03556b97a06b8c00dc43efa64096b40a49be01a0b32784d8ffe9bd2",
+  "inputSha256": "ddfdfa5d6a3616168662fcfe8bf868f831fb61a4e0e3b0ec3fa047adab88013c",
   "similarityScores": {
     "antisaccade": {
       "attention-network-task": 0.6615,
@@ -3195,7 +3242,8 @@
       "find-the-word": 0.5483,
       "hear-read": 0.7792,
       "keep-track": 0.5816,
-      "reading-training": 0.7708
+      "reading-training": 0.7708,
+      "story-recall": 0.8336
     },
     "digit-search": {
       "exploratory-saccade": 0.6325,
@@ -3255,7 +3303,8 @@
       "keep-track": 0.7563,
       "letter-memory": 0.6762,
       "n-back": 0.5862,
-      "reading-training": 0.6839
+      "reading-training": 0.6839,
+      "story-recall": 0.6372
     },
     "every-ball-response": {
       "flanker": 0.5352,
@@ -3279,7 +3328,8 @@
       "whack-a-mole": 0.5046
     },
     "find-the-word": {
-      "hear-read": 0.5776
+      "hear-read": 0.5776,
+      "story-recall": 0.6475
     },
     "flanker": {
       "glyph-discrimination": 0.5871,
@@ -3341,7 +3391,8 @@
       "schulte-grid": 0.5837
     },
     "hear-read": {
-      "reading-training": 0.7149
+      "reading-training": 0.7149,
+      "story-recall": 0.8912
     },
     "hex": {
       "lights-out": 0.7257,
@@ -3472,6 +3523,9 @@
       "stroop": 0.6071,
       "tongue-catch": 0.5286,
       "whack-a-mole": 0.6992
+    },
+    "reading-training": {
+      "story-recall": 0.7574
     },
     "remember-name": {
       "simon-task": 0.5286

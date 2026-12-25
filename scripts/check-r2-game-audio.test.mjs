@@ -305,6 +305,7 @@ for (const gameId of gameIds) {
       'daily-machines': ['DailyMachinesGame.tsx', 'running'],
       'hear-read': ['HearReadGame.tsx', 'running'],
       'remember-name': ['RememberNameGame.tsx', 'running'],
+      'story-recall': ['StoryRecallGame.tsx', 'running'],
       'brake-reaction': ['BrakeReactionGame.tsx', 'running'], 'hart-chart': ['HartChartPage.tsx', 'playing'], 'driving-rehab': ['DrivingRehabGame.tsx', 'running'], 'asteroid-shield': ['AsteroidShieldGame.tsx', 'playing'], 'drawing-defense': ['DrawingTowerDefenseGame.tsx', 'playing'],
       'gesture-battler': ['GestureBattlerGame.tsx', 'combat'], 'motor-cortex-rehab': ['MotorCortexRehabGame.tsx', 'playing'],
       'gabor-patching': ['GaborPatchingGame.tsx', 'running'], 'reading-training': ['ReadingTrainingGame.tsx', 'running'], 'moving-card': ['MovingCardGame.tsx', 'running'], 'oculomotor-training': ['OculomotorTrainingGame.tsx', 'running'],

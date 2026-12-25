@@ -81,6 +81,7 @@ for (const [gameId, kind, capabilities] of [
   ['daily-machines', null, ['keyboard', 'pointer', 'touch']],
   ['hear-read', null, ['keyboard', 'pointer', 'touch']],
   ['remember-name', null, ['keyboard', 'pointer', 'touch']],
+  ['story-recall', null, ['keyboard', 'pointer', 'touch']],
 ]) test(`${gameId}: browser fixture uploads coordinates and verifies persisted rounds from private CSV`, async t => {
   const fixture = CreateRawDataEnvironment(gameId, capabilities);
   t.after(() => fixture.sqlite.close());

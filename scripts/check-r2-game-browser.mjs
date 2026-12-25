@@ -32,6 +32,7 @@ import { CheckErrandsAlongTheWay } from './errands-along-the-way-browser.mjs';
 import { CheckDailyMachines } from './daily-machines-browser.mjs';
 import { CheckHearRead } from './hear-read-browser.mjs';
 import { CheckRememberName } from './remember-name-browser.mjs';
+import { CheckStoryRecall } from './story-recall-browser.mjs';
 import { CheckHartChart } from './hart-chart-browser.mjs';
 import { CheckMovingCard } from './moving-card-browser.mjs';
 import { CheckBrainGame, brainGameSpecs } from './brain-r2-browser.mjs';
@@ -53,6 +54,7 @@ const visionFixtures = {
   'daily-machines': { check: CheckDailyMachines, radio: 'choices', purpose: 'higher-cognition' },
   'hear-read': { check: CheckHearRead, radio: 'mode', purpose: 'language' },
   'remember-name': { check: CheckRememberName, radio: 'people', purpose: 'memory' },
+  'story-recall': { check: CheckStoryRecall, radio: 'words', purpose: 'memory' },
 };
 const gameIndex = process.argv.indexOf('--game');
 const gameId = gameIndex < 0 ? 'drawing-defense' : process.argv[gameIndex + 1];

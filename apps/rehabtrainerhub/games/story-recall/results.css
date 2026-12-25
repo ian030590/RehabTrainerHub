@@ -1,0 +1,78 @@
+.experiment-results { width: min(100%, 78rem); }
+.score-context, .score-analysis { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
+.score-context .training-config-summary { margin-top: 12px; }
+.score-section-title { margin-block: 16px 6px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: start; }
+th { color: var(--heading); }
+.score-save-status { margin-inline-end: auto; }
+
+.score-details { margin-block-start: 20px; }
+.score-details > summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+.score-analysis { min-width: 0; }
+.score-analysis label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.score-analysis select { padding-inline: 12px; }
+.score-analysis select, .score-pagination button { min-height: 44px; max-width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); }
+.score-statistics, .score-quality { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 12px; }
+.score-statistics dd, .score-quality dd { margin-inline: 0; }
+.score-chart svg { display: block; width: 100%; max-height: 250px; }
+.score-chart text { fill: var(--text); }
+.chart-axis, .chart-mean, .chart-trend { fill: none; stroke: var(--border-strong); }
+.chart-mean { stroke-dasharray: 6 4; }
+.chart-trend { stroke: var(--primary); stroke-width: 2; }
+.score-chart circle { fill: var(--primary); }
+.results-scroll { overflow: auto; }
+.score-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.experiment-results { grid-template-rows: auto minmax(0, 1fr); }
+.score-header h1 { margin: 0; color: var(--heading); font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+.experiment-results h1:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.experiment-results h1:focus:not(:focus-visible) { outline: none; }
+.score-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.score-key-grid {
+  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.score-key-grid > div { padding: 0; border: 0; background: transparent; }
+.score-chart svg { cursor: pointer; }
+.score-chart svg circle.is-selected { fill: var(--heading); stroke: var(--surface); stroke-width: 2; }
+.score-chart-readout { margin: 8px 0 4px; color: var(--heading); font-size: 1.1rem; min-height: 1.5em; }
+.score-pagination button { min-height: 44px; min-width: 44px; }
+.experiment-results .results-table th:first-child,
+.experiment-results .results-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+@media (pointer: coarse) {
+  .score-chart svg circle { r: 6px; }
+  .score-chart svg circle.is-selected { r: 10px; }
+  .score-chart svg { touch-action: manipulation; cursor: pointer; }
+}
+@media (min-width: 601px) and (max-width: 1023px) {
+  .score-analysis .score-statistics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .score-context dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .score-chart svg text { font-size: 26px; }
+  .experiment-results .results-table { min-width: 0; }
+  .experiment-results .results-table th, .experiment-results .results-table td { padding: 10px 12px; }
+  .score-section-header select { width: 100%; min-height: 48px; }
+  .score-section-header label { display: grid; gap: 8px; }
+  .score-pagination button { flex: 1; }
+  .score-key-grid { grid-template-columns: 1fr; }
+  .score-key-grid > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+}
+.experiment-results,
+.experiment-results h1,
+.experiment-results button,
+.experiment-results .score-return-button,
+.experiment-results .score-retry-button,
+.score-pagination button,
+.score-section-header select,
+.experiment-results .training-config-body,
+.score-context .metrics > div,
+.score-details,
+.score-details summary,
+.score-context,
+.score-analysis .score-statistics,
+.score-chart svg,
+.experiment-results .results-scroll { border-radius: var(--radius); }
+/* Headings take focus from code so reading starts there; they are not controls, so they get no ring. */
+h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible { outline: none; }

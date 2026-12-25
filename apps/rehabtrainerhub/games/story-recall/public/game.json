@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "story-recall",
+  "trainer": "brain",
+  "category": "memory",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "編故事記詞", "description": "讀短故事，把畫底線的詞想成畫面，收起文字後順著故事想回來。也可以拿幾個詞自己編故事。一次一題、不限時。" },
+    "en": { "title": "Make a Story of It", "description": "Read a short story, picture the underlined words, then follow the story to bring them back. Or make your own story from a few words. One question at a time, no time limit." }
+  }
+}

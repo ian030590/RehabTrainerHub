@@ -1160,6 +1160,33 @@
       "journal": "Neuropsychology, development, and cognition. Section B, Aging, neuropsychology and cognition",
       "year": 2018,
       "kind": "training-trial"
+    },
+    "24212393": {
+      "pmid": "24212393",
+      "doi": "10.1212/01.wnl.0000437295.97946.a8",
+      "authors": "Chiaravalloti ND, Moore NB, Nikelshpur OM, DeLuca J",
+      "title": "An RCT to treat learning impairment in multiple sclerosis: The MEMREHAB trial.",
+      "journal": "Neurology",
+      "year": 2013,
+      "kind": "training-trial"
+    },
+    "26359341": {
+      "pmid": "26359341",
+      "doi": "10.1177/1545968315604395",
+      "authors": "Chiaravalloti ND, Sandry J, Moore NB, DeLuca J",
+      "title": "An RCT to Treat Learning Impairment in Traumatic Brain Injury: The TBI-MEM Trial.",
+      "journal": "Neurorehabilitation and neural repair",
+      "year": 2016,
+      "kind": "training-trial"
+    },
+    "30741103": {
+      "pmid": "30741103",
+      "doi": "10.1177/1352458519826463",
+      "authors": "Chiaravalloti ND, Moore NB, DeLuca J",
+      "title": "The efficacy of the modified Story Memory Technique in progressive MS.",
+      "journal": "Multiple sclerosis (Houndmills, Basingstoke, England)",
+      "year": 2020,
+      "kind": "training-trial"
     }
   },
   "games": {
@@ -3606,6 +3633,51 @@
       "limits": {
         "zh-TW": "目前沒有找到直接測試本活動的研究。上述研究的臉、間隔和帶領方式與這裡不同；練習記住虛構人物，不代表日常生活裡更記得住人名。自己核對的結果是自評。也有小型隨機試驗看不到間隔提取組和另一種學法的差別。",
         "en": "We found no study testing this activity. Faces, intervals and guidance differed in the studies above. Practising invented people does not show that names are easier to remember in daily life. Self-checked answers are your own report. A small randomised trial found no difference between a spaced retrieval approach and another way of learning."
+      }
+    },
+    "story-recall": {
+      "mechanism": {
+        "zh-TW": "把要記的詞想成畫面，串進一個故事，之後順著故事想回來。",
+        "en": "Picture the words, link them in a story, then follow the story to bring them back."
+      },
+      "steps": [
+        {
+          "zh-TW": "讀故事，把畫底線的詞想成看得到的畫面。",
+          "en": "Read the story and picture each underlined word."
+        },
+        {
+          "zh-TW": "把畫面連在一起，像一段短片。",
+          "en": "Link the pictures, like a short film."
+        },
+        {
+          "zh-TW": "收起文字後先自己想，想不到再看提示。",
+          "en": "Recall first. Open a hint only if you need it."
+        },
+        {
+          "zh-TW": "休息一下，最後再想一次。",
+          "en": "Take a short break, then recall once more."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "24212393",
+          "zh-TW": "86 名多發性硬化成人隨機分派，由治療師帶 10 次想畫面與用情境的練習，或安慰活動。練習組的學習曲線和部分日常記憶測量較好，詞表與自評結果 6 個月後仍在。每月加強課幾乎沒有額外幫助。",
+          "en": "86 adults with multiple sclerosis were randomly assigned to 10 therapist-led sessions on imagery and context, or placebo activities. The practice group did better on learning slope and some everyday memory measures, and list and self-report gains were still seen at six months. Monthly booster sessions added little."
+        },
+        {
+          "ref": "26359341",
+          "zh-TW": "69 名中重度腦外傷者的同類試驗，結束時短文記憶、記得要做的事和家屬評的一項行為較好。摘要沒有報告詞表學習進步，也沒有報告 6 個月後的結果。",
+          "en": "In a similar trial with 69 people with moderate to severe brain injury, prose memory, remembering to do things and one family-rated behaviour were better after training. The abstract reports no gain in word list learning and gives no six-month results."
+        },
+        {
+          "ref": "30741103",
+          "zh-TW": "30 名進展型多發性硬化者的同類小型試驗，練習組的學習與自評日常功能較好；3 個月後記憶表現的進步仍在。",
+          "en": "A small similar trial with 30 people with progressive multiple sclerosis found better learning and self-reported daily functioning. The memory gain was still present at three months."
+        }
+      ],
+      "limits": {
+        "zh-TW": "沒有找到測試本活動或無人帶領網頁版的研究。研究有治療師給提示、教如何用在生活裡；這裡只有畫面上的提示。一個較小的早期試驗中，學習困難輕微的人幾乎沒有進步。練習記這些詞，不代表日常生活記性改變。自己核對的結果是自評。這些研究都出自同一研究團隊體系，部分作者任職於持有該課程商標的機構。",
+        "en": "We found no study of this activity or of an unguided web version. In the studies a therapist gave cues and taught use in daily life. Here there are only on-screen hints. In a smaller earlier trial, people with mild learning difficulty gained little. Practising these words does not show that everyday memory changes. Self-checked answers are your own report. These studies all come from one linked research team, and some authors work for the organisation that owns the course trademark."
       }
     }
   }

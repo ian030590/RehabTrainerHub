@@ -20,6 +20,7 @@ const cases = [
   { id: 'daily-machines', component: 'DailyMachinesGame', tutorial: 'MachineTutorial' },
   { id: 'hear-read', component: 'HearReadGame', tutorial: 'HearReadTutorial' },
   { id: 'remember-name', component: 'RememberNameGame', tutorial: 'RememberNameTutorial' },
+  { id: 'story-recall', component: 'StoryRecallGame', tutorial: 'StoryRecallTutorial' },
   { id: 'popout-search', component: 'PopoutSearchGame', tutorial: 'PopoutSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
   { id: 'complex-search', component: 'ComplexSearchGame', tutorial: 'ComplexSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
   { id: 'conjunction-search', component: 'ConjunctionSearchGame', tutorial: 'ConjunctionSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },

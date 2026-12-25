@@ -613,5 +613,14 @@
     "screenshotHeight": 720,
     "screenshotSha256": "c8fa495ae9a6e750c33e2636308af1fc897f74e884b105ab2be4c238d9258a4b",
     "previewSha256": "beafc5f91e8a7b354bbbfc34414cf19b7139c85db6b1edbcf6008356a85d653d"
+  },
+  {
+    "gameId": "story-recall",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "203ec9fc32209d607d0b6278edbf6ce0aac4f0efb9b6d32004c75b53d35458e7",
+    "previewSha256": "152277222aea8098e415543b63dc0ce1bc754f44369efca030437250fb980ed0"
   }
 ]
