@@ -103,7 +103,7 @@ test('Plus-Minus rows keep the original columns, add the number and answer, and 
 });
 
 test('Plus-Minus owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'PlusMinusSwitch', category: 'higher-cognition', version: '2.1.4' });
+  await CheckGamePackaging(gameId, { component: 'PlusMinusSwitch', category: 'higher-cognition', version: '2.1.5' });
 });
 
 test('Plus-Minus private bridge accepts only its own parent and replays settings and language', async () => {
@@ -117,3 +117,15 @@ test('plus-minus routes Escape during play, interruption and result saving', () 
     ['practice feedback', false, { step: 'feedback' }],
     ['number entry', true, { step: 'item' }],
   ]));
+
+test('seconds that round to zero never show a minus or plus sign', async () => {
+  const { SecondsText } = await LoadGameModule(gameId, 'logic/plusMinusScore.ts');
+  for (const ms of [-4, -0, 0, 4]) {
+    assert.equal(SecondsText(ms, true), '0.00');
+    assert.equal(SecondsText(ms), '0.00');
+  }
+  assert.equal(SecondsText(-20, true), '-0.02');
+  assert.equal(SecondsText(1250, true), '+1.25');
+  const source = await readFile('apps/rehabtrainerhub/games/plus-minus/PlusMinusSwitch.tsx', 'utf8');
+  assert.match(source, /SecondsText\(value, true\)/);
+});

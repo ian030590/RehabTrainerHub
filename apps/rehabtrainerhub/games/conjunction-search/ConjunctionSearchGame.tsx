@@ -2,7 +2,7 @@ import { initJsPsych } from 'jspsych';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from './i18n/useT';
 import { defaultSettings, EstimatedSeconds, NextSettings, SymbolPx, ValidateSettings, ViewingDistanceCm, type SearchSettings } from './settings';
-import { gameDefinition, LevelLabel, levels } from './logic/levels';
+import { DistractorText, gameDefinition, LevelLabel, levels, ShortLevelLabel } from './logic/levels';
 import { CreateRandom, CreateSearchBlocks, SearchTiming, type SearchTrial } from './logic/searchTrials';
 import { BlockStatistics, type SearchRow } from './logic/searchScore';
 import { TrialRun, type RunClock } from './logic/trialRun';
@@ -294,8 +294,8 @@ export function ConjunctionSearchGame() {
         <header className="training-config-header"><h2 id="search-settings-title">{title}</h2></header>
         <div className="training-config-body"><section className="training-setting"><h3>{en ? 'Activity settings' : '活動設定'}</h3>
           <label>{en ? 'Level' : '等級'}<select name="level" value={settings.level} onChange={event => setSettings({ ...settings, level: Number(event.target.value) })}>
-            {levels.map((item, i) => <option key={item.globalLevel} value={i + 1}>{LevelLabel(item, en)}</option>)}
-          </select></label>
+            {levels.map((item, i) => <option key={item.globalLevel} value={i + 1}>{ShortLevelLabel(item, en)}</option>)}
+          </select><small className="training-setting-description">{DistractorText(level, en)}</small></label>
           <label>{en ? 'Time per trial' : '每題時間'}<select name="timeLimitMs" value={settings.timeLimitMs} onChange={event => setSettings({ ...settings, timeLimitMs: Number(event.target.value) })}>
             {[1500, 2000, 0].map(value => <option key={value} value={value}>{timeLabel(value)}</option>)}
           </select><small className="training-setting-description">{en ? 'Start at 1.5 s. A repeated level uses 2 s; after another failed attempt it has no time limit.' : '從 1.5 秒開始；未通過時下次改為 2 秒，再次未通過則不限時間。'}</small></label>

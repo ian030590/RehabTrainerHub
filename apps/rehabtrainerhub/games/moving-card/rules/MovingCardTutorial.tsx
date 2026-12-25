@@ -50,6 +50,8 @@ export function MovingCardTutorial({ active, ready, title, settings, summaryItem
   const targetFontSize = Math.max(16, Math.min(PixelFromMillimeter(settings.targetPhysicalSizeMm, settings.calibrationLengthMm), height * 0.08, width * 0.1));
   const optionFontSize = Math.min(Math.max(12, PixelFromMillimeter(settings.optionPhysicalSizeMm, settings.calibrationLengthMm)), Math.min(layout.width, layout.height) * 0.7);
   useLayoutEffect(() => { window.dispatchEvent(new Event('game:tutorial-layout')); }, [viewport]);
+  // The card that carries the two target letters, so the tutorial can point at it.
+  const matchIndex = settings.optionCount <= 6 ? 0 : 6;
   const confirmationRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setFinished(false);
@@ -67,12 +69,13 @@ export function MovingCardTutorial({ active, ready, title, settings, summaryItem
       fontFamily: typography.fontFamily, fontSize: targetFontSize }}>AB</p>
     <div className="moving-card-preview-cross" aria-hidden="true" style={{ left: targetX, top: headerHeight + (bounds.y - headerHeight) * 0.78 }} />
     <div className={`moving-card-options moving-card-options-${settings.difficulty}`} style={{ left: bounds.x, top: bounds.y, width: bounds.w, height: bounds.h }}>
-      {Array.from({ length: settings.optionCount }, (_, index) => <p className="moving-card-preview-option" key={index}
+      {Array.from({ length: settings.optionCount }, (_, index) => <p key={index}
+        className={index === matchIndex ? 'moving-card-preview-option moving-card-preview-match' : 'moving-card-preview-option'}
         style={{ left: layout.positions[index].x - bounds.x, top: layout.positions[index].y - bounds.y,
           width: layout.width, height: layout.height, borderRadius: isCircle ? layout.width / 2 : 4,
           fontFamily: typography.fontFamily, fontSize: optionFontSize,
           transform: `translate(-50%, -50%) rotate(${rotations[index]}rad)` }}>
-        {index === 6 || (settings.optionCount <= 6 && index === 0) ? 'AB' : `${String.fromCharCode(65 + index % 26)}${String.fromCharCode(90 - index % 26)}`}
+        {index === matchIndex ? 'AB' : `${String.fromCharCode(65 + index % 26)}${String.fromCharCode(90 - index % 26)}`}
       </p>)}
     </div>
     {active && finished && <section className="training-panel moving-card-tutorial-ready" role="dialog" aria-modal="true" aria-label={title}

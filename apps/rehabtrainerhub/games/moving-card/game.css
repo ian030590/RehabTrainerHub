@@ -36,7 +36,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-settings-dialog { width: calc(100% - 32px); max-width: 42rem; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
 .game-settings-dialog::backdrop { background: var(--bg-overlay); backdrop-filter: blur(12px); }
 .renderer-error { color: var(--error); }
-.moving-card-calibration-bar { width: 280px; max-width: 100%; height: 12px; border: solid var(--primary); border-width: 0 2px 2px; }
+.moving-card-calibration-bar { width: 280px; margin-inline: min(0px, calc((100% - 280px) / 2)); height: 12px; border: solid var(--primary); border-width: 0 2px 2px; }
 .moving-card-tutorial { position: absolute; inset: 0; width: 100%; height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--game-background); overflow: hidden; }
 .moving-card-preview-hud { position: absolute; inset: 0 0 auto; background: var(--game-header-background); border-bottom: 1px solid var(--game-card-border); font-weight: 600; }
 .moving-card-preview-hud p { position: absolute; margin: 0; line-height: 1; }
@@ -66,3 +66,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .chart-mean { stroke: var(--text-muted); stroke-dasharray: 5 5; }
 .chart-trend { fill: none; stroke: var(--primary); stroke-width: 2.5; }
 @media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* Short screens: a tighter tutorial card keeps the buttons beside the highlighted part. */
+@media (max-height: 640px) {
+  .game-tour { padding: 12px; }
+  .game-tour h2 { font-size: 1.15em; line-height: 1.3; }
+  .game-tour p { margin: 8px 0; }
+  .game-tour button { margin: 4px 4px 0 0; }
+}
+/* A narrow phone: no sideways scroll. The calibration bar stays 280px and reaches into the padding instead. */
+.training-config-body { grid-template-columns: minmax(0, 1fr); }
+.training-config-body .training-setting { min-width: 0; }

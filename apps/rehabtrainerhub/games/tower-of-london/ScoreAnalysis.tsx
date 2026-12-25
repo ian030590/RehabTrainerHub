@@ -22,7 +22,7 @@ export function ScoreAnalysis({ rounds, language }: { rounds: Record<string, num
   const numberFormat = new Intl.NumberFormat(en ? 'en' : 'zh-TW', { maximumFractionDigits: 2 });
   const missing = en ? 'N/A' : '無';
   const format = (value: number | null) => value === null ? missing : numberFormat.format(value);
-  const measure = (value: number | null) => value === null ? missing : `${format(value)} ${metric.unit ?? ''}`.trim();
+  const measure = (value: number | null) => value === null ? missing : `${format(value)}\u00a0${metric.unit ?? ''}`.trim();
   const pageCount = Math.max(1, Math.ceil(rounds.length / 50));
   const pageRows = rounds.slice(page * 50, (page + 1) * 50);
   const points = pageRows.flatMap((row, index) => row[metric.key] == null ? [] : [index]);
@@ -60,7 +60,7 @@ export function ScoreAnalysis({ rounds, language }: { rounds: Record<string, num
       <div className="score-statistic"><dt>{en ? 'Mean' : '平均數'}</dt><dd>{measure(statistics.mean)}</dd></div>
       <div className="score-statistic"><dt>{en ? 'Median' : '中位數'}</dt><dd>{measure(statistics.median)}</dd></div>
       <div className="score-statistic"><dt>{en ? 'Sample standard deviation' : '樣本標準差'}</dt><dd>{measure(statistics.sampleSd)}</dd></div>
-      <div className="score-statistic"><dt>{en ? 'Range' : '範圍'}</dt><dd>{statistics.minimum === null ? missing : `${format(statistics.minimum)}–${format(statistics.maximum)} ${metric.unit ?? ''}`.trim()}</dd></div>
+      <div className="score-statistic"><dt>{en ? 'Range' : '範圍'}</dt><dd>{statistics.minimum === null ? missing : `${format(statistics.minimum)}–${format(statistics.maximum)}\u00a0${metric.unit ?? ''}`.trim()}</dd></div>
     </dl>
     <dl className="score-quality">
       <div className="score-quality-item"><dt>{en ? 'Recorded rounds' : '紀錄回合'}</dt><dd>{rounds.length}</dd></div>

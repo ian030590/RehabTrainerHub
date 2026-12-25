@@ -166,3 +166,8 @@ dialog::backdrop { background: var(--bg-overlay); backdrop-filter: blur(5px); }
 @media (max-width: 639px) { .game-tour { padding: 16px; } }
 /* The results page takes the panel colours, so its text does too. */
 .line-orientation-phase-results { color: var(--text); }
+/* A narrow phone: the dialog keeps its own width and long choices wrap inside it. */
+.training-config { grid-template-columns: minmax(0,1fr); }
+/* The preview behind the dialog must not widen the page either, or the dialog is sized to that wider page. */
+#game { grid-template-columns: minmax(0,1fr); }
+.segments label { min-width: 0; text-align: center; }

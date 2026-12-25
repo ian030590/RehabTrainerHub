@@ -21,13 +21,18 @@ export function StartTour(steps: TourStep[], options: {
   const title = document.createElement('h2');
   title.id = 'game-tour-title';
   const text = document.createElement('p');
+  // Only the explanation scrolls when the card is short, so the title and buttons stay in view.
+  text.tabIndex = 0;
+  text.style.overflowY = 'auto';
   const next = document.createElement('button');
   const skip = document.createElement('button');
   const back = document.createElement('button');
   for (const button of [next, skip, back]) button.type = 'button';
   skip.textContent = options.lang === 'en' ? 'Skip tutorial' : '略過教學';
   back.textContent = options.lang === 'en' ? 'Back to settings' : '返回設定';
-  const position = () => {
+  const position = (event?: Event) => {
+    // Scrolling inside the card must not lay it out again, which would jump back to the top.
+    if (event?.type === 'scroll' && (event.target === overlay || event.target === text)) return;
     const rect = document.querySelector(steps[index].target)?.getBoundingClientRect();
     spotlight.hidden = !rect;
     if (rect) {
@@ -40,6 +45,7 @@ export function StartTour(steps: TourStep[], options: {
       });
     }
     overlay.style.width = '';
+    text.style.maxHeight = '';
     overlay.style.maxHeight = '';
     let panel = overlay.getBoundingClientRect();
     let left = rect ? rect.left + (rect.width - panel.width) / 2 : (window.innerWidth - panel.width) / 2;
@@ -69,6 +75,8 @@ export function StartTour(steps: TourStep[], options: {
         }
       }
     }
+    const excess = overlay.scrollHeight - overlay.clientHeight;
+    if (excess > 0) text.style.maxHeight = `${Math.max(72, text.offsetHeight - excess)}px`;
     overlay.style.left = `${Math.max(8, Math.min(window.innerWidth - panel.width - 8, left))}px`;
     overlay.style.top = `${Math.max(8, Math.min(window.innerHeight - panel.height - 8, top))}px`;
   };
@@ -96,9 +104,9 @@ export function StartTour(steps: TourStep[], options: {
   overlay.onkeydown = event => {
     if (event.key === 'Tab') {
       event.preventDefault();
-      const buttons = [next, skip, back];
-      const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      buttons[(current + (event.shiftKey ? 2 : 1)) % buttons.length].focus();
+      const stops: HTMLElement[] = text.scrollHeight > text.clientHeight + 1 ? [text, next, skip, back] : [next, skip, back];
+      const current = stops.indexOf(document.activeElement as HTMLElement);
+      stops[(current + (event.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
     }
   };
   overlay.append(title, text, next, skip, back);

@@ -37,6 +37,17 @@ function StimulusLabel(stimulus: Stimulus, en: boolean) {
   return en ? `${stimulus.tone === 'green' ? 'green' : 'blue'} ${glyph}` : `${stimulus.tone === 'green' ? '綠色' : '藍色'} ${glyph}`;
 }
 
+// The closed list is narrow on a phone, so it names the target only; the other letters are written below it.
+export function ShortLevelLabel(level: SearchLevel, en: boolean) {
+  const target = StimulusLabel(level.target, en);
+  return en ? `Level ${level.globalLevel}: ${target}` : `等級 ${level.globalLevel}：找${target}`;
+}
+
+export function DistractorText(level: SearchLevel, en: boolean) {
+  const distractors = level.distractors.map(item => StimulusLabel(item, en)).join(en ? ' and ' : '、');
+  return en ? `Among ${distractors}.` : `混在${distractors} 之中。`;
+}
+
 export function LevelLabel(level: SearchLevel, en: boolean) {
   const distractors = level.distractors.map(item => StimulusLabel(item, en)).join(' / ');
   const target = StimulusLabel(level.target, en);

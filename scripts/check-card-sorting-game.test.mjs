@@ -131,7 +131,7 @@ test('card sorting results save bounded numeric rows through the private channel
 });
 
 test('card sorting owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'CardSortingGame', category: 'higher-cognition', version: '1.1.4' });
+  await CheckGamePackaging(gameId, { component: 'CardSortingGame', category: 'higher-cognition', version: '1.1.5' });
 });
 
 test('card sorting private bridge accepts only its own parent and replays settings and language', async () => {

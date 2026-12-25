@@ -153,6 +153,7 @@ button:disabled { cursor: default; opacity: .6; }
   .board-header { justify-content: space-between; }
   .board-controls { position: static; }
   .search-field { min-height: min(var(--packed-height), 68dvh); }
+  .search-field:has(.round-feedback) { min-height: 21rem; }
   .training-config-header { padding: 16px 16px 12px; }
   .training-config-body { padding-inline: 16px; }
   .config-actions { padding: 16px; }

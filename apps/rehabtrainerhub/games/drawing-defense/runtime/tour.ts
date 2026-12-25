@@ -22,7 +22,9 @@ export function StartTour(steps: TourStep[], options: {
   const next = document.createElement('button');
   const skip = document.createElement('button');
   skip.textContent = options.lang === 'en' ? 'Skip tutorial' : '略過教學';
-  const position = () => {
+  const position = (event?: Event) => {
+    // Scrolling inside the card must not lay it out again, which would jump back to the top.
+    if (event?.type === 'scroll' && event.target === overlay) return;
     const rect = document.querySelector(steps[index].target)?.getBoundingClientRect();
     spotlight.hidden = !rect;
     overlay.style.boxShadow = !rect && options.mask ? '0 0 0 100vmax var(--bg-overlay)' : 'none';

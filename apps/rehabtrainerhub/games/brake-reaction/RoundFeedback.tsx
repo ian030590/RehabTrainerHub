@@ -19,7 +19,7 @@ export function RoundFeedback({ feedback, settings, previous, exitLabel, nextLab
     ? BuildGameScore(settings, [...previous, row]).score.summary : undefined;
   const scale = row ? DistanceBars(row.gap, row.outcome.beforeBraking) : undefined;
   const relative = row?.outcome.rel;
-  const meters = (value: number) => value.toFixed(1) + ' m';
+  const meters = (value: number) => Number(value.toFixed(1)).toFixed(1) + ' m';
 
   return <section className="training-panel round-feedback" data-verdict={verdict} role="dialog" aria-modal="true"
     aria-labelledby="round-feedback-title" onKeyDown={event => {
@@ -53,7 +53,7 @@ export function RoundFeedback({ feedback, settings, previous, exitLabel, nextLab
       {comparison && <section className="round-distraction">
         <h3>{t.distraction}</h3>
         <p>{comparison.distractionDeltaSeconds === null || comparison.distractionDeltaMeters === null ? t.noDistraction :
-          `${t.delta} ${comparison.distractionDeltaSeconds.toFixed(2)} s · ${t.deltaMeters} ${meters(comparison.distractionDeltaMeters)}`}</p>
+          `${t.delta} ${Number(comparison.distractionDeltaSeconds.toFixed(2)).toFixed(2)} s · ${t.deltaMeters} ${meters(comparison.distractionDeltaMeters)}`}</p>
       </section>}
     </div>}
     <footer className="config-actions">

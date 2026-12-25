@@ -706,3 +706,25 @@ test('score encodes scenarios and counts with finite numeric round data', () => 
   }
   assert.deepEqual(RestoreSettings({ speedKmh: 110, traffic: 'invalid', extra: true }), { ...defaults, speedKmh: 110 });
 });
+
+test('a distraction difference that rounds to zero shows no minus sign', async () => {
+  const require = createRequire(import.meta.url);
+  const copy = (await import('./i18n/en.ts')).en;
+  const summary = { avg: 1, best: 1, falseStarts: 0, lateCount: 0, distractionAnswered: 1,
+    distractionDeltaSeconds: -0.004, distractionDeltaMeters: -0.04 };
+  const exports = {};
+  const source = readFileSync(new URL('./SessionSummary.tsx', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  });
+  const modules = {
+    './src/physics': { ModelFor: () => ({}) },
+    './score': { BuildGameScore: () => ({ score: { summary } }) },
+    './scoreStatistics': { CalculateScoreStatistics: () => ({ observations: 0, mean: null, median: null, sampleSd: null, minimum: null }) },
+  };
+  runInNewContext(outputText, { exports, require: id => modules[id] ?? require(id) });
+  const markup = renderToStaticMarkup(createElement(exports.SessionSummary, { settings: defaults, rows: [], copy, summaryItems: [] }));
+  assert.match(markup, /<dd>0\.00 s<\/dd>/);
+  assert.match(markup, /<dd>0\.0 m<\/dd>/);
+  assert.doesNotMatch(markup, /-0\.0/);
+});

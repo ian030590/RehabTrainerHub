@@ -159,3 +159,10 @@ button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 639px) { .game-tour { padding: 16px; } }
 /* The results page names its own text colour, or it inherits the play screen's. */
 .experiment-container { color: var(--text); }
+/* Short screens: a tighter tutorial card keeps the buttons beside the highlighted part. */
+@media (max-height: 640px) {
+  .game-tour { padding: 12px; }
+  .game-tour h2 { font-size: 1.15em; line-height: 1.3; }
+  .game-tour p { margin: 8px 0; }
+  .game-tour button { margin: 4px 4px 0 0; }
+}

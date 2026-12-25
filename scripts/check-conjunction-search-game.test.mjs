@@ -284,7 +284,7 @@ test('result progression follows sending the confirmed config; source includes r
 
 test('conjunction-search packaging is self contained and registered as vision', async () => {
   const { gameDefinition } = await LoadLevels();
-  await CheckGamePackaging(gameId, { version: '1.1.4', component: 'ConjunctionSearchGame', trainer: 'vision', category: 'vision', title: gameDefinition.title.zh });
+  await CheckGamePackaging(gameId, { version: '1.1.5', component: 'ConjunctionSearchGame', trainer: 'vision', category: 'vision', title: gameDefinition.title.zh });
 });
 
 test('private bridge verifies parent, identity and version and restores language and settings', async () => {
@@ -490,4 +490,13 @@ test('conjunction-search Escape routes each screen, guards repeated presses and 
   assert.doesNotMatch(await read('rules/ConjunctionSearchTutorial.tsx'), /event\.key === 'Escape'/);
   assert.match(source, /ref=\{retryRef\}[^>]*score-retry-button/);
   assert.match(source, /'Saving…' : '正在儲存…'/);
+});
+
+test('the level list uses short names and spells the other letters out below it', async () => {
+  const { levels, ShortLevelLabel, DistractorText } = await LoadGameModule('conjunction-search', 'logic/levels.ts');
+  assert.deepEqual(levels.map(level => ShortLevelLabel(level, true)),
+    ['Level 9: green X', 'Level 10: green b', 'Level 11: green T', 'Level 12: green d']);
+  assert.equal(ShortLevelLabel(levels[0], false), '等級 9：找綠色 X');
+  assert.equal(DistractorText(levels[0], true), 'Among blue X and green R.');
+  assert.equal(DistractorText(levels[0], false), '混在藍色 X、綠色 R 之中。');
 });

@@ -214,3 +214,9 @@ test('digit-search Escape routes each screen, guards repeated presses and waits 
       startedAt: { current: 0 }, restoreStop: { current: false } },
   });
 });
+
+test('on a phone the field grows while the round card shows, so its buttons need no scrolling', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('./game.css', import.meta.url), 'utf8');
+  assert.match(css, /\.search-field:has\(\.round-feedback\) \{ min-height: 21rem; \}/);
+});

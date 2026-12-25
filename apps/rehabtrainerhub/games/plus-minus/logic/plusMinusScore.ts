@@ -21,3 +21,9 @@ export function SummarizePlusMinus(allRows: PlusMinusRow[]) {
     switchCostMs: addMs === null || subtractMs === null || alternateMs === null ? null : Math.round(alternateMs - (addMs + subtractMs) / 2),
   };
 }
+
+// Rounds first: a value that rounds to zero loses its sign, so "-0.00" and "+0.00" never appear.
+export function SecondsText(ms: number, signed = false) {
+  const rounded = Number((ms / 1000).toFixed(2));
+  return (signed && rounded > 0 ? '+' : '') + rounded.toFixed(2);
+}

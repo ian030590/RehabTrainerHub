@@ -38,7 +38,9 @@ export function StartTour(steps: TourStep[], options: {
   }
   skip.textContent = options.lang === 'en' ? 'Skip tutorial' : '略過教學';
   back.textContent = options.lang === 'en' ? 'Back to settings' : '返回設定';
-  const position = () => {
+  const position = (event?: Event) => {
+    // Scrolling inside the card must not lay it out again, which would jump back to the top.
+    if (event?.type === 'scroll' && event.target === overlay) return;
     const target = document.querySelector<HTMLElement>(steps[index].target);
     const rect = target && !target.hidden ? target.getBoundingClientRect() : undefined;
     spotlight.hidden = !rect;

@@ -72,10 +72,10 @@ export async function CheckMovingCard({ game, evaluate, send, until, standalone,
   await until(() => game(`document.querySelector('.moving-card-tutorial').clientWidth === ${tutorialGeometry.viewportWidth}`), 'restored tutorial scene');
   await game('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   await CheckTutorialGeometry(game, english, arrangementLabels);
-  for (const target of ['.moving-card-target', '.moving-card-options', '.moving-card-round']) {
+  for (const target of ['.moving-card-target', '.moving-card-preview-match', '.moving-card-round']) {
     await checkSpotlight(target);
     await capture('tutorial-' + target.split('-').at(-1));
-    if (target === '.moving-card-options') await capture('tutorial-options-' + difficulty);
+    if (target === '.moving-card-preview-match') await capture('tutorial-options-' + difficulty);
     await game(`document.querySelector('.game-tour button').click()`);
   }
   await until(() => game(`Boolean(document.querySelector('.training-confirmation'))`), 'complete tutorial');
@@ -251,7 +251,7 @@ async function CheckTutorialGeometry(game, english, arrangementLabels, { count =
     fontSize: Math.min(Math.max(12, 10 * 700 / calibration), Math.min(circle ? diameter : cardWidth, circle ? diameter : cardHeight) * 0.7),
     targetFontSize: Math.max(16, Math.min(15 * 700 / calibration, height * 0.08, width * 0.1))};
   const failures = [];
-  const expectedLabels = english ? ['Square grid', 'Scattered circles', 'Scattered circles with rotation']
+  const expectedLabels = english ? ['Square grid', 'Scattered circles', 'Rotated circles']
     : ['方形排列', '圓形散亂', '圓形散亂旋轉'];
   if (JSON.stringify(arrangementLabels) !== JSON.stringify(expectedLabels)) failures.push(`Arrangement names: ${arrangementLabels.join(', ')}`);
   for (const key of Object.keys(expected)) {

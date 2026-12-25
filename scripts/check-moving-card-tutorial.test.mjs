@@ -10,7 +10,7 @@ test('moving card tutorials explain target, moving options, retries and rounds i
   const { GetMovingCardTutorialSteps } = await LoadModule('rules/tutorialSteps.ts');
   for(const language of ['zh','en']) {
     const steps=GetMovingCardTutorialSteps(language);
-    assert.deepEqual(steps.map(step=>step.target),['.moving-card-target','.moving-card-options','.moving-card-round']);
+    assert.deepEqual(steps.map(step=>step.target),['.moving-card-target','.moving-card-preview-match','.moving-card-round']);
     assert.match(steps[0].text,language==='en'?/letters/:/字母/);
     assert.match(steps[1].text,language==='en'?/retry/:/重試/);
     assert.match(steps[2].text,language==='en'?/includes retries/:/含重試/);
@@ -116,3 +116,12 @@ function CreateDocument() {
   };
   return { document, window, HTMLElement: Element, elements, listeners, targets, previousFocus };
 }
+
+test('small phones get no sideways scroll while the calibration bar keeps its 280 pixels', async () => {
+  const css = await readFile(resolve(gameRoot, 'game.css'), 'utf8');
+  assert.match(css, /\.moving-card-calibration-bar \{ width: 280px; margin-inline: min\(0px, calc\(\(100% - 280px\) \/ 2\)\);/);
+  assert.doesNotMatch(css, /\.moving-card-calibration-bar[^}]*max-width/);
+  assert.match(css, /\.training-config-body \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  const source = await readFile(resolve(gameRoot, 'MovingCardGame.tsx'), 'utf8');
+  assert.match(source, /\['Square grid', 'Scattered circles', 'Rotated circles'\]/);
+});

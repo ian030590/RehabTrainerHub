@@ -309,3 +309,11 @@ test('an earlier fullscreen request settling after restart cannot exit the curre
   assert.equal(game.document.fullscreenElement, game.root);
   assert.equal(game.Render(), 'line-orientation-phase-playing');
 });
+
+test('the settings dialog never grows wider than a small phone', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('./game.css', import.meta.url), 'utf8');
+  assert.match(css, /\.training-config \{ grid-template-columns: minmax\(0,1fr\); \}/);
+  assert.match(css, /\.segments label \{ min-width: 0; text-align: center; \}/);
+  assert.match(css, /#game \{ grid-template-columns: minmax\(0,1fr\); \}/);
+});

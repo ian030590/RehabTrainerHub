@@ -185,7 +185,7 @@ export function MovingCardGame() {
     }
     setPhase('running');
   };
-  const difficultyLabels = en ? ['Square grid', 'Scattered circles', 'Scattered circles with rotation']
+  const difficultyLabels = en ? ['Square grid', 'Scattered circles', 'Rotated circles']
     : ['方形排列', '圓形散亂', '圓形散亂旋轉'];
   const summaryItems = [
     { label: en ? 'Visual search arrangement' : '視覺搜尋排列', value: difficultyLabels[['easy', 'medium', 'hard'].indexOf(settings.difficulty)] },

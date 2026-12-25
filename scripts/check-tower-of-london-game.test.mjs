@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { AcceptsResult, CheckGameBridge, CheckGamePackaging, FakeClock, GameRoot, LoadGameModule } from './brain-r2-game-checks.mjs';
 
@@ -108,7 +112,7 @@ test('Tower of London rows keep the original columns, add the first-move time an
 });
 
 test('Tower of London owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'TowerPlanning', category: 'higher-cognition', version: '2.1.4' });
+  await CheckGamePackaging(gameId, { component: 'TowerPlanning', category: 'higher-cognition', version: '2.1.5' });
 });
 
 test('Tower of London private bridge accepts only its own parent and replays settings and language', async () => {
@@ -254,4 +258,17 @@ test('UX-868 handles local and forwarded Escape across the game screens and wait
   assert.deepEqual(actions, [], 'a failed save cancels the pending exit');
   expectExit('saved result');
   unregister();
+});
+
+test('a time and its unit stay on one line in the result statistics', async () => {
+  const require = createRequire(import.meta.url);
+  const source = await readFile(`${GameRoot(gameId)}/ScoreAnalysis.tsx`, 'utf8');
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
+  const statistics = await LoadGameModule(gameId, 'scoreStatistics.ts');
+  const exports = {};
+  runInNewContext(outputText, { exports, Intl, require: id => id === './scoreStatistics' ? statistics : require(id) });
+  const markup = renderToStaticMarkup(createElement(exports.ScoreAnalysis, { rounds: [{ problemMs: 10000 }, { problemMs: 10000 }], language: 'en' }));
+  assert.match(markup, /<dd>10,000\u00a0ms<\/dd>/);
+  assert.match(markup, /<dd>10,000–10,000\u00a0ms<\/dd>/);
+  assert.doesNotMatch(markup, /10,000 ms<\/dd>/);
 });

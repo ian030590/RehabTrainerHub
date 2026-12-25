@@ -6,8 +6,9 @@ import { BuildGameScore } from './score';
 import { CalculateScoreStatistics } from './scoreStatistics';
 
 type Copy = typeof dictionary.en;
-const seconds = (value: number) => value.toFixed(2) + ' s';
-const meters = (value: number) => value.toFixed(1) + ' m';
+// Rounding before formatting keeps a tiny negative difference from showing as "-0.00".
+const seconds = (value: number) => Number(value.toFixed(2)).toFixed(2) + ' s';
+const meters = (value: number) => Number(value.toFixed(1)).toFixed(1) + ' m';
 
 function OutcomeText(row: Row, t: Copy) {
   const relative = row.outcome.rel;

@@ -116,7 +116,7 @@ test('correct and wrong pads each play their own sound, and number keys press th
 });
 
 test('Simon Says owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'SimonSaysGame', category: 'memory', version: '2.1.5' });
+  await CheckGamePackaging(gameId, { component: 'SimonSaysGame', category: 'memory', version: '2.1.6' });
 });
 
 test('Simon Says private bridge accepts only its own parent and replays settings and language', async () => {
@@ -129,3 +129,10 @@ test('simon-says routes Escape during play, interruption and result saving', () 
     ['outcome feedback', false, { matchRef: { current: { outcome: 'Victory' } } }],
     ['watching or repeating a sequence', true, { matchRef: { current: { outcome: null } } }],
   ]));
+
+test('the first tutorial step points at the whole board, so its card never sits on the lower pads', async () => {
+  const { GetSimonTutorialSteps } = await LoadGameModule(gameId, 'rules/tutorialSteps.ts');
+  for (const lang of ['zh', 'en']) assert.equal(GetSimonTutorialSteps(lang, 7, 3)[0].target, '.ss-pads');
+  const css = await readFile(`${GameRoot(gameId)}/game.css`, 'utf8');
+  assert.match(css, /\.simon-says-tutorial \.ss-pads \{ --side: min\(100cqw, 100cqh, 40dvh\); top: 0; transform: translateX\(-50%\); \}/);
+});

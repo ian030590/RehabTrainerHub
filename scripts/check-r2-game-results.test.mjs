@@ -112,7 +112,7 @@ for (const fixture of cases) {
       assert.match(markup, /<h3[^>]*>.*(?:逐回合細節|Round details)/);
       assert.match(markup, /(?:中位數|Median)/);
       assert.match(markup, /(?:樣本標準差|Sample standard deviation)/);
-      assert.match(markup, /<dd>3(?:<| )/);
+      assert.match(markup, /<dd>3(?:<|\s)/);
       assert.match(markup, /<table[^>]*aria-label=/);
       assert.equal(RoundCount(markup), 2);
       assert.ok(!markup.includes('undefined') && !markup.includes('NaN'));
@@ -127,13 +127,14 @@ for (const fixture of cases) {
       assert.equal(view.find('p', element => element.props['aria-live'] === 'polite').props.className, 'score-chart-readout');
       assert.equal((selected.match(/<circle[^>]*class="is-selected"/g) ?? []).length, 1);
       assert.equal(view.find('circle', element => element.props.cx === 536).props.className, 'is-selected');
-      const unit = markup.match(/<dd>3 ([^<]+)<\/dd>/)?.[1];
-      const mean = unit ? `3 ${unit}` : '3';
+      // A time keeps a no-break space before its unit in some games, so keep whichever space the list uses.
+      const [, space, unit] = markup.match(/<dd>3(\s)([^<]+)<\/dd>/) ?? [];
+      const mean = unit ? `3${space}${unit}` : '3';
       assert.equal(view.find('p', element => element.props.className === 'score-chart-legend').props.children, en
         ? `Dashed line: session mean ${mean}. Tap the chart or use the left and right arrow keys to read points.`
         : `虛線：當次平均值 ${mean}。點選圖表或使用左右方向鍵讀取資料點。`);
       assert.doesNotMatch(renderToStaticMarkup(svg), /chart-mean-label/);
-      assert.equal(view.find('text', element => element.props.y === '25').props.children, unit ? `4 ${unit}` : '4');
+      assert.equal(view.find('text', element => element.props.y === '25').props.children, unit ? `4${space}${unit}` : '4');
       view.find('select').props.onChange({ target: { value: fixture.alternate } });
       assert.match(view.render(), new RegExp(`value="${fixture.alternate}" selected=""`));
     }

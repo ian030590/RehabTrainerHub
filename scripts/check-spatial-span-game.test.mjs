@@ -116,7 +116,7 @@ test('Spatial span rows keep the original columns, add the board size and practi
 });
 
 test('Spatial span owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'SpatialSpanRecall', category: 'memory', version: '2.1.4' });
+  await CheckGamePackaging(gameId, { component: 'SpatialSpanRecall', category: 'memory', version: '2.1.5' });
 });
 
 test('Spatial span private bridge accepts only its own parent and replays settings and language', async () => {

@@ -880,7 +880,7 @@ export const migratedBrainGameSpecs = {
     title: { zh: '順序記憶', en: 'Sequence Memory' },
     purpose: 'memory',
     settings: { difficulty: 'easy', lives: 3, soundEnabled: true },
-    tutorialTargets: ['.ss-pad[data-tutorial="move"]', '.ss-status', '.ss-lives', '.ss-stop'],
+    tutorialTargets: ['.ss-pads', '.ss-status', '.ss-lives', '.ss-stop'],
     runningSelector: '.ss-running',
     stopSelector: '.ss-stop',
     defaultMetric: 'length', alternateMetric: 'correct',

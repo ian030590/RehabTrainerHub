@@ -6,7 +6,7 @@ import { BuildGameScore } from './score';
 import { ScoreAnalysis } from './ScoreAnalysis';
 import { PlusMinusTutorial } from './rules/PlusMinusTutorial';
 import { conditions, CreatePlusMinusItems, CreateRandom, ExpectedAnswer, maxDigits, type PlusMinusItem } from './logic/plusMinus';
-import type { PlusMinusRow } from './logic/plusMinusScore';
+import { SecondsText, type PlusMinusRow } from './logic/plusMinusScore';
 import { NumberPad, RuleLabel } from './NumberPad';
 import { JsPsychExternalLifecycle } from './runtime/jsPsychLifecycle';
 import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeedback, StopMidiMusic } from './runtime/soundManager';
@@ -298,8 +298,8 @@ export function PlusMinusSwitch() {
   const score = BuildGameScore(rows, settings);
   const summary = score.summary;
   const missing = en ? 'N/A' : '無';
-  const seconds = (value: number | null) => value === null ? missing : `${(value / 1000).toFixed(2)} ${en ? 's' : '秒'}`;
-  const signedSeconds = (value: number | null) => value === null ? missing : `${value > 0 ? '+' : ''}${(value / 1000).toFixed(2)} ${en ? 's' : '秒'}`;
+  const seconds = (value: number | null) => value === null ? missing : `${SecondsText(value)} ${en ? 's' : '秒'}`;
+  const signedSeconds = (value: number | null) => value === null ? missing : `${SecondsText(value, true)} ${en ? 's' : '秒'}`;
   const perList = conditions.map(condition => {
     const list = rows.filter(row => row.condition === condition);
     return { condition, correct: list.filter(row => row.correct).length, count: list.length };
