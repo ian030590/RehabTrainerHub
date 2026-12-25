@@ -8,13 +8,16 @@ export interface PracticeCalendarOptions {
   minutes: number;
   title: string;
   note: string;
+  /** What the person does just before practising, in their own words. */
+  cue?: string;
+  cueLabel?: string;
   url: string;
   uid: string;
   now: Date;
 }
 
 const Pad = (value: number) => String(value).padStart(2, '0');
-const EscapeText = (text: string) => text.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+const EscapeText = (text: string) => text.replace(/[\\;,]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
 
 /** Folds at 75 bytes, as RFC 5545 asks, without splitting a character. */
 function FoldLine(line: string) {
@@ -43,7 +46,7 @@ function FindFirstStart(days: ReadonlySet<Weekday>, hours: number, minutes: numb
 }
 
 /** Builds an .ics file with one weekly event. The time has no zone, so it follows the device's own clock. */
-export function BuildPracticeCalendar({ days, time, minutes, title, note, url, uid, now }: PracticeCalendarOptions): string {
+export function BuildPracticeCalendar({ days, time, minutes, title, note, cue, cueLabel = '', url, uid, now }: PracticeCalendarOptions): string {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
   if (!match) throw new RangeError('The time must be HH:MM.');
   const chosen = new Set(days);
@@ -60,7 +63,7 @@ export function BuildPracticeCalendar({ days, time, minutes, title, note, url, u
     `DURATION:PT${minutes}M`,
     `RRULE:FREQ=WEEKLY;BYDAY=${weekdays.filter(day => chosen.has(day)).join(',')}`,
     `SUMMARY:${EscapeText(title)}`,
-    `DESCRIPTION:${EscapeText(note)}`,
+    `DESCRIPTION:${EscapeText(cue?.trim() ? `${cueLabel}${cue.trim()}\n${note}` : note)}`,
     `URL:${url}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',

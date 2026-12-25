@@ -576,15 +576,6 @@
       "year": 2017,
       "kind": "training-trial"
     },
-    "29505103": {
-      "pmid": "29505103",
-      "doi": "10.1002/14651858.cd011290.pub2",
-      "title": "Interventions for eye movement disorders due to acquired brain injury.",
-      "authors": "Rowe FJ, Hanna K, et al.",
-      "journal": "The Cochrane database of systematic reviews",
-      "year": 2018,
-      "kind": "systematic-review"
-    },
     "29885350": {
       "pmid": "29885350",
       "doi": "10.1016/j.beproc.2018.06.005",
@@ -1061,6 +1052,33 @@
       "journal": "Neuropsychology review",
       "year": 2023,
       "kind": "systematic-review"
+    },
+    "34505555": {
+      "pmid": "34505555",
+      "doi": "10.1080/09602011.2021.1972817",
+      "authors": "Peers PV, Punton SF, et al.",
+      "title": "A randomized control trial of the effects of home-based online attention training and working memory training on cognition and everyday function in a community stroke sample.",
+      "journal": "Neuropsychological rehabilitation",
+      "year": 2022,
+      "kind": "training-trial"
+    },
+    "37191339": {
+      "pmid": "37191339",
+      "doi": "10.1080/13854046.2023.2212867",
+      "authors": "Vance DE, Fazeli PL, et al.",
+      "title": "A 2-year longitudinal randomized controlled trial examining the transfer of speed of processing training to secondary cognitive domains in middle-aged and older adults with HIV-associated neurocognitive disorder: Results of the think fast study.",
+      "journal": "The Clinical neuropsychologist",
+      "year": 2024,
+      "kind": "training-trial"
+    },
+    "31397288": {
+      "pmid": "31397288",
+      "doi": "10.1016/S1474-4422(19)30192-9",
+      "authors": "Palmer R, Dimairo M, et al.",
+      "title": "Self-managed, computerised speech and language therapy for patients with chronic aphasia post-stroke compared with usual care or attention control (Big CACTUS): a multicentre, single-blinded, randomised controlled trial.",
+      "journal": "The Lancet. Neurology",
+      "year": 2019,
+      "kind": "training-trial"
     }
   },
   "games": {
@@ -1954,6 +1972,11 @@
           "ref": "12425704",
           "zh-TW": "ACTIVE 試驗將 2,832 名 65 至 94 歲、能獨立生活的成人分成四組。速度組 712 人接受十次視覺搜尋與辨識練習，兩年後仍保有相關作業的進步，但試驗未發現日常功能有顯著練習效果。",
           "en": "ACTIVE assigned 2,832 independently living adults aged 65 to 94 to four groups. The 712 people in the speed group practised visual search and identification for ten sessions. Gains on targeted tasks persisted at two years, when the trial detected no training effect on everyday functioning."
+        },
+        {
+          "ref": "37191339",
+          "zh-TW": "一項試驗讓 216 名 40 歲以上、有 HIV 相關認知障礙或在邊緣的人，做 10 或 20 小時的電腦處理速度練習，或 10 小時的上網操作練習。主要分析中，其他認知領域沒有改善；敏感度分析只在練習剛結束時看到整體與動作速度的差異。兩年後只剩約一半的人接受追蹤。一位作者和研究所用的測驗有商業利益關係。",
+          "en": "A trial randomised 216 people aged 40 or over with HIV-associated or borderline cognitive disorder to 10 or 20 hours of computer speed practice, or 10 hours of internet practice. The main analysis found no improvement in other cognitive areas. A sensitivity analysis found differences in global and psychomotor speed only immediately after practice. About half remained at two years. One author has a commercial interest in a test used in the study."
         }
       ],
       "limits": {
@@ -2175,6 +2198,11 @@
           "ref": "19171828",
           "zh-TW": "另一項試驗讓 28 名偏盲（看不到左側或右側）患者分組做六週數字搜尋或閃爍刺激練習。搜尋組在看不到的那一側找目標變快，兩組視野範圍都沒有改變。",
           "en": "In another trial, 28 people with hemianopia practised digit search or viewed flickering stimuli for six weeks. The search group found targets faster on the affected side. Neither group’s visual field expanded."
+        },
+        {
+          "ref": "34505555",
+          "zh-TW": "一項試驗讓 80 名社區中的中風者分成三組：在家做 4 週尋找目標等注意力遊戲、做記憶遊戲，或先等待。主要的注意力偏向指標和其他認知測驗都沒有組間差異。注意力組自述的日常功能變化較多，但參與者知道自己做的是哪一種。",
+          "en": "A trial randomised 80 people with stroke living in the community to four weeks of home attention games including target search, memory games, or a waiting list. The main measure of spatial attention bias and other cognitive tests did not differ. The attention group reported more change in everyday functioning, but participants knew which activity they had."
         }
       ],
       "limits": {
@@ -2578,9 +2606,9 @@
           "en": "Participants completed five fixation and language tasks. WebGazer was less accurate at detecting brief, subtle effects than infrared tracking or manual review of webcam recordings."
         },
         {
-          "ref": "29505103",
-          "zh-TW": "一篇系統性回顧中，只有一項試驗比較眼動練習與模擬練習，納入 12 名輕度外傷性腦損傷者。樣本小且對照資料不完整，證據可信度很低。",
-          "en": "A systematic review found one comparison of eye movement practice with sham practice in 12 people with mild traumatic brain injury. The small sample and incomplete control data left very low certainty about the effects."
+          "ref": "40083185",
+          "zh-TW": "SEARCH 試驗讓 161 名中風後偏盲（看不到左側或右側）的成人分組，做六週快速掃視的紙本練習，或當作對照的緩慢追視練習。兩組都有進步，但任何結果都沒有組間顯著差異；有 37 人中途退出。",
+          "en": "The SEARCH trial randomised 161 adults with hemianopia after stroke to six weeks of paper-based fast scanning practice or slow eye-tracking exercises used as a sham. Both groups improved, with no significant difference between them on any outcome. There were 37 withdrawals."
         }
       ],
       "limits": {
@@ -3310,6 +3338,11 @@
           "ref": "40958192",
           "zh-TW": "38 名中風後失語症成人隨機分成先練或後練，37 人完成。原本要收 80 人，試驗提早結束。他們在家用平板看圖，練習想特徵和字音，五週平均約 20 小時。主要的命名測驗平均多 1.6 分，但 95% 區間是 −0.3 到 3.6，可能沒有差別。其他命名測驗有進步，整體語言能力沒有顯著改變。",
           "en": "38 adults with aphasia after stroke were randomly assigned to practise first or later, and 37 finished. The trial planned for 80 people and ended early. At home on a tablet they worked on features and word sounds for about 20 hours over five weeks. The main naming test rose by 1.6 points, but the 95% interval ran from -0.3 to 3.6, so there may be no difference. Other naming tests improved. Overall language ability did not change significantly."
+        },
+        {
+          "ref": "31397288",
+          "zh-TW": "一項試驗讓 278 名中風至少 4 個月的失語症成人分成三組。用電腦自主找詞練習 6 個月的組，另有治療師設定和志工或助理協助，練過的個人常用詞命名正確率增加 16.4 個百分點，一般照護組 1.1、紙本益智活動組 2.4。日常對話沒有差異。這不是語意特徵分析。",
+          "en": "A trial randomised 278 adults with aphasia at least four months after stroke into three groups. After six months of self-managed computer word practice, set up by therapists and supported by volunteers or assistants, naming of practised personal words rose by 16.4 percentage points, against 1.1 with usual care and 2.4 with paper puzzles. Conversation did not differ. This was not semantic feature analysis."
         }
       ],
       "limits": {

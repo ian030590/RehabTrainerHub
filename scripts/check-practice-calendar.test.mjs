@@ -41,6 +41,16 @@ test('the file follows the calendar format: line ends, folding and escaped text'
   assert.equal(Value(file, 'DESCRIPTION:'), `第一行\\n${'練習'.repeat(60)}😀${'x'.repeat(80)}`, 'Folding never splits a character.');
 });
 
+test('UX-943 an optional routine to practise after is written into the event description', () => {
+  const plain = BuildPracticeCalendar(options);
+  for (const cue of ['', '   ']) assert.equal(BuildPracticeCalendar({ ...options, cue, cueLabel: '接在這件事之後：' }), plain);
+  const file = BuildPracticeCalendar({ ...options, cue: ' 早餐後, 吃藥; 之後\\\r回房\n休息 ', cueLabel: '接在這件事之後：' });
+  assert.equal(Value(file, 'DESCRIPTION:'), '接在這件事之後：早餐後\\, 吃藥\\; 之後\\\\\\n回房\\n休息\\n打開大廳選一個活動。');
+  assert.equal(Value(file, 'SUMMARY:'), '居家練習時間', 'The title never carries the routine.');
+  const long = BuildPracticeCalendar({ ...options, cue: '早餐後'.repeat(20), cueLabel: '接在這件事之後：' });
+  for (const line of long.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+});
+
 test('no day or a broken time makes no file', () => {
   for (const change of [{ days: [] }, { time: '' }, { time: '24:00' }, { time: '7:5' }]) {
     assert.throws(() => BuildPracticeCalendar({ ...options, ...change }), RangeError);

@@ -9,8 +9,11 @@ export function BuildGuestProgress(history: readonly LobbyActivity[]) {
   const isFull = history.length >= guestHistoryLimit;
   // A full list has dropped older entries, so a streak that covers every stored day may be longer.
   const isStreakOpen = isFull && summary.rehabilitationDays > 0 && summary.rehabilitationDays === summary.totalRehabilitationDays;
+  // Likewise a full list whose days all fall in this week may have dropped days of this week.
+  const isWeekOpen = isFull && summary.weekRehabilitationDays === summary.totalRehabilitationDays;
   return {
     summary,
+    weekDays: isWeekOpen ? `${summary.weekRehabilitationDays}+` : summary.weekRehabilitationDays,
     streak: isStreakOpen ? `${summary.rehabilitationDays}+` : summary.rehabilitationDays,
     totalSessions: isFull ? `${history.length}+` : history.length,
     practiceDays: isFull ? `${summary.totalRehabilitationDays}+` : summary.totalRehabilitationDays,

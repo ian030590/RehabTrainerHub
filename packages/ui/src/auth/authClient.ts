@@ -196,6 +196,7 @@ export interface RehabProgress {
   daysSinceStart: number;
   rehabilitationDays: number;
   totalRehabilitationDays: number;
+  weekRehabilitationDays: number;
   recentModules: RehabRecentModule[];
   playCounts?: RehabPlayCount[];
   dailyTasks: RehabDailyTask[];

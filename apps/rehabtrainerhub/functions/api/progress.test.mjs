@@ -80,6 +80,31 @@ test('progress counts all saved plays by activity and preserves recent modules',
   assert.deepEqual(BuildProgressSummary([], '2026-07-24').playCounts, []);
 });
 
+test('UX-941 an achievement stays earned after the streak breaks', () => {
+  const week = Array.from({ length: 7 }, (_, i) => CreateRow(`2026-03-0${i + 1}`, 'vision-training', 'moving-card'));
+  const Earned = summary => summary.achievements.filter(item => item.achieved).map(item => item.id);
+  const broken = BuildProgressSummary(week, '2026-03-11');
+  assert.deepEqual([broken.rehabilitationDays, broken.totalRehabilitationDays], [0, 7]);
+  assert.deepEqual(Earned(broken), ['streak-7-days']);
+  const back = BuildProgressSummary([...week, CreateRow('2026-03-11', 'vision-training', 'moving-card')], '2026-03-11');
+  assert.equal(back.rehabilitationDays, 1, 'The next achievement still counts from the current streak.');
+  assert.deepEqual(Earned(back), ['streak-7-days']);
+  const acrossYear = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']
+    .map(day => CreateRow(day, 'vision-training', 'moving-card'));
+  assert.deepEqual(Earned(BuildProgressSummary(acrossYear, '2027-02-01')), ['streak-7-days']);
+});
+
+test('days this week count practice days from Monday', () => {
+  const rows = ['2026-12-27', '2026-12-28', '2026-12-28', '2026-12-31', '2027-01-02']
+    .map(day => CreateRow(day, 'vision-training', 'moving-card'));
+  const Week = day => BuildProgressSummary(rows, day).weekRehabilitationDays;
+  assert.equal(Week('2026-12-27'), 1, 'Sunday closes its week.');
+  assert.equal(Week('2027-01-03'), 3, 'A week can cross a year, and a day counts once.');
+  assert.equal(Week('2027-01-04'), 0);
+  // 00:30 on Monday in Taipei is still Sunday in UTC.
+  assert.equal(Week(GetServerDate(new Date('2027-01-03T16:30:00Z'))), 0);
+});
+
 console.log('progress calculations passed');
 
 function CreateRow(trainingDate, moduleId, gameId) {

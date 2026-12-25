@@ -15,16 +15,17 @@ test('UX-001 Non-training pages share a centered 1440px frame and aligned headin
   assert.ok(css.includes(selector + ' h1 {\n  margin-top: 0;'));
 });
 
-test('UX-002 Progress presents streak and total sessions as two text-only statistics', () => {
+test('UX-940 Progress presents days in total and this week before the streak and sessions', () => {
   assert.match(css, /\.progress-metrics\s*\{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(min-width: 768px\) \{\s*\.progress-metrics\s*\{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/, 'The four numbers share one row where there is room.');
   const dashboard = ReadApp('progress/ProgressDashboard.tsx');
   const metrics = dashboard.split('className="progress-metrics"')[1]?.split('</section>')[0] ?? '';
-  const articles = [...metrics.matchAll(/<article>\s*<strong>([^<]+)<\/strong>\s*<small>\{([^<]+)\}<\/small>\s*<\/article>/g)];
-  assert.deepEqual(articles.map(match => match[2].match(/copy\.\w+/g)), [['copy.dayStreak'], ['copy.guestSessions', 'copy.totalSessions']]);
-  assert.equal(metrics.match(/<article\b/g)?.length, 2);
-  assert.match(articles[0][1], /streak/);
+  const articles = [...metrics.matchAll(/<article[^>]*>\s*<strong>([^<]+)<\/strong>\s*<small>\{([^<]+)\}<\/small>\s*<\/article>/g)];
+  assert.deepEqual(articles.map(match => match[2].match(/copy\.\w+/g)), [['copy.practiceDays'], ['copy.weekDays'], ['copy.dayStreak'], ['copy.guestSessions', 'copy.totalSessions']]);
+  assert.equal(metrics.match(/<article\b/g)?.length, 4);
+  assert.match(articles[2][1], /streak/);
   assert.doesNotMatch(css.match(/\.progress-metrics article\s*\{([^}]*)\}/)[1], /overflow-wrap: anywhere|grid-template-columns/, 'The label sits below its value and never splits inside a word.');
-  assert.match(articles[1][1], /totalSessions/);
+  assert.match(articles[3][1], /totalSessions/);
 });
 
 test('UX-003 Lobby ends with six initially closed native guide disclosures', () => {

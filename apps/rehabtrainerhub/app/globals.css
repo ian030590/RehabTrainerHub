@@ -2412,6 +2412,10 @@ html:has(dialog.package-game-overlay[open]) {
   margin-bottom: 24px;
 }
 
+@media (min-width: 768px) {
+  .progress-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .progress-metrics article {
   display: flex;
   flex-direction: column;
@@ -2426,6 +2430,13 @@ html:has(dialog.package-game-overlay[open]) {
   color: var(--heading);
   font-size: var(--type-title);
   line-height: 1.2;
+}
+
+/* A streak of zero is stated, not shouted. */
+.progress-metrics article[data-quiet] strong {
+  font-size: var(--type-body);
+  /* The line stays as tall as the other numbers, so the labels in a row stay level. */
+  line-height: calc(var(--type-title) * 1.2);
 }
 
 .progress-metrics small {
@@ -2497,6 +2508,8 @@ html:has(dialog.package-game-overlay[open]) {
 }
 
 .practice-time input[aria-invalid="true"] { border-color: var(--error); }
+.practice-time input[type="text"] { width: 100%; box-sizing: border-box; }
+.practice-dialog .practice-field-note { margin: var(--space-input-helper) 0 0; color: var(--text-muted); font-size: var(--type-label); }
 .practice-dialog .practice-field-error { margin: 0; color: var(--error); font-size: var(--type-label); }
 .practice-dialog .practice-field-error:not(:empty) { margin-top: var(--space-input-helper); }
 .practice-dialog-notes { color: var(--text-muted); }

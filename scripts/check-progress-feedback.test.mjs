@@ -142,7 +142,7 @@ async function Fixture(language = 'en', modules = [], startTime = '2026-11-10T04
 }
 
 const progress = {
-  playCounts: [{ count: 8 }, { count: 4 }], daysSinceStart: 29, rehabilitationDays: 7, startedOn: '2026-11-01', serverDate: '2026-11-10', timeZone: 'Asia/Taipei',
+  playCounts: [{ count: 8 }, { count: 4 }], daysSinceStart: 29, rehabilitationDays: 7, startedOn: '2026-11-01', totalRehabilitationDays: 9, weekRehabilitationDays: 2, serverDate: '2026-11-10', timeZone: 'Asia/Taipei',
   dailyTasks: [{ id: 'complete-one', title: 'Complete one', current: 1, target: 1, completed: true }],
   achievements: [{ id: 'streak-7-days', title: 'Seven days', requiredDays: 7, achieved: true }], recentModules: [],
 };
@@ -361,8 +361,8 @@ for (const language of ['en', 'zh-TW']) {
     const tree = fixture.Render();
     assert.ok(Find(tree, node => node.type === 'time' && node.props.dateTime === progress.serverDate));
     for (const tile of Elements(Metrics(tree)).filter(node => node.type === 'article')) assert.deepEqual(tile.props.children.map(child => child.type), ['strong', 'small']);
-    assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'strong').map(Text), ['7', '12']);
-    for (const label of language === 'en' ? ['Day streak', 'Total sessions'] : ['連續天數', '累計練習次數']) assert.ok(Text(Metrics(tree)).includes(label));
+    assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'strong').map(Text), ['9', '2', '7', '12']);
+    for (const label of language === 'en' ? ['Days with practice', 'Days this week', 'Day streak', 'Total sessions'] : ['累計練習天數', '本週練習天數', '連續天數', '累計練習次數']) assert.ok(Text(Metrics(tree)).includes(label));
     assert.doesNotMatch(Text(tree), /progress\.serverDate/);
   });
 
@@ -547,8 +547,8 @@ test('UX-887 guests see the totals of this browser and nothing that belongs to a
     ]);
     const { copy } = fixture;
     let tree = fixture.Render();
-    assert.deepEqual(Values(tree), ['3', '3']);
-    assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'small').map(Text), [copy.progress.dayStreak, copy.progress.guestSessions]);
+    assert.deepEqual(Values(tree), ['3', '2', '3', '3'], 'Sunday the 8th belongs to the week before.');
+    assert.deepEqual(Elements(Metrics(tree)).filter(node => node.type === 'small').map(Text), [copy.progress.practiceDays, copy.progress.weekDays, copy.progress.dayStreak, copy.progress.guestSessions]);
     assert.deepEqual(Elements(tree).filter(node => node.props?.role === 'progressbar').map(bar => bar.props['aria-valuenow']), [1, 1, 1]);
     for (const text of ['guestTitle', 'guestBody', 'guestSignIn']) assert.ok(Text(tree).includes(copy.progress[text]), text);
     for (const id of ['recent-modules-title', 'achievement-title', 'gaze-files-title']) {
@@ -560,10 +560,10 @@ test('UX-887 guests see the totals of this browser and nothing that belongs to a
     assert.equal(fixture.AccountOpened(), 1);
 
     guestHistory.PublishLobbyActivity(fixture.window, 'a', '2026-11-10T03:30:00Z', true);
-    assert.deepEqual(Values(fixture.Render()), ['3', '4'], 'An open page follows a new practice.');
+    assert.deepEqual(Values(fixture.Render()), ['3', '2', '3', '4'], 'An open page follows a new practice.');
     guestHistory.ClearGuestLobbyHistory(fixture.window);
     tree = fixture.Render();
-    assert.deepEqual(Values(tree), ['0', '0']);
+    assert.deepEqual(Values(tree), ['0', '0', '0', '0']);
     assert.ok(Text(tree).includes(copy.progress.noRecords) && Text(tree).includes(copy.progress.chooseActivity));
     assert.equal(Find(tree, node => node.type === 'clear-history').props.hasHistory, false);
   }
@@ -572,18 +572,33 @@ test('UX-887 guests see the totals of this browser and nothing that belongs to a
 test('guest totals stay honest at the 200-entry limit and when the list cannot be read', async () => {
   const now = Date.parse('2026-11-10T04:00:00Z'), day = 86_400_000;
   const List = (count, spacing) => Array.from({ length: count }, (_, i) => Play('a', new Date(now - i * spacing).toISOString()));
-  assert.deepEqual(Values((await GuestFixture('en', List(199, day))).Render()), ['199', '199']);
-  assert.deepEqual(Values((await GuestFixture('en', List(200, day))).Render()), ['200+', '200+'], 'The streak may be longer than the list.');
+  assert.deepEqual(Values((await GuestFixture('en', List(199, day))).Render()), ['199', '2', '199', '199']);
+  assert.deepEqual(Values((await GuestFixture('en', List(200, day))).Render()), ['200+', '2', '200+', '200+'], 'The streak may be longer than the list.');
   const broken = List(200, day / 10).map((play, i) => i < 100 ? play : Play('a', new Date(Date.parse(play.playedAt) - 5 * day).toISOString()));
-  const [streak, sessions] = Values((await GuestFixture('en', broken)).Render());
+  const [, , streak, sessions] = Values((await GuestFixture('en', broken)).Render());
   assert.match(streak, /^\d+$/, 'A gap inside the list proves where the streak began.');
   assert.equal(sessions, '200+');
   for (const unreadable of ['{broken', '{}']) {
     const fixture = await GuestFixture('en', unreadable), tree = fixture.Render();
-    assert.deepEqual(Values(tree), [fixture.copy.progress.unavailableValue, fixture.copy.progress.unavailableValue]);
+    assert.deepEqual(Values(tree), Array(4).fill(fixture.copy.progress.unavailableValue));
     assert.ok(Text(tree).includes(fixture.copy.progress.guestUnreadable) && !Text(tree).includes(fixture.copy.progress.noRecords));
     assert.equal(Elements(tree).filter(node => node.props?.role === 'progressbar').length, 0);
   }
+});
+
+test('a full guest list that covers only this week marks the week count as incomplete', async () => {
+  const list = Array.from({ length: 200 }, (_, i) => Play('a', new Date(Date.parse('2026-11-10T03:00:00Z') - i * 60_000).toISOString()));
+  assert.deepEqual(Values((await GuestFixture('en', list)).Render()).slice(0, 2), ['1+', '1+']);
+});
+
+test('UX-942 a broken streak is not the first or a large number', async () => {
+  const fixture = await Fixture('en'); fixture.Render(); fixture.Flush();
+  fixture.progressRequests[0].resolve({ ...progress, rehabilitationDays: 0 }); await Settle();
+  const tiles = Elements(Metrics(fixture.Render())).filter(node => node.type === 'article');
+  assert.deepEqual(tiles.map(tile => tile.props['data-quiet']), [undefined, undefined, true, undefined]);
+  assert.equal(Text(tiles[2].props.children[0]), '0');
+  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
+  assert.match(css, /\.progress-metrics article\[data-quiet\] strong\s*\{[^}]*font-size: var\(--type-body\)/);
 });
 
 test('an open guest page starts the new day without another reload', async () => {
@@ -718,7 +733,8 @@ async function Dialog(file, name, language, { props = {}, navigator = {}, publis
   const Render = () => hooks.Render(component, { open: true, onClose() {}, onFocusLost() {}, ...props });
   Render(); hooks.Flush();
   if (published) { catalog[0]?.resolve(published); await Settle(); }
-  return { copy: copy.practiceTools, Render, Flush: () => hooks.Flush(), catalog, files, focused, Notice: role => Elements(Render()).filter(node => node.props?.role === role).map(Text).join('') };
+  const Reopen = () => { for (const open of [false, true]) { hooks.Render(component, { open, onClose() {}, onFocusLost() {}, ...props }); hooks.Flush(); } };
+  return { copy: copy.practiceTools, Render, Reopen, Flush: () => hooks.Flush(), catalog, files, focused, Notice: role => Elements(Render()).filter(node => node.props?.role === role).map(Text).join('') };
 }
 const sharedRecord = { scope: 'browser', startedOn: '2026-11-09', serverDate: '2026-11-10', timeZone: 'Asia/Taipei', practiceDays: 2, streak: 2, sessions: 3,
   playCounts: [{ gameId: 'digit-search', count: 2, lastPlayedAt: '2026-11-10T01:00:00Z' }, { gameId: 'drawing-defense', count: 1, lastPlayedAt: '2026-11-09T01:00:00Z' }] };
@@ -804,6 +820,24 @@ test('UX-899 the calendar form starts empty, names what is missing and then make
     assert.match(first, /RRULE:FREQ=WEEKLY;BYDAY=WE\r\n/);
     assert.ok(first.includes('SUMMARY:' + copy.calendarEventTitle) && first.includes('DURATION:PT30M') && first.includes('https://hub.example/'));
     assert.notEqual(first.match(/UID:.*/)[0], second.match(/UID:.*/)[0], 'A second file must not replace the first event.');
+  }
+});
+
+test('the calendar form takes an optional routine, says where it goes and forgets it', async () => {
+  for (const language of ['en', 'zh-TW']) {
+    const fixture = await CalendarDialog(language), { copy } = fixture;
+    const Field = type => Find(fixture.Render(), node => node.props?.type === type);
+    const Cue = () => Find(fixture.Render(), node => node.props?.id === 'practice-cue-input');
+    assert.deepEqual([Cue().props.type, Cue().props.value, Cue().props.maxLength], ['text', '', 60]);
+    assert.equal(Text(Find(fixture.Render(), node => node.props?.htmlFor === 'practice-cue-input')), copy.calendarCue);
+    assert.equal(Text(Find(fixture.Render(), node => node.props?.id === Cue().props['aria-describedby'])), copy.calendarCueNote);
+    Field('checkbox').props.onChange();
+    Field('time').props.onChange({ target: { value: '19:05' } });
+    Cue().props.onChange({ target: { value: 'breakfast' } });
+    Find(fixture.Render(), node => node.type === 'form').props.onSubmit({ preventDefault() {} });
+    assert.ok(fixture.files[0].text.replaceAll('\r\n ', '').includes('DESCRIPTION:' + copy.calendarCueLine + 'breakfast\\n'));
+    fixture.Reopen();
+    assert.equal(Cue().props.value, '');
   }
 });
 

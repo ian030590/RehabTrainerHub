@@ -199,6 +199,8 @@ export function ProgressDashboard() {
   const summary = guest?.summary ?? visibleProgress;
   const streak = guest?.streak ?? summary?.rehabilitationDays;
   const totalSessions = guest?.totalSessions ?? visibleProgress?.playCounts?.reduce((total, activity) => total + activity.count, 0);
+  const practiceDays = guest?.practiceDays ?? visibleProgress?.totalRehabilitationDays;
+  const weekDays = guest?.weekDays ?? visibleProgress?.weekRehabilitationDays;
   const hasFailed = isSessionLost || (Boolean(user) && status === 'error');
   const retry = () => {
     // The button goes away while loading, so focus moves to the line that reports the result.
@@ -279,6 +281,14 @@ export function ProgressDashboard() {
 
       {(summary || isGuest) && <section className="progress-metrics" aria-label={copy.statistics}>
         <article>
+          <strong>{practiceDays ?? copy.unavailableValue}</strong>
+          <small>{copy.practiceDays}</small>
+        </article>
+        <article>
+          <strong>{weekDays ?? copy.unavailableValue}</strong>
+          <small>{copy.weekDays}</small>
+        </article>
+        <article data-quiet={streak === 0 || undefined}>
           <strong>{streak ?? copy.unavailableValue}</strong>
           <small>{copy.dayStreak}</small>
         </article>

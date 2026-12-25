@@ -15,6 +15,7 @@ export function PracticeCalendarDialog(dialog: PracticeDialogProps) {
   const copy = GetHubUiCopy(language).practiceTools;
   const [days, setDays] = useState<Weekday[]>([]);
   const [time, setTime] = useState('');
+  const [cue, setCue] = useState('');
   const [isChecked, setIsChecked] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'calendarDone' | 'calendarFailed' } | null>(null);
   const [isHomeScreen, setIsHomeScreen] = useState(false);
@@ -29,6 +30,7 @@ export function PracticeCalendarDialog(dialog: PracticeDialogProps) {
     // Every opening starts empty: a chosen day or time could read as advice, or belong to someone else.
     setDays([]);
     setTime('');
+    setCue('');
     setIsChecked(false);
     setNotice(null);
     // A download from an iPhone Home Screen app leaves no way back (WebKit bug 290847).
@@ -46,7 +48,7 @@ export function PracticeCalendarDialog(dialog: PracticeDialogProps) {
     try {
       const url = new URL('/', siteUrls.hub).href;
       const file = BuildPracticeCalendar({
-        days, time, minutes: 30, title: copy.calendarEventTitle, note: copy.calendarEventNote + url, url,
+        days, time, minutes: 30, title: copy.calendarEventTitle, note: copy.calendarEventNote + url, cue, cueLabel: copy.calendarCueLine, url,
         uid: `${crypto.randomUUID()}@trainerhub.cc`, now: new Date(),
       });
       const fileUrl = URL.createObjectURL(new Blob([file], { type: 'text/calendar;charset=utf-8' }));
@@ -106,6 +108,22 @@ export function PracticeCalendarDialog(dialog: PracticeDialogProps) {
               value={time}
             />
             <p className="practice-field-error" id="practice-time-error">{lacksTime ? copy.calendarNoTime : ''}</p>
+          </div>
+          <div className="practice-time">
+            <label htmlFor="practice-cue-input">{copy.calendarCue}</label>
+            <input
+              aria-describedby="practice-cue-note"
+              autoComplete="off"
+              id="practice-cue-input"
+              maxLength={60}
+              onChange={event => {
+                setNotice(null);
+                setCue(event.target.value);
+              }}
+              type="text"
+              value={cue}
+            />
+            <p className="practice-field-note" id="practice-cue-note">{copy.calendarCueNote}</p>
           </div>
           <div className="practice-dialog-notes">
             <p>{copy.calendarNote}</p>

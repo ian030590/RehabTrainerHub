@@ -38,6 +38,9 @@ export function BuildProgressSummary(rows, serverDate, timeZone = defaultRehabTi
   const currentStreak = HasActiveStreak(lastTrainingDate, serverDate)
     ? CountConsecutiveDays(new Set(trainingDates), lastTrainingDate)
     : 0;
+  // An earned achievement stays earned, so it is judged by the longest streak in the history.
+  const longestStreak = LongestStreak(trainingDates);
+  const weekStart = AddDays(serverDate, -((new Date(`${serverDate}T00:00:00Z`).getUTCDay() + 6) % 7));
   const todayRows = validRows.filter((row) => row.training_date === serverDate);
   const distinctModules = new Set(
     todayRows.map((row) => `${row.module_id || ''}:${row.game_id || ''}`),
@@ -74,6 +77,7 @@ export function BuildProgressSummary(rows, serverDate, timeZone = defaultRehabTi
     daysSinceStart: startedOn ? DateDifference(startedOn, serverDate) + 1 : 0,
     rehabilitationDays: currentStreak,
     totalRehabilitationDays: trainingDates.length,
+    weekRehabilitationDays: trainingDates.filter(date => date >= weekStart && date <= serverDate).length,
     recentModules,
     playCounts: [...playCounts.values()].flatMap(({ gameId, count, lastPlayedAt }) => (
       lastPlayedAt ? [{ gameId, count, lastPlayedAt }] : []
@@ -85,7 +89,7 @@ export function BuildProgressSummary(rows, serverDate, timeZone = defaultRehabTi
     ],
     achievements: achievementDefinitions.map((achievement) => ({
       ...achievement,
-      achieved: currentStreak >= achievement.requiredDays,
+      achieved: longestStreak >= achievement.requiredDays,
     })),
   };
 }
@@ -113,6 +117,16 @@ function CountConsecutiveDays(trainingDates, lastTrainingDate) {
     cursor = AddDays(cursor, -1);
   }
   return streak;
+}
+
+function LongestStreak(sortedDates) {
+  let longest = 0;
+  let streak = 0;
+  sortedDates.forEach((date, index) => {
+    streak = index && AddDays(sortedDates[index - 1], 1) === date ? streak + 1 : 1;
+    longest = Math.max(longest, streak);
+  });
+  return longest;
 }
 
 function IsDateKey(value) {

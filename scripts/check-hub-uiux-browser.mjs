@@ -155,7 +155,7 @@ try {
           if (holdProgress) await new Promise(done => releaseProgress = done);
           return fulfill(progressFailed ? 503 : 200, {
             serverDate: '2026-11-10', timeZone: 'Asia/Taipei', startedOn: '2026-11-09', daysSinceStart: 1,
-            rehabilitationDays: 1, totalRehabilitationDays: 1, playCounts: [{ gameId: 'drawing-defense', count: 1 }], recentModules: [], dailyTasks: [], achievements: [] });
+            rehabilitationDays: 1, totalRehabilitationDays: 1, weekRehabilitationDays: 1, playCounts: [{ gameId: 'drawing-defense', count: 1 }], recentModules: [], dailyTasks: [], achievements: [] });
         }
         return fulfill(200, { records: [], cursor: null });
       }
@@ -599,7 +599,7 @@ async function RunUiChecks() {
       await waitFor(`!document.querySelector('.progress-error')&&/載入|Loading/i.test(document.querySelector('.progress-state')?.innerText??'')`);
       assert.equal(await evaluate(`!!document.querySelector('.progress-metrics')`), false);
       holdProgress = false; releaseProgress(); releaseProgress = null;
-      await waitFor(`!document.querySelector('.progress-error')&&document.querySelectorAll('.progress-metrics strong').length===2&&[...document.querySelectorAll('.progress-metrics strong')].every(e=>e.textContent.trim()==='1')`);
+      await waitFor(`!document.querySelector('.progress-error')&&document.querySelectorAll('.progress-metrics strong').length===4&&[...document.querySelectorAll('.progress-metrics strong')].every(e=>e.textContent.trim()==='1')`);
       assert.match(await evaluate(`document.querySelector('.progress-metrics').innerText`), /1/);
     });
     await check('card entry motion is bounded and disabled for reduced motion', async () => {
