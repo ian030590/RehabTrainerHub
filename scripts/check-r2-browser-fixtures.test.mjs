@@ -61,6 +61,8 @@ for (const modern of [false, true]) test(`results browser helper checks ${modern
   }
 });
 
+// Each game posts as its own visitor, so the per-address limit of one is not reached by the others.
+let fixtureCount = 0;
 for (const [gameId, kind, capabilities] of [
   ['tongue-catch', 'tongue', ['tongue-tracking']],
   ['gesture-battler', 'hand', ['hand-tracking']],
@@ -77,13 +79,14 @@ for (const [gameId, kind, capabilities] of [
   ['find-the-word', null, ['keyboard', 'pointer', 'touch']],
   ['errands-along-the-way', null, ['keyboard', 'pointer', 'touch']],
   ['daily-machines', null, ['keyboard', 'pointer', 'touch']],
+  ['hear-read', null, ['keyboard', 'pointer', 'touch']],
 ]) test(`${gameId}: browser fixture uploads coordinates and verifies persisted rounds from private CSV`, async t => {
   const fixture = CreateRawDataEnvironment(gameId, capabilities);
   t.after(() => fixture.sqlite.close());
   fixture.env.REHAB_DB = CreateBrowserDatabase(fixture.sqlite);
   const session = await fixture.session();
   const request = (path, body, headers = {}) => new Request('https://trainerhub.cc' + path, {
-    method: 'POST', headers: { Origin: 'https://trainerhub.cc', 'CF-Connecting-IP': '192.0.2.212', ...headers }, body,
+    method: 'POST', headers: { Origin: 'https://trainerhub.cc', 'CF-Connecting-IP': `192.0.2.${++fixtureCount}`, ...headers }, body,
   });
   if (kind) {
     const metadata = { kind, gameId, officialGameVersion: session.version, recordId: session.recordId,

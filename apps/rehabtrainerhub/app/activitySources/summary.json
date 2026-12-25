@@ -439,5 +439,12 @@
       "zh-TW": "電腦化生活技能練習",
       "en": "Computer-based everyday skills practice"
     }
+  },
+  "hear-read": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "聽詞看字配對練習",
+      "en": "Spoken and written word matching"
+    }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameId": "hear-read",
+  "trainer": "brain",
+  "category": "language",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": { "title": "聽詞認字", "description": "先看圖、看字、聽詞認一認，再聽一個詞、看一個字，判斷兩個是不是同一個。一次一題，作答不限時；不方便聽聲音時可以改看圖版。" },
+    "en": { "title": "Hear It, Read It", "description": "Study Chinese words with a picture, the character and the spoken word, then hear a word, see a character and say whether they match. One question at a time with no answer time limit, and a picture version without sound." }
+  }
+}

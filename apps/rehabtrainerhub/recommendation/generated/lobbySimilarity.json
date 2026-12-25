@@ -183,6 +183,7 @@
     "dots-and-boxes": 0.509,
     "errands-along-the-way": 0.6968,
     "find-the-word": 0.5218,
+    "hear-read": 0.6968,
     "hex": 0.509,
     "keep-track": 0.5609,
     "reading-training": 0.7322,
@@ -242,6 +243,7 @@
     "whack-a-mole": 0.5162
   },
   "errands-along-the-way": {
+    "hear-read": 0.619,
     "keep-track": 0.7667,
     "letter-memory": 0.6973,
     "n-back": 0.5652,
@@ -266,6 +268,9 @@
     "schulte-grid": 0.6703,
     "ufov": 0.6126,
     "whack-a-mole": 0.5046
+  },
+  "find-the-word": {
+    "hear-read": 0.619
   },
   "flanker": {
     "glyph-discrimination": 0.5871,
@@ -322,6 +327,10 @@
     "oculomotor-training": 0.5145,
     "popout-search": 0.5422,
     "schulte-grid": 0.5837
+  },
+  "hear-read": {
+    "keep-track": 0.5023,
+    "reading-training": 0.6736
   },
   "hex": {
     "lights-out": 0.7257,

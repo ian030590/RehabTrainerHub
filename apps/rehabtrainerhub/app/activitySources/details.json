@@ -1106,6 +1106,33 @@
       "journal": "International psychogeriatrics",
       "year": 2025,
       "kind": "training-trial"
+    },
+    "29912350": {
+      "pmid": "29912350",
+      "doi": "10.1093/brain/awy138",
+      "authors": "Woodhead ZVJ, Kerry SJ, Aguilar OM, Ong YH, Hogan JS, Pappa K, Leff AP, Crinion JT",
+      "title": "Randomized trial of iReadMore word reading training and brain stimulation in central alexia.",
+      "journal": "Brain : a journal of neurology",
+      "year": 2018,
+      "kind": "training-trial"
+    },
+    "31085605": {
+      "pmid": "31085605",
+      "doi": "10.1523/JNEUROSCI.1426-18.2019",
+      "authors": "Kerry SJ, Aguilar OM, Penny W, Crinion JT, Leff AP, Woodhead ZVJ",
+      "title": "How Does iReadMore Therapy Change the Reading Network of Patients with Central Alexia?",
+      "journal": "The Journal of neuroscience : the official journal of the Society for Neuroscience",
+      "year": 2019,
+      "kind": "observational"
+    },
+    "23884814": {
+      "pmid": "23884814",
+      "doi": "10.1093/brain/awt186",
+      "authors": "Woodhead ZV, Penny W, Barnes GR, Crewes H, Wise RJ, Price CJ, Leff AP",
+      "title": "Reading therapy strengthens top-down connectivity in patients with pure alexia.",
+      "journal": "Brain : a journal of neurology",
+      "year": 2013,
+      "kind": "observational"
     }
   },
   "games": {
@@ -3470,6 +3497,47 @@
       "limits": {
         "zh-TW": "實際約 2 個試驗、同一研究團隊，作者與開發該軟體的公司有利益關係。研究對象是獨立生活、認知正常或輕度認知障礙的長者，沒有專門研究中風或腦傷者。原研究有 6 項作業、多週練習；這裡只有 3 項自製情境，不代表實際操作機台的表現。",
         "en": "This rests on about two trials from one team, and the authors have ties to the company that makes the software. Participants were independent older adults with normal cognition or mild cognitive impairment; stroke and brain injury were not specifically studied. The study used six tasks over several weeks; this has three of our own and does not show how you manage real machines."
+      }
+    },
+    "hear-read": {
+      "mechanism": {
+        "zh-TW": "先用圖、字和聲音認一組詞，再聽一個詞、看一個字，判斷兩個是不是同一個。過程中要把聽到的詞和寫出來的字對起來，並分辨意思、讀音或字形相近的字。",
+        "en": "You first meet a set of words with a picture, the written character and the spoken word, then hear a word, see a character and judge whether they match. The task asks you to link a spoken word to its written form and to tell apart characters that are close in meaning, sound or shape."
+      },
+      "steps": [
+        {
+          "zh-TW": "看圖和字，聽詞認一認。",
+          "en": "Look at the picture and character and listen to the word."
+        },
+        {
+          "zh-TW": "聽一個詞、看一個字，判斷一樣或不一樣。",
+          "en": "Hear a word, see a character and choose same or different."
+        },
+        {
+          "zh-TW": "看正確的圖和字，再做下一題。",
+          "en": "See the correct picture and character, then go on."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "29912350",
+          "zh-TW": "21 名中風後有閱讀困難的成人用平板練習聽詞、看字、判斷是否相同，分兩段各約 34 小時，含每週面對面時段，期間另比較腦部電刺激。練過的詞朗讀正確率平均多 8.7 個百分點，三個月後仍高於原來但幅度變小。沒練過的詞沒有跟著進步，詞義配對測驗也有進步。電刺激多出 2.6 個百分點，但區間包含沒有差別。句子和短文閱讀沒有顯著變化。沒有不練習的組。",
+          "en": "21 adults with reading difficulty after stroke practised on a tablet, hearing a word, seeing a written word and judging whether they matched, in two blocks of about 34 hours that included weekly face-to-face sessions and a comparison of brain stimulation. Reading aloud of practised words rose by 8.7 percentage points on average and was smaller but still above the starting level three months later. Unpractised words did not follow, and sentence and text reading did not change significantly. A word-meaning matching test also improved. Brain stimulation added 2.6 points, with an interval that included no difference. There was no group without practice."
+        },
+        {
+          "ref": "31085605",
+          "zh-TW": "同一團隊另一篇分析 23 名中風後有閱讀困難者，4 週練習 35 小時後，練過的詞正確率平均增加 8.4 個百分點（個人從 −2.8 到 31.7），沒練過的詞持平。這是腦磁圖研究，沒有對照組，受試者可能與上一篇重疊。",
+          "en": "A second analysis by the same team followed 23 people with reading difficulty after stroke. After 35 hours over four weeks, accuracy on practised words rose by 8.4 percentage points on average (from -2.8 to 31.7 across people) and unpractised words stayed level. It was a brain-recording study without a control group, and participants may overlap with the first study."
+        },
+        {
+          "ref": "23884814",
+          "zh-TW": "9 名純失讀者做 6 週聽與看並行的閱讀練習，練過的詞讀得較快，沒練過的詞沒有。人數少，沒有對照組。",
+          "en": "Nine people with pure alexia did six weeks of combined listening and reading practice. They read practised words faster, but not unpractised ones. The group was small and had no control."
+        }
+      ],
+      "limits": {
+        "zh-TW": "目前沒有找到直接測試本活動的研究。上述研究用英文、時數多很多、部分時段有人在場；中文版本、合成語音與看圖版都沒有受過測試。",
+        "en": "We found no study testing this activity. The studies above used English, far more hours and, in part, face-to-face sessions. The Chinese words, synthetic voice and picture version are untested."
       }
     }
   }

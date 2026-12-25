@@ -595,5 +595,14 @@
     "screenshotHeight": 720,
     "screenshotSha256": "b16e2438091d0a7783579904e249775fc9d702244246c664e204fecddbc8e2cd",
     "previewSha256": "ab624d4e0b168b3244772a9f23141afa1b448d69adab92fc6bc78ab33ea4eaac"
+  },
+  {
+    "gameId": "hear-read",
+    "version": "1.0.0",
+    "phase": "gameplay",
+    "screenshotWidth": 1280,
+    "screenshotHeight": 720,
+    "screenshotSha256": "20010b0cdb599ac8cfa89660739b407dbf9b8d4f0a8acf12083c731614309a8e",
+    "previewSha256": "e9023cf8e7f1588e2e61b330cc92274cdedfde6e50986227679e1316010db57c"
   }
 ]

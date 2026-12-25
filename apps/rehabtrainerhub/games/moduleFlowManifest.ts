@@ -98,6 +98,7 @@ const manifestEntries: ReadonlyArray<readonly [
   ['brain:find-the-word', 'find-the-word/FindTheWordGame.tsx', 'none', 'external-runtime-adapter'],
   ['brain:errands-along-the-way', 'errands-along-the-way/ErrandsAlongTheWayGame.tsx', 'none', 'external-runtime-adapter'],
   ['brain:daily-machines', 'daily-machines/DailyMachinesGame.tsx', 'none', 'external-runtime-adapter'],
+  ['brain:hear-read', 'hear-read/HearReadGame.tsx', 'none', 'external-runtime-adapter'],
   ['vision:seagull-flight', 'seagull-flight/SeagullFlightGame.tsx', 'camera-optional', 'external-runtime-adapter'],
   ['mouth:tongue-catch', 'tongue-catch/TongueCatchGame.tsx', 'camera', 'external-runtime-adapter'],
 ];

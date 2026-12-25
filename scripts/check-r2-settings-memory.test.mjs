@@ -23,6 +23,7 @@ const games = {
   'find-the-word': { version: '1.0.1', file: 'FindTheWordGame.tsx', settings: 'settings.ts' },
   'errands-along-the-way': { version: '1.0.1', file: 'ErrandsAlongTheWayGame.tsx', settings: 'settings.ts' },
   'daily-machines': { version: '1.0.0', file: 'DailyMachinesGame.tsx', settings: 'settings.ts' },
+  'hear-read': { version: '1.0.0', file: 'HearReadGame.tsx', settings: 'settings.ts' },
   'seagull-flight': { version: '1.1.4', file: 'SeagullFlightGame.tsx', settings: 'settings.ts' },
   'hart-chart': { version: '2.2.4', file: 'HartChartPage.tsx', settings: 'settings.ts' },
   'driving-rehab': { version: '2.2.4', file: 'DrivingRehabGame.tsx', settings: 'settings.ts' },
