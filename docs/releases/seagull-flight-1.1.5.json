@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "seagull-flight",
+  "version": "1.1.5",
+  "name": "海鷗飛行",
+  "description": "點頭拍翅、轉頭滑翔，帶著海鷗穿過左右圓環，練習頭部動作與視線注視。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "head-tracking",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "THIRD-PARTY-NOTICES.txt",
+      "size": 3682,
+      "sha256": "56cc5314d707dcf05d7d14996b8a098cf1fdbc53f19169d66a8dff2208ad7078",
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "assets/index-DdsgUT9L.js",
+      "size": 1102606,
+      "sha256": "867a11bdecaa8000cabbe8a762a32aba50556f072b2eff51066ed629551bfe55",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-qryPPkv1.css",
+      "size": 27131,
+      "sha256": "501da6a65e2dd68f01c699dff15dbc1f45f03fb8deb1fa676f5012895d4a0003",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 515,
+      "sha256": "3aeae7d6b42e0fc876276617404235505ec2ecfd9d0040b107fb9d05d2c691ba",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 382,
+      "sha256": "9a79e98c79f81d6ce4cc7b364804e9434710f0b99c88f6fc16551e7c9b4372b1",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 8448,
+      "sha256": "6a315c768079165416f816359e4f80b03496fb748c941dde358fbb1161f061a6",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "9c90ad9bad1581f3ca71a3fbdc536129ac1c37f6b3144b09f34bb145e229d4b5",
+  "approvedAt": "2026-12-25T16:58:18.467Z"
+}

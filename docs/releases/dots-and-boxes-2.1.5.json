@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "dots-and-boxes",
+  "version": "2.1.5",
+  "name": "點格成盒",
+  "description": "與電腦輪流在點與點之間畫線，畫上第四條邊就得到方格，方格多的一方獲勝。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-E8n8lj8m.js",
+      "size": 576048,
+      "sha256": "de1ab91c5dd58c25a286a845e02d23454ec629eb11edafe27db14d7f136ff2d6",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Bf8JrhI-.css",
+      "size": 24079,
+      "sha256": "1069a98feab8de09b3135f32fc3f034ded4adfc5e2dcc43dcd6a137bd313c356",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 525,
+      "sha256": "44ab76e2b3994952b18c828290b8feb9815b767308ebe57bf41230a56d9effa3",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "d279a9b62cad083d2579b7aaa9eefcd2be00e5dff228addd09749bb1a4f09836",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 7766,
+      "sha256": "0365fe3b81a1560fe0ce4be0ce40184c5ec13a697fcfaad474733aa751f6a4d9",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "c4e16194a03f92bba9e407b38edb0c9fa2ede977613c83d7ccfc321fd9c922e5",
+  "approvedAt": "2026-12-25T16:15:18.798Z"
+}

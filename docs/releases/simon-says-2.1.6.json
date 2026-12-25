@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "simon-says",
+  "version": "2.1.6",
+  "name": "順序記憶",
+  "description": "看四個按鈕依序亮起，再照同樣的順序點回來；每答對一次會多加一個。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-B0bCrKsN.js",
+      "size": 573425,
+      "sha256": "9342f4705ca3267559f6029200fd10612aa5e39cbfb27599623437bd4ba683e4",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-byJuq-qi.css",
+      "size": 24678,
+      "sha256": "d63baa9e1e6685e1e9deebf4b0d23a2413202664874e51fc3cee0b30ff5d3d9c",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 502,
+      "sha256": "6ca4818449937e874f427f906746b403cba85d931b4a8f1bcfe29cfd19bb41e7",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "faf2f981d8004446214decba56a4b68086216e50217ca1a6e69d35a9f2a62083",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6498,
+      "sha256": "cb4954afdb7f786b71ee96b3d87ca4db0a800460ae33ebd9c9eadf9ad5f6fd44",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "33b26c7a9074d614a72b3ff2f220a55bd5aa0733ff7d53cccdfcbac8a59487a9",
+  "approvedAt": "2026-12-25T16:59:25.613Z"
+}

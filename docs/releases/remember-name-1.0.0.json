@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "remember-name",
+  "version": "1.0.0",
+  "name": "記住新朋友",
+  "description": "看虛構人物的臉學名字，隔幾題再自己想一次。一次一位、不限時，可以自己說再核對，或從四個名字裡選。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CDpB2QCx.js",
+      "size": 633620,
+      "sha256": "f283d271462725ce3b4b59b9afe61b3e65e0991afa1a68325eff2751563db018",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CaSL3OUc.css",
+      "size": 15395,
+      "sha256": "9c9b53a22ae91a9205a4859128ecc8e6291d0d5a5cd6a1262b6c41cfabf6ffb3",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 217,
+      "sha256": "d4132897f4b6d0f58f1fd4cba65dea6dda5feb9d7a5af5244f3f7436dd961d78",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 605,
+      "sha256": "bf2c18c465cf0d16aa5b66bbb0eaf1708840084e3c56ea254d422b2d2bc22545",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 463,
+      "sha256": "7088a4d8f99931396db737cd1c9d969a5e3491fa3faec74dea820ce7291329c7",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6360,
+      "sha256": "beafc5f91e8a7b354bbbfc34414cf19b7139c85db6b1edbcf6008356a85d653d",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "3b381d61532ccad91bd7c88287c0e0313b4a4b2ff843b4af606a033669b42131",
+  "approvedAt": "2026-12-25T16:55:33.697Z"
+}

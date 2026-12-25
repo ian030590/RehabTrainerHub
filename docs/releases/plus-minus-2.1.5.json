@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "plus-minus",
+  "version": "2.1.5",
+  "name": "心算加減切換（Plus-Minus）",
+  "description": "二位數一個一個出現，依序做加 3、減 3 與加減輪流三段心算，用大數字鍵作答，練習在規則之間切換。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-umaiS7bf.js",
+      "size": 574643,
+      "sha256": "a3588c6bb52a3c98c7bedb3ee6e29a84175f104ad1ee6762df90a7b78403a30e",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BzaXrtTR.css",
+      "size": 23569,
+      "sha256": "6d6d60b4655f9d93d1d9a6e83ad7d515530d2f2b65322e34b4250793efda7c43",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 617,
+      "sha256": "89a8935438d59832f6696cf89a6ebe3297a6cb36188c0c3b7a6ccbc97f26e6d6",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 424,
+      "sha256": "cfc24560810416966ece8e67eb2cf0a5f688ddff0403449f9218c5544c37bcf4",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6436,
+      "sha256": "bb8112488a9c3d2fdbe25ce6463dae5d7b292acd2c3f460b7db04ce0f75c3c94",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "decde0b963acf21664a3061399fdc205a98e941fbdf1380b0e89d9a92a17a9a8",
+  "approvedAt": "2026-12-25T16:51:09.525Z"
+}

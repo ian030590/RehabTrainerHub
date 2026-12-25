@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "n-back",
+  "version": "2.1.5",
+  "name": "工作記憶更新（N-back）",
+  "description": "觀察依序出現的字母，判斷是否和前 N 個相同，練習工作記憶的動態更新與維持。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BJN7ySoz.js",
+      "size": 578211,
+      "sha256": "15a96b32c1895110096f0473298d588eab6e74499782af10eaa0857c21382594",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CHY4GPVA.css",
+      "size": 22597,
+      "sha256": "168b0fe8c12342e52e723edf8c47716f32b2d48ead5a1500f7947327bfdf5a9f",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 579,
+      "sha256": "9cfa69f3bc431d2a540d773080cbcade992cf2a89787afcca5866aae6964239f",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 420,
+      "sha256": "caad7b5ae30eda9a18310a9ec5da10d2d1b74c2f65bbed389bce364226c5d326",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4252,
+      "sha256": "432f42dfa622d8ba91f4367a49a8a2098942e98d59362c6469ce5f3609371dea",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "0698f5720138638f3b5031c2743756181c08ed861762ef4807bf989ab8964c9c",
+  "approvedAt": "2026-12-25T16:46:25.825Z"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "number-letter",
+  "version": "2.1.5",
+  "name": "數字字母切換（Number-Letter）",
+  "description": "字母數字組合出現在畫面四格之一：上半部判斷數字奇偶，下半部判斷字母是子音或母音，練習在兩種規則間切換。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-D4VDUdfK.js",
+      "size": 581855,
+      "sha256": "8127d90680c11c6f1921160d9a50622a5dfe1a28ec11e7fd8110cecabc5ae7bb",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-QulT6kgq.css",
+      "size": 24017,
+      "sha256": "ded3f3600f468d48505320a2f97e7c6cc919d1efb22a327b6dbf099ccc461593",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 685,
+      "sha256": "70f331b743aed78632f930899422073605878a9c316da7ccf90578405853ea3f",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 427,
+      "sha256": "f7c7a9085a0d771caf2e9867d0ae190e63978150949bb7d77996bd7ecd91f17a",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5458,
+      "sha256": "cef66ebb99be2133173b0bf4952f742ea8e736def50737c6797540ae4144918e",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "07d9622734c46773d1883db6a509c4b204c2c15a76599368e85ca34603ae2ac2",
+  "approvedAt": "2026-12-25T16:47:31.764Z"
+}

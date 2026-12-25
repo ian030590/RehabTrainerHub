@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "find-the-word",
+  "version": "1.0.2",
+  "name": "看圖找詞",
+  "description": "看一張日用品的圖，先想它叫什麼，再想它的類別、樣子和用途，最後核對名稱。想不到時可以一步一步看提示，全程不計時。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DWvN15UF.js",
+      "size": 622288,
+      "sha256": "bc47c3b06163153ecbaae8009663270b70666da5812e93fae8a14e07ea7ea5db",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Dhkyne8o.css",
+      "size": 18113,
+      "sha256": "e2c469395148978da3e378e78e5f1c6b97fbcb13016ecef53a48941a96358e79",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 332,
+      "sha256": "3749bf292861099dbf9d7c3f70a03163df0c8f422e50faf8781986f7128547df",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 641,
+      "sha256": "1cb8dc02f558846f5dc2abe49072a55125c36de01ee42e9d041dae2939d25f0d",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 460,
+      "sha256": "3a41fb30d913a02f74dd7d65c8384801ac47e1c1a05a09e3232f672fe9a9936f",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 12328,
+      "sha256": "02a1d4431afd1c40e24124cf51e4fb8a5ba1781fa964bdd9d6c39e7b10a7a86e",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "663dd97d9fbad1aa7fe4aa36f65c920c1d266135beb24d7da65330f8cc358d66",
+  "approvedAt": "2026-12-25T16:22:25.581Z"
+}

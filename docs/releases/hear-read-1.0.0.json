@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "hear-read",
+  "version": "1.0.0",
+  "name": "聽詞認字",
+  "description": "先看圖、看字、聽詞認一認，再聽一個詞、看一個字，判斷兩個是不是同一個。一次一題，作答不限時；不方便聽聲音時可以改看圖版。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BV_e5noe.js",
+      "size": 602231,
+      "sha256": "745438f5eab978ebd3870f0f882aa2c971c4f82763b62ac920d15a47ab298528",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BxhO-Hyw.css",
+      "size": 17589,
+      "sha256": "25a138cc512f3272344ae754ed13174892f00796fad505eae6f07ed118fd550f",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 288,
+      "sha256": "48add84f269aac353a1db19e8838b7f452db9499aada96b687b757ba4590d71a",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 696,
+      "sha256": "70354a90c375aa5b4a18cccb8d9cadfbc2c54bdf73c8559dbdb3af3ef7eaa7b3",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 460,
+      "sha256": "2f161265597eb92736b23be87a4c5a561ade5ab6515dad3fc8a339bfc4381260",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6442,
+      "sha256": "e9023cf8e7f1588e2e61b330cc92274cdedfde6e50986227679e1316010db57c",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "3d0f1b9be7dd3299d7c072f929cde1bccf1e43e2d7ae75be8878a5a7c024b442",
+  "approvedAt": "2026-12-25T16:31:44.405Z"
+}

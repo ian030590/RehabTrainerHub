@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "daily-machines",
+  "version": "1.0.1",
+  "name": "生活機台練習",
+  "description": "照著任務單，在模擬的售票機、電話選單和藥盒上一步一步操作。不計時，按錯會有提示。內容全是練習用的虛構資料。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CBP7e-4A.js",
+      "size": 579038,
+      "sha256": "db6c5868819a6e56bd470cf9ef0350028166b61465fce1d3099afa4033f98c77",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-D5jleHpK.css",
+      "size": 16225,
+      "sha256": "7c15bff03b341874b96e502eef53e2aab02378e7bc5e2544d6664f7453056a8c",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 354,
+      "sha256": "1f33dbd70bb30eafd9c0cedbc3241b961dcda96e93da069202ffcfdc05e1293d",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 665,
+      "sha256": "eb9435e72b4fde217ca5b18ea487d4280e1801f947b52226bee990c26f1295cb",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 466,
+      "sha256": "3d49fc2f144046376488951bb785f97e8973e48b5e418e302b79e6f8f9f4c907",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 8746,
+      "sha256": "ab624d4e0b168b3244772a9f23141afa1b448d69adab92fc6bc78ab33ea4eaac",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "01781dfa89914386b5b8dc91b451f1bcf58c45026c3391079e1ec326c6a1bd99",
+  "approvedAt": "2026-12-25T16:10:45.894Z"
+}

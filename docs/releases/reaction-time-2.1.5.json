@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "reaction-time",
+  "version": "2.1.5",
+  "name": "反應時間",
+  "description": "等待訊號後快速點擊，練習注意力維持與反應控制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-D_NVrbEO.js",
+      "size": 573845,
+      "sha256": "ef115d53b4eb4dc01534435f1b3a09e86fa118207bd4ea336fa6c41ff12287ba",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DK9-IjM4.css",
+      "size": 22625,
+      "sha256": "dd6b8608a377e1f34e8b14b1b554ca14eb6c0550a3c9d7fa59b66b0e194f6c3f",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 459,
+      "sha256": "2c3e1e994422f5741387c478ea90d43485cd78ac0d0b692cdd6a3aba2006f935",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "189aa74832d6b810363bcdd769e0499b146358db3a4e8ea1ed5f85332f088413",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 2828,
+      "sha256": "0aaeb80fa29f8dd95bf5425296a51eb6476ce42c5009f96959cdc752dea4285f",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "6f19426a9df60b79b96905be51e05260399d8ed11015807d001eeee7528f2d96",
+  "approvedAt": "2026-12-25T16:53:20.230Z"
+}

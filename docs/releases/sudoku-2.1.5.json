@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "sudoku",
+  "version": "2.1.5",
+  "name": "數獨",
+  "description": "依規則把數字填進空格：初級是拉丁方陣，中級是魔方陣，高級是 9 × 9 數獨。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-ClIobCYN.js",
+      "size": 575589,
+      "sha256": "e34c86b61763594b2b55938e296978d2362af72f534343ea6a1883df520c49d4",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CxBgHvt7.css",
+      "size": 22469,
+      "sha256": "352048e223e30a3c652f3650bf30fc34767553e368be16cd1f742233beecd400",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 506,
+      "sha256": "9de6d72ddd29797b748d705162a3c63854a5a9839b25878d15cd576d256c69c8",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 396,
+      "sha256": "b53da5c85880fbd7f4737c80a30e77ba86c6f57bfa3f1fbe34a9d22734fe48be",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4996,
+      "sha256": "e717f6446c92bdbe7fc00911ff4d6669191ab63664bf7f2ea21a9b7047efe73a",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "b61baec878e5b6d02f0c5394b703de30436ab0e241a5664f6a8f1220d39c53da",
+  "approvedAt": "2026-12-25T17:06:22.610Z"
+}

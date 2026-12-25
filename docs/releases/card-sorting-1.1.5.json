@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "card-sorting",
+  "version": "1.1.5",
+  "name": "卡片規則分類",
+  "description": "依顏色、形狀或數量配對卡片，靠對錯回饋找出規則，規則一換就跟著調整，練習彈性切換想法。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CI0aEWnL.js",
+      "size": 572845,
+      "sha256": "cf97e0b808fb1ee83a8ea5b920bb46ce25b86e6dd47ca305f010a5dc045e4020",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CxcAkvHL.css",
+      "size": 22635,
+      "sha256": "b6ef55b22e9d652a025d6915db0f4470a3aac75d6c555a18b6458b4e91e26362",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 574,
+      "sha256": "6222f2bbc552f6c4cec7bb98e8d291604d4e3d011e6ab162653c18bf7e8e302d",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 408,
+      "sha256": "67283870cbe6c8d581ee09d80a0e6a41b79a63da44b2f8d8d8cf2db49b2d7b91",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6640,
+      "sha256": "cf1f7052ca71ef1f07c42d669d62d2eaef11ab2ea4489a429f8f2ea7f629b189",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "7812126aa055bec3f6df9320387fc4dcbaa45ac7a17dff062b82fb3bbbfd521d",
+  "approvedAt": "2026-12-25T16:04:51.604Z"
+}

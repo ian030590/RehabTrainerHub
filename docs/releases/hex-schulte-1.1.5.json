@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "hex-schulte",
+  "version": "1.1.5",
+  "name": "六角舒爾特方格",
+  "description": "眼睛停在中央記號，用餘光在六角形格子裡依序找出數字，練習擴大注意的範圍。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-Dt3E9pl4.js",
+      "size": 573784,
+      "sha256": "08b4f3633ac72c99ee58f260dc687ea8f1b09c6655784f8366ef9d7e87aa956a",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CpFsXhbg.css",
+      "size": 23737,
+      "sha256": "5436f6261f0e4442625f57b20e03a2bcdf48749866788f1d4cff53c37cf26257",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 553,
+      "sha256": "5bc0a64b6a7ac19826f59ce7857564c7d7a287ba44ee910c7efb3a0d192285ec",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 411,
+      "sha256": "3584ba6068ab3e01faf8fa00eb7c3aa905c877e58446eb67598a99100b84b807",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 15520,
+      "sha256": "20c800de019c3922d67d40149814324aee5699fd996b486c202407a0b00b5143",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "968f187eee60e60bad7941c737ebbf8ec121b75471ab5459708e75b5242ee5d3",
+  "approvedAt": "2026-12-25T16:34:00.762Z"
+}

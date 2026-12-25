@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "errands-along-the-way",
+  "version": "1.0.2",
+  "name": "遇到時記得做",
+  "description": "先記住幾件事要在哪裡辦，再走過模擬的一天。走到那個地方時，從清單選出該辦的事。畫面不會提醒，也不計時。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DYZhZdik.js",
+      "size": 592254,
+      "sha256": "743f8312dfa1c3f1c5c2cbcadcc6700daded580d8b3ab929beb7854a1cbe9a5c",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DTFnk-cg.css",
+      "size": 18912,
+      "sha256": "7ec357125b9ff7ac197f184f2488a95337f5bb5f9d1b9f38a4d654b87c47e3c5",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 343,
+      "sha256": "dfce538ec92def5e7dc9b4ced09f91226bc13206abfb7733d4625ab3f398968a",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 644,
+      "sha256": "12057f5d87ea92e81d73e6b089f39473a9257dcb752446b096d9f3b7c4d5e9a8",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 466,
+      "sha256": "bb3661f946b52d781b89973a9608a970d3f65fe2f3fa6555bcb26f7a7e12170f",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 12812,
+      "sha256": "10d9d63b38d54f6c0c25d8967ccaf72ce5cd341f726782aace448274a5679cab",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "d6ef9cfb2a7838e540363ebd935ca41cfa23dee4bb20d5033972c080826bf7e9",
+  "approvedAt": "2026-12-25T16:18:59.824Z"
+}

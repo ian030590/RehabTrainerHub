@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "drawing-defense",
+  "version": "2.1.7",
+  "name": "畫圖守城",
+  "description": "繪製指定圖形，練習上肢精細動作與手眼協調。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/StarSky-COfhhfcH.png",
+      "size": 4650499,
+      "sha256": "21e2cef5f8bf18a6429599b02d18e976a8b5668de2d91b08f4e7af431121950d",
+      "contentType": "image/png"
+    },
+    {
+      "path": "assets/index-mpX-3pjz.js",
+      "size": 1154151,
+      "sha256": "e6104f564b760ca6249c9de6f0bc26e15d8a979dd0b9993682a69be649308726",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-Bp49WS1e.css",
+      "size": 20222,
+      "sha256": "1be9ef8866bac1b2e5000d6131875f491a21ae4ba2670c36eb9602d9f76a18ad",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 482,
+      "sha256": "09b21f983478ba6cf541ad92031c50d595728037b35361dd1eb5976751c38cd8",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "0f96b878ccccb7e0df446705c97e93792c7ab139ab6daefe897269e0ce4345ab",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 65958,
+      "sha256": "147b8016a239b52b0b089548d4ab9d22d16dd42438da83200b65030bc4c4c894",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "80c29eed3764a06087f69864b5a17f2144449760488f2492fd29da62adb7f85a",
+  "approvedAt": "2026-12-25T16:16:29.564Z"
+}

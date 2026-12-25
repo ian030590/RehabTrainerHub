@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "keep-track",
+  "version": "2.1.5",
+  "name": "類別記憶追蹤（Keep Track）",
+  "description": "詞語一個一個出現，記住指定類別各自最新出現的詞，最後點選作答，練習隨時更新記住的內容。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-whXQqIdf.js",
+      "size": 576983,
+      "sha256": "907d1fc3926970ec63f87466ea2430dbe52f8fa2c4583f0811e66082b4b50cdf",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CGD8AuKR.css",
+      "size": 23547,
+      "sha256": "d2a6020defe05f2bbce1887c9114534a26e09f55915fd059e1d3b623f6fb0ef0",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 592,
+      "sha256": "47cd04b1e0ad4fc682b720922445ab92320f71686943145f1fe49591a0b16135",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 424,
+      "sha256": "edf23a003d34636159b9c0d32f7acb605c306343a41fb87c538574242cb45714",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 8056,
+      "sha256": "ff1cdb14923aff009bc411fe8f7222b2a0062ac45139a2ae0e2cd38b29f4d143",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "cd01a862f66970ef9b2d93bbb08111544d0569db0b83987fbad9d5fc3e831358",
+  "approvedAt": "2026-12-25T16:35:02.201Z"
+}
