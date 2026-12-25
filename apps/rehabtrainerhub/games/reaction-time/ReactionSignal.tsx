@@ -11,6 +11,7 @@ import { DisposeAudioFeedback, PlayFailureSound, PlayGameEndSound, PlayMidiMusic
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, RegisterGameEscape, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
+import { KeepTapHere } from './runtime/tap';
 
 type Phase = 'menu' | 'rules' | 'running' | 'results';
 
@@ -392,6 +393,7 @@ export function ReactionSignal() {
         onPointerDown={event => {
           if (event.button !== 0) return;
           event.preventDefault();
+          KeepTapHere(event);
           pressRef.current?.(event.timeStamp);
         }}>
         <p ref={labelRef} className="reaction-time-label" aria-live="polite" />

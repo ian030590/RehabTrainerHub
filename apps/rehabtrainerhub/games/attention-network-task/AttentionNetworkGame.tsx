@@ -14,6 +14,7 @@ import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeed
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { GuardFullscreenPause, RegisterGameEscape, ExitGame, IsHubGame, OnSavedSettings, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
+import { KeepTapHere } from './runtime/tap';
 
 const browserClock: RunClock = {
   now: () => performance.now(),
@@ -368,7 +369,7 @@ export function AttentionNetworkGame() {
       </div>
       <div className="ant-pads">
         {(['left', 'right'] as Side[]).map(side => <button key={side} type="button" className={`ant-pad ant-pad-${side}`}
-          onPointerDown={event => { event.preventDefault(); runRef.current?.respond(side); }}>
+          onPointerDown={event => { event.preventDefault(); KeepTapHere(event); runRef.current?.respond(side); }}>
           {side === 'left' ? (en ? 'Left' : '左') : (en ? 'Right' : '右')}<small>{side === 'left' ? '← / F' : '→ / J'}</small></button>)}
       </div>
       {rest && <section className="training-panel ant-rest" role="dialog" aria-modal="true" aria-labelledby="ant-rest-title">

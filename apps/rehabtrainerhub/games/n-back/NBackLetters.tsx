@@ -13,6 +13,7 @@ import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeed
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
+import { KeepTapHere } from './runtime/tap';
 
 const browserClock: RunClock = {
   now: () => performance.now(),
@@ -357,7 +358,7 @@ export function NBackLetters() {
       </div>
       <div className="n-back-pads">
         {(['same', 'different'] as Answer[]).map(answer => <button key={answer} type="button" className={`n-back-pad n-back-pad-${answer}`}
-          onPointerDown={event => { event.preventDefault(); runRef.current?.respond(answer); }}>
+          onPointerDown={event => { event.preventDefault(); KeepTapHere(event); runRef.current?.respond(answer); }}>
           {answer === 'same' ? (en ? 'Same' : '相同') : (en ? 'Different' : '不同')}<small>{answer === 'same' ? '← / F' : '↓ / J'}</small></button>)}
       </div>
       {intro && <section className="training-panel n-back-intro" role="dialog" aria-modal="true" aria-labelledby="n-back-intro-title">

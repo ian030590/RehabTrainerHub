@@ -13,6 +13,7 @@ import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeed
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
+import { KeepTapHere } from './runtime/tap';
 
 const browserClock: RunClock = {
   now: () => performance.now(),
@@ -258,7 +259,7 @@ export function StroopGame() {
     SendGameEvent('active');
     setPhase('running');
   };
-  const respond = (color: InkColor) => (event: ReactPointerEvent) => { event.preventDefault(); runRef.current?.respond(color); };
+  const respond = (color: InkColor) => (event: ReactPointerEvent) => { event.preventDefault(); KeepTapHere(event); runRef.current?.respond(color); };
 
   const duration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60), rest = seconds % 60;

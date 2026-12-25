@@ -17,6 +17,7 @@ import { DisposeAudioFeedback, PlayGameEndSound, PlayMidiMusic, PrepareAudioFeed
 import { backgroundMusic, backgroundMusicOptions } from './music';
 import { ExitGame, GuardFullscreenPause, HandleGameEscape, IsHubGame, OnSavedSettings, RecoverFullscreenEscapeOnRelease, RegisterGameEscape, RetryGameSave, SaveGameSettings, SendGameEvent, SendGameResult } from './runtime/hubBridge';
 import { RestoreSettings } from './runtime/settingsMemory';
+import { KeepTapHere } from './runtime/tap';
 
 const browserClock: RunClock = {
   now: () => performance.now(),
@@ -394,7 +395,7 @@ export function StopSignalGame() {
       </div>
       <div className="stop-signal-pads">
         {(['left', 'right'] as Side[]).map(side => <button key={side} type="button" className={`stop-signal-pad stop-signal-pad-${side}`}
-          onPointerDown={event => { event.preventDefault(); runRef.current?.respond(side); }}>
+          onPointerDown={event => { event.preventDefault(); KeepTapHere(event); runRef.current?.respond(side); }}>
           {guide && <KeyGuide keyMap={keyMap} side={side} />}
           <span>{side === 'left' ? (en ? 'Left' : '左') : (en ? 'Right' : '右')}</span><small>{keyLabels[side]}</small></button>)}
       </div>
