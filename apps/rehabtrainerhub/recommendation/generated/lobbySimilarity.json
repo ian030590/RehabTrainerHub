@@ -16,7 +16,7 @@
     "stop-signal": 0.7294,
     "stroop": 0.674,
     "ufov": 0.5571,
-    "visual-perception": 0.6593,
+    "visual-perception": 0.7096,
     "whack-a-mole": 0.5079
   },
   "asteroid-shield": {
@@ -48,20 +48,21 @@
     "stop-signal": 0.7676,
     "stroop": 0.9139,
     "ufov": 0.6531,
+    "visual-perception": 0.5277,
     "whack-a-mole": 0.5616
   },
   "attentional-blink": {
     "complex-search": 0.5144,
     "conjunction-search": 0.5144,
     "digit-search": 0.5541,
-    "errands-along-the-way": 0.5158,
     "exploratory-saccade": 0.5776,
     "flanker": 0.5539,
     "hex-schulte": 0.6419,
     "keep-track": 0.5534,
     "moving-card": 0.5144,
     "schulte-grid": 0.5827,
-    "ufov": 0.7165
+    "ufov": 0.7165,
+    "visual-perception": 0.5611
   },
   "brake-reaction": {
     "complex-search": 0.6589,
@@ -95,7 +96,7 @@
     "pattern-memory": 0.5416,
     "plus-minus": 0.6062,
     "popout-search": 0.5816,
-    "remember-name": 0.5264,
+    "remember-name": 0.5556,
     "simon-task": 0.5816,
     "stroop": 0.5116
   },
@@ -124,6 +125,7 @@
     "stroop": 0.7298,
     "tic-tac-toe": 0.5827,
     "ufov": 0.6135,
+    "visual-perception": 0.5277,
     "whack-a-mole": 0.6924
   },
   "conjunction-search": {
@@ -150,10 +152,10 @@
     "stroop": 0.7298,
     "tic-tac-toe": 0.5827,
     "ufov": 0.6135,
+    "visual-perception": 0.5277,
     "whack-a-mole": 0.6924
   },
   "connect4": {
-    "daily-machines": 0.509,
     "digit-search": 0.7143,
     "dots-and-boxes": 0.8833,
     "hex": 0.8833,
@@ -181,14 +183,11 @@
     "whack-a-mole": 0.5519
   },
   "daily-machines": {
-    "dots-and-boxes": 0.509,
-    "errands-along-the-way": 0.6968,
-    "find-the-word": 0.5218,
-    "hear-read": 0.6968,
-    "hex": 0.509,
-    "keep-track": 0.5609,
-    "reading-training": 0.7322,
-    "tic-tac-toe": 0.509
+    "errands-along-the-way": 0.7392,
+    "find-the-word": 0.5483,
+    "hear-read": 0.7792,
+    "keep-track": 0.5816,
+    "reading-training": 0.7708
   },
   "digit-search": {
     "exploratory-saccade": 0.6325,
@@ -207,7 +206,7 @@
     "whack-a-mole": 0.5437
   },
   "digit-span": {
-    "errands-along-the-way": 0.8583,
+    "errands-along-the-way": 0.8372,
     "keep-track": 0.6992,
     "letter-memory": 0.8217,
     "n-back": 0.6664,
@@ -244,11 +243,11 @@
     "whack-a-mole": 0.5162
   },
   "errands-along-the-way": {
-    "hear-read": 0.619,
-    "keep-track": 0.7667,
-    "letter-memory": 0.6973,
-    "n-back": 0.5652,
-    "reading-training": 0.6736
+    "hear-read": 0.5983,
+    "keep-track": 0.7563,
+    "letter-memory": 0.6762,
+    "n-back": 0.5862,
+    "reading-training": 0.6839
   },
   "every-ball-response": {
     "flanker": 0.5352,
@@ -258,7 +257,7 @@
     "simon-task": 0.6545,
     "stop-signal": 0.7394,
     "stroop": 0.5967,
-    "visual-perception": 0.5349
+    "visual-perception": 0.6056
   },
   "exploratory-saccade": {
     "hart-chart": 0.8565,
@@ -268,10 +267,11 @@
     "popout-search": 0.6497,
     "schulte-grid": 0.6703,
     "ufov": 0.6126,
+    "visual-perception": 0.5571,
     "whack-a-mole": 0.5046
   },
   "find-the-word": {
-    "hear-read": 0.619
+    "hear-read": 0.5776
   },
   "flanker": {
     "glyph-discrimination": 0.5871,
@@ -286,7 +286,8 @@
     "simon-task": 0.93,
     "stop-signal": 0.7093,
     "stroop": 0.93,
-    "ufov": 0.6588
+    "ufov": 0.6588,
+    "visual-perception": 0.5504
   },
   "gabor-patching": {
     "moving-card": 0.6176,
@@ -307,11 +308,12 @@
     "number-letter": 0.5356,
     "pattern-memory": 0.9166,
     "popout-search": 0.5871,
-    "remember-name": 0.5873,
+    "remember-name": 0.6164,
     "simon-says": 0.8784,
     "simon-task": 0.5871,
     "spatial-span": 0.6451,
-    "stroop": 0.5046
+    "stroop": 0.5046,
+    "visual-perception": 0.6571
   },
   "go-nogo": {
     "moving-card": 0.5006,
@@ -331,8 +333,7 @@
     "schulte-grid": 0.5837
   },
   "hear-read": {
-    "keep-track": 0.5023,
-    "reading-training": 0.6736
+    "reading-training": 0.7149
   },
   "hex": {
     "lights-out": 0.7257,
@@ -353,7 +354,7 @@
     "popout-search": 0.5126,
     "schulte-grid": 0.7041,
     "ufov": 0.6669,
-    "visual-perception": 0.7135
+    "visual-perception": 0.661
   },
   "keep-track": {
     "letter-memory": 0.8853,
@@ -377,7 +378,7 @@
     "number-letter": 0.5488,
     "pattern-memory": 0.65,
     "popout-search": 0.6571,
-    "remember-name": 0.6335,
+    "remember-name": 0.6626,
     "simon-says": 0.6032,
     "simon-task": 0.6571,
     "stroop": 0.5071
@@ -393,9 +394,10 @@
   "memory-match": {
     "pattern-memory": 0.548,
     "popout-search": 0.5413,
-    "remember-name": 0.8807,
+    "remember-name": 0.8443,
     "simon-says": 0.6615,
-    "spatial-span": 0.5475
+    "spatial-span": 0.5475,
+    "visual-perception": 0.5322
   },
   "minesweeper": {
     "schulte-grid": 0.5488,
@@ -415,6 +417,7 @@
     "stroop": 0.669,
     "tic-tac-toe": 0.5827,
     "ufov": 0.5747,
+    "visual-perception": 0.5277,
     "whack-a-mole": 0.6182
   },
   "n-back": {
@@ -428,10 +431,11 @@
     "simon-task": 0.6161,
     "stop-signal": 0.5188,
     "stroop": 0.6161,
-    "ufov": 0.5117
+    "ufov": 0.5117,
+    "visual-perception": 0.5348
   },
   "oculomotor-training": {
-    "visual-perception": 0.5256
+    "visual-perception": 0.5746
   },
   "pattern-memory": {
     "popout-search": 0.5251,
@@ -439,16 +443,18 @@
     "simon-task": 0.5251,
     "spatial-span": 0.7234,
     "stroop": 0.5251,
-    "visual-perception": 0.5753
+    "visual-perception": 0.661
   },
   "popout-search": {
     "reaction-time": 0.5429,
+    "remember-name": 0.5286,
     "schulte-grid": 0.6518,
     "simon-task": 0.72,
     "stop-signal": 0.5606,
     "stroop": 0.65,
     "tic-tac-toe": 0.5048,
     "ufov": 0.5695,
+    "visual-perception": 0.5504,
     "whack-a-mole": 0.7544
   },
   "reaction-time": {
@@ -458,6 +464,9 @@
     "stroop": 0.6071,
     "tongue-catch": 0.5286,
     "whack-a-mole": 0.6992
+  },
+  "remember-name": {
+    "simon-task": 0.5286
   },
   "sart": {
     "simon-task": 0.7572,
@@ -471,27 +480,26 @@
   },
   "simon-says": {
     "spatial-span": 0.86,
-    "visual-perception": 0.5048
+    "visual-perception": 0.5914
   },
   "simon-task": {
     "stop-signal": 0.8406,
     "stroop": 0.93,
-    "ufov": 0.5695
+    "ufov": 0.5695,
+    "visual-perception": 0.5504
   },
   "sliding-puzzle": {
     "sudoku": 0.9173,
     "tic-tac-toe": 0.7238,
     "tower-of-london": 0.8728
   },
-  "spatial-span": {
-    "visual-perception": 0.5048
-  },
   "stop-signal": {
     "stroop": 0.7807,
     "whack-a-mole": 0.649
   },
   "stroop": {
-    "ufov": 0.5695
+    "ufov": 0.5695,
+    "visual-perception": 0.5191
   },
   "sudoku": {
     "tic-tac-toe": 0.5908,
@@ -504,6 +512,6 @@
     "whack-a-mole": 0.5001
   },
   "ufov": {
-    "visual-perception": 0.5796
+    "visual-perception": 0.6715
   }
 }

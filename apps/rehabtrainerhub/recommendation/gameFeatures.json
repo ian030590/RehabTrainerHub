@@ -4389,6 +4389,7 @@
       "functionTags": {
         "visual_perception.oculomotor.fixation": 2,
         "visual_perception.visual_field": 2,
+        "visual_perception.pattern_recognition": 2,
         "working_memory.visuospatial_sketchpad": 2
       },
       "taskDemandTags": {
@@ -4440,6 +4441,7 @@
         }
       ],
       "evidence": {
+        "visual_perception.pattern_recognition": "玩家從兩個符號中認出剛才短暫出現的那一個，符號可為 E 的方向、數字、形狀或車輛（trials.ts、TrialScene.tsx）。",
         "visual_perception.oculomotor.fixation": "玩家依指示注視中央紅點，等待設定的注視時間結束後出現周邊符號（settings.ts、TrialScene.tsx）。",
         "visual_perception.visual_field": "目標短暫出現在中央點周圍六個位置之一，玩家在符號消失後從兩個選項指出目標；可調整目標大小或與中央的距離（settings.ts、trials.ts、TrialScene.tsx）。",
         "working_memory.visuospatial_sketchpad": "作答時目標已消失，玩家須保留剛才看見的符號，才能在兩個選項中指出它（TrialScene.tsx、VisualPerceptionGame.tsx）。"
@@ -4590,10 +4592,10 @@
         "response_modality.foot": 0,
         "response_modality.voice": 0,
         "reaction_type.simple_reaction": 0,
-        "reaction_type.choice_reaction": 1,
+        "reaction_type.choice_reaction": 2,
         "reaction_type.go_no_go": 0,
         "reaction_type.continuous_tracking": 0,
-        "reaction_type.recall_reproduction": 2,
+        "reaction_type.recall_reproduction": 1,
         "reaction_type.self_paced_problem_solving": 0
       },
       "supportedSetups": [
@@ -4623,7 +4625,7 @@
     "daily-machines": {
       "reviewStatus": "draft",
       "functionTags": {
-        "higher_cognition.planning": 1,
+        "higher_cognition.planning": 0,
         "language.reading": 2,
         "quantitative.calculation": 1,
         "working_memory.phonological_loop": 1
@@ -4693,8 +4695,8 @@
         "intertrial_variability.present": 2,
         "pacing.self_paced": 2,
         "pacing.externally_paced": 0,
-        "movement_continuity.discrete": 0,
-        "movement_continuity.serial": 2,
+        "movement_continuity.discrete": 2,
+        "movement_continuity.serial": 0,
         "movement_continuity.continuous": 0,
         "stimulus_modality.visual": 2,
         "stimulus_modality.auditory": 1,
@@ -4768,8 +4770,8 @@
         "intertrial_variability.present": 2,
         "pacing.self_paced": 2,
         "pacing.externally_paced": 0,
-        "movement_continuity.discrete": 0,
-        "movement_continuity.serial": 2,
+        "movement_continuity.discrete": 2,
+        "movement_continuity.serial": 0,
         "movement_continuity.continuous": 0,
         "stimulus_modality.visual": 2,
         "stimulus_modality.auditory": 0,
@@ -4786,7 +4788,7 @@
         "reaction_type.choice_reaction": 1,
         "reaction_type.go_no_go": 0,
         "reaction_type.continuous_tracking": 0,
-        "reaction_type.recall_reproduction": 1,
+        "reaction_type.recall_reproduction": 2,
         "reaction_type.self_paced_problem_solving": 0
       },
       "supportedSetups": [
