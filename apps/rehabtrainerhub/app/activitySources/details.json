@@ -1079,6 +1079,33 @@
       "journal": "The Lancet. Neurology",
       "year": 2019,
       "kind": "training-trial"
+    },
+    "39081781": {
+      "pmid": "39081781",
+      "doi": "10.1093/geroni/igae065",
+      "authors": "Czaja SJ, Kallestrup P, et al.",
+      "title": "The Efficacy of a Home-Based Functional Skills Training Program for Older Adults With and Without a Cognitive Impairment.",
+      "journal": "Innovation in aging",
+      "year": 2024,
+      "kind": "training-trial"
+    },
+    "38412711": {
+      "pmid": "38412711",
+      "doi": "10.1016/j.psychres.2024.115792",
+      "authors": "Harvey PD, Chirino M, et al.",
+      "title": "Improvements in performance based measures of functional capacity and cognition after computerized functional skills training in older people with mild cognitive impairment and healthy comparators.",
+      "journal": "Psychiatry research",
+      "year": 2024,
+      "kind": "training-trial"
+    },
+    "40500103": {
+      "pmid": "40500103",
+      "doi": "10.1016/j.inpsyc.2024.100025",
+      "authors": "Harvey PD, Strassnig A, et al.",
+      "title": "Awareness of baseline functioning and sensitivity to improvement in older people with and without mild cognitive impairment receiving a computerized functional skills training program.",
+      "journal": "International psychogeriatrics",
+      "year": 2025,
+      "kind": "training-trial"
     }
   },
   "games": {
@@ -3393,6 +3420,56 @@
       "limits": {
         "zh-TW": "目前沒有找到直接測試本活動的研究。研究中的一天較長，還要看時間辦事，也有人帶領。這裡只有走到某個地方才做的事，回饋也只顯示在畫面上，選對不代表平常也會記得。",
         "en": "We found no studies that directly tested this activity. The study used longer days, errands set by the clock and a trainer. Here errands depend only on places and feedback appears only on screen, so picking an errand at the right place does not show that you would remember it in daily life."
+      }
+    },
+    "daily-machines": {
+      "basis": "training",
+      "template": {
+        "zh-TW": "電腦化生活技能練習",
+        "en": "Computer-based everyday skills practice"
+      },
+      "mechanism": {
+        "zh-TW": "照著任務單，在模擬的售票機、電話選單和藥盒上一步一步操作。作業需要看懂指示、記住要做什麼並依序完成。",
+        "en": "Follow a task sheet on a pretend ticket machine, phone menu and pill box. The task asks you to read instructions, keep track of what to do and carry it out in order."
+      },
+      "steps": [
+        {
+          "zh-TW": "先看任務單。",
+          "en": "Read the task sheet."
+        },
+        {
+          "zh-TW": "一次回答一個步驟：按選項、電話按鍵或藥盒格子。",
+          "en": "Answer one step at a time: a choice, phone keys or pill box slots."
+        },
+        {
+          "zh-TW": "按錯時提示逐層增加，最後框出要按的地方。",
+          "en": "Each wrong press brings more help, ending with the right button outlined."
+        },
+        {
+          "zh-TW": "結束後看每一步按錯幾次、用了多少提示。",
+          "en": "At the end, see wrong presses and hints for each step."
+        }
+      ],
+      "findings": [
+        {
+          "ref": "39081781",
+          "zh-TW": "184 名 65 歲以上長者（75 名認知正常、109 名輕度認知障礙）在家練習提款、購票、藥物管理等 6 項模擬作業。練習後各項作業的時間與錯誤都減少。各組都有練習，沒有不練習的對照組。",
+          "en": "184 adults aged 65 and over (75 cognitively unimpaired, 109 with mild cognitive impairment) practised six simulated tasks at home, including banking, tickets and medicines. Time and errors fell on the trained tasks. Every group practised; there was no group without training."
+        },
+        {
+          "ref": "38412711",
+          "zh-TW": "同一試驗的分析：92 名輕度認知障礙與 72 名認知正常長者，每週 2 次、最多 12 週。其中半數輕度認知障礙者先做了 3 週認知練習。沒練過的虛擬生活能力測驗成績也進步，但沒有不處理的對照組，無法排除重做測驗的影響。",
+          "en": "Analysis from the same trial: 92 older adults with mild cognitive impairment and 72 without, twice a week for up to 12 weeks. Half of those with mild cognitive impairment first did three weeks of cognitive practice. Scores also rose on an untrained virtual skills test, but with no untreated group, a retest effect cannot be ruled out."
+        },
+        {
+          "ref": "40500103",
+          "zh-TW": "同一試驗的分析：84 名輕度認知障礙與 68 名認知正常者。作業表現進步，但自評的日常功能沒有顯著改變。",
+          "en": "Analysis from the same trial: 84 people with mild cognitive impairment and 68 without. Task performance improved, but self-rated everyday functioning did not change significantly."
+        }
+      ],
+      "limits": {
+        "zh-TW": "實際約 2 個試驗、同一研究團隊，作者與開發該軟體的公司有利益關係。研究對象是獨立生活、認知正常或輕度認知障礙的長者，沒有專門研究中風或腦傷者。原研究有 6 項作業、多週練習；這裡只有 3 項自製情境，不代表實際操作機台的表現。",
+        "en": "This rests on about two trials from one team, and the authors have ties to the company that makes the software. Participants were independent older adults with normal cognition or mild cognitive impairment; stroke and brain injury were not specifically studied. The study used six tasks over several weeks; this has three of our own and does not show how you manage real machines."
       }
     }
   }

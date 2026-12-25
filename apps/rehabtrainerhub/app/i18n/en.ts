@@ -9,6 +9,7 @@ export const en = {
       digitSearch: { title: 'Digit Search', desc: 'Find every copy of a chosen digit. See the time and wrong clicks for each round, with plain digits or digits on trains, cars or planes.' },
       findTheWord: { title: 'Find the Word', desc: 'Look at an everyday object and think of its name. Describe what it is, how it looks and what it is for, then check the word. Hints open one step at a time, with no time limit.' },
       errandsAlongTheWay: { title: 'Errands Along the Way', desc: 'Learn a few errands, then go through a pretend day. When you reach the right place, pick the errand that belongs there. The screen does not remind you, and nothing is timed.' },
+      dailyMachines: { title: 'Everyday Machine Practice', desc: 'Follow a task sheet on a pretend ticket machine, phone menu and pill box. Nothing is timed, a wrong press brings a hint, and every detail is made up.' },
     },
   },
   hubUi: {

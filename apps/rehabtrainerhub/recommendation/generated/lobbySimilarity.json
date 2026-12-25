@@ -152,6 +152,7 @@
     "whack-a-mole": 0.6924
   },
   "connect4": {
+    "daily-machines": 0.509,
     "digit-search": 0.7143,
     "dots-and-boxes": 0.8833,
     "hex": 0.8833,
@@ -177,6 +178,15 @@
     "stop-signal": 0.9106,
     "stroop": 0.6771,
     "whack-a-mole": 0.5519
+  },
+  "daily-machines": {
+    "dots-and-boxes": 0.509,
+    "errands-along-the-way": 0.6968,
+    "find-the-word": 0.5218,
+    "hex": 0.509,
+    "keep-track": 0.5609,
+    "reading-training": 0.7322,
+    "tic-tac-toe": 0.509
   },
   "digit-search": {
     "exploratory-saccade": 0.6325,

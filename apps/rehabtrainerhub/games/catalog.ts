@@ -1,5 +1,6 @@
 import findTheWordCatalog from './find-the-word/public/game.json';
 import errandsCatalog from './errands-along-the-way/public/game.json';
+import dailyMachinesCatalog from './daily-machines/public/game.json';
 import gaborPatchingCatalog from './gabor-patching/public/game.json';
 import readingTrainingCatalog from './reading-training/public/game.json';
 import hartChartCatalog from './hart-chart/public/game.json';
@@ -881,6 +882,16 @@ const seeds: readonly TrainingCatalogSeed[] = [
     path: '/memory-training?game=errands-along-the-way',
     zh: [errandsCatalog.copy['zh-TW'].title, errandsCatalog.copy['zh-TW'].description],
     en: [errandsCatalog.copy.en.title, errandsCatalog.copy.en.description],
+  },
+  {
+    id: 'daily-machines',
+    trainer: dailyMachinesCatalog.trainer as 'brain',
+    purpose: dailyMachinesCatalog.category as 'higher-cognition',
+    imagePath: `/assets/game-previews/daily-machines/${dailyMachinesCatalog.preview}`,
+    kind: 'brain-route',
+    path: '/thinking-training?game=daily-machines',
+    zh: [dailyMachinesCatalog.copy['zh-TW'].title, dailyMachinesCatalog.copy['zh-TW'].description],
+    en: [dailyMachinesCatalog.copy.en.title, dailyMachinesCatalog.copy.en.description],
   },
 ] as const;
 

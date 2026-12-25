@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "daily-machines",
+  "trainer": "brain",
+  "category": "higher-cognition",
+  "author": "居家訓練網",
+  "preview": "preview.webp",
+  "copy": {
+    "zh-TW": {
+      "title": "生活機台練習",
+      "description": "照著任務單，在模擬的售票機、電話選單和藥盒上一步一步操作。不計時，按錯會有提示。內容全是練習用的虛構資料。"
+    },
+    "en": {
+      "title": "Everyday Machine Practice",
+      "description": "Follow a task sheet on a pretend ticket machine, phone menu and pill box. Nothing is timed, a wrong press brings a hint, and every detail is made up."
+    }
+  }
+}

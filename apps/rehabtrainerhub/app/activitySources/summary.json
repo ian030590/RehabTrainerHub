@@ -432,5 +432,12 @@
       "zh-TW": "在模擬的一天裡記得辦事",
       "en": "Errands in a simulated day"
     }
+  },
+  "daily-machines": {
+    "basis": "training",
+    "template": {
+      "zh-TW": "電腦化生活技能練習",
+      "en": "Computer-based everyday skills practice"
+    }
   }
 }

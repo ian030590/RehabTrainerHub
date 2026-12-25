@@ -491,6 +491,37 @@
       ],
       "reviewStatus": "confirmed"
     },
+    "daily-machines": {
+      "derivedFunctionTags": {
+        "higher_cognition.planning": 1,
+        "language.reading": 2,
+        "quantitative.calculation": 1,
+        "working_memory.phonological_loop": 1
+      },
+      "neighbors": [
+        {
+          "gameId": "reading-training",
+          "score": 0.7322
+        },
+        {
+          "gameId": "errands-along-the-way",
+          "score": 0.6968
+        },
+        {
+          "gameId": "keep-track",
+          "score": 0.5609
+        },
+        {
+          "gameId": "find-the-word",
+          "score": 0.5218
+        },
+        {
+          "gameId": "connect4",
+          "score": 0.509
+        }
+      ],
+      "reviewStatus": "draft"
+    },
     "digit-search": {
       "derivedFunctionTags": {
         "attention.selective": 2,
@@ -784,12 +815,12 @@
           "score": 0.6973
         },
         {
-          "gameId": "reading-training",
-          "score": 0.6736
+          "gameId": "daily-machines",
+          "score": 0.6968
         },
         {
-          "gameId": "n-back",
-          "score": 0.5652
+          "gameId": "reading-training",
+          "score": 0.6736
         }
       ],
       "reviewStatus": "draft"
@@ -900,6 +931,10 @@
       },
       "neighbors": [
         {
+          "gameId": "daily-machines",
+          "score": 0.5218
+        },
+        {
           "gameId": "reading-training",
           "score": 0.4986
         },
@@ -914,10 +949,6 @@
         {
           "gameId": "hart-chart",
           "score": 0.3485
-        },
-        {
-          "gameId": "attentional-blink",
-          "score": 0.2948
         }
       ],
       "reviewStatus": "draft"
@@ -1330,8 +1361,8 @@
           "score": 0.6992
         },
         {
-          "gameId": "attentional-blink",
-          "score": 0.5534
+          "gameId": "daily-machines",
+          "score": 0.5609
         }
       ],
       "reviewStatus": "confirmed"
@@ -1935,12 +1966,12 @@
           "score": 0.4875
         },
         {
-          "gameId": "sudoku",
-          "score": 0.4568
+          "gameId": "daily-machines",
+          "score": 0.481
         },
         {
-          "gameId": "digit-span",
-          "score": 0.4467
+          "gameId": "sudoku",
+          "score": 0.4568
         }
       ],
       "reviewStatus": "confirmed"
@@ -2069,6 +2100,10 @@
       },
       "neighbors": [
         {
+          "gameId": "daily-machines",
+          "score": 0.7322
+        },
+        {
           "gameId": "errands-along-the-way",
           "score": 0.6736
         },
@@ -2083,10 +2118,6 @@
         {
           "gameId": "digit-span",
           "score": 0.541
-        },
-        {
-          "gameId": "find-the-word",
-          "score": 0.4986
         }
       ],
       "reviewStatus": "confirmed"
@@ -2897,7 +2928,7 @@
       "reviewStatus": "confirmed"
     }
   },
-  "inputSha256": "30f1e79817abda08a0208257d6054944ab14c68988ed63934f2a53ab3cc8ee6d",
+  "inputSha256": "3e863863755a7b16a36a63e92b724dc7ef412fec83bd9e96fb771a2975b81d07",
   "similarityScores": {
     "antisaccade": {
       "attention-network-task": 0.6615,
@@ -3052,6 +3083,7 @@
       "whack-a-mole": 0.6924
     },
     "connect4": {
+      "daily-machines": 0.509,
       "digit-search": 0.7143,
       "dots-and-boxes": 0.8833,
       "hex": 0.8833,
@@ -3077,6 +3109,15 @@
       "stop-signal": 0.9106,
       "stroop": 0.6771,
       "whack-a-mole": 0.5519
+    },
+    "daily-machines": {
+      "dots-and-boxes": 0.509,
+      "errands-along-the-way": 0.6968,
+      "find-the-word": 0.5218,
+      "hex": 0.509,
+      "keep-track": 0.5609,
+      "reading-training": 0.7322,
+      "tic-tac-toe": 0.509
     },
     "digit-search": {
       "exploratory-saccade": 0.6325,

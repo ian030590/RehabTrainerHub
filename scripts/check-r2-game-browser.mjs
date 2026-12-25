@@ -29,6 +29,7 @@ import { CheckVisualPerception } from './visual-perception-browser.mjs';
 import { CheckDigitSearch } from './digit-search-browser.mjs';
 import { CheckFindTheWord } from './find-the-word-browser.mjs';
 import { CheckErrandsAlongTheWay } from './errands-along-the-way-browser.mjs';
+import { CheckDailyMachines } from './daily-machines-browser.mjs';
 import { CheckHartChart } from './hart-chart-browser.mjs';
 import { CheckMovingCard } from './moving-card-browser.mjs';
 import { CheckBrainGame, brainGameSpecs } from './brain-r2-browser.mjs';
@@ -47,6 +48,7 @@ const visionFixtures = {
   'digit-search': { check: CheckDigitSearch },
   'find-the-word': { check: CheckFindTheWord, radio: 'pictureCount', purpose: 'language' },
   'errands-along-the-way': { check: CheckErrandsAlongTheWay, radio: 'errandCount', purpose: 'memory' },
+  'daily-machines': { check: CheckDailyMachines, radio: 'choices', purpose: 'higher-cognition' },
 };
 const gameIndex = process.argv.indexOf('--game');
 const gameId = gameIndex < 0 ? 'drawing-defense' : process.argv[gameIndex + 1];

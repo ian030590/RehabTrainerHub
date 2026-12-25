@@ -17,6 +17,7 @@ const cases = [
   { id: 'digit-search', component: 'DigitSearchGame', tutorial: 'DigitSearchTutorial' },
   { id: 'find-the-word', component: 'FindTheWordGame', tutorial: 'FindTheWordTutorial' },
   { id: 'errands-along-the-way', component: 'ErrandsAlongTheWayGame', tutorial: 'ErrandsTutorial' },
+  { id: 'daily-machines', component: 'DailyMachinesGame', tutorial: 'MachineTutorial' },
   { id: 'popout-search', component: 'PopoutSearchGame', tutorial: 'PopoutSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
   { id: 'complex-search', component: 'ComplexSearchGame', tutorial: 'ComplexSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
   { id: 'conjunction-search', component: 'ConjunctionSearchGame', tutorial: 'ConjunctionSearchTutorial', logic: { '../settings': 'settings.ts', '../logic/levels': 'logic/levels.ts', '../Glyph': 'Glyph.tsx' } },
