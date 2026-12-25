@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "exploratory-saccade",
+  "version": "1.1.4",
+  "name": "探索掃視練習",
+  "description": "在散布的數字與字母中找出所有指定數字，以滑鼠移入或點按標記。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-Bp8N1ZjX.js",
+      "size": 581372,
+      "sha256": "60fc5986602a61e2bc89a78bc205604ce0e303c5c3f0bf8c911dfd574b148649",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BkkJM_Yq.css",
+      "size": 22403,
+      "sha256": "7037e30032c93e2462b4376738d371bacac911a9c0c8aed74a80d534f2c6c3e8",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 551,
+      "sha256": "43d98694cec1585e84ea49a0827985fb957ca5473d1e34017ce25b3f297633a2",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 408,
+      "sha256": "b72783177f5fb2a1328790268cc8f71057cd2836f84ca521972d9c73e7fd5a03",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 8382,
+      "sha256": "ddf8d86e987ef3e585c388a1f1f6a1f8155260b6955d1375f79c90a3e719bfdd",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "fb8785b53359e5bca82482051f4db9d77cb14bc9f9ef629be2159cd616d47959",
+  "approvedAt": "2026-12-25T05:41:39.093Z"
+}

@@ -138,7 +138,7 @@ ${release.capabilities.includes('result-files') ? `      const ufovTrialColumns 
         };
         port.onmessageerror=stop;port.start();
         const settings=config.capabilities.includes('settings-storage')?ReadSavedGameSettings(storage,config.gameId):null;
-        frame.contentWindow.postMessage({schema:'trainerhub.game/v1',type:'init',gameId:config.gameId,version:config.version,sessionNonce:nonce,language:new URLSearchParams(location.search).get('lang')==='en'?'en':'zh',mode:'standalone',escapeCommand:true,...(settings?{settings}:{})},'*',[channel.port2]);
+        frame.contentWindow.postMessage({schema:'trainerhub.game/v1',type:'init',gameId:config.gameId,version:config.version,sessionNonce:nonce,language:new URLSearchParams(location.search).get('lang')==='en'?'en':'zh',mode:'standalone',escapeCommand:true,...(shell?{theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}:{}),...(settings?{settings}:{})},'*',[channel.port2]);
       });
       window.addEventListener('pagehide',stop);
       if(shell)document.addEventListener('fullscreenchange',() => port?.postMessage({schema:'trainerhub.game/v1',type:'fullscreen',sessionNonce:nonce,active:document.fullscreenElement===shell}));

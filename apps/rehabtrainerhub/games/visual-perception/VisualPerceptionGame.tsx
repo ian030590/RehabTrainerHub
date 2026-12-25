@@ -250,7 +250,7 @@ export function VisualPerceptionGame() {
     { label: copy.fullscreen, value: settings.fullscreen && canFullscreen ? copy.enabled : copy.disabled },
   ];
 
-  return <main id="game" ref={root}>
+  return <main id="game" ref={root} className={phase === 'results' ? 'visual-perception-phase-results' : undefined}>
     <div className="jspsych-trial" ref={jsPsychDisplay} aria-hidden="true" />
     {(phase === 'menu' || phase === 'rules' || phase === 'confirm') && <ExampleScene settings={settings}/>}
     {phase === 'menu' && <dialog ref={settingsDialog} className="game-settings-dialog training-panel" aria-labelledby="title">

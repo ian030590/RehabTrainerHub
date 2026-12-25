@@ -46,7 +46,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-interrupt-panel .btn-primary { min-height: 48px; padding: 8px 24px; border-color: var(--primary); background: var(--primary); color: var(--text-on-accent); font-weight: 800; }
 .game-interrupt-panel .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .game-interrupt-panel .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
 .game-tour-blocker { position: fixed; inset: 0; z-index: 9997; }
 .game-tour-spotlight { position: fixed; border-radius: var(--radius); pointer-events: none; outline: 3px solid var(--surface); box-shadow: 0 0 0 100vmax var(--bg-overlay); z-index: 9998; }
 .game-tour { position: fixed; width: min(calc(100vw - 16px), 30rem); max-height: calc(100dvh - 16px); overflow: auto; padding: 24px; border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 1.15rem; font-weight: 700; z-index: 9999; }
@@ -75,7 +81,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .gesture-cast-ring { width: 20px; height: 20px; position: absolute; right: 0; border-radius: 50%; background: conic-gradient(var(--primary) var(--gesture-progress), var(--border) 0); }
 .gesture-calibration-overlay, .gesture-error-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg-overlay); padding: 16px; z-index: 50; }
 .gesture-error-overlay { z-index: 1000; }
-.gesture-calibration-card, .gesture-error-overlay section, .gesture-loading-card { max-width: 680px; max-height: calc(100dvh - 32px); overflow: auto; background: var(--surface); border-radius: var(--radius); padding: 24px; }
+.gesture-calibration-card, .gesture-error-overlay section, .gesture-loading-card { max-width: 680px; max-height: calc(100dvh - 32px); overflow: auto; color: var(--text); background: var(--surface); border-radius: var(--radius); padding: 24px; }
 .gesture-calibration-card { display: grid; grid-template-columns: 1fr 140px; gap: 16px; }
 .gesture-calibration-copy h1 { font-size: 1.4rem; margin: 8px 0; }
 .gesture-calibration-copy p { margin: 8px 0; }
@@ -102,3 +108,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 @media (orientation: portrait) and (pointer: coarse) {
   .gesture-orientation-gate { position: absolute; inset: 0; z-index: 100; background: var(--surface); display: grid; align-content: center; text-align: center; padding: 24px; gap: 16px; }
 }
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* The results page names its own text colour, or it inherits the play screen's. */
+.experiment-container { color: var(--text); }

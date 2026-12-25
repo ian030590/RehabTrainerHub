@@ -1,6 +1,8 @@
 :root {
   font-family: system-ui, sans-serif;
   --primary: #7a4a24; --primary-hover: #5a3519; --primary-soft: color-mix(in srgb, var(--primary) 10%, #fff);
+  /* Your pieces; the tutorial calls them blue. */
+  --player: #005eb8; --player-soft: #e8f2fc;
   --background: #f6f7f9; --surface: #fff; --text: #202428; --heading: #14212b;
   --text-muted: #606970; --border: #d4d9de; --border-strong: #7d868e; --text-on-accent: #fff;
   --bg-overlay: rgba(20,24,28,.54); --radius: 8px; --error: #ba1a1a;
@@ -31,7 +33,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-interrupt-panel { width: min(28rem, 100%); padding: 24px; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(20, 33, 43, .12); font-size: 1.15rem; font-weight: 700; line-height: 1.6; }
 .game-interrupt-panel h2 { margin: 0; color: var(--heading); }
 .game-interrupt-panel button { margin: 8px 8px 0 0; }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
 .db-checkbox input { width: 22px; height: 22px; margin: 0 8px 0 0; vertical-align: -4px; accent-color: var(--primary); }
 
 
@@ -43,13 +51,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .db-hud p { margin: 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .db-score { display: flex; gap: 16px; padding: 4px 12px; border: 2px solid var(--border-strong); border-radius: var(--radius); background: var(--background); }
 .db-score-side { display: flex; align-items: center; gap: 6px; }
-.db-score strong { font-size: 1.3rem; color: var(--primary); }
+.db-score strong { font-size: 1.3rem; color: var(--player); }
 .db-score-side + .db-score-side strong { color: var(--opponent); }
 .db-turn { flex: 1 1 auto; }
 .db-turn[data-turn="computer"] { color: var(--opponent); }
 .db-clock { min-width: 5ch; text-align: right; }
 .db-feedback { min-height: 1.6em; margin: 0; text-align: center; color: var(--error); font-weight: 700; }
-.db-feedback.db-claimed { color: var(--primary); }
+.db-feedback.db-claimed { color: var(--player); }
 .db-feedback.db-outcome { color: var(--heading); font-size: 1.3rem; }
 .db-board-slot { display: grid; min-height: 0; }
 .db-board-area { container-type: size; position: relative; min-height: 0; }
@@ -58,11 +66,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   width: calc(var(--u) * var(--n)); height: calc(var(--u) * var(--n)); transform: translate(-50%, -50%); }
 .db-box, .db-line, .db-dot { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
 .db-box, .db-line { width: var(--u); height: var(--u); }
-.db-box[data-owner="P"] { background: var(--primary-soft); }
+.db-box[data-owner="P"] { background: var(--player-soft); }
 .db-box[data-owner="A"] { background: var(--opponent-soft); }
 .db-box-mark { position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; border-radius: 50%; transform: translate(-50%, -50%); }
 /* Your boxes carry a ring and the computer's a solid dot, so ownership reads by shape as well as by color. */
-.db-box[data-owner="P"] .db-box-mark { border: calc(var(--u) * .06) solid var(--primary); }
+.db-box[data-owner="P"] .db-box-mark { border: calc(var(--u) * .06) solid var(--player); }
 .db-box[data-owner="A"] .db-box-mark { background: var(--opponent); }
 .db-dot { z-index: 2; width: calc(var(--u) * .16); height: calc(var(--u) * .16); border-radius: 50%; background: var(--heading); transform: translate(-50%, -50%); pointer-events: none; }
 /* Each line owns the diamond between its two dots and the centers of the boxes beside it, a large target that never overlaps a neighbor. */
@@ -75,17 +83,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .db-line[data-owner] .db-stroke { border: 0; border-radius: 4px; }
 .db-line[data-orientation="h"][data-owner] .db-stroke { height: max(6px, calc(var(--u) * .1)); }
 .db-line[data-orientation="v"][data-owner] .db-stroke { width: max(6px, calc(var(--u) * .1)); }
-.db-line[data-owner="P"] .db-stroke { background: var(--primary); }
+.db-line[data-owner="P"] .db-stroke { background: var(--player); }
 .db-line[data-owner="A"] .db-stroke { background: var(--opponent); }
 .db-line:focus-visible { outline: none; background: var(--heading); }
 .db-line:focus-visible::before { background: var(--primary-soft); }
-.db-line[data-tutorial="move"] { background: var(--primary); }
-.db-line[data-tutorial="move"]::before { background: var(--primary-soft); }
-.db-line[data-tutorial="move"] .db-stroke { border-color: var(--primary); }
+.db-line[data-tutorial="move"] { background: var(--player); }
+.db-line[data-tutorial="move"]::before { background: var(--player-soft); }
+.db-line[data-tutorial="move"] .db-stroke { border-color: var(--player); }
 .db-board[data-turn="computer"] .db-line, .db-board[data-turn="over"] .db-line { cursor: default; }
-@media (hover: hover) { .db-board[data-turn="player"] .db-line:not([data-owner]):hover::before { background: var(--primary-soft); } }
+@media (hover: hover) { .db-board[data-turn="player"] .db-line:not([data-owner]):hover::before { background: var(--player-soft); } }
 .db-mark-icon { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; }
-.db-mark-icon[data-owner="P"] { border: .2em solid var(--primary); }
+.db-mark-icon[data-owner="P"] { border: .2em solid var(--player); }
 .db-mark-icon[data-owner="A"] { background: var(--opponent); }
 @media (max-width: 480px) {
   .db-hud p { font-size: 1rem; }
@@ -101,6 +109,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-tour h2 { margin: 0; }
 .game-tour p { line-height: 1.6; }
 .game-tour button { margin: 8px 8px 0 0; }
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
 .experiment-container { position: absolute; z-index: 20; inset: 0; padding: 24px; background: var(--background); color: var(--text); overflow: auto; touch-action: auto; user-select: text; }
 .results-table { width: 100%; min-width: 40rem; border-collapse: collapse; }
 .results-table th, .results-table td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }

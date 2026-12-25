@@ -115,7 +115,13 @@ button:disabled { opacity: .6; cursor: default; }
 .game-interrupt-panel .btn-primary { min-height: 48px; padding: 8px 24px; border-color: var(--primary); background: var(--primary); color: var(--text-on-accent); font-weight: 800; }
 .game-interrupt-panel .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .game-interrupt-panel .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
 .motor-loading { padding: 24px; }
 .motor-input-error { color: var(--text); border-left: 4px solid var(--primary); padding: 12px; }
 .training-config-body label { display: grid; gap: 8px; margin-top: 16px; }
@@ -150,3 +156,6 @@ button:disabled { opacity: .6; cursor: default; }
   .motor-aim-label { left: auto; right: 4px; font-size: .7rem; }
   .motor-mission-title { font-size: .7rem; top: 2px; padding: 0 4px; }
 }
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* The results page names its own text colour, or it inherits the play screen's. */
+.experiment-container { color: var(--text); }

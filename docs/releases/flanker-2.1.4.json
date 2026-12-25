@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "flanker",
+  "version": "2.1.4",
+  "name": "側翼干擾選擇（Flanker）",
+  "description": "辨識中央箭頭指向並忽略兩側干擾，練習視覺聚焦與干擾抑制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CHLMnpcV.js",
+      "size": 576329,
+      "sha256": "6890e5ac81e1b054dac27a3f76bbb19d6517ef77d5b26de5691cf96da4cf86b9",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-vSEwUj16.css",
+      "size": 23462,
+      "sha256": "5c9a393cfdfc2ff10e4ec2d38ad9331013716106dec0793800e45a73193fccc1",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 525,
+      "sha256": "ac359b5beaa3ed464d35f5e19d1992f5c45870d0a3d7b50b01aaf69cf3696373",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 421,
+      "sha256": "0c8447f5b4309c73ccd8e427febbc6a149b15f710a527f6936d104666bd6d63c",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4394,
+      "sha256": "737b31525edbdff8e597dd14568213e709e84dab56e5e13268e99ba7cc2455de",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "4d5d3b67082539d8eebb350768568a1280092537f548dd5924bcfac81149db43",
+  "approvedAt": "2026-12-25T05:43:44.565Z"
+}

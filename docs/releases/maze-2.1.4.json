@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "maze",
+  "version": "2.1.4",
+  "name": "迷宮",
+  "description": "每局產生新的迷宮，一格一格找路，從起點走到綠色終點。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-b9XlAlYr.js",
+      "size": 575812,
+      "sha256": "ad3deb22aa0f2fbfc7aaa33e63846fcc446157dfc2519591ad077d6938e5ea43",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DqXvHqjL.css",
+      "size": 23445,
+      "sha256": "05bc9c0ffb18728c8e086c4e606cf4a05ecb8a19fb214e88d88d7db8bf8be282",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 454,
+      "sha256": "1c124c206f2226a549e7cf16c5553b643b0b1c219f4e2adc3bdc0d8461ef0e53",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 396,
+      "sha256": "91e6fc1cfa94bf3da394a1b31cbaaefffd23d53d5774279dd075db526637a36e",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5508,
+      "sha256": "5888cc0f73c6df498de31788a11f6ce7f4683b5d42df69ee77fd91399ca8e000",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "522c1f1efdcaa0dbcbf7ddbd24432e334ef8a502afd044ae1309263f9eb37055",
+  "approvedAt": "2026-12-25T05:57:35.401Z"
+}

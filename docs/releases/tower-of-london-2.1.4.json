@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "tower-of-london",
+  "version": "2.1.4",
+  "name": "倫敦塔規劃（Tower of London）",
+  "description": "依柱子容量限制移動彩球達成目標排列，練習前額葉執行功能、問題解決與心智預先規劃。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-ByjoOyFs.js",
+      "size": 578921,
+      "sha256": "685574433b0728f45506e0e1f2a6070b9503dbc0da3b99b6b6ca3a9eed97c6e9",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BxHc_Xiw.css",
+      "size": 25073,
+      "sha256": "f6d24e083d325d2f799af7e978c4a3eeea1d130da39b16b9fabb2015a52968cb",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 589,
+      "sha256": "ae6f3014e08b1aea3c3e9ce76f479881821708cbf36749bf345ca1183dd9c8c4",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 426,
+      "sha256": "bcf6c91ad506f046ad87343f93af58c2ddd072792bf1d2cdc34e51b55e45bfd7",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 12820,
+      "sha256": "c4a041d34f3829aca0e0cf111a3d9ee7911906b8361ca6722c7a5cc7e4fcac51",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "c279d7a50a153070db667bbe0b9602d858e5c1ed3f2075f295dc8f4deb855111",
+  "approvedAt": "2026-12-25T06:32:17.611Z"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "sliding-puzzle",
+  "version": "2.1.4",
+  "name": "滑塊拼圖",
+  "description": "把空格旁的方塊滑進空格，一步步把數字排回順序。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-D_KnaHD-.js",
+      "size": 573727,
+      "sha256": "d5e566b16cef530068367fc1d9c791fb260d4c8bfa847b37a0d6a46aaee06ef5",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CpjLI8p3.css",
+      "size": 22482,
+      "sha256": "abfd33bbfc3688301094a43f1306057366eaaf1c3a5feb6584d3a40874610ca0",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 464,
+      "sha256": "80d209e3af3e8a4d4c9b2a08572a489bf5977b641a361b7a597ae3217376543e",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "00792cba804ffdbcc943097e49588d8832c5c8e18be4637d6c5406a07533beba",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6968,
+      "sha256": "7b1f717a0970c5235a82308925bd9b6bea2b99f8ae39210835bc9685c033c826",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "1408a39ff79b007d0ec7d41f46071f6485f859638ffb146f37ceafd9e036b3a6",
+  "approvedAt": "2026-12-25T06:18:27.411Z"
+}

@@ -114,7 +114,7 @@ export function ScoreAnalysis({ rounds, language, details = [] }: {
         : `虛線：當次平均值 ${measure(statistics.mean)}。點選圖表或使用左右方向鍵讀取資料點。`}</p>
     </div>
     <header className="score-section-header">
-      <div className="score-section-title"><h3 id="score-details-title">{detailsTitle}</h3><p>{en ? 'Each row is one lane-crossing event. Missing reaction times and unfinished outcomes stay empty.' : '每列是一題理解題，依作答順序排列；選項依序以 A、B、C、D 表示。'}</p></div>
+      <div className="score-section-title"><h3 id="score-details-title">{detailsTitle}</h3><p>{en ? 'Each row is one lane-crossing event. Missing reaction times and unfinished outcomes show N/A.' : '每列是一次車輛跨越車道的事件。沒有反應時間或未完成的結果顯示為「無」。'}</p></div>
       <span className="score-row-range">{pageRows.length ? page * 50 + 1 : 0}–{page * 50 + pageRows.length} / {rows.length}</span>
     </header>
     <div className="results-scroll" role="region" aria-label={detailsTitle} tabIndex={0}>

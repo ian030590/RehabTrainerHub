@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "stop-signal",
+  "version": "2.1.4",
+  "name": "煞車抑制反應（Stop-Signal）",
+  "description": "依形狀快速按左或右，看到形狀周圍出現星形停止訊號時立即收手，練習動作衝動抑制與專注控制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-C3lBlGoF.js",
+      "size": 583872,
+      "sha256": "df699c139ae37fce98e2c743c8ac36d16af4a9c572f0e67c296d4708eba39afa",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-1EeECRIt.css",
+      "size": 23939,
+      "sha256": "05444165dbb67ea7c65da5811a770038524ad149c707af55dd58096c86a3086e",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 600,
+      "sha256": "79c9bf6ae5036b2455b06b6a7c28c33c8f67b0a11c597508614c0b9d9c155d0e",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 425,
+      "sha256": "a469f0402018faeb5b24be1556481584cb21457368913f28a89b85842ddbc3ff",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 3040,
+      "sha256": "859e0f3e3b927d71f73d61bc07fd800ccc99408e031c858ef87b15cc06002e17",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "f6d1e2af7640d35349bdc761c7c08bcb8366be08ef5c44b5e147012acb27d480",
+  "approvedAt": "2026-12-25T06:20:45.657Z"
+}

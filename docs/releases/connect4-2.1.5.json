@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "connect4",
+  "version": "2.1.5",
+  "name": "四子棋",
+  "description": "與電腦輪流投入棋子，規劃四子連線，同時留意電腦的連線。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-CvnhdU_c.js",
+      "size": 572898,
+      "sha256": "c77717672a50f2cbac1f0dcf395c6fe01f12753240de55e750457a1791f9c676",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DF2JJj1w.css",
+      "size": 23355,
+      "sha256": "fcde40210a7af97b9dabb75ea104346f2abe5e5e15cb312011c7039384da4fb3",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 468,
+      "sha256": "be20bbe4ee60bb4fc9e03a0ed28131ffa138dc4c8b8a7d290b43c7bb917cd59f",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 399,
+      "sha256": "52aedb6b96e1e5826b52b053a73136120eaa08fa1389f5aff70700b82802eda0",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 22430,
+      "sha256": "f14cc8a2f8fb6e38df6b026587b7da551c807e836180445f533c133327d59263",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "38504b665ccd551230f14dd5d3f497f094f8aa43d582e22c693bd1b232338fdc",
+  "approvedAt": "2026-12-25T05:32:00.965Z"
+}

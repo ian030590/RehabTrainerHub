@@ -118,4 +118,13 @@ button:active { transform: translateY(1px); }
 .game-interrupt-panel .btn-primary { min-height: 48px; padding: 8px 24px; border-color: var(--primary); background: var(--primary); color: var(--text-on-accent); font-weight: 800; }
 .game-interrupt-panel .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .game-interrupt-panel .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* The results page names its own text colour, or it inherits the play screen's. */
+.experiment-container { color: var(--text); }

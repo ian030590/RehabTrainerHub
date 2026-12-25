@@ -77,3 +77,4 @@ th { color: var(--heading); }
 .experiment-results .results-scroll { border-radius: var(--radius); }
 .score-statistics, .score-quality { column-gap: 24px; }
 .score-chart-legend, .score-section-header p { color: var(--text-muted); }
+@media (max-width: 600px) { .score-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; padding-inline: 12px; } }

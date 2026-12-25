@@ -777,7 +777,7 @@ export const brainGameSpecs = {
     title: { zh: '倫敦塔規劃（Tower of London）', en: 'Tower of London Planning' },
     purpose: 'higher-cognition',
     settings: { problemLimitMs: 10000, practice: true },
-    tutorialTargets: ['.tower-panel-target .tower-panel-title', '.tower-panel-yours .tower-panel-title', '.tower-hand', '.tower-moves', '.tower-timer'],
+    tutorialTargets: ['.tower-panel-target', '.tower-panel-yours', '.tower-hand', '.tower-moves', '.tower-timer'],
     runningSelector: '.tower-running',
     stopSelector: '.tower-stop',
     defaultMetric: 'problemMs', alternateMetric: 'correct',

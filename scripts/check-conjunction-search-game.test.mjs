@@ -284,7 +284,7 @@ test('result progression follows sending the confirmed config; source includes r
 
 test('conjunction-search packaging is self contained and registered as vision', async () => {
   const { gameDefinition } = await LoadLevels();
-  await CheckGamePackaging(gameId, { version: '1.1.3', component: 'ConjunctionSearchGame', trainer: 'vision', category: 'vision', title: gameDefinition.title.zh });
+  await CheckGamePackaging(gameId, { version: '1.1.4', component: 'ConjunctionSearchGame', trainer: 'vision', category: 'vision', title: gameDefinition.title.zh });
 });
 
 test('private bridge verifies parent, identity and version and restores language and settings', async () => {

@@ -108,7 +108,7 @@ test('hex Schulte results save bounded numeric rows through the private channel'
 });
 
 test('hex Schulte owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'HexSchulteGame', category: 'attention', version: '1.1.3' });
+  await CheckGamePackaging(gameId, { component: 'HexSchulteGame', category: 'attention', version: '1.1.4' });
 });
 
 test('hex Schulte private bridge accepts only its own parent and replays settings and language', async () => {

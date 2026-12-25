@@ -529,7 +529,8 @@
 .hart-qr-dialog {
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: var(--radius-xl);
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.3);
 }
 

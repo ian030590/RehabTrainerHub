@@ -383,7 +383,7 @@ test('every place has its own inline drawing without text, images or links', () 
 
 function Tokens(css) {
   const read = block => Object.fromEntries([...block.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/g)].map(match => [match[1], match[2]]));
-  const [light, dark] = [css.match(/^:root \{[\s\S]*?\n\}/m)[0], css.match(/prefers-color-scheme: dark\) \{\s*:root \{[\s\S]*?\n  \}/)[0]].map(read);
+  const [light, dark] = [css.match(/^:root \{[\s\S]*?\n\}/m)[0], css.match(/^:root\[data-theme="dark"\] \{[\s\S]*?\n\}/m)[0]].map(read);
   return { light, dark: { ...light, ...dark } };
 }
 function Contrast(first, second) {

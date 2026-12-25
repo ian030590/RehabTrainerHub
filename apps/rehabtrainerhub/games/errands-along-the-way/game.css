@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --primary: #7a4a24;
   --primary-hover: #5a3519;
   --primary-soft: color-mix(in srgb, var(--primary) 10%, #fff);
@@ -33,30 +33,29 @@
   background: var(--background);
   font: 700 100% / 1.5 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary: #e3b98d;
-    --primary-hover: #f0cda6;
-    --primary-soft: #40342a;
-    --background: #211c18;
-    --surface: #2c251f;
-    --text: #f5eee2;
-    --heading: #fbf4e8;
-    --text-muted: #cabca7;
-    --border: #574a3d;
-    --border-strong: #a8937b;
-    --text-on-accent: #2d1f12;
-    --bg-overlay: rgb(16 12 9 / .7);
-    --shadow-dialog: 0 8px 24px rgb(16 12 9 / .4);
-    --error: #f1a399;
-    --match: #4a3c2e;
-    --paper: #e6d8bf;
-    --morning: #dcc8a0;
-    --noon: #d9cba9;
-    --evening: #d4b592;
-    --pale: #eadcc0;
-    --glint: #fbeed3;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #e3b98d;
+  --primary-hover: #f0cda6;
+  --primary-soft: #40342a;
+  --background: #211c18;
+  --surface: #2c251f;
+  --text: #f5eee2;
+  --heading: #fbf4e8;
+  --text-muted: #cabca7;
+  --border: #574a3d;
+  --border-strong: #a8937b;
+  --text-on-accent: #2d1f12;
+  --bg-overlay: rgb(16 12 9 / .7);
+  --shadow-dialog: 0 8px 24px rgb(16 12 9 / .4);
+  --error: #f1a399;
+  --match: #4a3c2e;
+  --paper: #e6d8bf;
+  --morning: #dcc8a0;
+  --noon: #d9cba9;
+  --evening: #d4b592;
+  --pale: #eadcc0;
+  --glint: #fbeed3;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd, ul, figure { margin: 0; }

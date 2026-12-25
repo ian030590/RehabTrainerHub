@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "moving-card",
+  "version": "2.1.4",
+  "name": "移動卡片訓練",
+  "description": "在移動卡片中尋找目標，練習視覺搜尋與動態專注。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-wDKijmSB.js",
+      "size": 1149159,
+      "sha256": "acc10bee3c818dee3ccd77cbe1d74137ef0b71ec697e7288ee40d6738df901ee",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-3lv0Pfln.css",
+      "size": 21597,
+      "sha256": "2048a29e4e2e6aaa09835698f2a55a8cbb139cae46b700b0405ebfe52c399810",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 489,
+      "sha256": "6a39e23445ed2a2165694ed64adc6283e9ae1d0901938dcb811bbafc03fb040c",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 408,
+      "sha256": "534eaa50fc683b189e8511fd601024c417b3ee7e9ea6dc5df2934b88df7465d6",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 14652,
+      "sha256": "224f2e5f7277268978afed4abe10ea7205ec75b8017eded87dfca0cf0ce24e86",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "385fd629b4ad8f5c9208c14217c4a4d7db718d964272e962dba6857fd2c442ff",
+  "approvedAt": "2026-12-25T06:02:19.320Z"
+}

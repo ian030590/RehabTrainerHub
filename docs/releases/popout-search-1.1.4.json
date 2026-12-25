@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "popout-search",
+  "version": "1.1.4",
+  "name": "突顯目標",
+  "description": "判斷散布的字母中有沒有中央圓圈裡的目標字，目標與其他字的形狀差異明顯。十二級視覺搜尋的第 1 到 4 級。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DNPiwDkO.js",
+      "size": 584677,
+      "sha256": "fb53d107cecc6bab50badd6ec0a096259934b9a54d7132293d209fbd27289cb8",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-5V8E_ky-.css",
+      "size": 23400,
+      "sha256": "aec0e57a15adab607b45bf21534bd1705f8baf97972864b4dd69feab290ce5f1",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 642,
+      "sha256": "4ffcd317f97cea315f0b68b488980359b06013232f90652790525c5ee3f3ce18",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "82e90b209a662b5c56ac3b232558f632706b43037387e11c1a8e3f3b2448411e",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5010,
+      "sha256": "17936e786a4513aefb0c07892ce8b571e3a6d9e128b047b54e8063d857b8bbf3",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "fb961ce0cfce0b0363d6d9fa3c7949f38f31d02eab219f8f78c1b2bbeb40acbc",
+  "approvedAt": "2026-12-25T06:09:34.918Z"
+}

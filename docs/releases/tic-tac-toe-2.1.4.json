@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "tic-tac-toe",
+  "version": "2.1.4",
+  "name": "圈圈叉叉",
+  "description": "與電腦輪流下棋，規劃自己的連線，同時預想電腦的下一步。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BLktY-SC.js",
+      "size": 572876,
+      "sha256": "e449be4337d5d20631a34e98149aad7ee39c23e2653afecf18aacb47dcfa022d",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-D7A_3OVQ.css",
+      "size": 22190,
+      "sha256": "d2ad17b542dffd3ba87b2de7952b17ae87c51b458dcbd072c95288be0be22202",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 465,
+      "sha256": "9ecf9bd7fa4d8955b70f93bd5c7f446605defe97ab96a065bddb08fcae84ef06",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "ed671e340042882f382ccf0eaa1ce4404e8e45993d43548c345ef8637fc647b5",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6360,
+      "sha256": "20a0246c7a6a0a22d9ad6fc5e3b93797aa4b7318348fd6d9217b1eeef2bbb857",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "973c8e3529a08f7618400f0c474e402418150ccbc41efcc96c322100956f3342",
+  "approvedAt": "2026-12-25T06:28:48.810Z"
+}

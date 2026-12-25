@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "attention-network-task",
+  "version": "2.1.4",
+  "name": "注意力網絡練習（ANT）",
+  "description": "判斷中央箭頭方向並忽略兩側干擾，搭配箭頭出現前的星號提示，練習警覺、定向與衝突控制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BC9y6yvN.js",
+      "size": 579205,
+      "sha256": "f94b7e15b4ed10f62b9a02a4ccc662e090c45353a85e6ddf633e8d76b5769dd2",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BAaEB_ke.css",
+      "size": 23743,
+      "sha256": "aa520869ac979f3b813c8c5b9417645559cd0e81d580fef3cac884554afad267",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 610,
+      "sha256": "d9762ab29de66b2710d2715fa02cb97ada754a0cb477837be7ed62c6a251e619",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 420,
+      "sha256": "402a8b8db01a763f0903420d269f4f8e1f81e4bcfefbe88d089e7081d32c7615",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4492,
+      "sha256": "770ea5153e816b4e97836a92ca02343c022e07d5c450060fc8aef22fc9e06b1e",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "565fe4915bb06a82db7d7160a8acca6b6b0455adb796598072c98a520eea9ea5",
+  "approvedAt": "2026-12-25T05:25:48.177Z"
+}

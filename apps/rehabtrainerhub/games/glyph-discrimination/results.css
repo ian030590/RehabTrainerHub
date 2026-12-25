@@ -75,3 +75,4 @@ th { color: var(--heading); }
 .score-analysis .score-statistics,
 .score-chart svg,
 .experiment-results .results-scroll { border-radius: var(--radius); }
+@media (max-width: 600px) { .score-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; padding-inline: 12px; } }

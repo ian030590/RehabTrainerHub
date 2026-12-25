@@ -174,11 +174,11 @@ test('the private bridge sends settings and one result, retries the same save an
   const window = Object.assign(new EventTarget(), { parent: {} });
   const origin = 'https://hub.invalid';
   const bridge = LoadModule('./runtime/hubBridge.ts', {
-    '../package.json': { version: '1.0.0' }, './soundManager': { DisposeAudioFeedback() {} },
+    '../package.json': { version: '1.0.1' }, './soundManager': { DisposeAudioFeedback() {} },
   }, { window, document: { referrer: origin } });
   const sent = [];
   const port = { start() {}, close() {}, postMessage: message => sent.push(message) };
-  const header = { schema: 'trainerhub.game/v1', gameId: 'digit-search', version: '1.0.0', sessionNonce: '0'.repeat(64) };
+  const header = { schema: 'trainerhub.game/v1', gameId: 'digit-search', version: '1.0.1', sessionNonce: '0'.repeat(64) };
   bridge.InstallHubBridge();
   window.dispatchEvent(Object.assign(new Event('message'), {
     source: window.parent, origin, ports: [port], data: { ...header, type: 'init', escapeCommand: true,

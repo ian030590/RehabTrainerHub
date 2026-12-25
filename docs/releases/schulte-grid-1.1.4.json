@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "schulte-grid",
+  "version": "1.1.4",
+  "name": "舒爾特方格",
+  "description": "在打亂的數字方格中依序找出每個數字，練習視覺搜尋與專注。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-B8k9NzjW.js",
+      "size": 570514,
+      "sha256": "0e80fd122d2b0dae67dea833fb86aa9bd7f3fae62044dbcdcf47cb9c19fa2ff1",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BQdgH23a.css",
+      "size": 22529,
+      "sha256": "2886397a19e4211a29a17db0454f8c1fa3621a948710308a8dea868008916bc9",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 465,
+      "sha256": "10c0474d455a1d9c3826638a89ee022aff293a6b8f4e830e3bc3fe935062e2a2",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 405,
+      "sha256": "00be2ef51163e5093dce310939a1a43a307139c4e16d950cf2fb0943d1944f30",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 6616,
+      "sha256": "7022aa8e4a0343f74dceecd4699efdce4ddbe23c43315931bde746a51970290a",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "c4a48d27e2bb6e0ac08b49ba53f8d95c3523759085b4705ff3da64f4e0e44a88",
+  "approvedAt": "2026-12-25T06:13:55.643Z"
+}

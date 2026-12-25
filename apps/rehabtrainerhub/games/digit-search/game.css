@@ -140,6 +140,8 @@ button:disabled { cursor: default; opacity: .6; }
 .round-feedback dt { color: var(--text-muted); }
 .round-feedback footer { display: flex; flex-wrap: wrap; gap: 8px; }
 .round-feedback footer .btn { flex: 1; }
+.round-feedback footer .btn:not(.btn-ghost) { background: var(--primary); }
+.round-feedback footer .btn:not(.btn-ghost):hover { background: var(--primary-hover); }
 .game-interrupt-panel { position: fixed; z-index: 5; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(26rem, calc(100% - 32px)); box-shadow: 0 0 0 100vmax var(--bg-overlay); }
 .score-key-grid dd { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .experiment-results { width: min(100%, 78rem); }
@@ -161,3 +163,10 @@ button:disabled { cursor: default; opacity: .6; }
   .activity { gap: 4px; }
   .search-field { height: calc(100dvh - 68px); min-height: 0; aspect-ratio: auto; }
 }
+@media (max-width: 639px) {
+  .game-interrupt-panel .config-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .game-interrupt-panel .config-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding-inline: 12px; }
+}
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* The results page takes the panel colours, so its text does too. */
+.digit-search-phase-results { color: var(--text); }

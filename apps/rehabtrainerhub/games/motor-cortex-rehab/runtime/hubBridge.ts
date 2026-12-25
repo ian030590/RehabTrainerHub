@@ -66,6 +66,7 @@ export function InstallHubBridge() {
     let lastEscapeId = 0;
     const inputState = { sessionNonce: nonce, sequence: -1 };
     window.dispatchEvent(new CustomEvent('game:language', { detail: language }));
+    window.dispatchEvent(new CustomEvent('game:theme', { detail: message.theme }));
     port.onmessage = ({ data }) => {
       if (AcceptHandInput(data, inputState)) {
         window.dispatchEvent(new CustomEvent('game:input', { detail: data }));

@@ -401,3 +401,11 @@ h2:focus { outline: none; }
   .game-settings-dialog .config-actions, .training-confirmation .config-actions { padding-inline: 32px; }
   .game-settings-dialog .training-setting, .training-confirmation .training-setting { padding: 24px; }
 }
+@media (max-width: 639px) {
+  .game-interrupt-panel .config-actions { display: flex; }
+  .game-interrupt-panel .config-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding-inline: 12px; }
+}
+/* Each panel names its own text colour, or it inherits the play screen's. No play screen shows behind the last two. */
+.training-panel, .brake-reaction-phase-results, .brake-reaction-phase-paused { color: var(--text); }
+/* The feedback card sits on the road, so it needs a surface to stay readable. */
+.training-panel.round-feedback { background: var(--surface); }

@@ -85,7 +85,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--primary); o
   background: linear-gradient(180deg, transparent 75%, var(--tongue-camera-shade)); pointer-events: none; }
 .tongue-camera-guide { width: min(46vh, 42vw); aspect-ratio: .78; border: 3px solid var(--tongue-guide-line); border-radius: 48% 48% 44% 44%;
   box-shadow: 0 0 0 9999px var(--tongue-guide-shade), 0 0 0 1px var(--tongue-guide-edge); }
-.tongue-calibration-card { width: 100%; height: 100%; display: grid; align-content: center; justify-items: center; gap: 15px; padding: clamp(24px, 4vw, 46px);
+.tongue-calibration-card { color: var(--text); width: 100%; height: 100%; display: grid; align-content: center; justify-items: center; gap: 15px; padding: clamp(24px, 4vw, 46px);
   overflow-y: auto; border-left: 1px solid var(--border); background: var(--surface); box-shadow: -16px 0 44px var(--tongue-card-shadow); text-align: center; }
 .tongue-calibration-card h1 { margin: 0; color: var(--heading); font-size: clamp(28px, 4vw, 42px); }
 .tongue-calibration-card p { max-width: 520px; margin: 0; color: var(--text-muted); font-size: 17px; line-height: 1.65; }
@@ -189,4 +189,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--primary); o
 .game-interrupt-panel .btn-primary { min-height: 48px; padding: 8px 24px; border-color: var(--primary); background: var(--primary); color: var(--text-on-accent); font-weight: 800; }
 .game-interrupt-panel .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .game-interrupt-panel .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
+@media (max-width: 639px) { .game-tour { padding: 16px; } }

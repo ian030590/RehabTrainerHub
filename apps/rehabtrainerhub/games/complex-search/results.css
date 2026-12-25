@@ -96,7 +96,7 @@
 .score-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 24px; }
 .score-details summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--heading); }
 .score-details .score-context { margin-top: 16px; }
-@media (max-width: 600px) { .score-actions { flex-direction: column; } .score-actions button { width: 100%; } }
+@media (max-width: 600px) { .score-actions { gap: 8px; } .score-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; padding-inline: 12px; } }
 
 .results-container,
 .experiment-results,

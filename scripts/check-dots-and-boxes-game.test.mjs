@@ -153,7 +153,7 @@ test('Dots and Boxes results save one numeric row per line through the private c
 });
 
 test('Dots and Boxes owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'DotsAndBoxesGame', category: 'higher-cognition', version: '2.1.3' });
+  await CheckGamePackaging(gameId, { component: 'DotsAndBoxesGame', category: 'higher-cognition', version: '2.1.4' });
 });
 
 test('Dots and Boxes private bridge accepts only its own parent and replays settings and language', async () => {

@@ -3308,13 +3308,13 @@
         },
         {
           "ref": "40958192",
-          "zh-TW": "38 名中風後失語症成人隨機分成先練或後練，37 人完成。他們在家用平板看圖，練習想特徵和字音，五週平均約 20 小時。主要的命名測驗平均多 1.6 分，但 95% 區間是 −0.3 到 3.6，可能沒有差別。其他命名測驗有進步，整體語言能力沒有顯著改變。",
-          "en": "38 adults with aphasia after stroke were randomly assigned to practise first or later, and 37 finished. At home on a tablet they worked on features and word sounds for about 20 hours over five weeks. The main naming test rose by 1.6 points, but the 95% interval ran from -0.3 to 3.6, so there may be no difference. Other naming tests improved. Overall language ability did not change significantly."
+          "zh-TW": "38 名中風後失語症成人隨機分成先練或後練，37 人完成。原本要收 80 人，試驗提早結束。他們在家用平板看圖，練習想特徵和字音，五週平均約 20 小時。主要的命名測驗平均多 1.6 分，但 95% 區間是 −0.3 到 3.6，可能沒有差別。其他命名測驗有進步，整體語言能力沒有顯著改變。",
+          "en": "38 adults with aphasia after stroke were randomly assigned to practise first or later, and 37 finished. The trial planned for 80 people and ended early. At home on a tablet they worked on features and word sounds for about 20 hours over five weeks. The main naming test rose by 1.6 points, but the 95% interval ran from -0.3 to 3.6, so there may be no difference. Other naming tests improved. Overall language ability did not change significantly."
         }
       ],
       "limits": {
-        "zh-TW": "目前沒有找到直接測試本活動的研究。研究中有人聽回答並調整提示，這裡由你自己核對名稱，選對特徵也不能證明能獨立說出物品名稱。",
-        "en": "We found no studies that directly tested this activity. A clinician listened and adjusted cues in the study, while here you check your own answer, so choosing a matching feature cannot show whether you named the object independently."
+        "zh-TW": "目前沒有找到直接測試本活動的研究。第一篇研究由治療人員帶著練，第二篇在家用平板練，研究人員每週聯絡一次。這裡由你自己核對名稱，選對特徵也不能證明能獨立說出物品名稱。",
+        "en": "We found no studies that directly tested this activity. Clinicians led the practice in the first study. In the second, people practised at home on a tablet and staff checked in every week. Here you check your own answer, so choosing a matching feature cannot show whether you named the object independently."
       }
     },
     "errands-along-the-way": {
@@ -3343,13 +3343,13 @@
       "findings": [
         {
           "ref": "26578936",
-          "zh-TW": "59 名 60 至 79 歲健康成人參加，其中一組在一個月內玩 12 次模擬一天的遊戲，每次一小時。和上音樂課或沒安排活動的人相比，他們在新的模擬日記得較多事，回電遲到的時間也縮短，不過兩組在練習前就有差距。早餐規劃等作業沒有差別。人數少，分組也不是完全隨機。",
-          "en": "In a study of 59 healthy adults aged 60 to 79, one group played a simulated-day game for 12 one-hour sessions over a month. Compared with people who took music lessons or had no activity, they remembered more on new simulated days. Their return calls also became less late, although the groups already differed before practice. A breakfast planning task showed no difference. Groups were small and not fully random."
+          "zh-TW": "59 名 60 至 79 歲健康成人參加，其中一組在一個月內玩 12 次模擬一天的遊戲，每次一小時。和上音樂課或沒安排活動的人相比，他們在新的模擬日記得較多事，回電遲到的時間也縮短，但只通過較寬鬆的單尾檢定，兩組在練習前也有差距。早餐規劃等作業沒有差別。人數少，分組也不是完全隨機。",
+          "en": "In a study of 59 healthy adults aged 60 to 79, one group played a simulated-day game for 12 one-hour sessions over a month. Compared with people who took music lessons or had no activity, they remembered more on new simulated days. Their return calls also became less late, but only on a more lenient one-tailed test, and the groups already differed before practice. A breakfast planning task showed no difference. Groups were small and not fully random."
         },
         {
           "ref": "24495854",
-          "zh-TW": "年輕和年長成人玩同類遊戲。有實驗人員陪著看回饋時，年長者表現較好。只看電腦顯示的回饋，和沒有回饋差不多。",
-          "en": "Younger and older adults played the same kind of game. Older adults did better when an experimenter went through the feedback with them. Feedback shown only on the computer was no better than none."
+          "zh-TW": "年輕和年長成人玩同類遊戲。有實驗人員陪著看回饋時，年長者在中等難度的事情上表現較好。只看電腦顯示的回饋，和沒有回饋差不多。",
+          "en": "Younger and older adults played the same kind of game. Older adults did better on tasks of medium difficulty when an experimenter went through the feedback with them. Feedback shown only on the computer was no better than none."
         },
         {
           "ref": "35543836",

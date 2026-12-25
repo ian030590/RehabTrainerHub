@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "attentional-blink",
+  "version": "1.1.4",
+  "name": "注意力眨眼",
+  "description": "一串字母在中央快速閃過，從中抓出夾在裡面的兩個數字，練習在極短時間內連續捕捉目標。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-jVUh-1t4.js",
+      "size": 571019,
+      "sha256": "966837c30b3ae700159af7ece56aeb2ca799eec6853ca87d81ddec02b536bf82",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CDfWmcZ3.css",
+      "size": 22530,
+      "sha256": "49133cefb5e738aa43bf93ba79c2af2167742a4be464ac3a4f5d9f2883dabace",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 547,
+      "sha256": "f8874096cff1c3446d605da319ba6ded9417e74dc4f3afc375d35edbf3f4b99a",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 405,
+      "sha256": "9590122c637c1d8cdd82d8c52cb3717c278ea4652a541629e0d7b30cc9d0e4d5",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4010,
+      "sha256": "8f1360eddeb3583c89b60ba63c8c3e6b4563bacf15fad8e3ba754bb98a7aa8ea",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "f26b8a4282e5cc54807f5619575fb8a8a8d7f38b6a4dd8ba86645fc2476d20aa",
+  "approvedAt": "2026-12-25T05:26:48.116Z"
+}

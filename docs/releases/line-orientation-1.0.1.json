@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "line-orientation",
+  "version": "1.0.1",
+  "name": "斜線方向辨識訓練",
+  "description": "比對上方的斜線，從下方選出方向相同的一條。可調整角度差、題數與黑白對比。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-wLbmlIuM.js",
+      "size": 575998,
+      "sha256": "bf48e0a2c1246828100a1d90eeed00bb2fed8fb780077d43825c0bf7aa559269",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-DxWVQxoq.css",
+      "size": 18633,
+      "sha256": "a176ee4bd12970f807347ec0e99b8362b357fa618eaf4c6fc88ade7c20b0dea0",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 199,
+      "sha256": "1fc6c32ecc93272d4870b150a05a1c7c8b03b5b34cbdd483f33cc7d211bf3197",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 530,
+      "sha256": "0ac848435b9282c1f0b017a082ed79e1e19866fa5f5b17259bf95b0709141741",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 500,
+      "sha256": "b614416707088c01fbe524de8fc0642eeae544b273a9b3fd9e14ad463b5d5264",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4456,
+      "sha256": "6ab4b656b265a7b6e0224ba2e2b1d2b4bdfb566f6f7ab31bba304d2ed48530b8",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "16ab8061ebfcda2e81f423ce031c4e2896984706a497025e4455919bc5753949",
+  "approvedAt": "2026-12-25T05:56:27.666Z"
+}

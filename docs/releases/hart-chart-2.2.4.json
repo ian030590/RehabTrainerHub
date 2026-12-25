@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "hart-chart",
+  "version": "2.2.4",
+  "name": "哈特圖訓練",
+  "description": "透過遠近交替聚焦與座標解碼練習調焦、跳視與定位。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-SSuaG-O0.js",
+      "size": 618251,
+      "sha256": "70bf960764c5306e83946084018fad754cd076c771b8947fe0a7c4a0a7e3539e",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CWH2vVid.css",
+      "size": 34565,
+      "sha256": "0246a706b0b1a5e4b2fd7579c7f7576b60a94ccd1564f2c628604a978cd37eeb",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 458,
+      "sha256": "5dbf2723b2c145cf774ef7d50005001bf213f08a219d9e32025911ca7527ec2b",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 405,
+      "sha256": "30216a2a3a897aeabda7e81378d29922ba9a4116df162184dde7d1a59d06f3e8",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 29320,
+      "sha256": "51a55f458dfaed3339c4c1f12a005fb323137eb510f89819787159736c5d465b",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "7a67e9452c32b9fc02e4d7483d3bbb9ea10421712a528b5f351d2633a5c00ff2",
+  "approvedAt": "2026-12-25T05:50:17.849Z"
+}

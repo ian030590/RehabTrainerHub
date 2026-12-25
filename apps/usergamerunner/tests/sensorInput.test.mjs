@@ -520,6 +520,7 @@ test('production-bundled sensor launcher wires preview and fullscreen without op
     document, MessageChannel: Channel, crypto, Uint8Array, URLSearchParams, location: { search: '' },
     TrainerHubPoseTracking: { CreateBroker: Broker('pose') }, TrainerHubMicrophone: { CreateBroker: Broker('microphone') },
     navigator: {}, window: { addEventListener() {} }, setInterval: () => 0,
+    matchMedia: query => ({ matches: query === '(prefers-color-scheme: dark)' }),
   };
   runInNewContext(inline, context);
   // Messages arrive as structured clones in the launcher's own realm.
@@ -530,6 +531,7 @@ test('production-bundled sensor launcher wires preview and fullscreen without op
   assert.equal(brokers.every(broker => broker.starts.length === 0), true, 'Opening the launcher does not start a device.');
   frame.load();
   assert.equal(frame.init.message.gameId, 'every-ball-response');
+  assert.equal(frame.init.message.theme, 'dark', 'The camera frame is pinned to a light scheme, so the launcher tells the game the device choice.');
   const port = channels[0].port1;
   const Send = (sequence, type, payload) => port.onmessage({ data: Local({ schema: 'trainerhub.game/v1', gameId: 'every-ball-response', version: '2.0.0',
     sessionNonce: frame.init.message.sessionNonce, sequence, type, payload }) });

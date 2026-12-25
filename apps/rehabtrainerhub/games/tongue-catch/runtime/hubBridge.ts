@@ -95,6 +95,7 @@ export function InstallHubBridge() {
     language = message.language === 'en' ? 'en' : 'zh';
     const inputState = { sessionNonce: nonce, sequence: -1 };
     window.dispatchEvent(new CustomEvent('game:language', { detail: language }));
+    window.dispatchEvent(new CustomEvent('game:theme', { detail: message.theme }));
     port.onmessage = ({ data }) => {
       if (AcceptSensorInput(data, inputState)) {
         window.dispatchEvent(new CustomEvent('game:input', { detail: data }));

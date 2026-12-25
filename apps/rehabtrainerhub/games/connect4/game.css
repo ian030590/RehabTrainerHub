@@ -1,6 +1,8 @@
 :root {
   font-family: system-ui, sans-serif;
   --primary: #7a4a24; --primary-hover: #5a3519; --primary-soft: color-mix(in srgb, var(--primary) 10%, #fff);
+  /* Your pieces; the tutorial calls them blue. */
+  --player: #005eb8; --player-soft: #e8f2fc;
   --background: #f6f7f9; --surface: #fff; --text: #202428; --heading: #14212b;
   --text-muted: #606970; --border: #d4d9de; --border-strong: #7d868e; --text-on-accent: #fff;
   --bg-overlay: rgba(20,24,28,.54); --radius: 8px; --error: #ba1a1a;
@@ -31,7 +33,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-interrupt-panel { width: min(28rem, 100%); padding: 24px; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(20, 33, 43, .12); font-size: 1.15rem; font-weight: 700; line-height: 1.6; }
 .game-interrupt-panel h2 { margin: 0; color: var(--heading); }
 .game-interrupt-panel button { margin: 8px 8px 0 0; }
-@media (max-width: 639px) { .game-interrupt-panel button { display: block; width: 100%; margin: 12px 0 0; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .game-interrupt-panel > :not(button) { flex: 0 0 100%; }
+  /* Flex items keep both margins, so drop the upper one of the exit question. */
+  .game-interrupt-panel [role=status] p { margin-top: 0; }
+  .game-interrupt-panel button { flex: 1 1 0; min-width: max-content; white-space: nowrap; margin: 12px 0 0; min-height: 48px; padding-inline: 12px; }
+}
 .c4-checkbox input { width: 22px; height: 22px; margin: 0 8px 0 0; vertical-align: -4px; accent-color: var(--primary); }
 
 /* Stage shared by the tutorial scene and the run, so tour spotlights land on the real controls. */
@@ -55,15 +63,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .c4-column { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); place-items: center; min-width: 0; min-height: 0; margin: 0; padding: 0;
   border: 0; border-radius: var(--radius); background: transparent; cursor: pointer; }
 .c4-column:focus-visible { outline-offset: -3px; background: var(--primary-soft); }
-@media (hover: hover) { .c4-board[data-turn="player"] .c4-column:hover { background: var(--primary-soft); } }
+@media (hover: hover) { .c4-board[data-turn="player"] .c4-column:hover { background: var(--player-soft); } }
 .c4-board[data-turn="computer"] .c4-column, .c4-board[data-turn="over"] .c4-column { cursor: default; }
-.c4-column[data-tutorial="move"] { outline: 3px dashed var(--primary); outline-offset: -3px; background: var(--primary-soft); }
+.c4-column[data-tutorial="move"] { outline: 3px dashed var(--player); outline-offset: -3px; background: var(--player-soft); }
 .c4-slot { --ring: var(--slot); position: relative; display: block; width: var(--slot); height: var(--slot); border: 2px solid var(--border-strong); border-radius: 50%; background: var(--surface); }
 .c4-disc-icon { --ring: 1.2em; display: inline-block; flex: none; width: 1.2em; height: 1.2em; border-radius: 50%; }
 .c4-slot[data-mark]::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
 /* The player's disc carries a light ring so the two sides differ by shape as well as by color. */
-.c4-slot[data-mark="P"]::after, .c4-disc-icon[data-mark="P"] { background: var(--primary);
-  box-shadow: inset 0 0 0 calc(var(--ring) * .14) var(--primary), inset 0 0 0 calc(var(--ring) * .22) var(--surface); }
+.c4-slot[data-mark="P"]::after, .c4-disc-icon[data-mark="P"] { background: var(--player);
+  box-shadow: inset 0 0 0 calc(var(--ring) * .14) var(--player), inset 0 0 0 calc(var(--ring) * .22) var(--surface); }
 .c4-slot[data-mark="A"]::after, .c4-disc-icon[data-mark="A"] { background: var(--opponent); }
 .c4-slot[data-line] { outline: 4px solid var(--heading); outline-offset: 2px; }
 .c4-slot[data-drop]::after { animation: c4-drop 450ms cubic-bezier(.5, 0, 1, 1); }
@@ -81,6 +89,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .game-tour h2 { margin: 0; }
 .game-tour p { line-height: 1.6; }
 .game-tour button { margin: 8px 8px 0 0; }
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
 .experiment-container { position: absolute; z-index: 20; inset: 0; padding: 24px; background: var(--background); color: var(--text); overflow: auto; touch-action: auto; user-select: text; }
 .results-table { width: 100%; min-width: 40rem; border-collapse: collapse; }
 .results-table th, .results-table td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }

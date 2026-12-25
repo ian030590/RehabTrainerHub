@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "stroop",
+  "version": "2.1.4",
+  "name": "色彩干擾抑制（Stroop）",
+  "description": "辨識文字印刷顏色並抑制字義干擾，練習選擇性注意力與衝動抑制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-DA9oyUDu.js",
+      "size": 574835,
+      "sha256": "d04a8987c6bbbcefd63df243f7cc7cb3f950c99ccc55c3ef9d12b05ee4249874",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-BiaxaGvk.css",
+      "size": 23416,
+      "sha256": "6a9e6ea7f725e1ecf7883f5e3a78974c2dd600504906cbdeff1b679f9875b58b",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 526,
+      "sha256": "fdf2a32a88965e37a8005047b4215bdc25750596536ca2d028e85cda2e54f05b",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 420,
+      "sha256": "8e6668726e81e2628c65012b334d1f016dce13805d60293aea8c5883c4a0335c",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 5138,
+      "sha256": "06f7720988dbf4dcd9f801344348d1ce7d82f4b6e6c7ecae6cb1e1e94c935c01",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "bd237b25fe059a8fd2d569fa6cb8463c9db75f8f72de94deb1d31f6049b33b85",
+  "approvedAt": "2026-12-25T06:21:51.643Z"
+}

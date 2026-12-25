@@ -104,3 +104,4 @@ th { color: var(--heading); }
 @media (prefers-reduced-motion: no-preference) { .ring-value { animation: fill-ring 1s .18s ease-out backwards; } }
 @keyframes fill-ring { from { stroke-dashoffset: 100; } }
 .outcome-legend { display: flex; gap: 16px; font-size: .9rem; margin-top: 4px; }
+@media (max-width: 600px) { .score-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; padding-inline: 12px; } }

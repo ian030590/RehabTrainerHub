@@ -216,7 +216,7 @@ test('confirmation has three actions, wraps focus in both directions and returns
 
 test('the tutorial ships in brake-reaction 1.3.3', async () => {
   const pkg = JSON.parse(await readGame('package.json'));
-  assert.equal(pkg.version, '1.3.3');
+  assert.equal(pkg.version, '1.3.4');
 });
 
 test('brake-reaction Escape routes each screen, guards repeated presses and waits for result saving', async () => {

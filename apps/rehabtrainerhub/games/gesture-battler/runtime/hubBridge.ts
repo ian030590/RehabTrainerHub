@@ -64,6 +64,7 @@ export function InstallHubBridge() {
     language = message.language === 'en' ? 'en' : 'zh';
     const inputState = { sessionNonce: nonce, sequence: -1 };
     window.dispatchEvent(new CustomEvent('game:language', { detail: language }));
+    window.dispatchEvent(new CustomEvent('game:theme', { detail: message.theme }));
     const supportsEscape = message.escapeCommand === true;
     let lastEscapeId = 0;
     port.onmessage = ({ data }) => {

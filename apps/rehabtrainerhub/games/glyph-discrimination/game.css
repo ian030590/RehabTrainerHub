@@ -114,7 +114,8 @@ button:disabled { cursor: default; }
 .experiment-results h2:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .metrics dd { font-size: 1.35rem; color: var(--heading); }
 .metrics dt { font-size: .95rem; color: var(--text-muted); }
-.result-glyph { display: inline-block; width: 24px; height: 24px; vertical-align: middle; }
+.result-glyph { display: inline-block; width: 24px; height: 24px; vertical-align: middle; color: #24201d; background: #fcf9f3; }
+.incorrect-text .result-glyph { color: hsl(0 72% 45%); }
 @media (min-width: 640px) {
   .practice-header { padding: 32px 40px 8px; }
   .practice-field { padding-inline: 32px; }
@@ -133,3 +134,10 @@ button:disabled { cursor: default; }
   .cue-stage, .choice-stage { animation: show-stage .18s ease-out both; }
   @keyframes show-stage { from { opacity: 0; } to { opacity: 1; } }
 }
+@media (max-width: 639px) {
+  .game-interrupt-panel .config-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .game-interrupt-panel .config-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding-inline: 12px; }
+}
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* The results page takes the panel colours, so its text does too. */
+.glyph-phase-results { color: var(--text); }

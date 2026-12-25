@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "time-perception",
+  "version": "1.1.4",
+  "name": "時間感知",
+  "description": "看圓點亮多久，再重現、比較或估計那段時間，練習對時間長短的掌握。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-peKrY3Z4.js",
+      "size": 576149,
+      "sha256": "95f9a99c42835dcb32c25b7e8a737311e78bbf5ee479099c216ea22eedc49d1c",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CeReGcPc.css",
+      "size": 22890,
+      "sha256": "407e1aaf00a71bdf509a8880ea7832010e1717cf4ffb44024869f3cc46475929",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 519,
+      "sha256": "19edd1ee6f9f313cd19936bd23e908289946de4a547b38d2be72fc47f2db6efa",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 402,
+      "sha256": "1a9b383df2963bd18ba247af72efc5f6a03ad5681d7b68f416c61a5dcf040085",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 4432,
+      "sha256": "b65eab407462c2655c528bb7421380e92d582a614babe82c552f58833e7bb429",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "fc65552df641a6df3feedea45ceecce8f50ceedde089a9564c82a4fe9cb1f61c",
+  "approvedAt": "2026-12-25T06:29:49.558Z"
+}

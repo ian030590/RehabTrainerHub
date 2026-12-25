@@ -28,6 +28,7 @@ export async function CheckGestureBattler({ game, evaluate, send, until, session
       fields: section?.querySelectorAll('input, select').length,
       actionsDisplay: actions && getComputedStyle(actions).display,
       actionsGap: actions && getComputedStyle(actions).gap,
+      phone: innerWidth < 640,
       primaryBackground: getComputedStyle(primary).backgroundColor,
       secondaryBackground: getComputedStyle(secondary).backgroundColor,
       bodyScroll: getComputedStyle(document.querySelector('form .training-config-body')).overflowY };
@@ -35,7 +36,8 @@ export async function CheckGestureBattler({ game, evaluate, send, until, session
   assert.equal(settingsLayout.heading, english ? 'Session settings' : '活動設定', 'Settings use the drawing defense section layout.');
   assert.equal(settingsLayout.fields, 4, 'All existing gesture settings remain in the section.');
   assert.equal(settingsLayout.actionsDisplay, 'flex', 'Settings actions use a separate footer row.');
-  assert.equal(settingsLayout.actionsGap, '12px');
+  // Phones keep the two buttons on one line, 8px apart.
+  assert.equal(settingsLayout.actionsGap, settingsLayout.phone ? '8px' : '12px');
   assert.notEqual(settingsLayout.primaryBackground, settingsLayout.secondaryBackground);
   assert.equal(settingsLayout.bodyScroll, 'auto', 'Settings scroll without moving the footer.');
   await set('enemyMaxHp', 0);

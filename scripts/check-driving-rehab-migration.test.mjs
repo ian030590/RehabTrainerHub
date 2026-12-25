@@ -133,6 +133,13 @@ test('driving keeps numeric results, unanswered events, zero latency and unfinis
     { gameId: 'driving-rehab', version: '2.0.0', sessionNonce: 'a'.repeat(64), sequence: -1, complete: false }), true);
 });
 
+test('the driving rows are described as lane-crossing events in both languages', async () => {
+  const analysis = await readFile(resolve(gameRoot, 'ScoreAnalysis.tsx'), 'utf8');
+  assert.match(analysis, /Each row is one lane-crossing event\./);
+  assert.match(analysis, /每列是一次車輛跨越車道的事件/);
+  assert.doesNotMatch(analysis, /理解題/);
+});
+
 test('original driving physics, input calibration, timing, map and model bytes remain intact', async () => {
   for (const [file, digest] of Object.entries(legacy.hashes)) {
     const bytes = await readFile(resolve(gameRoot, file));
@@ -177,7 +184,7 @@ test('driving owns its UI and resources and is excluded from the Hub bundle', as
   }
   for (const file of ['settings.json', 'score.json']) await assert.rejects(access(resolve(gameRoot, file)));
   const pkg = JSON.parse(await readFile(resolve(gameRoot, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '2.2.3');
+  assert.equal(pkg.version, '2.2.4');
   for (const name of ['react', 'react-dom', 'jspsych', 'tone']) assert.ok(pkg.dependencies[name], name);
   assert.ok(pkg.rehabTrainer.capabilities.includes('gamepad'));
   assert.ok(pkg.rehabTrainer.capabilities.includes('settings-storage'));

@@ -27,6 +27,7 @@ h2, h3, p, dl, dd { margin: 0; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 button:enabled:active { translate: 0 1px; }
+.training-panel, .experiment-results { color: var(--text); }
 #game {
   height: 100dvh; width: 100%; min-width: 0;
   display: grid; place-items: center;
@@ -121,3 +122,10 @@ input[type=radio], input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin:
   .experiment-results .score-key-grid > div { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { button:enabled:active { translate: none; } }
+@media (max-width: 639px) {
+  .game-interrupt-panel .config-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .game-interrupt-panel .config-actions button { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding-inline: 12px; }
+}
+@media (max-width: 639px) { .game-tour { padding: 16px; } }
+/* The results page takes the panel colours, so its text does too. */
+.visual-perception-phase-results { color: var(--text); }

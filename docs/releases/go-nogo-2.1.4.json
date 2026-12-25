@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "go-nogo",
+  "version": "2.1.4",
+  "name": "通行與抑制反應（Go/No-go）",
+  "description": "看到通行訊號時反應，看到禁止訊號時抑制衝動，練習持續專注與抑制控制。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BzFn4G2h.js",
+      "size": 574296,
+      "sha256": "3638e4bf38e130dfea38bb9a79302356b2f0c03bcdc8bfa8ac5c2c4024a8a85f",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CeLr7YWa.css",
+      "size": 23062,
+      "sha256": "da346c9b0419a758cccc574f14c4cf3c653df4c7f3f90aad10d1db61f9593ccb",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "game.json",
+      "size": 548,
+      "sha256": "6ddb9c1f2db99decddc2b4cb788102ca7e380e8e7e6f713147fd846db6bef87f",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 425,
+      "sha256": "0925d93ec48d0d2b220bd5ede8a062d0e42314306b1e8dd5468ad714e4b0b1d1",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 3318,
+      "sha256": "749f4e20c6b47a1a34d04d79a51a7fe2587fbf96dd2cde3fb58395b9a1bfc904",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "d800d55d5a3da637e0bd9aedb1fa2cf671156e84f90887d29b80cdbcf565ab97",
+  "approvedAt": "2026-12-25T05:49:11.508Z"
+}

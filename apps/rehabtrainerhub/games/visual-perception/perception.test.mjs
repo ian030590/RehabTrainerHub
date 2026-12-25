@@ -172,11 +172,11 @@ test('a finished Hub session sends one score, retries saving and waits for the r
   const schema = 'trainerhub.game/v1';
   const sessionNonce = 'a'.repeat(64);
   const bridge = await LoadLocalModule('runtime/hubBridge.ts', {
-    '../package.json': { version: '1.0.0' }, './soundManager': { DisposeAudioFeedback() {} },
+    '../package.json': { version: '1.0.1' }, './soundManager': { DisposeAudioFeedback() {} },
   }, { window, document: { referrer: origin + '/practice' }, URL, Event, CustomEvent, performance });
   bridge.InstallHubBridge();
   window.dispatchEvent(Object.assign(new Event('message'), { source: parent, origin, ports: [port], data: {
-    schema, type: 'init', gameId: 'visual-perception', version: '1.0.0', sessionNonce, language: 'en',
+    schema, type: 'init', gameId: 'visual-perception', version: '1.0.1', sessionNonce, language: 'en',
     escapeCommand: true, settings: { trialCount: 12 },
   } }));
   assert.equal(bridge.IsHubGame(), true);

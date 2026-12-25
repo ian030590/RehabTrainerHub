@@ -103,7 +103,7 @@ test('Plus-Minus rows keep the original columns, add the number and answer, and 
 });
 
 test('Plus-Minus owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'PlusMinusSwitch', category: 'higher-cognition', version: '2.1.3' });
+  await CheckGamePackaging(gameId, { component: 'PlusMinusSwitch', category: 'higher-cognition', version: '2.1.4' });
 });
 
 test('Plus-Minus private bridge accepts only its own parent and replays settings and language', async () => {

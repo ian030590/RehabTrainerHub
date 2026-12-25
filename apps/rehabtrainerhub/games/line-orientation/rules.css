@@ -29,9 +29,10 @@
 
 .training-config-navigation-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 639px) {
-  .game-settings-dialog .training-config-navigation-buttons { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .training-panel .training-config-navigation-buttons { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .training-confirmation .training-config-navigation-buttons { justify-content: stretch; }
+  /* Buttons of one group share a line and wrap only when their labels cannot fit. */
+  .training-config-navigation-buttons { width: 100%; }
+  .training-config-navigation-buttons .btn,
+  .training-config-navigation-buttons .config-start-btn { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding-inline: 12px; }
 }
 .training-panel .config-actions button:focus-visible,
 .training-config-navigation-buttons .btn:focus-visible {

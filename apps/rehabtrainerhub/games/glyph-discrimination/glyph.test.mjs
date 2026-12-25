@@ -139,7 +139,7 @@ test('the private port sends one result, retries its save and releases a queued 
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
   });
   const bridge = {};
-  const version = '1.0.0';
+  const version = '1.0.1';
   runInNewContext(outputText, {
     exports: bridge, window, document, Event, CustomEvent, URL, performance,
     require: id => id === '../package.json' ? { version } : { DisposeAudioFeedback() {} },

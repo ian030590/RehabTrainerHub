@@ -99,7 +99,7 @@ test('reaction rows keep the original columns, add the planned wait and save thr
 });
 
 test('Reaction time owns its runtime, catalogue entry and results without Hub dependencies', async () => {
-  await CheckGamePackaging(gameId, { component: 'ReactionSignal', category: 'attention', version: '2.1.3' });
+  await CheckGamePackaging(gameId, { component: 'ReactionSignal', category: 'attention', version: '2.1.4' });
 });
 
 test('Reaction time private bridge accepts only its own parent and replays settings and language', async () => {

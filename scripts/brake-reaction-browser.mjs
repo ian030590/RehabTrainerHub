@@ -30,7 +30,6 @@ export async function CheckBrakeReaction({ game, evaluate, send, until, standalo
     const dialog = document.querySelector('dialog.game-settings-dialog');
     const cards = [...dialog.querySelectorAll('.training-config-body > section.training-setting')];
     const buttons = [...dialog.querySelectorAll('footer button')];
-    const wide = innerWidth >= 640;
     const [back, confirm] = buttons.map(button => button.getBoundingClientRect());
     return {
       cards: cards.map(card => ({
@@ -42,7 +41,8 @@ export async function CheckBrakeReaction({ game, evaluate, send, until, standalo
       backdrop: getComputedStyle(dialog, '::backdrop').backdropFilter,
       fits: dialog.scrollWidth <= dialog.clientWidth,
       targets: [...buttons, ...dialog.querySelectorAll('select')].every(control => control.getBoundingClientRect().height >= 44),
-      order: wide ? confirm.left > back.left : confirm.top > back.top && confirm.width === back.width
+      // The two buttons share one line at every width.
+      order: confirm.left > back.left && Math.abs(confirm.top - back.top) < 1
     };
   })()`);
   assert.deepEqual(controls.cards, [
