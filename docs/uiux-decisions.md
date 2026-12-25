@@ -1,6 +1,6 @@
 # UI and UX decision ledger
 
-Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 936 product decisions, with 761 active (758 automated, 3 manual) and 175 superseded. UX-000 is the maintenance guard.
+Inventory through `7d98a009` covers 612 reachable commits. 375 are cited as decision sources and 237 appear in the review appendix. The ledger has 937 product decisions, with 762 active (759 automated, 3 manual) and 175 superseded. UX-000 is the maintenance guard.
 
 Dates are Git author dates. Sources include the implementation and later tests that codified it. For a retired portal, a replacement commit can identify the removal of its entire screen rather than a one-for-one restyling. CSS values document an observable choice in that revision; a change of implementation alone does not establish a separate owner instruction. A named game case may belong to a parameterized suite.
 
@@ -83,6 +83,7 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-959 | Game layout | On a phone the digit-search field grows while the round card shows, so both buttons are visible without scrolling. | a5ba038f 2026-12-25 | active | `apps/rehabtrainerhub/games/digit-search/digit-search.test.mjs` on a phone the field grows while the round card shows, so its buttons need no scrolling |
 | UX-960 | Game results | A difference that rounds to zero shows no sign in plus-minus and brake-reaction. | a5ba038f 2026-12-25 | active | `scripts/check-plus-minus-game.test.mjs` seconds that round to zero never show a minus or plus sign |
 | UX-961 | Game tutorials | In every activity, scrolling inside the tutorial card does not lay it out again, so the card keeps its place. | a5ba038f 2026-12-25 | active | `scripts/check-game-spotlight-tour.test.mjs` scrolling inside the tutorial card never lays it out again, in any game |
+| UX-962 | Game controls | On a touch screen, the tap that brakes in brake-reaction does not also click the result card that opens under the finger, so focus stays on Continue. | a5ba038f 2026-12-25 | active | `apps/rehabtrainerhub/games/brake-reaction/brake.test.mjs` a touch that brakes never also clicks the card that opens under the finger |
 
 ## Shared frame, progress and guide
 

@@ -220,7 +220,10 @@ export function RunningView({ round, settings, scenario, index, demo, paused, fr
       if (IsBrakeKey(event)) BrakeInput(event);
     }, { ...listeners, capture: true });
     brake.addEventListener('pointerdown', event => {
-      if (event.isPrimary && event.button === 0) BrakeInput(event);
+      if (!event.isPrimary || event.button !== 0) return;
+      // The result card opens under the finger. Without this, lifting it also clicks the card. It must outlive the round's listeners.
+      if (event.pointerType === 'touch') brake.addEventListener('touchend', end => end.preventDefault(), { once: true, passive: false });
+      BrakeInput(event);
     }, listeners);
     brake.addEventListener('click', event => {
       if (event.detail === 0) BrakeInput(event);

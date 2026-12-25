@@ -728,3 +728,26 @@ test('a distraction difference that rounds to zero shows no minus sign', async (
   assert.match(markup, /<dd>0\.0 m<\/dd>/);
   assert.doesNotMatch(markup, /-0\.0/);
 });
+
+test('a touch that brakes never also clicks the card that opens under the finger', () => {
+  const source = readFileSync(new URL('./RunningView.tsx', import.meta.url), 'utf8');
+  const start = source.indexOf("brake.addEventListener('pointerdown'");
+  const block = source.slice(start, source.indexOf("brake.addEventListener('click'", start));
+  assert.ok(start > 0 && block.includes('BrakeInput'));
+  const { outputText } = ts.transpileModule(block, { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+  const round = new AbortController();
+  const brake = new EventTarget();
+  let presses = 0;
+  // Braking ends the round, which removes the round's own listeners before the finger lifts.
+  const BrakeInput = () => { presses++; round.abort(); };
+  runInNewContext(outputText, { brake, BrakeInput, listeners: { signal: round.signal } });
+  const Fire = (type, values = {}) => {
+    const event = Object.assign(new Event(type, { cancelable: true }), values);
+    brake.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  Fire('pointerdown', { isPrimary: true, button: 0, pointerType: 'touch' });
+  assert.equal(presses, 1);
+  assert.equal(Fire('touchend'), true, 'The browser sends no click after this touch.');
+  assert.equal(Fire('touchend'), false, 'Later touches are left alone.');
+});
