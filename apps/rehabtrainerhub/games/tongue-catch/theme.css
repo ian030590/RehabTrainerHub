@@ -1,5 +1,5 @@
 /* Colours for settings, tutorial, confirmation, pause, exit question and results: warm and low-glare, with a dark version.
-   The play screen keeps the values on :root, so what is practised looks the same in either mode.
+   The play screen keeps the values on :root, so what is played looks the same in either mode.
    runtime/theme.ts picks the mode: the Hub's choice inside the Hub, the device setting otherwise. */
 .game-settings-dialog, .training-panel, .game-tour, .game-tour-spotlight, .experiment-container, .game-interrupt-overlay, .game-interrupt-panel, .tongue-calibration-card {
   color-scheme: light;
