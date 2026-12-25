@@ -124,10 +124,14 @@ test('previewReleases lists only releases whose preview matches the local file b
     const { preview } = await Json(`../games/${id}/public/game.json`);
     const folder = new URL('../../../docs/releases/', import.meta.url);
     const receipts = (await readdir(folder)).filter(name => name.startsWith(id + '-') && name.endsWith('.json'));
-    const receipt = (await Promise.all(receipts.map(name => Json(new URL(name, folder))))).find(row => row.contentSha256 === digest);
+    const rows = (await Promise.all(receipts.map(name => Json(new URL(name, folder))))).filter(row => row.gameId === id);
+    const receipt = rows.find(row => row.contentSha256 === digest);
     assert.equal(receipt?.gameId, id, `Run npm run sync:games: ${id}`);
     const bytes = await readFile(new URL(`../games/${id}/public/${preview}`, import.meta.url));
     assert.equal(receipt.files.find(file => file.path === preview)?.sha256, createHash('sha256').update(bytes).digest('hex'), `Run npm run sync:games: ${id}`);
+    const newer = rows.filter(row => row.version.localeCompare(receipt.version, 'en', { numeric: true }) > 0
+      && row.files?.some(file => file.path === preview && file.sha256 === receipt.files.find(item => item.path === preview).sha256));
+    assert.deepEqual(newer.map(row => row.version), [], `A newer release has the same preview. Run npm run sync:games: ${id}`);
   }
 });
 
