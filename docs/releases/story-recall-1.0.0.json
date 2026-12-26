@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "gameId": "story-recall",
+  "version": "1.0.0",
+  "name": "編故事記詞",
+  "description": "讀短故事，把畫底線的詞想成畫面，收起文字後順著故事想回來。也可以拿幾個詞自己編故事。一次一題、不限時。",
+  "entry": "index.html",
+  "runtime": {
+    "name": "native",
+    "major": 1
+  },
+  "presentation": "game",
+  "capabilities": [
+    "audio",
+    "fullscreen",
+    "keyboard",
+    "pointer",
+    "settings-storage",
+    "touch"
+  ],
+  "files": [
+    {
+      "path": "assets/index-BGxSwDL6.js",
+      "size": 622913,
+      "sha256": "4312ed575bb00fcf6ca4b8f5e6b48873180680b8519686d59684ae77d5d0258a",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "assets/style-CHBsEaW5.css",
+      "size": 16049,
+      "sha256": "cd9491a5743e42b4632ea75b773d1ccbabeb378d2ce057d89635d3299afa9caa",
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "favicon.svg",
+      "size": 217,
+      "sha256": "d4132897f4b6d0f58f1fd4cba65dea6dda5feb9d7a5af5244f3f7436dd961d78",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "game.json",
+      "size": 627,
+      "sha256": "9060b301b35e4b8b8be4d30a7dd40b6c662f6f30b57b045b7849afe4c3725dea",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "size": 463,
+      "sha256": "cb0a780449eafddd7e0a480c1d8385018a333de5f2f06be76c37dd5ec3011019",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "preview.webp",
+      "size": 11054,
+      "sha256": "152277222aea8098e415543b63dc0ce1bc754f44369efca030437250fb980ed0",
+      "contentType": "image/webp"
+    }
+  ],
+  "contentSha256": "9ee7bbc94700eeede0eb8ee671101dc27de906aa2001ecf75b8ab6a46fda28d1",
+  "approvedAt": "2026-12-26T02:52:27.677Z"
+}
