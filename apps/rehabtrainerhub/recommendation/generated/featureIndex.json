@@ -520,7 +520,7 @@
           "score": 0.5816
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "digit-search": {
       "derivedFunctionTags": {
@@ -549,7 +549,7 @@
           "score": 0.7143
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "digit-span": {
       "derivedFunctionTags": {
@@ -823,7 +823,7 @@
           "score": 0.6762
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "every-ball-response": {
       "derivedFunctionTags": {
@@ -951,7 +951,7 @@
           "score": 0.4297
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "flanker": {
       "derivedFunctionTags": {
@@ -1126,7 +1126,7 @@
           "score": 0.6571
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "go-nogo": {
       "derivedFunctionTags": {
@@ -1251,7 +1251,7 @@
           "score": 0.5776
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "hex": {
       "derivedFunctionTags": {
@@ -1518,7 +1518,7 @@
           "score": 0.6571
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "maze": {
       "derivedFunctionTags": {
@@ -2196,7 +2196,7 @@
           "score": 0.5286
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "sart": {
       "derivedFunctionTags": {
@@ -3001,7 +3001,7 @@
           "score": 0.6571
         }
       ],
-      "reviewStatus": "draft"
+      "reviewStatus": "confirmed"
     },
     "whack-a-mole": {
       "derivedFunctionTags": {
@@ -3052,7 +3052,7 @@
       "reviewStatus": "confirmed"
     }
   },
-  "inputSha256": "ddfdfa5d6a3616168662fcfe8bf868f831fb61a4e0e3b0ec3fa047adab88013c",
+  "inputSha256": "92d952f10ad142b58614601a9687398fbf0b4fa49cf5da7bc3cbacfbbb97b316",
   "similarityScores": {
     "antisaccade": {
       "attention-network-task": 0.6615,

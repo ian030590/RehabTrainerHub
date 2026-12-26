@@ -83,7 +83,7 @@ ICF 代碼須出自 WHO ICF 2001 雙語版。採用後續版本新增的代碼�
 
 ## 標籤審閱重點
 
-擁有者已確認現有 56 款官方活動的標籤。新增活動依上述流程以 `draft` 開始。
+擁有者已確認 65 款官方活動的標籤，`story-recall` 仍為 `draft`。新增活動依上述流程以 `draft` 開始。
 
 - `oculomotor-training`、`hart-chart`、`hex-schulte`、`antisaccade`、`exploratory-saccade`、`ufov` 的眼動或周邊視野標籤有些取自玩家所見的指示與畫面設計。眼動練習僅在啟用 WebGazer 時記錄眼動，其餘這些作業的作答資料無法直接確認凝視位置或掃視軌跡。
 - `digit-span`、`n-back`、`letter-memory`、`keep-track` 的語音迴路依可念出的刺激及短暫保留需求標註。實際使用的記憶策略由玩家決定。

@@ -4269,7 +4269,7 @@
       }
     },
     "line-orientation": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "visual_perception.pattern_recognition": 2
       },
@@ -4326,7 +4326,7 @@
       }
     },
     "glyph-discrimination": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "visual_perception.pattern_recognition": 2,
         "working_memory.visuospatial_sketchpad": 2
@@ -4385,7 +4385,7 @@
       }
     },
     "visual-perception": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "visual_perception.oculomotor.fixation": 2,
         "visual_perception.visual_field": 2,
@@ -4448,7 +4448,7 @@
       }
     },
     "digit-search": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "visual_perception.scanning": 2,
         "attention.selective": 2
@@ -4507,7 +4507,7 @@
       }
     },
     "find-the-word": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "language.naming": 2,
         "language.reading": 1
@@ -4565,7 +4565,7 @@
       }
     },
     "errands-along-the-way": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "working_memory.phonological_loop": 2,
         "language.reading": 1
@@ -4623,7 +4623,7 @@
       }
     },
     "daily-machines": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "higher_cognition.planning": 0,
         "language.reading": 2,
@@ -4683,7 +4683,7 @@
       }
     },
     "hear-read": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "language.auditory_comprehension": 1,
         "language.reading": 2
@@ -4741,7 +4741,7 @@
       }
     },
     "remember-name": {
-      "reviewStatus": "draft",
+      "reviewStatus": "confirmed",
       "functionTags": {
         "attention.divided": 0,
         "executive.inhibition": 0,
