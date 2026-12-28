@@ -22,7 +22,7 @@ const examples = {
   en: Example([
     ['A scarecrow held a wind chime.', ['scarecrow', 'stands in a field', 'a straw hat and open arms'], ['wind chime', 'a hanging ornament that sounds', 'silver tubes ringing']],
     ['A hot air balloon drifted past the telescope.', ['hot air balloon', 'travels through the sky', 'a striped globe with a basket'], ['telescope', 'for seeing far away', 'a long tube on three legs']],
-    ['A penguin rode down on a sledge.', ['penguin', 'a bird that cannot fly', 'a black back and a white front'], ['sledge', 'used on snow', 'two curved runners']],
+    ['A penguin rode down on a sled.', ['penguin', 'a bird that cannot fly', 'a black back and a white front'], ['sled', 'used on snow', 'two curved runners']],
   ], [
     ['abacus', 'for counting', 'wooden beads clicking on rods'], ['dolphin', 'a sea animal', 'a sleek shape leaping'], ['hourglass', 'measures time', 'sand falling grain by grain'],
     ['camel', 'a desert animal', 'two humps on its back'], ['cogwheel', 'a machine part', 'a ring of teeth turning'], ['peacock', 'a showy bird', 'a fan of blue and green'],

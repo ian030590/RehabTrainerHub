@@ -222,6 +222,7 @@ test('the story shows the targets marked, and they are gone while recalling', ()
 
 test('the tour points at controls that exist in the example it shows', () => {
   const { GetTutorialSteps, TutorialSessions } = LoadModule('./rules/tutorialSteps');
+  assert.doesNotMatch(readFileSync(here('rules/tutorialSteps.ts'), 'utf8'), /\bsledge\b/i, 'the English copy uses American spelling');
   for (const language of languages) for (const way of ['story', 'own']) for (const answer of ['self', 'grid']) {
     const settings = base({ way, answer });
     const steps = GetTutorialSteps(language, settings), examples = TutorialSessions(settings, language);
