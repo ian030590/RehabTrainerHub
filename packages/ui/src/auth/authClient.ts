@@ -66,14 +66,10 @@ export interface HabitFrequency<Unit extends string> {
 }
 
 export interface RehabProfile {
+  /** Empty when not provided. */
   ageRange: string;
+  /** Empty when not provided. */
   gender: string;
-  nationality: string;
-  chronicDiagnoses: string[];
-  smokingStatus: HabitStatus;
-  smokingFrequency?: HabitFrequency<SmokingUnit>;
-  alcoholStatus: HabitStatus;
-  alcoholFrequency?: HabitFrequency<AlcoholUnit>;
 }
 
 export interface AuthUser {
@@ -506,6 +502,18 @@ export async function SaveAuthProfile(
   if (GetAuthToken() !== token) throw new Error('Unable to save profile.');
   CacheAccountSubjectId(payload.user);
   return payload.user;
+}
+
+/** Deletes the signed-in account and the records linked to it. A failure carries the HTTP status. */
+export async function DeleteAuthAccount(apiBase: string | undefined, expectedUserId: string): Promise<void> {
+  const token = GetAuthToken();
+  if (!token || GetAuthUserIdFromToken(token) !== expectedUserId) throw new Error('Unable to delete account.');
+  const response = await fetch(BuildApiUrl(apiBase, '/api/auth/account'), {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirm: 'delete' }),
+  });
+  if (!response.ok) throw Object.assign(new Error('Unable to delete account.'), { status: response.status });
 }
 
 export async function SaveRemoteTrainingRecord(

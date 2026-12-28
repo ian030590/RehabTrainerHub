@@ -102,7 +102,7 @@ export function RejectDisallowedOrigin(request, env) {
 export function CorsHeaders(request, env) {
   const origin = request.headers.get('Origin');
   const headers = {
-    'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -442,26 +442,11 @@ export function ToPublicUser(row, subjectId) {
     email: row.email || undefined,
     avatarUrl: row.avatar_url || undefined,
     role: ['patient', 'therapist', 'admin'].includes(row.role) ? row.role : 'patient',
-    profileCompleted: HasCompletedProfile(row),
+    // Both answers are optional; this flag only tells older clients not to ask again.
+    profileCompleted: Boolean(row.profile_completed_at),
+    profile: { ageRange: row.age_range || '', gender: row.gender || '' },
     privacyAcceptedAt: row.privacy_accepted_at || undefined,
   };
-}
-
-function HasCompletedProfile(row) {
-  const profile = row.profile_json ? SafeJsonParse(row.profile_json) : null;
-  if (!profile || typeof profile !== 'object') return false;
-
-  return Boolean(
-    row.profile_completed_at
-    && profile.ageRange
-    && profile.gender
-    && profile.nationality
-    && Array.isArray(profile.chronicDiagnoses)
-    && profile.smokingStatus
-    && profile.alcoholStatus
-    && (profile.smokingStatus !== 'current' || profile.smokingFrequency?.amount)
-    && (profile.alcoholStatus !== 'current' || profile.alcoholFrequency?.amount)
-  );
 }
 
 export function SafeJsonParse(value) {

@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { CreateIdentityGuard } from '../packages/ui/src/auth/identityGuard.ts';
 import * as channelRules from '../packages/ui/src/selfContainedGame.js';
 import * as activityHistory from '../apps/rehabtrainerhub/app/lobbyActivityHistory.js';
+import * as playContext from '../apps/rehabtrainerhub/app/playContext.js';
 
 const appRoot = new URL('../apps/rehabtrainerhub/app/', import.meta.url);
 const module = { runtimeId: 'reading-training', copy: { en: { title: 'Reading' }, 'zh-TW': { title: '閱讀' } } };
@@ -85,6 +86,7 @@ async function Overlay(options = {}) {
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: { captureNotice: 'Adjust settings and press start.' } }) },
     '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
     '../lobbyActivityHistory.js': activityHistory,
+    '../playContext.js': playContext,
     '@rehab-trainer/ui/rawCoordinateRecorder.js': { CreateRawCoordinateRecorder: () => ({ Files: () => [], Reset() {} }) },
     '@rehab-trainer/ui/sensorInputHost.js': { CreateSensorInputHost: () => null },
     window: { localStorage: storage, location: { origin: 'https://hub.example' }, addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, scrollTo() {} },

@@ -17,6 +17,7 @@ export function PrivacyContent() {
         <ul>
           {copy.collectedItems.map((item) => <li key={item}>{item}</li>)}
         </ul>
+        <p>{copy.collectedNote}</p>
       </section>
 
       <section>
@@ -26,7 +27,9 @@ export function PrivacyContent() {
 
       <section>
         <h2>{copy.retention}</h2>
-        <p>{copy.retentionBody}</p>
+        <ul>
+          {copy.retentionItems.map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </section>
 
       <section>
@@ -36,7 +39,16 @@ export function PrivacyContent() {
 
       <section>
         <h2>{copy.access}</h2>
-        <p>{copy.accessBody}</p>
+        <ul>
+          {copy.accessItems.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </section>
+
+      <section>
+        <h2>{copy.rights}</h2>
+        <ul>
+          {copy.rightsItems.map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </section>
 
       <section>

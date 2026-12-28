@@ -198,8 +198,8 @@ test('profile drafts reload on cross-tab token changes and carry their owner to 
   const source = read('packages/ui/src/components/AuthPanel.tsx');
   assert.ok(/addEventListener\('storage', handleStorage\)/.test(source), 'AuthPanel must observe cross-tab identity changes.');
   assert.ok(/event.key === authTokenKey/.test(source));
-  assert.ok(/setProfile\(CreateEmptyProfile\(\)\)/.test(source), 'Leaving a profile owner must clear the old medical draft.');
-  assert.ok(/SaveAuthProfile\(apiBase, cleanedProfile, user.id\)/.test(source), 'Profile saves must carry the displayed draft owner.');
+  assert.ok(/setProfile\(CreateEmptyProfile\(\)\)/.test(source), 'Leaving a profile owner must clear the old draft.');
+  assert.ok(/SaveAuthProfile\(apiBase, profile, user.id\)/.test(source), 'Profile saves must carry the displayed draft owner.');
 });
 
 test('logout cancels the cookie-session reload triggered by clearing the token', async () => {

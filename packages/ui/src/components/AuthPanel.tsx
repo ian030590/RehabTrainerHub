@@ -5,10 +5,10 @@ import {
   authTokenKey,
   type AuthLocale,
   type AuthUser,
-  type HabitStatus,
   type RehabProfile,
   BuildAuthStartUrl,
   ClearAuthToken,
+  DeleteAuthAccount,
   FetchCurrentAuthUser,
   FetchSharedAuthSession,
   GetAuthApiOrigin,
@@ -37,16 +37,7 @@ interface AuthPanelProps {
   turnstileSiteKey?: string;
 }
 
-type AuthText = (typeof text)[keyof typeof text];
 type AccountDialogMode = 'register' | 'login';
-
-const chronicOptions = [
-  'centralNervousSystem',
-  'metabolic',
-  'developmental',
-  'psychotic',
-  'neurotic',
-] as const;
 
 const text = {
   zhTW: {
@@ -56,20 +47,21 @@ const text = {
     authEntry: '註冊/登入',
     loginGoogle: '使用 Google 登入',
     logout: '登出',
-    completeProfile: '完成問卷',
-    profileNeeded: '可完成基本資料與醫療史問卷，讓登入後的訓練紀錄用於分組分析與網站改善。',
+    accountData: '帳號資料',
     privacyTitle: '隱私權政策與資料蒐集說明',
     privacyIntro:
       '註冊/登入後可以跨裝置保存與查看訓練紀錄。送出前請確認你了解以下資料蒐集方式。',
     privacyItems: [
-      '登入帳號資料只用於建立登入狀態與辨識同一位使用者。',
-      '會請你填寫基本資料問卷：年齡、性別與國籍。',
-      '會請你填寫醫療史問卷：醫師診斷的慢性病類別、抽菸與喝酒習慣。',
-      '訓練紀錄會包含使用的工具、訓練項目、難度、時間與分數。',
-      '未登入時，網站仍會以儲存在此瀏覽器的隨機假名識別碼保存當次紀錄；登入後的紀錄會另與帳號關聯。',
+      '蒐集者是居家訓練網。資料只用來提供帳號與紀錄功能，以及改善網站，不用於研究。',
+      '帳號資料（名稱、email、登入服務代號）用來登入與辨識同一位使用者。',
+      '訓練紀錄包含活動、設定、時間、成績，以及裝置類型、操作方式、介面語言和遊玩時長。',
+      '年齡層和性別可以不填。本站不收病史、抽菸、喝酒或國籍。',
+      '管理員和負責你帳號的授權人員看得到你的名稱、email 與訓練紀錄。',
+      '每回合明細，以及相機活動的座標，會以隨機代號存成檔案。影像不會保存。',
+      '資料存放在 Cloudflare 與 pCloud（歐盟），保存到你刪除帳號為止；已封存的明細檔案除外。',
+      '你可以隨時查看或修改填過的資料，也可以刪除帳號。',
+      '未登入時，紀錄會以這個瀏覽器的隨機代號保存；登入後的紀錄則連到帳號。',
     ],
-    privacySensitive:
-      '慢性病欄位請只填寫已由醫師診斷的狀況；若沒有醫師診斷，請勿自行猜測填寫。',
     privacyPolicyLink: '開啟完整隱私權政策',
     agree: '我已閱讀並同意',
     authTitleRegister: '註冊 Rehab Trainer Hub',
@@ -93,44 +85,25 @@ const text = {
     accountCreated: '帳號建立完成，請使用同一組 email 與密碼登入。',
     verificationRequired: '請先完成人機驗證。',
     privacyRequired: '請先閱讀並同意隱私權政策與資料蒐集說明。',
-    profileTitle: '基本資料與醫療史問卷',
-    profileIntro: '這些資料會和登入後的訓練紀錄一起保存，用於分組分析與改善網站。你可以稍後再補填。',
-    basicQuestionnaire: '基本資料問卷',
-    medicalQuestionnaire: '醫療史問卷',
-    medicalIntro: '請只填寫已知且正確的資料；慢性病只勾選醫師已診斷的狀況。本站不會依填寫內容提供個別評估、診斷或治療。',
-    ageRange: '年齡',
+    profileTitle: '帳號資料',
+    profileIntro: '兩項都可以不填，只用來了解哪些人在使用、改善網站。未滿 18 歲請不要填。',
+    ageRange: '年齡層',
     gender: '性別',
-    nationality: '國籍',
-    selectPlaceholder: '請選擇',
-    nationalityPlaceholder: '例如：台灣',
-    chronicTitle: '是否有以下慢性病診斷',
-    chronicReminder: '慢性病欄位請只填寫已由醫師診斷的狀況；若沒有醫師診斷，請勿自行猜測填寫。',
-    centralNervousSystem: '中樞神經疾患（包含：腦傷、中風、腦腫瘤等）',
-    metabolic: '新陳代謝疾患（包含：糖尿病、甲狀腺機能異常、慢性腎臟、肝臟疾病等）',
-    developmental: '發展性疾患（包含：自閉症、亞斯伯格、過動症、發展遲緩等）',
-    psychotic: '精神病（包含：思覺失調、妄想症、躁鬱症等）',
-    neurotic: '精神官能症（包含：輕鬱症、恐慌、焦慮症等）',
-    smokingTitle: '抽菸習慣',
-    alcoholTitle: '喝酒習慣',
-    habitNone: '無',
-    habitCurrent: '有',
-    habitFormer: '已經戒掉',
-    frequency: '頻率',
-    amount: '次數或數量',
-    unit: '單位',
-    intervalWeek: '每週',
-    intervalMonth: '每月',
-    smokingPacks: '包',
-    smokingCigarettes: '根',
-    alcoholBottles: '瓶',
-    alcoholCans: '罐',
-    alcoholCups: '杯',
-    saveProfile: '儲存資料',
+    notProvided: '不填',
+    saveProfile: '儲存',
     saving: '儲存中',
-    required: '請填寫基本資料問卷中的年齡、性別與國籍。',
-    currentHabitNeedsAmount: '若選擇「有」抽菸或喝酒，請填寫頻率與數量。',
     loginFailed: '登入流程無法開始，請稍後再試。',
     profileFailed: '資料儲存失敗，請稍後再試。',
+    deleteTitle: '刪除帳號',
+    deleteIntro: '會刪除帳號、年齡層、性別和所有連到帳號的訓練紀錄。',
+    deleteAccount: '刪除帳號',
+    deleteWarning: '刪除後無法復原。已封存的明細檔案會保留，但只有隨機代號。',
+    deleteConfirm: '永久刪除',
+    deleting: '刪除中',
+    deleteKeep: '保留帳號',
+    deleteBlocked: '這個帳號有管理或投稿資料，無法在這裡刪除。請聯絡管理員。',
+    deleteFailed: '刪除沒有完成，部分檔案可能已刪除。請再試一次。',
+    accountDeleted: '帳號已刪除。',
   },
   en: {
     statusGuest: 'You can train without signing in; sign in to view account records and progress across devices.',
@@ -139,20 +112,21 @@ const text = {
     authEntry: 'Sign up / sign in',
     loginGoogle: 'Sign in with Google',
     logout: 'Sign out',
-    completeProfile: 'Complete questionnaires',
-    profileNeeded: 'You can complete the basic profile and medical history questionnaires so signed-in training records support grouped analysis and website improvement.',
+    accountData: 'Account data',
     privacyTitle: 'Privacy Policy and Data Collection Notice',
     privacyIntro:
       'Sign-up/sign-in lets you save and view training records across devices. Confirm you understand this data collection before submitting.',
     privacyItems: [
-      'Account data is used only to establish sign-in and identify the same user.',
-      'You will complete a basic profile questionnaire: age, gender, and nationality.',
-      'You will complete a medical history questionnaire: physician-diagnosed chronic condition categories, smoking habits, and alcohol habits.',
-      'Training records include the tool, training item, difficulty, time, and score.',
-      'Without sign-in, the site still saves each session under a random pseudonymous identifier stored in this browser. Signed-in records are also linked to the account.',
+      'Rehab Trainer Hub collects this data. It is used only to provide accounts and records and to improve the site, not for research.',
+      'Account data (name, email and sign-in service identifier) is used to sign you in and recognize the same user.',
+      'Training records include the activity, settings, time and results, plus device type, input method, interface language and play time.',
+      'Age group and gender are optional. The site does not collect medical history, smoking, alcohol or nationality.',
+      'Administrators and authorized staff assigned to your account can see your name, email and training records.',
+      'Round-by-round details and coordinates from camera activities are saved as files under a random identifier. Images are not stored.',
+      'Data is stored with Cloudflare and pCloud (EU) until you delete your account, except archived detail files.',
+      'You can view or change your answers at any time, and you can delete your account.',
+      'Without sign-in, records are saved under a random identifier in this browser. Signed-in records are linked to the account.',
     ],
-    privacySensitive:
-      'For chronic condition fields, only select conditions diagnosed by a physician. Do not guess or self-diagnose.',
     privacyPolicyLink: 'Open full privacy policy',
     agree: 'I have read and agree',
     authTitleRegister: 'Sign up for Rehab Trainer Hub',
@@ -176,48 +150,29 @@ const text = {
     accountCreated: 'Account created. Sign in with the same email and password.',
     verificationRequired: 'Complete the human verification first.',
     privacyRequired: 'Read and agree to the privacy policy and data collection notice first.',
-    profileTitle: 'Basic Profile and Medical History Questionnaires',
-    profileIntro: 'These fields are saved with signed-in training records for grouped analysis and website improvement. You can fill them in later.',
-    basicQuestionnaire: 'Basic Profile Questionnaire',
-    medicalQuestionnaire: 'Medical History Questionnaire',
-    medicalIntro: 'Provide only known and accurate information. Select chronic conditions only when diagnosed by a physician. This site does not provide individualized assessment, diagnosis, or treatment based on these answers.',
-    ageRange: 'Age',
+    profileTitle: 'Account data',
+    profileIntro: 'Both answers are optional. They only help us understand who uses the site and improve it. If you are under 18, please leave them blank.',
+    ageRange: 'Age group',
     gender: 'Gender',
-    nationality: 'Nationality',
-    selectPlaceholder: 'Select',
-    nationalityPlaceholder: 'For example: Taiwan',
-    chronicTitle: 'Physician-diagnosed chronic conditions',
-    chronicReminder: 'Only select chronic conditions diagnosed by a physician. Do not guess or self-diagnose.',
-    centralNervousSystem: 'Central nervous system conditions, including brain injury, stroke, or brain tumor',
-    metabolic: 'Metabolic conditions, including diabetes, thyroid disorders, chronic kidney or liver disease',
-    developmental: 'Developmental conditions, including autism, Asperger syndrome, ADHD, or developmental delay',
-    psychotic: 'Psychotic disorders, including schizophrenia, delusional disorder, or bipolar disorder',
-    neurotic: 'Neurotic disorders, including mild depression, panic, or anxiety disorders',
-    smokingTitle: 'Smoking habit',
-    alcoholTitle: 'Alcohol habit',
-    habitNone: 'No',
-    habitCurrent: 'Yes',
-    habitFormer: 'Quit',
-    frequency: 'Frequency',
-    amount: 'Amount',
-    unit: 'Unit',
-    intervalWeek: 'Per week',
-    intervalMonth: 'Per month',
-    smokingPacks: 'packs',
-    smokingCigarettes: 'cigarettes',
-    alcoholBottles: 'bottles',
-    alcoholCans: 'cans',
-    alcoholCups: 'cups',
-    saveProfile: 'Save profile',
+    notProvided: 'Not provided',
+    saveProfile: 'Save',
     saving: 'Saving',
-    required: 'Please complete age, gender, and nationality in the basic profile questionnaire.',
-    currentHabitNeedsAmount: 'When smoking or alcohol is set to Yes, frequency and amount are required.',
     loginFailed: 'Sign-in could not start. Please try again later.',
     profileFailed: 'Profile could not be saved. Please try again later.',
+    deleteTitle: 'Delete account',
+    deleteIntro: 'This deletes the account, age group, gender and every training record linked to it.',
+    deleteAccount: 'Delete account',
+    deleteWarning: 'This cannot be undone. Archived detail files are kept under a random identifier.',
+    deleteConfirm: 'Delete permanently',
+    deleting: 'Deleting',
+    deleteKeep: 'Keep account',
+    deleteBlocked: 'This account manages the site or has submitted content, so it cannot be deleted here. Contact an administrator.',
+    deleteFailed: 'Deletion did not finish. Some files may already be gone. Please try again.',
+    accountDeleted: 'Account deleted.',
   },
 } as const;
 
-const ageRanges = ['0-17', '18-29', '30-39', '40-49', '50-59', '60-69', '70-79', '80+'];
+const ageRanges = ['18-29', '30-39', '40-49', '50-59', '60-69', '70-79', '80+'];
 const genderOptions = [
   { value: 'woman', zhTW: '女性', en: 'Woman' },
   { value: 'man', zhTW: '男性', en: 'Man' },
@@ -226,29 +181,8 @@ const genderOptions = [
 ] as const;
 const authSessionCheckTimeoutMs = 5_000;
 
-const defaultSmokingFrequency = {
-  interval: 'week',
-  amount: '',
-  unit: 'cigarettes',
-} as const;
-
-const defaultAlcoholFrequency = {
-  interval: 'week',
-  amount: '',
-  unit: 'cups',
-} as const;
-
 function CreateEmptyProfile(): RehabProfile {
-  return {
-    ageRange: '',
-    gender: '',
-    nationality: '',
-    chronicDiagnoses: [],
-    smokingStatus: 'none',
-    smokingFrequency: { ...defaultSmokingFrequency },
-    alcoholStatus: 'none',
-    alcoholFrequency: { ...defaultAlcoholFrequency },
-  };
+  return { ageRange: '', gender: '' };
 }
 
 function CreateEmptyAccountForm() {
@@ -265,11 +199,8 @@ function ToTextKey(locale: AuthLocale | undefined): keyof typeof text {
 
 function NormalizeProfile(profile: RehabProfile | undefined): RehabProfile {
   return {
-    ...CreateEmptyProfile(),
-    ...profile,
-    chronicDiagnoses: profile?.chronicDiagnoses ?? [],
-    smokingFrequency: profile?.smokingFrequency ?? CreateEmptyProfile().smokingFrequency,
-    alcoholFrequency: profile?.alcoholFrequency ?? CreateEmptyProfile().alcoholFrequency,
+    ageRange: ageRanges.includes(profile?.ageRange ?? '') ? profile!.ageRange : '',
+    gender: profile?.gender ?? '',
   };
 }
 
@@ -314,6 +245,9 @@ export function AuthPanel({
   const [isSubmittingAccount, setIsSubmittingAccount] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isAccountDeleted, setIsAccountDeleted] = useState(false);
   const [profile, setProfile] = useState<RehabProfile>(CreateEmptyProfile);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -337,6 +271,8 @@ export function AuthPanel({
       setProfile(CreateEmptyProfile());
       setIsProfileOpen(false);
       setIsSavingProfile(false);
+      setIsConfirmingDelete(false);
+      setIsDeleting(false);
       setError('');
     }
     profileOwnerIdRef.current = nextUser?.id ?? null;
@@ -344,14 +280,11 @@ export function AuthPanel({
     onAuthChange?.(nextUser);
     if (!nextUser) return;
 
+    setIsAccountDeleted(false);
     setPrivacyAccepted(false);
     setAccountDialogMode(null);
     setAccountForm(CreateEmptyAccountForm());
     setAccountError('');
-    if (!nextUser.profileCompleted) {
-      setProfile(NormalizeProfile(nextUser.profile));
-      setIsProfileOpen(true);
-    }
   }, [onAuthChange]);
 
   const cancelLoadUser = useCallback(() => {
@@ -583,26 +516,35 @@ export function AuthPanel({
     setProfile((current) => ({ ...current, [key]: value }));
   };
 
-  const toggleChronicDiagnosis = (value: string) => {
-    setProfile((current) => ({
-      ...current,
-      chronicDiagnoses: current.chronicDiagnoses.includes(value)
-        ? current.chronicDiagnoses.filter((item) => item !== value)
-        : [...current.chronicDiagnoses, value],
-    }));
+  const openProfile = () => {
+    setError('');
+    setProfile(NormalizeProfile(user?.profile));
+    setIsConfirmingDelete(false);
+    setIsProfileOpen(true);
   };
 
-  const validateProfile = () => {
-    if (!profile.ageRange || !profile.gender || !profile.nationality.trim()) {
-      return labels.required;
+  const deleteAccount = async () => {
+    if (!user || GetAuthUserIdFromToken(GetAuthToken()) !== user.id) {
+      applyLoadedUser(null);
+      void loadUser();
+      return;
     }
-    if (profile.smokingStatus === 'current' && !profile.smokingFrequency?.amount.trim()) {
-      return labels.currentHabitNeedsAmount;
+    const isCurrentIdentity = CreateIdentityGuard(GetAuthToken);
+    setIsDeleting(true);
+    setError('');
+    try {
+      await DeleteAuthAccount(apiBase, user.id);
+      if (isCurrentIdentity()) {
+        handleLogout();
+        setIsAccountDeleted(true);
+      }
+    } catch (deleteError) {
+      if (!isCurrentIdentity()) return;
+      setIsConfirmingDelete(false);
+      setError((deleteError as { status?: number }).status === 409 ? labels.deleteBlocked : labels.deleteFailed);
+    } finally {
+      if (isCurrentIdentity()) setIsDeleting(false);
     }
-    if (profile.alcoholStatus === 'current' && !profile.alcoholFrequency?.amount.trim()) {
-      return labels.currentHabitNeedsAmount;
-    }
-    return '';
   };
 
   const submitProfile = async () => {
@@ -613,22 +555,10 @@ export function AuthPanel({
     }
     const generation = loadUserGenerationRef.current;
     const isCurrentIdentity = CreateIdentityGuard(GetAuthToken);
-    const validationError = validateProfile();
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
     setIsSavingProfile(true);
     setError('');
     try {
-      const cleanedProfile: RehabProfile = {
-        ...profile,
-        nationality: profile.nationality.trim(),
-        smokingFrequency: profile.smokingStatus === 'current' ? profile.smokingFrequency : undefined,
-        alcoholFrequency: profile.alcoholStatus === 'current' ? profile.alcoholFrequency : undefined,
-      };
-      const nextUser = await SaveAuthProfile(apiBase, cleanedProfile, user.id);
+      const nextUser = await SaveAuthProfile(apiBase, profile, user.id);
       if (!isCurrentIdentity() || generation !== loadUserGenerationRef.current) return;
       setUser(nextUser);
       onAuthChange?.(nextUser);
@@ -658,7 +588,6 @@ export function AuthPanel({
         <ul>
           {labels.privacyItems.map((item) => <li key={item}>{item}</li>)}
         </ul>
-        <p className="auth-sensitive-warning">{labels.privacySensitive}</p>
         <p>
           <a className="auth-privacy-link" href={resolvedPrivacyHref} target="_blank" rel="noopener noreferrer">
             {labels.privacyPolicyLink}
@@ -681,11 +610,9 @@ export function AuthPanel({
       <div className="auth-panel-actions">
         {user ? (
           <>
-            {!user.profileCompleted && (
-              <button className="auth-button auth-button-secondary" type="button" onClick={() => setIsProfileOpen(true)}>
-                {labels.completeProfile}
-              </button>
-            )}
+            <button className="auth-button auth-button-secondary" type="button" onClick={openProfile}>
+              {labels.accountData}
+            </button>
             <button className="auth-button auth-button-secondary" type="button" onClick={handleLogout}>
               {labels.logout}
             </button>
@@ -697,8 +624,8 @@ export function AuthPanel({
         )}
       </div>
 
+      {isAccountDeleted && <p className="auth-panel-note" role="status">{labels.accountDeleted}</p>}
       {error && !isProfileOpen && <p className="auth-panel-error" role="alert">{error}</p>}
-      {user && !user.profileCompleted && <p className="auth-panel-note">{labels.profileNeeded}</p>}
 
       {accountDialogMode && createPortal(
           <dialog className="auth-dialog auth-account-dialog" ref={accountDialogRef} aria-labelledby="auth-account-title"
@@ -826,161 +753,53 @@ export function AuthPanel({
             <div className="auth-dialog-body">
             <p>{labels.profileIntro}</p>
             {error && <p className="auth-panel-error" role="alert" tabIndex={-1} ref={profileErrorRef}>{error}</p>}
-            <h3 className="auth-section-heading">{labels.basicQuestionnaire}</h3>
             <div className="auth-profile-grid">
               <label>
                 <span>{labels.ageRange}</span>
                 <select value={profile.ageRange} onChange={(event) => updateProfile('ageRange', event.target.value)}>
-                  <option value="">{labels.selectPlaceholder}</option>
+                  <option value="">{labels.notProvided}</option>
                   {ageRanges.map((range) => <option key={range} value={range}>{range}</option>)}
                 </select>
               </label>
               <label>
                 <span>{labels.gender}</span>
                 <select value={profile.gender} onChange={(event) => updateProfile('gender', event.target.value)}>
-                  <option value="">{labels.selectPlaceholder}</option>
+                  <option value="">{labels.notProvided}</option>
                   {genderOptions.map((option) => (
                     <option key={option.value} value={option.value}>{option[ToTextKey(locale)]}</option>
                   ))}
                 </select>
               </label>
-              <label>
-                <span>{labels.nationality}</span>
-                <input
-                  type="text"
-                  value={profile.nationality}
-                  onChange={(event) => updateProfile('nationality', event.target.value)}
-                  placeholder={labels.nationalityPlaceholder}
-                />
-              </label>
             </div>
 
-            <h3 className="auth-section-heading">{labels.medicalQuestionnaire}</h3>
-            <p className="auth-sensitive-warning">{labels.medicalIntro}</p>
-            <fieldset className="auth-fieldset">
-              <legend>{labels.chronicTitle}</legend>
-              <p className="auth-sensitive-warning">{labels.chronicReminder}</p>
-              {chronicOptions.map((option) => (
-                <label className="auth-checkbox-row" key={option}>
-                  <input
-                    checked={profile.chronicDiagnoses.includes(option)}
-                    onChange={() => toggleChronicDiagnosis(option)}
-                    type="checkbox"
-                  />
-                  <span>{labels[option]}</span>
-                </label>
-              ))}
-            </fieldset>
-
-            <HabitFields
-              labels={labels}
-              status={profile.smokingStatus}
-              title={labels.smokingTitle}
-              units={[
-                ['cigarettes', labels.smokingCigarettes],
-                ['packs', labels.smokingPacks],
-              ]}
-              value={profile.smokingFrequency ?? { ...defaultSmokingFrequency }}
-              onStatusChange={(value) => updateProfile('smokingStatus', value)}
-              onValueChange={(value) => updateProfile('smokingFrequency', value)}
-            />
-
-            <HabitFields
-              labels={labels}
-              status={profile.alcoholStatus}
-              title={labels.alcoholTitle}
-              units={[
-                ['cups', labels.alcoholCups],
-                ['cans', labels.alcoholCans],
-                ['bottles', labels.alcoholBottles],
-              ]}
-              value={profile.alcoholFrequency ?? { ...defaultAlcoholFrequency }}
-              onStatusChange={(value) => updateProfile('alcoholStatus', value)}
-              onValueChange={(value) => updateProfile('alcoholFrequency', value)}
-            />
-
             <div className="auth-dialog-actions">
-              <button className="auth-button auth-button-secondary" type="button" onClick={() => setIsProfileOpen(false)}>
-                {labels.cancel}
-              </button>
-              <button className="auth-button auth-button-primary" disabled={isSavingProfile} type="button" onClick={submitProfile}>
+              <button className="auth-button auth-button-primary" disabled={isSavingProfile || isDeleting} type="button" onClick={submitProfile}>
                 {isSavingProfile ? labels.saving : labels.saveProfile}
               </button>
+            </div>
+
+            <h3 className="auth-section-heading">{labels.deleteTitle}</h3>
+            <p>{labels.deleteIntro}</p>
+            {isConfirmingDelete && <p className="auth-sensitive-warning" role="alert">{labels.deleteWarning}</p>}
+            <div className="auth-dialog-actions">
+              {isConfirmingDelete ? (
+                <>
+                  <button className="auth-button auth-button-secondary" disabled={isDeleting} type="button" onClick={() => setIsConfirmingDelete(false)}>
+                    {labels.deleteKeep}
+                  </button>
+                  <button className="auth-button auth-button-danger" disabled={isDeleting} type="button" onClick={deleteAccount}>
+                    {isDeleting ? labels.deleting : labels.deleteConfirm}
+                  </button>
+                </>
+              ) : (
+                <button className="auth-button auth-button-danger" type="button" onClick={() => { setError(''); setIsConfirmingDelete(true); }}>
+                  {labels.deleteAccount}
+                </button>
+              )}
             </div>
             </div>
           </dialog>, document.body
       )}
     </section>
-  );
-}
-
-function HabitFields<Unit extends string>({
-  labels,
-  status,
-  title,
-  units,
-  value,
-  onStatusChange,
-  onValueChange,
-}: {
-  labels: AuthText;
-  status: HabitStatus;
-  title: string;
-  units: [Unit, string][];
-  value: { interval: 'week' | 'month'; amount: string; unit: Unit };
-  onStatusChange: (value: HabitStatus) => void;
-  onValueChange: (value: { interval: 'week' | 'month'; amount: string; unit: Unit }) => void;
-}) {
-  return (
-    <fieldset className="auth-fieldset">
-      <legend>{title}</legend>
-      <div className="auth-radio-row" role="radiogroup" aria-label={title}>
-        {([
-          ['none', labels.habitNone],
-          ['current', labels.habitCurrent],
-          ['former', labels.habitFormer],
-        ] as [HabitStatus, string][]).map(([valueKey, label]) => (
-          <label key={valueKey}>
-            <input
-              checked={status === valueKey}
-              name={title}
-              onChange={() => onStatusChange(valueKey)}
-              type="radio"
-            />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
-      {status === 'current' && (
-        <div className="auth-profile-grid auth-frequency-grid">
-          <label>
-            <span>{labels.frequency}</span>
-            <select
-              value={value.interval}
-              onChange={(event) => onValueChange({ ...value, interval: event.target.value as 'week' | 'month' })}
-            >
-              <option value="week">{labels.intervalWeek}</option>
-              <option value="month">{labels.intervalMonth}</option>
-            </select>
-          </label>
-          <label>
-            <span>{labels.amount}</span>
-            <input
-              min="0"
-              step="0.1"
-              type="number"
-              value={value.amount}
-              onChange={(event) => onValueChange({ ...value, amount: event.target.value })}
-            />
-          </label>
-          <label>
-            <span>{labels.unit}</span>
-            <select value={value.unit} onChange={(event) => onValueChange({ ...value, unit: event.target.value as Unit })}>
-              {units.map(([unitValue, unitLabel]) => <option key={unitValue} value={unitValue}>{unitLabel}</option>)}
-            </select>
-          </label>
-        </div>
-      )}
-    </fieldset>
   );
 }

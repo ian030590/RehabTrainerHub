@@ -18,6 +18,7 @@ import {
 
 const runtimeIds = new Set(['hub', 'motor', 'vision', 'brain', 'mouth', 'game-runner']);
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const minimumSubjects = 10;
 const anonymousRecordsCte = `
   WITH anonymous_records AS (
     SELECT
@@ -117,8 +118,9 @@ export async function onRequestGet({ request, env }) {
     const summary = {
       recordCount: Number(summaryRow?.record_count || 0),
       uniqueSubjectCount: Number(summaryRow?.subject_count || 0),
-      firstRecordedAt: summaryRow?.first_recorded_at || null,
-      latestRecordedAt: summaryRow?.latest_recorded_at || null,
+      // Dates only: an exact time belongs to one person.
+      firstRecordedAt: summaryRow?.first_recorded_at?.slice(0, 10) || null,
+      latestRecordedAt: summaryRow?.latest_recorded_at?.slice(0, 10) || null,
     };
     const byRuntime = (byRuntimeResult.results || []).map((row) => ({
       source: row.source,
@@ -146,8 +148,17 @@ export async function onRequestGet({ request, env }) {
       },
     });
 
+    const totalSuppressed = summary.uniqueSubjectCount < minimumSubjects;
+    const shownSummary = totalSuppressed
+      ? { recordCount: null, uniqueSubjectCount: null, firstRecordedAt: null, latestRecordedAt: null }
+      : summary;
+    const shownByRuntime = totalSuppressed ? [] : await SuppressSmallGroups(db, query, byRuntime,
+      "source || '|' || runtime_id", (row) => `${row.source}|${row.runtimeId}`);
+    const shownByDate = totalSuppressed ? [] : await SuppressSmallGroups(db, query, byDate,
+      'recorded_date', (row) => row.date);
+
     if (filters.value.format === 'csv') {
-      return CreateAggregateCsvResponse(request, env, summary, byRuntime, byDate);
+      return CreateAggregateCsvResponse(request, env, shownSummary, shownByRuntime, shownByDate);
     }
 
     return JsonResponse(request, env, {
@@ -162,14 +173,36 @@ export async function onRequestGet({ request, env }) {
         dateTo: filters.value.dateTo,
         runtimeId: filters.value.runtimeId,
       },
-      summary,
-      byRuntime,
-      byDate,
+      minimumSubjects,
+      suppressed: totalSuppressed
+        || shownByRuntime.length < byRuntime.length
+        || shownByDate.length < byDate.length,
+      summary: shownSummary,
+      byRuntime: shownByRuntime,
+      byDate: shownByDate,
     });
   } catch (error) {
     console.error('Unable to load anonymous aggregate analysis.', error);
     return ErrorResponse(request, env, 'Unable to load anonymous aggregate analysis.', 500);
   }
+}
+
+// The total minus the visible rows reveals the hidden ones together, so they must cover
+// at least two rows and enough distinct subjects.
+async function SuppressSmallGroups(db, query, rows, keySql, keyOf) {
+  const hidden = rows.filter((row) => row.uniqueSubjectCount < minimumSubjects);
+  if (!hidden.length) return rows;
+  const visible = rows.filter((row) => !hidden.includes(row))
+    .sort((left, right) => left.uniqueSubjectCount - right.uniqueSubjectCount);
+  const CountHiddenSubjects = async () => Number((await db.prepare(`${anonymousRecordsCte}
+    SELECT COUNT(DISTINCT subject_id) AS subject_count
+    FROM anonymous_records
+    WHERE ${query.whereSql} AND ${keySql} IN (SELECT value FROM json_each(?))
+  `).bind(...query.bindings, JSON.stringify(hidden.map(keyOf))).first())?.subject_count || 0);
+  while (visible.length && (hidden.length === 1 || await CountHiddenSubjects() < minimumSubjects)) {
+    hidden.push(visible.shift());
+  }
+  return rows.filter((row) => !hidden.includes(row));
 }
 
 function ParseAnalysisFilters(searchParams) {

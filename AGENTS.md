@@ -125,6 +125,7 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-DATA-05] 練習清單僅 `TRAINING_PLANS_ENABLED=1` 啟用，限授權員工指派最多 12 款官方遊戲。週一至週日計達成，連續六週給「六週全勤」。
 - [AG-DATA-06] 練習清單文案用「練習清單／指派／本週進度」。個別化使用另依 上節的法規審查規則。
 - [AG-DATA-07] D1 migration 由 `0001` 起連續編號，部署先套用 migrations，再部署 runner 與 Hub。
+- [AG-DATA-08] 不收病史、診斷、用藥、菸酒或國籍等敏感個資。年齡層與性別選填，使用者可查看、修改並刪除帳號。集合統計隱藏不足 10 人的組別。新增蒐集項目須同步更新隱私權政策。
 
 ## Commit 與 Pull Request 指引
 

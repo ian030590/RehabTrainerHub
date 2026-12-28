@@ -8,6 +8,7 @@ import * as gameMessages from '../packages/ui/src/selfContainedGame.js';
 import { CreateSensorInputHost } from '../packages/ui/src/sensorInputHost.js';
 import { CreateRawCoordinateRecorder, rawCoordinateColumns } from '../packages/ui/src/rawCoordinateRecorder.js';
 import * as activityHistory from '../apps/rehabtrainerhub/app/lobbyActivityHistory.js';
+import * as playContext from '../apps/rehabtrainerhub/app/playContext.js';
 
 const subjectId = '12345678-1234-4234-8234-123456789abc';
 const jsxRuntime = { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'fragment' };
@@ -136,6 +137,7 @@ async function CreateOverlay(options = {}) {
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: {} }) },
     '../lobbyActivityHistory.js': activityHistory,
+    '../playContext.js': playContext,
     '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
     '../practicePlans.css': {},
     '@rehab-trainer/ui/resultFiles.js': {}, '@rehab-trainer/ui/sensorInput': {},
@@ -219,6 +221,21 @@ for (const [kind, gameId, capability, payload, expected] of [
     overlay.renderer.Unmount();
   });
 }
+
+test('a saved record says how it was played without naming the device model', async () => {
+  const overlay = await CreateOverlay({ capabilities: [] });
+  await overlay.Send('active');
+  await overlay.Result();
+  const { metadata } = overlay.actions.at(-1).payload.record;
+  assert.deepEqual(Object.keys(metadata).sort(), ['active_ms', 'device_class', 'interface_language', 'primary_input', 'release_version']);
+  assert.equal(metadata.interface_language, 'en');
+  assert.ok(Number.isInteger(metadata.active_ms) && metadata.active_ms >= 0);
+  overlay.renderer.Unmount();
+  const direct = await CreateOverlay({ capabilities: [] });
+  await direct.Result();
+  assert.equal('active_ms' in direct.actions.at(-1).payload.record.metadata, false, 'An unknown play time is left out, not zero.');
+  direct.renderer.Unmount();
+});
 
 test('an official session without declared input capabilities records no proxy coordinates', async () => {
   const overlay = await CreateOverlay({ capabilities: [] });

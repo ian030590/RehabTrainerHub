@@ -42,29 +42,48 @@ for (const declaredLength of [false, true]) {
   });
 }
 
-test('profile stores each allowed chronic diagnosis once and discards unknown values', async t => {
-  const fixture = CreateFixture(t);
-  const response = await UpdateProfile(fixture, JSON.stringify({ ...profile,
-    chronicDiagnoses: ['metabolic', 'metabolic', 'unknown', 'centralNervousSystem', null,
-      'centralNervousSystem', 'developmental', 'psychotic', 'neurotic', 'neurotic'],
-  }));
-  assert.equal(response.status, 200);
-  const stored = fixture.sqlite.prepare('SELECT chronic_diagnoses_json, profile_json FROM app_users WHERE id = ?').get(userId);
-  const expected = ['metabolic', 'centralNervousSystem', 'developmental', 'psychotic', 'neurotic'];
-  assert.deepEqual(JSON.parse(stored.chronic_diagnoses_json), expected);
-  assert.deepEqual(JSON.parse(stored.profile_json).chronicDiagnoses, expected);
-});
+const removedColumns = ['nationality', 'chronic_diagnoses_json', 'smoking_status', 'smoking_frequency_json',
+  'alcohol_status', 'alcohol_frequency_json'];
+const Stored = fixture => fixture.sqlite.prepare('SELECT * FROM app_users WHERE id = ?').get(userId);
 
-test('profile accepts a normal update and preserves completion and frequency fields', async t => {
+test('profile stores only age range and gender and ignores fields older clients still send', async t => {
   const fixture = CreateFixture(t);
+  fixture.sqlite.prepare("UPDATE app_users SET nationality = 'Taiwan', smoking_status = 'current' WHERE id = ?").run(userId);
   const response = await UpdateProfile(fixture, JSON.stringify(profile));
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).user.profileCompleted, true);
-  const stored = fixture.sqlite.prepare('SELECT * FROM app_users WHERE id = ?').get(userId);
-  assert.deepEqual(JSON.parse(stored.profile_json), profile);
-  assert.deepEqual(JSON.parse(stored.smoking_frequency_json), profile.smokingFrequency);
-  assert.equal(stored.alcohol_frequency_json, null);
+  const { user } = await response.json();
+  assert.equal(user.profileCompleted, true);
+  assert.deepEqual(user.profile, { ageRange: '40-49', gender: 'woman' });
+  assert.doesNotMatch(JSON.stringify(user), /Taiwan|metabolic|smoking|alcohol|nationality|chronic/i);
+  const stored = Stored(fixture);
+  assert.deepEqual([stored.age_range, stored.gender], ['40-49', 'woman']);
+  assert.deepEqual(JSON.parse(stored.profile_json), { ageRange: '40-49', gender: 'woman' });
+  for (const column of removedColumns) assert.equal(stored[column], null, column);
   assert.ok(stored.profile_completed_at);
+});
+
+test('profile answers are optional and empty answers are stored as NULL', async t => {
+  for (const body of [{}, { ageRange: '', gender: '' }]) {
+    const fixture = CreateFixture(t);
+    const response = await UpdateProfile(fixture, JSON.stringify(body));
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).user.profile, { ageRange: '', gender: '' });
+    const stored = Stored(fixture);
+    assert.deepEqual([stored.age_range, stored.gender, stored.profile_json], [null, null, null]);
+  }
+  const fixture = CreateFixture(t);
+  assert.equal((await UpdateProfile(fixture, '{"gender":"man"}')).status, 200);
+  assert.deepEqual(JSON.parse(Stored(fixture).profile_json), { gender: 'man' });
+});
+
+test('profile rejects unknown values without writing', async t => {
+  const fixture = CreateFixture(t);
+  const before = Stored(fixture);
+  for (const body of [{ ageRange: '0-17' }, { ageRange: 40 }, { gender: 'unknown' }, { gender: null }, [], 'text', null]) {
+    const response = await UpdateProfile(fixture, JSON.stringify(body));
+    assert.equal(response.status, 400, JSON.stringify(body));
+  }
+  assert.deepEqual(Stored(fixture), before);
 });
 
 test('profile rejects malformed JSON with the existing generic error and no writes', async t => {

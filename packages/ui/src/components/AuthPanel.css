@@ -56,8 +56,7 @@
 }
 
 .auth-panel-actions,
-.auth-dialog-actions,
-.auth-radio-row {
+.auth-dialog-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-button);
@@ -91,6 +90,15 @@
 .auth-button-secondary {
   background: var(--bg-card);
   color: var(--accent-dark);
+}
+
+.auth-button-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.auth-button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 8%, transparent);
 }
 
 .auth-button-primary:hover:not(:disabled) {
@@ -143,7 +151,7 @@
 }
 
 .auth-profile-dialog {
-  width: min(calc(860px * var(--ui-font-scale, 1)), 100%);
+  width: min(calc(560px * var(--ui-font-scale, 1)), 100%);
 }
 
 .auth-account-dialog {
@@ -239,7 +247,6 @@ dialog.auth-dialog::backdrop {
 }
 
 .auth-checkbox-row,
-.auth-radio-row label,
 .auth-profile-grid label,
 .auth-account-form label {
   display: grid;
@@ -248,8 +255,7 @@ dialog.auth-dialog::backdrop {
   font-weight: var(--fw-bold, 700);
 }
 
-.auth-checkbox-row,
-.auth-radio-row label {
+.auth-checkbox-row {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
 }
@@ -267,8 +273,7 @@ dialog.auth-dialog::backdrop {
   font-weight: var(--fw-bold, 700);
 }
 
-.auth-dialog input[type="checkbox"],
-.auth-dialog input[type="radio"] {
+.auth-dialog input[type="checkbox"] {
   width: 20px;
   min-height: 20px;
   margin-top: 3px;
@@ -277,14 +282,9 @@ dialog.auth-dialog::backdrop {
 
 .auth-profile-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-field);
   margin: 20px 0;
-}
-
-.auth-frequency-grid {
-  grid-template-columns: repeat(3, minmax(120px, 1fr));
-  margin-bottom: 0;
 }
 
 .auth-account-form {
@@ -396,29 +396,13 @@ dialog.auth-dialog::backdrop {
   margin-top: 14px;
 }
 
-.auth-fieldset {
-  display: grid;
-  gap: 10px;
-  margin: 18px 0;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-s);
-}
-
-.auth-fieldset legend {
-  padding: 0 8px;
-  color: var(--accent);
-  font-weight: var(--fw-bold, 700);
-}
-
 @media (max-width: 780px) {
   .trainer-auth-panel,
   .auth-panel-actions {
     width: 100%;
   }
 
-  .auth-profile-grid,
-  .auth-frequency-grid {
+  .auth-profile-grid {
     grid-template-columns: 1fr;
   }
 

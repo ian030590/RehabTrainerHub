@@ -101,7 +101,7 @@ const allowedSession = await AssertSessionStatus(
 );
 const allowedSessionBody = await allowedSession.json();
 assert.equal(allowedSessionBody.token, token);
-assert.equal(allowedSessionBody.user.profile, undefined);
+assert.deepEqual(allowedSessionBody.user.profile, { ageRange: '40-49', gender: 'woman' });
 
 await AssertSessionStatus(
   'https://trainerhub.cc/api/auth/session',

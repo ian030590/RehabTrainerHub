@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import * as gameMessages from '../packages/ui/src/selfContainedGame.js';
 import * as activityHistory from '../apps/rehabtrainerhub/app/lobbyActivityHistory.js';
+import * as playContext from '../apps/rehabtrainerhub/app/playContext.js';
 
 const subjectId = '12345678-1234-4234-8234-123456789abc';
 const gameId = 'drawing-defense';
@@ -104,6 +105,7 @@ async function CreateOverlay(context, { sessionGate, trigger = null, initialize 
     '../i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) },
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: {} }) },
     '../lobbyActivityHistory.js': activityHistory,
+    '../playContext.js': playContext,
     '../practicePlans.css': {}, '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
   };
   for (const name of ['handTrackingBroker.js', 'handTrackingInput', 'eyeTrackingBroker.js', 'eyeTrackingInput',

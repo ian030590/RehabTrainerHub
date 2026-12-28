@@ -5,6 +5,7 @@ import releases from '@rehab-trainer/ui/officialGameReleases.json';
 import { AcceptGameMessage, CreateGameEscapeControl, IsGameSettings, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '@rehab-trainer/ui/selfContainedGame.js';
 import { GetAuthToken, GetAuthUserIdFromToken, SaveRemoteTrainingRecord } from '@rehab-trainer/ui/auth/authClient';
 import { GuestHistoryNotice, type PracticePhase } from '../GuestHistoryNotice';
+import { CreatePlayClock, DescribePlayDevice } from '../playContext.js';
 import { PublishLobbyActivity } from '../lobbyActivityHistory.js';
 import { GetOrCreateSubjectIdForUser, IsSubjectId, SetAccountSubjectId } from '@rehab-trainer/ui/storage/subjectId';
 import type { TrainingCatalogModule } from '@rehab-trainer/hub-modules/catalog';
@@ -29,7 +30,7 @@ import '../practicePlans.css';
 // Consent copy for the reviewed sensor proxies: what runs on this device and the only data the game receives.
 const sensorConsent: Record<SensorInput, Record<'zh' | 'en', [string, string, string]>> = {
   pose: {
-    zh: ['啟用相機', '影像只在此裝置由 MediaPipe 處理，不會離開裝置。遊戲收到的雙手與髖、膝座標，也會以匿名識別碼儲存於當次活動。', '允許相機'],
+    zh: ['啟用相機', '影像只在此裝置由 MediaPipe 處理，不會離開裝置。遊戲收到的雙手與髖、膝座標，也會以隨機代號儲存於當次活動。', '允許相機'],
     en: ['Enable camera', 'MediaPipe processes images on this device; images never leave it. The hand, hip and knee coordinates sent to the game are also saved for this activity under a pseudonymous subject ID.', 'Enable camera'],
   },
   microphone: {
@@ -37,11 +38,11 @@ const sensorConsent: Record<SensorInput, Record<'zh' | 'en', [string, string, st
     en: ['Enable microphone', 'Sound is analyzed on this device. Only loudness and the balance of high and low sounds reach the game; nothing is recorded or uploaded.', 'Enable microphone'],
   },
   tongue: {
-    zh: ['啟用相機', '影像只在此裝置由 MediaPipe 與 TensorFlow 處理，包含校正影像都不會離開裝置。遊戲收到的嘴部位置、舌頭方向與信心值，也會以匿名識別碼儲存於當次活動。', '允許相機'],
+    zh: ['啟用相機', '影像只在此裝置由 MediaPipe 與 TensorFlow 處理，包含校正影像都不會離開裝置。遊戲收到的嘴部位置、舌頭方向與信心值，也會以隨機代號儲存於當次活動。', '允許相機'],
     en: ['Enable camera', 'MediaPipe and TensorFlow process images on this device; images, including calibration images, never leave it. The mouth position, tongue direction and confidence sent to the game are also saved for this activity under a pseudonymous subject ID.', 'Enable camera'],
   },
   head: {
-    zh: ['啟用相機', '影像只在此裝置由 MediaPipe 處理，不會離開裝置。遊戲收到的頭部轉動角度與臉部是否出現，也會以匿名識別碼儲存於當次活動。', '允許相機'],
+    zh: ['啟用相機', '影像只在此裝置由 MediaPipe 處理，不會離開裝置。遊戲收到的頭部轉動角度與臉部是否出現，也會以隨機代號儲存於當次活動。', '允許相機'],
     en: ['Enable camera', 'MediaPipe processes images on this device; images never leave it. The head angles and face presence sent to the game are also saved for this activity under a pseudonymous subject ID.', 'Enable camera'],
   },
 };
@@ -68,6 +69,8 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
   const sessionRef = useRef<Session | null>(null);
   const lastSettings = useRef<PracticeSettings | null>(null);
   const captured = useRef(false);
+  const [playClock] = useState(() => CreatePlayClock(document));
+  const activeMs = useRef<number | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const saving = useRef<Promise<void> | null>(null);
   const saved = useRef(false);
@@ -146,7 +149,8 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         ...(planLaunch ? { planFollowed } : {}),
         record: { id: selected.recordId, savedAt: playedAt, userName: '',
           moduleId: module.runtimeId, gameId: module.runtimeId, config: result.config, score: result.score,
-          metadata: { release_version: selected.version.replaceAll('.', '_') } },
+          metadata: { release_version: selected.version.replaceAll('.', '_'), interface_language: language === 'en' ? 'en' : 'zh-TW',
+            ...DescribePlayDevice(window), ...(activeMs.current === null ? {} : { active_ms: activeMs.current }) } },
       });
       if (persisted) PublishLobbyActivity(window, module.runtimeId, playedAt, !identity.token && !GetAuthToken());
       if (sessionRef.current !== selected || portRef.current !== port) return;
@@ -156,7 +160,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
       acknowledge('saved');
       onSaved?.();
     } catch { if (sessionRef.current === selected && portRef.current === port) acknowledge('error'); }
-  }, [acknowledge, identity, module.runtimeId, planLaunch, captureSettings, onSaved]);
+  }, [acknowledge, identity, module.runtimeId, planLaunch, captureSettings, onSaved, language]);
   const save = () => {
     if (saving.current) return;
     const pending = persistResult().finally(() => {
@@ -197,6 +201,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         || GetAuthToken() !== identity.token) throw new Error('Invalid game session');
       if (controller.signal.aborted) return;
       lastSettings.current = null;
+      playClock.Stop(); activeMs.current = null;
       captured.current = false;
       const userId = GetAuthUserIdFromToken(identity.token);
       if (userId) SetAccountSubjectId(userId, selected.subjectId);
@@ -204,7 +209,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
       setSession(selected);
     }).catch(() => { if (!controller.signal.aborted) setError(true); })
       .finally(() => clearTimeout(timeout));
-    return () => { controller.abort(); clearTimeout(timeout); sessionRef.current = null; };
+    return () => { controller.abort(); clearTimeout(timeout); sessionRef.current = null; playClock.Stop(); };
   }, [identity, module.runtimeId, generation, planLaunch?.planItemId]);
 
   useEffect(() => {
@@ -332,8 +337,8 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         return;
       }
       if (!planLaunch && message.type === 'settings') WriteSavedGameSettings(settingsStorage, module.runtimeId, message.payload);
-      if (message.type === 'active') { setPhase('active'); setLeaveGuard(true); }
-      if (message.type === 'result') { setPhase('result'); inputRef.current?.Stop(); sensorRef.current?.Stop(); resultRef.current = message.payload; void save(); }
+      if (message.type === 'active') { playClock.Start(); setPhase('active'); setLeaveGuard(true); }
+      if (message.type === 'result') { activeMs.current = playClock.Stop(); setPhase('result'); inputRef.current?.Stop(); sensorRef.current?.Stop(); resultRef.current = message.payload; void save(); }
       if (message.type === 'retry') void save();
       if (message.type === 'exit') void close();
       if (message.type === 'input-start' && !sensorRef.current?.Handle(message)) void inputRef.current?.Start(message.payload.hand);
@@ -410,7 +415,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         <section><h2 id="hand-input-consent-title">{sensorCopy?.[0] ?? (language === 'en' ? 'Enable camera' : '啟用相機')}</h2>
           <p>{sensorCopy ? sensorCopy[1] : module.runtimeId === 'oculomotor-training'
             ? (language === 'en' ? 'WebGazer runs on this device. Only gaze coordinates reach the game; camera images are never uploaded.' : '影像只在此裝置由 WebGazer 處理。遊戲只收到眼動座標，不會上傳相機影像。')
-            : (language === 'en' ? 'MediaPipe processes images on this device; images never leave it. The hand coordinates sent to the game are also saved for this activity under a pseudonymous subject ID.' : '影像只在此裝置由 MediaPipe 處理，不會離開裝置。遊戲收到的手部座標，也會以匿名識別碼儲存於當次活動。')}</p>
+            : (language === 'en' ? 'MediaPipe processes images on this device; images never leave it. The hand coordinates sent to the game are also saved for this activity under a pseudonymous subject ID.' : '影像只在此裝置由 MediaPipe 處理，不會離開裝置。遊戲收到的手部座標，也會以隨機代號儲存於當次活動。')}</p>
           <button ref={consentButtonRef} type="button" onClick={() => answerConsent(true)}>{sensorCopy?.[2] ?? (language === 'en' ? 'Enable camera' : '允許相機')}</button>
           <button type="button" onClick={() => answerConsent(false)}>{language === 'en' ? 'Cancel' : '取消'}</button>
         </section>

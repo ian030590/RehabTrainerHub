@@ -76,7 +76,7 @@ test('the Hub overlay wires sensor games through the host, consent copy, preview
   assert.match(overlay, /遊戲只收到音量與高低頻比例/);
   assert.match(overlay, /遊戲收到的嘴部位置、舌頭方向與信心值/);
   assert.match(overlay, /遊戲收到的頭部轉動角度與臉部是否出現/);
-  assert.match(overlay, /也會以匿名識別碼儲存於當次活動/);
+  assert.match(overlay, /也會以隨機代號儲存於當次活動/);
   assert.match(overlay, /\(\['pose', 'microphone', 'tongue', 'head'\] as const\)\.filter\(input => SensorAllowed\(state, input\)\)/);
   assert.match(overlay, /\(\['pose', 'tongue', 'head'\] as const\)\.some\(input => SensorAllowed/, 'The head game gets the container preview.');
   assert.match(overlay, /sandbox="allow-scripts"/);

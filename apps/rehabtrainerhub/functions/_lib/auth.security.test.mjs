@@ -33,9 +33,11 @@ const user = {
   }),
 };
 
-assert.equal(ToPublicUser(user).profile, undefined);
+assert.deepEqual(ToPublicUser(user).profile, { ageRange: '40-49', gender: 'woman' });
+assert.doesNotMatch(JSON.stringify(ToPublicUser(user)), /Taiwan|centralNervousSystem/);
+assert.deepEqual(ToPublicUser({ ...user, age_range: null, gender: null }).profile, { ageRange: '', gender: '' });
 assert.equal(ToPublicUser(user).profileCompleted, true);
-assert.equal(ToPublicUser({ ...user, profile_json: null }).profileCompleted, false);
+assert.equal(ToPublicUser({ ...user, profile_completed_at: null }).profileCompleted, false);
 
 const token = await CreateSessionForUser(env, user);
 const [encodedPayload] = token.split('.');

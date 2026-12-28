@@ -16,7 +16,7 @@ function Text(tree) {
   return tree == null || typeof tree === 'boolean' ? '' : String(tree);
 }
 
-function AuthFixture(signedIn = false) {
+function AuthFixture(signedIn = false, options = {}) {
   let cursor = 0, dirty = false, pendingEffects = [], tree, token = signedIn ? 'token' : null, currentUser = null;
   const slots = [], requests = [], timers = new Map(), changes = [], checks = [], listeners = new Map();
   let shared = async () => null;
@@ -69,7 +69,8 @@ function AuthFixture(signedIn = false) {
     LogoutAuthSession: async () => {}, IsAuthSessionMessage: () => false,
     LoginPasswordAccount: async () => { changes.push('login'); return { token: 'token', user: currentUser
       ?? { id: 'player-1', displayName: 'Player', profileCompleted: true } }; },
-    SaveAuthProfile: async () => { throw new Error('fixture unavailable'); },
+    SaveAuthProfile: async (origin, profile) => { changes.push(profile); throw new Error('fixture unavailable'); },
+    DeleteAuthAccount: async () => { changes.push('delete'); if (options.deleteStatus) throw Object.assign(new Error('blocked'), { status: options.deleteStatus }); },
     RegisterPasswordAccount: async () => { changes.push('register'); },
   };
   const source = readFileSync(new URL('../packages/ui/src/components/AuthPanel.tsx', import.meta.url), 'utf8');
@@ -131,8 +132,9 @@ function AuthFixture(signedIn = false) {
     async Open() { fixture.Button('Sign up / sign in').props.onClick(); await fixture.Flush(); },
     async ResolveCheck() { requests.at(-1).resolve(null); await fixture.Flush(); },
     async Profile() {
-      requests[0].resolve({ id: 'player-1', displayName: 'Player', profileCompleted: false });
+      requests[0].resolve({ id: 'player-1', displayName: 'Player', profileCompleted: false, profile: { ageRange: '60-69', gender: '' } });
       await fixture.Flush();
+      fixture.Button('Account data').props.onClick(); await fixture.Flush();
     },
     Unmount() { slots.forEach(slot => slot.cleanup?.()); },
   };
@@ -206,7 +208,7 @@ test('a storage session refresh supersedes the open check without leaving sign-i
   fixture.Unmount();
 });
 
-test('the automatic profile modal is portalled outside its potentially hidden account panel', async () => {
+test('the profile modal is portalled outside its potentially hidden account panel', async () => {
   const fixture = AuthFixture(true); await fixture.Profile();
   const portal = fixture.Find(node => node.type === 'portal');
   assert.ok(portal, 'A modal inside a hidden account popover is invisible despite matching :modal.');
@@ -252,7 +254,7 @@ test('privacy is disclosed in full and password sign-in still requires explicit 
   const disclosure = fixture.Find(node => node.type === 'details' && /Privacy Policy/.test(Text(node)));
   assert.ok(disclosure, 'Keep long privacy content available through a native disclosure.');
   assert.ok(Nodes(disclosure).filter(node => node.type === 'li').length >= 5, 'All data-collection notices remain available.');
-  assert.match(Text(disclosure), /physician|physician-diagnosed/);
+  assert.match(Text(disclosure), /optional/);
   fixture.Find(node => node.type === 'input' && node.props.type === 'email').props.onChange({ target: { value: 'player@example.com' } });
   fixture.Find(node => node.type === 'input' && node.props.type === 'password').props.onChange({ target: { value: 'password123' } });
   await fixture.Flush();
@@ -270,16 +272,46 @@ test('privacy is disclosed in full and password sign-in still requires explicit 
   fixture.Unmount();
 });
 
-test('invalid profile save announces the error inside its modal', async () => {
-  const fixture = AuthFixture(true); await fixture.Profile();
-  fixture.Button('Save profile').props.onClick(); await fixture.Flush();
-  const dialog = fixture.Find(node => node.type === 'dialog' && node.props['aria-labelledby'] === 'auth-profile-title');
-  assert.ok(dialog, 'The profile editor uses the same modal isolation as sign-in.');
-  const alert = Nodes(dialog).find(node => node.props?.role === 'alert');
-  assert.ok(alert, 'Validation must be announced inside the visible profile dialog.');
-  assert.match(Text(alert), /age, gender, and nationality/);
-  assert.equal(fixture.document.activeElement, alert.props.ref?.current, 'The error is brought into view after saving a long questionnaire.');
+test('signing in never opens the optional profile, which asks only for age and gender', async () => {
+  const fixture = AuthFixture(true);
+  fixture.requests[0].resolve({ id: 'player-1', displayName: 'Player', profileCompleted: false }); await fixture.Flush();
+  assert.equal(fixture.Find(node => node.type === 'dialog'), undefined, 'Optional questions must not interrupt sign-in.');
+  fixture.Button('Account data').props.onClick(); await fixture.Flush();
+  const dialog = fixture.Find(node => node.type === 'dialog');
+  assert.equal(Nodes(dialog).filter(node => node.type === 'select').length, 2);
+  assert.equal(Nodes(dialog).filter(node => ['input', 'textarea'].includes(node.type)).length, 0);
+  assert.doesNotMatch(Text(dialog), /0-17|nationality|chronic|smok|alcohol/i);
   fixture.Unmount();
+});
+
+test('saved answers are shown again and can be cleared', async () => {
+  const fixture = AuthFixture(true); await fixture.Profile();
+  const [age, gender] = fixture.All(node => node.type === 'select');
+  assert.deepEqual([age.props.value, gender.props.value], ['60-69', '']);
+  age.props.onChange({ target: { value: '' } }); await fixture.Flush();
+  await fixture.Button('Save').props.onClick(); await fixture.Flush();
+  assert.deepEqual(JSON.parse(JSON.stringify(fixture.changes)), [{ ageRange: '', gender: '' }], 'Blank answers are valid.');
+  fixture.Unmount();
+});
+
+test('deleting the account takes a second confirmation and then signs out', async () => {
+  const fixture = AuthFixture(true); await fixture.Profile();
+  fixture.Button('Delete account').props.onClick(); await fixture.Flush();
+  assert.deepEqual(fixture.changes, [], 'The first press only asks.');
+  assert.ok(fixture.Find(node => node.props?.role === 'alert' && /cannot be undone/.test(Text(node))));
+  await fixture.Button('Delete permanently').props.onClick(); await fixture.Flush();
+  assert.deepEqual(fixture.changes, ['delete']);
+  assert.ok(fixture.Find(node => node.props?.role === 'status' && /Account deleted/.test(Text(node))), 'Success is said, not only implied.');
+  assert.ok(fixture.Button('Sign up / sign in'), 'The deleted account is signed out here.');
+  fixture.Unmount();
+  for (const [deleteStatus, message] of [[409, /manages|submitted/], [503, /Some files may already be gone/]]) {
+    const blocked = AuthFixture(true, { deleteStatus }); await blocked.Profile();
+    blocked.Button('Delete account').props.onClick(); await blocked.Flush();
+    await blocked.Button('Delete permanently').props.onClick(); await blocked.Flush();
+    assert.ok(blocked.Find(node => node.props?.role === 'alert' && message.test(Text(node))), String(deleteStatus));
+    assert.equal(blocked.Button('Sign up / sign in'), undefined, 'A failed deletion keeps the person signed in.');
+    blocked.Unmount();
+  }
 });
 
 test('a profile request failure stays inside the dialog and returns focus to its error', async () => {
@@ -287,9 +319,8 @@ test('a profile request failure stays inside the dialog and returns focus to its
   const selects = fixture.All(node => node.type === 'select');
   selects[0].props.onChange({ target: { value: '30-39' } });
   selects[1].props.onChange({ target: { value: 'woman' } });
-  fixture.Find(node => node.type === 'input' && node.props.placeholder === 'For example: Taiwan').props.onChange({ target: { value: 'Taiwan' } });
   await fixture.Flush();
-  await fixture.Button('Save profile').props.onClick(); await fixture.Flush();
+  await fixture.Button('Save').props.onClick(); await fixture.Flush();
   const dialog = fixture.Find(node => node.type === 'dialog');
   const alert = Nodes(dialog).find(node => node.props?.role === 'alert');
   assert.match(Text(alert), /Profile could not be saved/);

@@ -809,6 +809,18 @@
     ]
   },
   {
+    "id": "AG-DATA-08",
+    "summary": "不收病史、診斷、用藥、菸酒或國籍等敏感個資。年齡層與性別選填，使用者可查看、修改並刪除帳號。集合統計隱藏不足 10 人的組別。新增蒐集項目須同步更新隱私權政策。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"scripts/check-auth-dialog.test.mjs","name":"signing in never opens the optional profile, which asks only for age and gender"},
+      {"file":"scripts/check-raw-data-ui.test.mjs","name":"privacy names who sees the data, what is never collected and how to view, change or delete it"},
+      {"file":"apps/rehabtrainerhub/functions/api/auth/profile.security.test.mjs","name":"profile stores only age range and gender and ignores fields older clients still send"},
+      {"file":"apps/rehabtrainerhub/functions/api/auth/account.security.test.mjs","name":"account deletion removes its files and rows, leaves others, and ends the session"},
+      {"file":"apps/rehabtrainerhub/functions/api/admin/anonymous-analysis.suppression.test.mjs","name":"a total below ten subjects returns no numbers or groups"}
+    ]
+  },
+  {
     "id": "AG-GIT-01",
     "summary": "提交用簡短 Conventional Commit。",
     "enforcement": "ci",

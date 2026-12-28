@@ -543,7 +543,7 @@ async function RunUiChecks() {
       await navigate('/', 320, 568); await click('.account-menu-button'); await click('.auth-panel-actions button');
       await waitFor(`!!document.querySelector('.auth-account-dialog form')`);
       assert.equal(await evaluate(`document.querySelector('.auth-privacy-disclosure').open`), false);
-      assert.equal(await evaluate(`document.querySelectorAll('.auth-privacy-disclosure li').length`), 5);
+      assert.equal(await evaluate(`document.querySelectorAll('.auth-privacy-disclosure li').length`), 9);
       await click('.auth-privacy-disclosure summary');
       assert.equal(await evaluate(`document.querySelector('.auth-privacy-disclosure').open`), true);
       await evaluate(`document.querySelector('.auth-dialog-body').scrollTop=100000`);
@@ -556,27 +556,37 @@ async function RunUiChecks() {
       await writeFile(resolve(artifacts, 'auth-phone-success.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       await click('.auth-account-dialog .auth-dialog-close');
     });
-    await check('profile validation and server failures are announced inside the visible modal', async () => {
+    await check('optional account data opens from the menu, reports a failed save and asks before deleting', async () => {
       authenticated = true; user.profileCompleted = false;
       await evaluate(`localStorage.setItem('rehabtrainerhub.auth.token',${JSON.stringify(token)})`);
       await navigate('/');
+      await waitFor(`!!document.querySelector('.account-menu-button')`);
+      await click('.account-menu-button');
+      await waitFor(`[...document.querySelectorAll('.auth-panel-actions button')].some(button=>button.textContent.trim()==='帳號資料'&&button.checkVisibility())`);
+      assert.equal(await evaluate(`!!document.querySelector('.auth-profile-dialog')`), false, 'Signing in must not open optional questions.');
+      await evaluate(`[...document.querySelectorAll('.auth-panel-actions button')].find(button=>button.textContent.trim()==='帳號資料').click()`);
       await waitFor(`!!document.querySelector('.auth-profile-dialog:modal')`);
-      assert.ok(await evaluate(`(()=>{const r=document.querySelector('.auth-profile-dialog').getBoundingClientRect();return r.width>0&&r.height>0;})()`), 'The automatic questionnaire is visible even while the account menu is closed.');
-      await click('.auth-profile-dialog .auth-dialog-actions .auth-button-primary');
-      await waitFor(`!!document.querySelector('.auth-profile-dialog [role="alert"]')`);
-      assert.match(await evaluate(`document.querySelector('.auth-profile-dialog [role="alert"]').innerText`), /年齡|age/);
-      assert.equal(await evaluate(`document.activeElement.matches('.auth-profile-dialog [role="alert"]')`), true);
-      assert.ok(await evaluate(`(()=>{const r=document.activeElement.getBoundingClientRect(),b=document.querySelector('.auth-dialog-body').getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom;})()`));
-      await evaluate(`(()=>{const fields=document.querySelectorAll('.auth-profile-grid select');for(const [field,value]of [[fields[0],'30-39'],[fields[1],'woman']]){field.value=value;field.dispatchEvent(new Event('change',{bubbles:true}));}})()`);
-      await fill('.auth-profile-grid input[type="text"]', 'Taiwan');
+      assert.equal(await evaluate(`document.querySelectorAll('.auth-profile-dialog :is(select,input,textarea)').length`), 2);
+      assert.equal(await evaluate(`(()=>{const d=document.querySelector('.auth-profile-dialog');return d.scrollWidth<=d.clientWidth&&document.querySelector('.auth-dialog-body').scrollWidth<=document.querySelector('.auth-dialog-body').clientWidth;})()`), true);
+      for (const [name, width, height] of [['phone', 390, 844], ['tablet', 820, 1180], ['desktop', 1440, 900]]) {
+        await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: name !== 'desktop' });
+        assert.equal(await evaluate(`(()=>{const d=document.querySelector('.auth-profile-dialog'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&d.scrollWidth<=d.clientWidth&&[...d.querySelectorAll('button,select')].every(control=>control.getBoundingClientRect().height>=44);})()`), true, name);
+        await writeFile(resolve(artifacts, `account-data-${name}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      }
       await click('.auth-profile-dialog .auth-dialog-actions .auth-button-primary');
       await waitFor(`document.querySelector('.auth-profile-dialog [role="alert"]')?.textContent.includes('失敗')||document.querySelector('.auth-profile-dialog [role="alert"]')?.textContent.includes('could not be saved')`);
       assert.ok(apiCalls.some(call => call.path === '/api/auth/profile' && call.method === 'PUT'));
       assert.equal(await evaluate(`document.activeElement.matches('.auth-profile-dialog [role="alert"]')`), true);
-      await writeFile(resolve(artifacts, 'profile-error-success.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      await click('.auth-profile-dialog .auth-button-danger');
+      await waitFor(`document.querySelector('.auth-profile-dialog .auth-sensitive-warning')?.textContent.includes('無法復原')`);
+      assert.equal(apiCalls.some(call => call.path === '/api/auth/account'), false, 'The first press only asks.');
+      await writeFile(resolve(artifacts, 'account-delete-confirm.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       await click('.auth-profile-dialog .auth-dialog-close');
-      assert.equal(await evaluate(`document.activeElement.matches('.account-menu-button')`), true, 'An automatic questionnaire returns focus to its collapsed account control.');
       user.profileCompleted = true;
+      await navigate('/privacy/', 390, 844); await waitFor(`!!document.querySelector('.policy-page h2')`);
+      assert.equal(await evaluate(`document.querySelectorAll('.policy-page h2').length`), 7);
+      assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`), true);
+      await writeFile(resolve(artifacts, 'privacy-phone.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64'));
     });
     await check('delayed patient plan appears collapsed when available', async () => {
       holdPlan = true; authenticated = true;

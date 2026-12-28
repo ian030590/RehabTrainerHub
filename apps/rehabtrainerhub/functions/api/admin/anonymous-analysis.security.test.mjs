@@ -55,12 +55,13 @@ const aggregate = await onRequestGet({
 assert.equal(aggregate.status, 200);
 const aggregatePayload = await aggregate.json();
 assert.equal(aggregatePayload.scope.subjectIds, 'not-returned');
-assert.equal(aggregatePayload.summary.recordCount, 3);
+assert.equal(aggregatePayload.summary.recordCount, 30);
+assert.equal(aggregatePayload.summary.firstRecordedAt, '2026-09-01', 'An exact time would belong to one person.');
 assert.deepEqual(aggregatePayload.byRuntime, [{
   source: 'training_record',
   runtimeId: 'motor',
-  recordCount: 3,
-  uniqueSubjectCount: 2,
+  recordCount: 30,
+  uniqueSubjectCount: 12,
 }]);
 assert.doesNotMatch(JSON.stringify(aggregatePayload), /subject-id|payload_json|result_json/i);
 assert.equal(auditEvents.length, 1);
@@ -103,8 +104,8 @@ function CreateAnalysisDb() {
               }
               if (/COUNT\(\*\) AS record_count[\s\S]+COUNT\(DISTINCT subject_id\)/i.test(sql)) {
                 return {
-                  record_count: 3,
-                  subject_count: 2,
+                  record_count: 30,
+                  subject_count: 12,
                   first_recorded_at: '2026-09-01T00:00:00.000Z',
                   latest_recorded_at: '2026-09-22T00:00:00.000Z',
                 };
@@ -118,14 +119,14 @@ function CreateAnalysisDb() {
                   results: [{
                     source: 'training_record',
                     runtime_id: 'motor',
-                    record_count: 3,
-                    subject_count: 2,
+                    record_count: 30,
+                    subject_count: 12,
                   }],
                 };
               }
               if (/GROUP BY recorded_date/i.test(sql)) {
                 return {
-                  results: [{ recorded_date: '2026-09-22', record_count: 3, subject_count: 2 }],
+                  results: [{ recorded_date: '2026-09-22', record_count: 30, subject_count: 12 }],
                 };
               }
               return { results: [] };

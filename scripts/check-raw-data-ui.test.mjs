@@ -16,7 +16,7 @@ test('Hub records reviewed outgoing frames and uploads each kind before saving t
   assert.match(source, /rawRecorder.current\?\.Reset\(\)/);
   assert.match(source, /rawSaved.current.clear\(\)/);
   assert.match(source, /SensorAllowed\(state, input\)/);
-  for (const text of ['匿名識別碼', 'pseudonymous subject ID']) assert.ok(source.includes(text));
+  for (const text of ['隨機代號', 'pseudonymous subject ID']) assert.ok(source.includes(text));
 });
 
 test('privacy explains summary storage, private CSV archive and camera data in both languages', () => {
@@ -24,7 +24,20 @@ test('privacy explains summary storage, private CSV archive and camera data in b
   assert.match(page, /copy\.rawStorageBody/);
   for (const language of ['en', 'zh-TW']) {
     const source = read(`apps/rehabtrainerhub/app/i18n/${language}.ts`);
-    assert.match(source, /rawStorageBody:.*D1.*CSV.*pCloud/);
+    assert.match(source, /rawStorageBody:.*Cloudflare.*CSV.*pCloud/);
+  }
+});
+
+test('privacy names who sees the data, what is never collected and how to view, change or delete it', () => {
+  const page = read('apps/rehabtrainerhub/app/privacy/PrivacyContent.tsx');
+  for (const key of ['collectedNote', 'retentionItems', 'accessItems', 'rights', 'rightsItems']) assert.match(page, new RegExp(`copy\\.${key}\\b`));
+  for (const [language, facts] of [
+    ['zh-TW', [/不收病史、診斷、用藥、抽菸、喝酒或國籍/, /不到 10 人時不顯示/, /看得到你的名稱、電子郵件與訓練紀錄/, /可以刪除帳號/, /裝置類型.*介面語言.*遊玩時長/, /歐盟/, /IP 位址.*Cloudflare 會統計/, /30 天，備份到期後/]],
+    ['en', [/does not collect medical history, diagnoses, medication, smoking, alcohol or nationality/, /fewer than 10 people/, /can see your name, email and training records/, /can delete your account/, /device type.*interface language and play time/, /in the EU/, /IP addresses.*Cloudflare counts/, /up to 30 more days. After that/]],
+  ]) {
+    const privacy = read(`apps/rehabtrainerhub/app/i18n/${language}.ts`).split('\n    privacy: {')[1].split('\n    },')[0];
+    for (const fact of facts) assert.match(privacy, fact, language);
+    assert.doesNotMatch(privacy, /匿名|anonymous/i, 'A random identifier is not anonymity.');
   }
 });
 
@@ -38,8 +51,8 @@ test('a gaze download 404 removes its control and explains archival without losi
 
 test('UX-891 privacy, guide and about texts say where guest records are kept and that signing in moves nothing', () => {
   for (const [language, facts] of [
-    ['zh-TW', { intro: /另外存在這個瀏覽器的活動清單/, collectedItems: /最近 200 次.*不會上傳/, useBody: /只使用這個瀏覽器的活動清單/, privacyBody: /登入後的新紀錄會與帳號關聯/, aboutBody: /跨裝置查看/ }],
-    ['en', { intro: /separate activity list kept in this browser/, collectedItems: /latest 200.*not uploaded/, useBody: /only the activity list in this browser/, privacyBody: /New records made after signing in/, aboutBody: /across devices/ }],
+    ['zh-TW', { intro: /不用於研究或發表/, collectedItems: /最近 200 次.*只存在這個瀏覽器，不會上傳/, useBody: /只使用這個瀏覽器的活動清單/, privacyBody: /登入後的新紀錄會與帳號關聯/, aboutBody: /跨裝置查看/ }],
+    ['en', { intro: /not for research or publication/, collectedItems: /latest 200.*kept only in this browser and not uploaded/, useBody: /only the activity list in this browser/, privacyBody: /New records made after signing in/, aboutBody: /across devices/ }],
   ]) {
     const source = read(`apps/rehabtrainerhub/app/i18n/${language}.ts`);
     const privacy = source.split('\n    privacy: {')[1];
