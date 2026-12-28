@@ -250,12 +250,14 @@ test('Hub Worker secrets are an explicit runtime allowlist that keeps runner ori
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: 'site-key',
     VITE_AI_ASSET_BASE_URL: 'https://assets.example',
     SOME_PRIVATE_TOKEN: 'unrelated',
+    RESEND_API_KEY: 'mail-key',
+    CONTACT_TO_EMAIL: 'owner@example.com',
   };
   const secrets = CreateHubWorkerSecrets(environment, movedApps);
   assert.deepEqual(Object.keys(secrets).sort(), [
     'ADMIN_ALLOW_BEARER', 'ANONYMOUS_RECORDS_ENABLED', 'AUTH_ALLOWED_ORIGINS', 'AUTH_ALLOW_LOCAL_ORIGINS',
-    'AUTH_BASE_URL', 'AUTH_SESSION_SECRET', 'AUTH_STATE_SECRET', 'GAME_RELEASE_OWNER_USER_ID', 'GAME_RUNNER_ORIGIN',
-    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'TRAINING_PLANS_ENABLED', 'TURNSTILE_RECORDS_REQUIRED', 'TURNSTILE_REQUIRED',
+    'AUTH_BASE_URL', 'AUTH_SESSION_SECRET', 'AUTH_STATE_SECRET', 'CONTACT_TO_EMAIL', 'GAME_RELEASE_OWNER_USER_ID', 'GAME_RUNNER_ORIGIN',
+    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'RESEND_API_KEY', 'TRAINING_PLANS_ENABLED', 'TURNSTILE_RECORDS_REQUIRED', 'TURNSTILE_REQUIRED',
     'TURNSTILE_SECRET_KEY', 'TURNSTILE_SKIP_HOSTNAME_CHECK',
   ]);
   assert.equal(secrets.AUTH_BASE_URL, 'https://trainerhub.cc');
@@ -275,6 +277,7 @@ test('Hub Worker secrets are an explicit runtime allowlist that keeps runner ori
     assert.throws(() => CreateHubWorkerSecrets({ ...environment, AUTH_API_BASE: blocked }, movedApps), /must not use a game runner origin/);
   }
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, TURNSTILE_SECRET_KEY: '' }, movedApps), /configured together/);
+  assert.throws(() => CreateHubWorkerSecrets({ ...environment, CONTACT_TO_EMAIL: '' }, movedApps), /RESEND_API_KEY and CONTACT_TO_EMAIL/);
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, AUTH_SESSION_SECRET: '' }, movedApps), /AUTH_SESSION_SECRET/);
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, TURNSTILE_RECORDS_REQUIRED: '0' }, movedApps), /ANONYMOUS_RECORDS_ENABLED=1 requires/);
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, TRAINING_PLANS_ENABLED: 'yes' }, movedApps), /TRAINING_PLANS_ENABLED must be 0 or 1/);
@@ -530,7 +533,7 @@ test('the deploy workflow supports only Workers and retains the Hub runtime envi
   assert.match(workersStep, /run: node scripts\/deploy-cloudflare-workers\.mjs --skip-functions-build\n/);
   for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'AUTH_SESSION_SECRET', 'AUTH_STATE_SECRET',
     'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'TURNSTILE_SECRET_KEY', 'GAME_RELEASE_OWNER_USER_ID',
-    'ANONYMOUS_RECORDS_ENABLED', 'TRAINING_PLANS_ENABLED']) {
+    'ANONYMOUS_RECORDS_ENABLED', 'TRAINING_PLANS_ENABLED', 'RESEND_API_KEY', 'CONTACT_TO_EMAIL']) {
     assert.match(workersStep, new RegExp(`${name}: \\$\\{\\{ (?:secrets|vars)\\.${name} \\}\\}`), name);
   }
   assert.match(workflow, /^  verify:\n    uses: \.\/\.github\/workflows\/ci\.yml$/m);

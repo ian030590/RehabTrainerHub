@@ -160,6 +160,9 @@ export function CreateHubWorkerSecrets(environment, apps, { dryRun = false } = {
   const anonymousRecords = flag('ANONYMOUS_RECORDS_ENABLED');
   if (anonymousRecords === '1' && recordsRequired !== '1') throw new Error('ANONYMOUS_RECORDS_ENABLED=1 requires TURNSTILE_RECORDS_REQUIRED=1.');
   const trainingPlans = flag('TRAINING_PLANS_ENABLED');
+  const mailKey = optional('RESEND_API_KEY');
+  const contactEmail = optional('CONTACT_TO_EMAIL');
+  if (Boolean(mailKey) !== Boolean(contactEmail)) throw new Error('RESEND_API_KEY and CONTACT_TO_EMAIL must be configured together.');
 
   // The old Pages runner keeps serving installed PWAs, so its origins stay blocked too.
   const runnerOrigins = new Set([runner.siteUrl, runner.pagesApp.siteUrl, runner.pagesApp.deploymentUrl].map(ToOrigin));
@@ -180,11 +183,13 @@ export function CreateHubWorkerSecrets(environment, apps, { dryRun = false } = {
     AUTH_BASE_URL: authBaseUrl,
     AUTH_SESSION_SECRET: required('AUTH_SESSION_SECRET'),
     AUTH_STATE_SECRET: required('AUTH_STATE_SECRET'),
+    CONTACT_TO_EMAIL: contactEmail,
     // Additive secret updates must replace a cleared owner with an explicit disabled value.
     GAME_RELEASE_OWNER_USER_ID: optional('GAME_RELEASE_OWNER_USER_ID') || 'none',
     GAME_RUNNER_ORIGIN: runner.siteUrl,
     GOOGLE_CLIENT_ID: required('GOOGLE_CLIENT_ID'),
     GOOGLE_CLIENT_SECRET: required('GOOGLE_CLIENT_SECRET'),
+    RESEND_API_KEY: mailKey,
     TRAINING_PLANS_ENABLED: trainingPlans,
     TURNSTILE_RECORDS_REQUIRED: recordsRequired,
     TURNSTILE_REQUIRED: turnstileRequired,

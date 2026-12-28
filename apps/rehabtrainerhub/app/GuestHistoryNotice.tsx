@@ -14,7 +14,7 @@ export function GuestHistoryNotice({ gameId, phase, savedAt }: { gameId: string;
   const { status, history } = useGuestHistory();
   if (phase === 'before') {
     return status === 'ready' && history.length === 0
-      ? <div className="guest-history-bar"><p>{copy.beforeStart}</p></div>
+      ? <div className="guest-history-bar"><p>{copy.beforeStart} <a href="/privacy/" target="_blank" rel="noopener">{copy.privacyLink}</a></p></div>
       : null;
   }
   if (phase !== 'result' || !savedAt) return null;

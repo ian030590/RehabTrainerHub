@@ -588,6 +588,21 @@ async function RunUiChecks() {
       assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`), true);
       await writeFile(resolve(artifacts, 'privacy-phone.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64'));
     });
+    await check('the contact form keeps the text after a failure and fits phone, tablet and desktop', async () => {
+      for (const [name, width, height] of [['phone', 390, 844], ['tablet', 820, 1180], ['desktop', 1440, 900]]) {
+        await navigate('/about/', width, height); await waitFor(`!!document.querySelector('.contact-form')`);
+        assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.contact-form :is(select,textarea,button,input:not(.contact-form-trap))')].every(control=>control.getBoundingClientRect().height>=44)`), true, name);
+        await evaluate(`document.querySelector('#contact').scrollIntoView()`);
+        await writeFile(resolve(artifacts, `contact-${name}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      }
+      await fill('.contact-form input[type="email"]', 'fixture@example.com');
+      await evaluate(`(()=>{const field=document.querySelector('.contact-form textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,'fixture message');field.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+      await click('.contact-form button');
+      await waitFor(`!!document.querySelector('.contact-form [role="alert"]')`);
+      assert.equal(await evaluate(`document.querySelector('.contact-form textarea').value`), 'fixture message');
+      assert.equal(await evaluate(`document.activeElement.matches('.contact-form [role="alert"]')`), true);
+      assert.equal(apiCalls.filter(call => call.path === '/api/contact' && call.method === 'POST').length, 1);
+    });
     await check('delayed patient plan appears collapsed when available', async () => {
       holdPlan = true; authenticated = true;
       await navigate('/');

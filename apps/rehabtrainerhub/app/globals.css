@@ -1053,6 +1053,20 @@ html:has(dialog.package-game-overlay[open]) {
   margin-bottom: var(--space-heading-caption);
 }
 
+.contact-form {
+  display: grid;
+  gap: var(--space-field);
+  max-width: 40em;
+  margin-bottom: var(--space-group);
+}
+
+.contact-form .admin-button { justify-self: start; }
+.contact-form textarea { resize: vertical; }
+.about-site-section .contact-form > p { margin: 0; }
+.contact-form > #contact-message-note { margin-top: calc(var(--space-input-helper) - var(--space-field)); }
+.about-site-section .contact-form-error { color: var(--error); font-weight: 700; }
+.contact-form-trap { position: absolute; left: -9999px; }
+
 .page-heading p,
 .about-site-section p,
 .section-title-row p,

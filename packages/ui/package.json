@@ -29,7 +29,8 @@
     "./tour": "./src/tour/index.ts",
     "./tour/toutour.css": "./src/tour/toutour.css",
     "./components/GameSettingsForm": "./src/components/GameSettingsForm.tsx",
-    "./components/OfficialGameShell": "./src/components/OfficialGameShell.tsx"
+    "./components/OfficialGameShell": "./src/components/OfficialGameShell.tsx",
+    "./components/TurnstileWidget": "./src/components/TurnstileWidget.tsx"
   },
   "peerDependencies": {
     "react": "^19.1.0"

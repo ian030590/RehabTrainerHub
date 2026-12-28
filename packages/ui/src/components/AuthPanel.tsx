@@ -52,7 +52,7 @@ const text = {
     privacyIntro:
       '註冊/登入後可以跨裝置保存與查看訓練紀錄。送出前請確認你了解以下資料蒐集方式。',
     privacyItems: [
-      '蒐集者是居家訓練網。資料只用來提供帳號與紀錄功能，以及改善網站，不用於研究。',
+      '蒐集者是居家訓練網。資料只用來提供帳號與紀錄功能，以及改善網站（包含查看成績是否隨練習改變），不用於研究。',
       '帳號資料（名稱、email、登入服務代號）用來登入與辨識同一位使用者。',
       '訓練紀錄包含活動、設定、時間、成績，以及裝置類型、操作方式、介面語言和遊玩時長。',
       '年齡層和性別可以不填。本站不收病史、抽菸、喝酒或國籍。',
@@ -117,7 +117,7 @@ const text = {
     privacyIntro:
       'Sign-up/sign-in lets you save and view training records across devices. Confirm you understand this data collection before submitting.',
     privacyItems: [
-      'Rehab Trainer Hub collects this data. It is used only to provide accounts and records and to improve the site, not for research.',
+      'Rehab Trainer Hub collects this data. It is used only to provide accounts and records and to improve the site, including checking whether results change with practice, not for research.',
       'Account data (name, email and sign-in service identifier) is used to sign you in and recognize the same user.',
       'Training records include the activity, settings, time and results, plus device type, input method, interface language and play time.',
       'Age group and gender are optional. The site does not collect medical history, smoking, alcohol or nationality.',

@@ -204,4 +204,6 @@ jobs:
           TRAINING_PLANS_ENABLED: ${{ vars.TRAINING_PLANS_ENABLED }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          CONTACT_TO_EMAIL: ${{ secrets.CONTACT_TO_EMAIL }}
           GAME_RELEASE_OWNER_USER_ID: ${{ vars.GAME_RELEASE_OWNER_USER_ID }}

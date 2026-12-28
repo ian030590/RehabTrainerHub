@@ -41,6 +41,21 @@ test('privacy names who sees the data, what is never collected and how to view, 
   }
 });
 
+test('UX-968 the contact form asks for little, keeps text on failure and is linked from Privacy', () => {
+  const form = read('apps/rehabtrainerhub/app/about/ContactForm.tsx');
+  assert.deepEqual([...form.matchAll(/ name="([a-z]+)"/g)].map(match => match[1]), ['topic', 'email', 'message', 'extra']);
+  assert.match(form, /if \(state === 'sent'\) return/, 'Only a sent message replaces the form.');
+  assert.match(form, /role="alert"/);
+  assert.match(read('apps/rehabtrainerhub/app/about/AboutContent.tsx'), /<ContactForm \/>/);
+  assert.match(read('apps/rehabtrainerhub/app/privacy/PrivacyContent.tsx'), /href="\/about\/#contact"/);
+});
+
+test('UX-969 a guest is told before the first session that the result is sent to the site', () => {
+  assert.match(read('apps/rehabtrainerhub/app/GuestHistoryNotice.tsx'), /copy\.beforeStart\}.*href="\/privacy\/"/);
+  assert.match(read('apps/rehabtrainerhub/app/i18n/zh-TW.ts'), /beforeStart: '完成後，成績與每回合明細會以隨機代號傳到本站/);
+  assert.match(read('apps/rehabtrainerhub/app/i18n/en.ts'), /beforeStart: 'When you finish, the result and round-by-round details are sent to this site under a random identifier/);
+});
+
 test('a gaze download 404 removes its control and explains archival without losing the summary', () => {
   const source = read('apps/rehabtrainerhub/app/progress/ProgressDashboard.tsx');
   assert.match(source, /response.status === 404/);

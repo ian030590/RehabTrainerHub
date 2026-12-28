@@ -89,6 +89,8 @@ The 2026-12-23 decisions extend the shared cards, native disclosures, filter she
 | UX-965 | Account data | Show saved answers again whenever Account data opens, and let people clear them. | 96d8f1dd 2026-12-28 | active | `scripts/check-auth-dialog.test.mjs` saved answers are shown again and can be cleared |
 | UX-966 | Account data | Deleting an account takes a second press after a warning, then signs out. A failure keeps the person signed in and says why. | 96d8f1dd 2026-12-28 | active | `scripts/check-auth-dialog.test.mjs` deleting the account takes a second confirmation and then signs out |
 | UX-967 | Privacy page | Name who sees the data, what is never collected, where it is stored and how to view, change or delete it. Call the identifier random, not anonymous. | 96d8f1dd 2026-12-28 | active | `scripts/check-raw-data-ui.test.mjs` privacy names who sees the data, what is never collected and how to view, change or delete it |
+| UX-968 | Contact | About has a private contact form with a topic, an email and a message only. It keeps the text when sending fails, and Privacy links to it. | e66e3d26 2026-12-28 | active | `scripts/check-raw-data-ui.test.mjs` UX-968 the contact form asks for little, keeps text on failure and is linked from Privacy |
+| UX-969 | Guest notice | Before a guest's first session, say that the result is sent to the site under a random identifier and link to Privacy. | e66e3d26 2026-12-28 | active | `scripts/check-raw-data-ui.test.mjs` UX-969 a guest is told before the first session that the result is sent to the site |
 
 ## Shared frame, progress and guide
 

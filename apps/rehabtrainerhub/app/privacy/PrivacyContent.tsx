@@ -49,6 +49,7 @@ export function PrivacyContent() {
         <ul>
           {copy.rightsItems.map((item) => <li key={item}>{item}</li>)}
         </ul>
+        <p><a href="/about/#contact">{copy.contactLink}</a></p>
       </section>
 
       <section>

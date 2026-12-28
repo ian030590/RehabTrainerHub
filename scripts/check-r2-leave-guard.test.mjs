@@ -458,7 +458,7 @@ test('UX-890 the guest notice warns before the first practice, hides during play
     './useGuestHistory': history, './ClearGuestHistory': { ClearGuestHistory: 'clear-history' },
     './i18n': { GetHubUiCopy: () => ({ clearGuest: copy }) }, './i18n/HubLanguage': { useHubLanguage: () => ({ language: 'en' }) } });
   const Show = async props => { renderer.Mount(GuestHistoryNotice, { gameId, savedAt: null, ...props }); await renderer.Flush(); };
-  const Before = () => renderer.Find(node => node.props?.children === copy.beforeStart);
+  const Before = () => renderer.Find(node => node.type === 'p' && [node.props.children].flat().includes(copy.beforeStart));
   const Clear = () => renderer.Find(node => node.type === 'clear-history')?.props;
   await Show({ phase: 'before' });
   assert.ok(Before());

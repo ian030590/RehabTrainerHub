@@ -2,6 +2,7 @@
 
 import { GetHubUiCopy } from '../i18n';
 import { useHubLanguage } from '../i18n/HubLanguage';
+import { ContactForm } from './ContactForm';
 
 const repositoryUrl = 'https://github.com/ian030590/RehabTrainerHub';
 const issuesUrl = `${repositoryUrl}/issues`;
@@ -39,6 +40,7 @@ export function AboutContent() {
         id="contact"
       >
         <h2 id="about-contact-title">{copy.contactTitle}</h2>
+        <ContactForm />
         <p>{copy.contactBody}</p>
         <p className="about-links">
           <a href={repositoryUrl} rel="noopener noreferrer" target="_blank">
