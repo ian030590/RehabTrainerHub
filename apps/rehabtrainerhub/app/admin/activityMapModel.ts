@@ -8,7 +8,6 @@ type MapPosition = { id: string; point: MapPoint };
 export type ActivityMapEntry = MapPosition & {
   title: HubLabel;
   category: TrainerCategoryId;
-  primaryTags: readonly HubLabel[];
   neighborIds: readonly string[];
 };
 

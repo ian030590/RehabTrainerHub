@@ -30,7 +30,6 @@ test('UX-862 Hub pages use responsive inset and semantic spacing tokens', () => 
     ['.filter-category-groups', 'gap', 'group']
   ]) assert.equal(Value(styles, selector, property), 'var(--space-' + role + ')', selector);
   for (const [path, selector, property, role] of [
-    ['apps/rehabtrainerhub/app/admin/ActivityMap.module.css', '.workspace', 'gap', 'group'],
     ['apps/rehabtrainerhub/app/admin/GameSimilarityReview.module.css', '.columns', 'gap', 'group'],
     ['apps/rehabtrainerhub/app/practicePlans.css', '.practice-plan-manager fieldset', 'gap', 'field'],
     ['packages/ui/src/components/InstallAppPage.css', '.install-guide-grid', 'gap', 'group']

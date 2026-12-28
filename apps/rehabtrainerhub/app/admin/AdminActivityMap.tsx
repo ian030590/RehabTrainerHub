@@ -23,7 +23,7 @@ function BuildMapActivities(): ActivityMapEntry[] | null {
   return entries;
 }
 
-export default function AdminActivityMap() {
+export default function AdminActivityMap({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
   const categories = trainerCategoryTags.map(({ id, label }) => ({ id, label, style: BuildTrainingThemeStyle(GetTrainerCategoryTheme(id)) }));
-  return <ActivityMap activities={BuildMapActivities()} categories={categories} />;
+  return <ActivityMap activities={BuildMapActivities()} categories={categories} selectedId={selectedId} onSelect={onSelect} />;
 }

@@ -345,11 +345,18 @@ const fixtureCatalog = {
 };
 
 function RenderReview(sourceData, neighbors = SimilarGames, reviewCatalog = fixtureCatalog, reviewTaxonomy = taxonomy) {
-  let selected;
+  const states = [];
+  let hookIndex = 0;
   let pickerFocused = false;
-  const render = LoadAdminComponent('GameSimilarityReview', {
+  const AdminActivityMap = () => null;
+  const component = LoadAdminComponent('GameSimilarityReview', {
+    './AdminActivityMap': AdminActivityMap,
     react: {
-      useState: initial => [selected ?? initial, value => { selected = value; }],
+      useState: initial => {
+        const index = hookIndex++;
+        if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
+        return [states[index], value => { states[index] = typeof value === 'function' ? value(states[index]) : value; }];
+      },
       useRef: () => ({ current: { focus() { pickerFocused = true; } } }),
     },
     '../../games/catalog': reviewCatalog,
@@ -357,7 +364,11 @@ function RenderReview(sourceData, neighbors = SimilarGames, reviewCatalog = fixt
     '../../recommendation/gameFeatures.json': sourceData,
     '../../recommendation/features.js': { ...features, SimilarGames: neighbors },
   }, { requestAnimationFrame: callback => callback() });
-  return { render, focused: () => pickerFocused };
+  const render = () => {
+    hookIndex = 0;
+    return component();
+  };
+  return { render, focused: () => pickerFocused, AdminActivityMap };
 }
 
 function Elements(tree) {
@@ -367,8 +378,20 @@ function Elements(tree) {
 
 function VisibleText(tree) {
   if (Array.isArray(tree)) return tree.map(VisibleText).join(' ');
-  if (typeof tree === 'string') return tree;
+  if (typeof tree === 'string' || typeof tree === 'number') return String(tree);
   return tree?.props ? VisibleText(tree.props.children) : '';
+}
+
+function CompactText(tree) {
+  return VisibleText(tree).replace(/\s+/g, '');
+}
+
+function ReviewDetails(elements, name) {
+  return elements.find(element => element.type === 'details' && element.props['data-review-details'] === name);
+}
+
+function DraftButton(elements) {
+  return elements.find(element => element.type === 'button' && element.props['data-review-next-draft'] !== undefined);
 }
 
 function LoadRuntimeCatalog() {
@@ -421,47 +444,57 @@ test('activity map keyboard moves to the nearest point in the chosen direction w
   assert.equal(ReadActivityMapPoints({ a: [0.00001, 0.3] }, ['a']), null);
 });
 
-test('admin activity map renders every catalog marker without a directory and has a bilingual caption', () => {
+test('admin activity map renders every catalog marker without a directory and has a fixed Traditional Chinese caption', () => {
   const catalog = LoadRuntimeCatalog();
   const model = LoadActivityMapModule('admin/activityMapModel.ts');
   const { zhTW } = LoadActivityMapModule('i18n/zh-TW.ts');
   const { en } = LoadActivityMapModule('i18n/en.ts');
-  for (const [language, dictionary] of [['zh', zhTW], ['en', en]]) {
-    const { ActivityMap } = LoadActivityMapModule('admin/ActivityMap.tsx', {
-      '../i18n': { GetHubUiCopy: () => dictionary.hubUi },
-      '../i18n/HubLanguage': { useHubLanguage: () => ({ language, locale: language === 'en' ? 'en' : 'zh-TW' }) },
-      './activityMapModel': model,
-      './ActivityMap.module.css': {},
-    });
-    const page = LoadActivityMapModule('admin/AdminActivityMap.tsx', {
-      '@rehab-trainer/hub-modules/catalog': catalog,
-      './activityFeatures': LoadActivityMapModule('admin/activityFeatures.ts'),
-      '../trainingThemeStyle': LoadActivityMapModule('trainingThemeStyle.ts'),
-      './ActivityMap': { ActivityMap },
-      './activityMapModel': model,
-    });
-    const view = page.default();
-    const html = renderToStaticMarkup(view);
-    const ids = Array.from(catalog.trainingCatalog, module => module.runtimeId).sort();
-    assert.deepEqual([...html.matchAll(/data-map-marker="([^"]+)"/g)].map(match => match[1]).sort(), ids);
-    assert.equal([...html.matchAll(/data-map-marker="[^"]+"[^>]*tabindex="0"/g)].length, 1);
-    assert.ok(html.includes(dictionary.hubUi.activityMap.selectActivity));
-    assert.doesNotMatch(html, /data-map-details=|aria-pressed="true"/);
-    for (const entry of view.props.activities) {
-      assert.equal(entry.href, undefined);
-
-      assert.equal(entry.neighborIds.length, 3);
-      assert.ok(entry.primaryTags.length > 0);
-    }
-    assert.match(html, language === 'en'
-      ? /Closer points represent activities with more similar content\. Positions are calculated from activity tags and do not represent your abilities or practice advice\./
-      : /距離越近，活動內容越相近。位置由活動標籤計算，不代表個人能力或練習建議。/);
-    assert.doesNotMatch(JSON.stringify(dictionary.hubUi.activityMap), /治療|診斷|療效|改善|提升|處方|評估你的|\b(?:treat(?:ment)?|diagnos\w*|prescri\w*|improv\w*|efficacy|assess your)\b/i);
-    assert.doesNotMatch(html, /activity-map-list-title|data-map-list-item/);
-    const error = renderToStaticMarkup(React.createElement(ActivityMap, { activities: null, categories: view.props.categories }));
-    assert.match(error, /role="alert"/);
-    assert.doesNotMatch(error, /data-map-marker/);
+  for (const dictionary of [zhTW, en]) assert.equal(dictionary.hubUi.activityMap, undefined);
+  const { ActivityMap } = LoadActivityMapModule('admin/ActivityMap.tsx', {
+    './activityMapModel': model,
+    './ActivityMap.module.css': {},
+  });
+  const page = LoadActivityMapModule('admin/AdminActivityMap.tsx', {
+    '@rehab-trainer/hub-modules/catalog': catalog,
+    './activityFeatures': LoadActivityMapModule('admin/activityFeatures.ts'),
+    '../trainingThemeStyle': LoadActivityMapModule('trainingThemeStyle.ts'),
+    './ActivityMap': { ActivityMap },
+    './activityMapModel': model,
+  });
+  const ids = Array.from(catalog.trainingCatalog, module => module.runtimeId).sort();
+  const selected = catalog.trainingCatalog[5];
+  const onSelect = () => {};
+  const view = page.default({ selectedId: selected.runtimeId, onSelect });
+  assert.equal(view.props.selectedId, selected.runtimeId);
+  assert.equal(view.props.onSelect, onSelect);
+  const html = renderToStaticMarkup(view);
+  assert.deepEqual([...html.matchAll(/data-map-marker="([^"]+)"/g)].map(match => match[1]).sort(), ids);
+  assert.equal([...html.matchAll(/data-map-marker="[^"]+"[^>]*tabindex="0"/g)].length, 1);
+  for (const attribute of ['aria-pressed="true"', 'tabindex="0"']) {
+    const marked = [...html.matchAll(/<button[^>]*>/g)].map(match => match[0]).filter(tag => tag.includes(attribute));
+    assert.equal(marked.length, 1, attribute);
+    assert.ok(marked[0].includes(`data-map-marker="${selected.runtimeId}"`), attribute);
   }
+  assert.equal([...html.matchAll(/data-map-line=/g)].length, 3);
+  const title = renderToStaticMarkup(React.createElement('span', null, selected.copy['zh-TW'].title)).slice(6, -7);
+  const readout = html.match(/<p[^>]*data-map-readout[^>]*>(.*?)<\/p>/)?.[1] ?? '';
+  assert.match(readout, /<svg/);
+  assert.ok(readout.includes(`已選：`) && readout.includes(title), 'The readout names the selected activity.');
+  assert.ok(html.match(/<p[^>]*role="status"[^>]*>(.*?)<\/p>/)?.[1].includes(title));
+  assert.ok(html.includes(`<section aria-label="活動地圖"`));
+  assert.doesNotMatch(html, /<h2|data-map-details|data-map-neighbor/);
+  for (const entry of view.props.activities) {
+    assert.equal(entry.href, undefined);
+    assert.equal(entry.neighborIds.length, 3);
+    assert.equal(entry.primaryTags, undefined);
+  }
+  assert.match(html, /距離越近，活動內容越相近，連線為相似度前 3 名。位置由活動標籤計算，不代表個人能力或練習建議。/);
+  assert.doesNotMatch(html, /治療|診斷|療效|改善|提升|處方|評估你的/);
+  assert.doesNotMatch(html, /activity-map-list-title|data-map-list-item/);
+  const error = renderToStaticMarkup(React.createElement(ActivityMap, {
+    activities: null, categories: view.props.categories, selectedId: selected.runtimeId, onSelect }));
+  assert.match(error, /role="alert"/);
+  assert.doesNotMatch(error, /data-map-marker/);
 });
 
 test('retired activities and map routes are absent from the sitemap and public pages', () => {
@@ -545,20 +578,20 @@ test('admin review picker selects the first game and selecting a neighbor update
   const elements = Elements(initial);
   assert.equal(elements.find(element => element.type === 'select').props.value, 'first');
   assert.equal(elements.filter(element => element.type === 'optgroup').length, 2);
-  assert.equal(VisibleText(elements.find(element => element.type === 'p')), '標籤描述活動內容，草稿待確認。');
+  assert.equal(VisibleText(elements.find(element => element.type === 'p')), '選擇活動，查看內容最相近的活動與判斷依據。');
   assert.match(VisibleText(initial), /審閱狀態 已確認/);
-  const functionProfile = elements.find(element => element.type === 'section' && VisibleText(element).includes('功能標籤'));
+  const functionProfile = ReviewDetails(elements, 'tags');
   const functionText = VisibleText(functionProfile);
   assert.match(functionText, /注意力.*ICF/);
   assert.match(functionText, /注意控制.*主要.*推導.*b140 注意力功能/);
   assert.match(functionText, /目標選取.*主要.*b140 注意力功能.*玩家依提示選擇目標。/);
   assert.match(functionText, /確認未涉及/);
   assert.match(functionText, /尚未標註.*持續注意（b140 注意力功能）/);
-  const demandProfile = elements.find(element => element.type === 'section' && VisibleText(element).includes('任務需求'));
+  const demandProfile = ReviewDetails(elements, 'demands');
   assert.match(VisibleText(demandProfile), /作答節奏.*自行掌握/);
   assert.doesNotMatch(VisibleText(demandProfile), /外部節奏/);
   assert.match(VisibleText(initial), /操作所需裝置/);
-  const choice = elements.find(element => element.type === 'button');
+  const choice = elements.find(element => element.type === 'button' && element.props['data-game-id']);
   assert.match(VisibleText(choice), /第二項/);
   assert.match(VisibleText(choice), /1\.00/);
   assert.match(VisibleText(initial), /共同標籤.*注意控制.*目標選取/);
@@ -567,6 +600,91 @@ test('admin review picker selects the first game and selecting a neighbor update
   const next = review.render();
   assert.equal(Elements(next).find(element => element.type === 'select').props.value, 'second');
   assert.match(VisibleText(next), /審閱狀態 草稿/);
+});
+
+test('admin review puts the tag summary and details before the neighbor list and map', () => {
+  const review = RenderReview({
+    schemaVersion: 2, taxonomyVersion: '2.0.0',
+    games: {
+      first: { ...Game({ 'focus.control.a': 2, 'focus.other': 1 }), reviewStatus: 'confirmed' },
+      second: Game(),
+    },
+  });
+  const elements = Elements(review.render());
+  const Position = (type, text) => elements.findIndex(element => element.type === type && CompactText(element) === text);
+  const details = ['tags', 'demands', 'setups', 'map'].map(name => ReviewDetails(elements, name));
+  details.forEach((element, index) => {
+    assert.ok(element, `details ${index}`);
+    assert.ok(!element.props.open, `details ${index} starts collapsed`);
+  });
+  const order = [Position('h3', '活動標籤'), ...details.slice(0, 3).map(element => elements.indexOf(element)),
+    Position('h3', '相似度最高的活動'), elements.indexOf(details[3])];
+  assert.ok(order[0] >= 0);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.equal(elements.some(element => element.type === 'input' && element.props.type === 'radio'), false);
+
+  const [tags, demands, setups, map] = details.map(element => Elements(element).find(child => child.type === 'summary'));
+  assert.equal(CompactText(Elements(tags).find(element => element.type === 'h3')), '完整功能標籤');
+  assert.equal(CompactText(Elements(tags).find(element => element.type === 'span')), '確認未涉及0、尚未標註1');
+  for (const [summary, text] of [[demands, '任務需求'], [setups, '操作所需裝置'], [map, '活動地圖']]) {
+    assert.equal(CompactText(Elements(summary).find(element => element.type === 'h3')), text);
+  }
+
+  const summary = VisibleText(elements.find(element => element.type === 'section'
+    && Elements(element).some(child => child.type === 'h3' && CompactText(child) === '活動標籤')));
+  assert.match(summary, /主要[\s\S]*目標選取[\s\S]*玩家依提示選擇目標。[\s\S]*次要[\s\S]*持續注意/);
+  assert.doesNotMatch(summary, /注意控制|推導|確認未涉及|尚未標註|自行掌握/);
+});
+
+test('admin review mounts the map only while its details are open and shares one selection', () => {
+  const review = RenderReview({
+    schemaVersion: 2, taxonomyVersion: '2.0.0',
+    games: { first: { ...Game(), reviewStatus: 'confirmed' }, second: Game() },
+  });
+  const Find = () => Elements(review.render()).find(element => element.type === review.AdminActivityMap);
+  const Toggle = open => ReviewDetails(Elements(review.render()), 'map').props.onToggle({ currentTarget: { open } });
+  assert.equal(Find(), undefined);
+  Toggle(true);
+  assert.equal(Find().props.selectedId, 'first');
+  Find().props.onSelect('second');
+  const next = review.render();
+  assert.equal(Elements(next).find(element => element.type === 'select').props.value, 'second');
+  assert.equal(Find().props.selectedId, 'second');
+  assert.match(VisibleText(next), /審閱狀態 草稿/);
+  assert.ok(Elements(next).some(element => element.props['data-game-id']), 'The neighbor list stays visible.');
+  assert.equal(review.focused(), false, 'Selecting a marker leaves focus on the map.');
+  Toggle(false);
+  assert.equal(Find(), undefined);
+});
+
+test('admin review marks draft options and steps through the drafts with one button', () => {
+  const catalog = {
+    ...fixtureCatalog,
+    trainingCatalog: [...fixtureCatalog.trainingCatalog,
+      { runtimeId: 'third', trainer: 'vision', mediaPermission: 'none', copy: { 'zh-TW': { title: '第三項' } } }],
+  };
+  const confirmed = { ...Game(), reviewStatus: 'confirmed' };
+  const Review = games => RenderReview({ schemaVersion: 2, taxonomyVersion: '2.0.0', games }, SimilarGames, catalog);
+  const review = Review({ first: confirmed, second: Game(), third: Game() });
+  const initial = Elements(review.render());
+  assert.deepEqual(initial.filter(element => element.type === 'option').map(CompactText),
+    ['第一項', '第二項（草稿）', '第三項（草稿）']);
+  assert.equal(CompactText(DraftButton(initial)), '查看待確認草稿（2）');
+  for (const [id, label] of [['second', '下一項草稿（目前第1／2項）'], ['third', '下一項草稿（目前第2／2項）'],
+    ['second', '下一項草稿（目前第1／2項）']]) {
+    DraftButton(Elements(review.render())).props.onClick();
+    const next = Elements(review.render());
+    assert.equal(next.find(element => element.type === 'select').props.value, id);
+    assert.equal(CompactText(DraftButton(next)), label);
+  }
+  assert.equal(review.focused(), true);
+
+  const single = Review({ first: confirmed, second: Game(), third: confirmed });
+  DraftButton(Elements(single.render())).props.onClick();
+  assert.equal(DraftButton(Elements(single.render())), undefined);
+
+  const done = Review({ first: confirmed, second: confirmed, third: confirmed });
+  assert.equal(DraftButton(Elements(done.render())), undefined);
 });
 
 test('admin review shows validation errors and the no-neighbors state', () => {
@@ -578,7 +696,7 @@ test('admin review shows validation errors and the no-neighbors state', () => {
   const empty = RenderReview({
     schemaVersion: 2, taxonomyVersion: '2.0.0', games: { first: confirmed, second: confirmed },
   }, () => []).render();
-  assert.equal(VisibleText(Elements(empty).find(element => element.type === 'p')), '標籤描述活動內容，依理論框架標註並已確認。');
+  assert.equal(VisibleText(Elements(empty).find(element => element.type === 'p')), '選擇活動，查看內容最相近的活動與判斷依據。');
   assert.match(VisibleText(empty), /沒有可比較的活動/);
   assert.equal(Elements(empty).some(element => element.type === 'button'), false);
 });
@@ -588,8 +706,10 @@ test('the similarity tab and its panel are available only to administrators', ()
   let hookIndex = 0;
   let role = 'admin';
   const AdminActivityMap = () => null;
+  const GameSimilarityReview = () => null;
   const dashboard = LoadAdminComponent('AdminDashboard', {
     './AdminActivityMap': AdminActivityMap,
+    './GameSimilarityReview': { GameSimilarityReview },
     react: {
       useState: initial => {
         const index = hookIndex++;
@@ -619,13 +739,15 @@ test('the similarity tab and its panel are available only to administrators', ()
   assert.equal(icon?.props.children, 'explore');
   assert.equal(icon.props['aria-hidden'], 'true');
   assert.equal(get(initial, 'admin-panel-similarity').props.hidden, true);
+  assert.ok(initial.some(node => node.type === GameSimilarityReview), 'The review stays mounted behind other tabs.');
   tab.props.onClick();
   assert.equal(get(render(), 'admin-panel-similarity').props.hidden, false);
-  assert.ok(render().some(node => node.type === AdminActivityMap));
+  assert.ok(render().some(node => node.type === GameSimilarityReview));
+  assert.ok(!render().some(node => node.type === AdminActivityMap), 'The map belongs to the review, not the dashboard.');
 
   role = 'therapist';
   const staff = render();
-  assert.ok(!staff.some(node => node.type === AdminActivityMap));
+  assert.ok(!staff.some(node => node.type === GameSimilarityReview));
   assert.equal(get(staff, 'admin-tab-similarity'), undefined);
   assert.equal(get(staff, 'admin-panel-similarity'), undefined);
   assert.equal(get(staff, 'admin-tab-overview').props['aria-selected'], true);
@@ -638,7 +760,7 @@ test('the similarity tab and its panel are available only to administrators', ()
 
   role = null;
   const guest = render();
-  assert.ok(!guest.some(node => node.type === AdminActivityMap));
+  assert.ok(!guest.some(node => node.type === GameSimilarityReview));
   assert.equal(get(guest, 'admin-tab-similarity'), undefined);
   assert.equal(get(guest, 'admin-panel-similarity'), undefined);
 });

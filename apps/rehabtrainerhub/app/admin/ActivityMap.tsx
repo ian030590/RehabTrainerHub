@@ -1,11 +1,17 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
-import { GetHubUiCopy } from '../i18n';
-import { useHubLanguage } from '../i18n/HubLanguage';
 import { GetDirectionalActivityId, GetNearestActivityId, type ActivityMapCategory, type ActivityMapEntry } from './activityMapModel';
 import styles from './ActivityMap.module.css';
 
+const copy = {
+  title: '活動地圖',
+  categories: '篩選分類',
+  keyboard: '選取地圖上的標記。使用鍵盤時，按方向鍵移動，再按 Enter 或空白鍵選取。',
+  caption: '距離越近，活動內容越相近，連線為相似度前 3 名。位置由活動標籤計算，不代表個人能力或練習建議。',
+  empty: '目前沒有可顯示的活動。',
+  mapError: '活動地圖資料有誤，請從訓練大廳瀏覽活動。',
+};
 const plotInset = 0.09;
 const plotSpan = 1 - 2 * plotInset;
 const hitDiameter = 44;
@@ -28,52 +34,52 @@ function CategorySymbol({ category }: { category: ActivityMapCategory }) {
   );
 }
 
-export function ActivityMap({ activities, categories }: {
+export function ActivityMap({ activities, categories, selectedId, onSelect }: {
   activities: readonly ActivityMapEntry[] | null;
   categories: readonly ActivityMapCategory[];
+  selectedId: string;
+  onSelect: (id: string) => void;
 }) {
-  const { language } = useHubLanguage();
-  const copy = GetHubUiCopy(language).activityMap;
   return (
-    <section aria-labelledby="activity-map-title">
-      <header className={styles.heading}>
-        <h2 id="activity-map-title">{copy.title}</h2>
-        <p>{copy.intro}</p>
-      </header>
+    <section aria-label={copy.title}>
       {activities === null ? <p className={styles.notice} role="alert">{copy.mapError}</p>
         : activities.length === 0 ? <p className={styles.notice}>{copy.empty}</p>
-          : <ActivityMapExplorer activities={activities} categories={categories} />}
+          : <ActivityMapExplorer activities={activities} categories={categories} selectedId={selectedId} onSelect={onSelect} />}
     </section>
   );
 }
 
-function ActivityMapExplorer({ activities, categories }: {
+function ActivityMapExplorer({ activities, categories, selectedId, onSelect }: {
   activities: readonly ActivityMapEntry[];
   categories: readonly ActivityMapCategory[];
+  selectedId: string;
+  onSelect: (id: string) => void;
 }) {
-  const { language, locale } = useHubLanguage();
-  const copy = GetHubUiCopy(language).activityMap;
   const [enabled, setEnabled] = useState(() => categories.map(({ id }) => id));
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [focusId, setFocusId] = useState(activities[0].id);
+  const [rovingId, setRovingId] = useState(selectedId);
+  const [shownSelectedId, setShownSelectedId] = useState(selectedId);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const markers = useRef(new Map<string, HTMLButtonElement>());
   const plot = useRef<HTMLDivElement>(null);
-  const detailsHeading = useRef<HTMLHeadingElement>(null);
+
+  // A selection made outside the map also moves the tab stop.
+  if (shownSelectedId !== selectedId) {
+    setShownSelectedId(selectedId);
+    setRovingId(selectedId);
+  }
 
   const byId = new Map(activities.map(activity => [activity.id, activity]));
   const byCategory = new Map(categories.map(category => [category.id, category]));
-  const selected = selectedId ? byId.get(selectedId) : null;
-  const selectedCategory = selected ? byCategory.get(selected.category) : null;
+  const selected = byId.get(selectedId);
+  const tabStopId = byId.has(rovingId) ? rovingId : activities[0].id;
+  const previewId = hoverId ?? focusedId ?? selectedId;
+  const readout = byId.get(previewId);
+  const readoutCategory = readout ? byCategory.get(readout.category) : undefined;
   const neighbors = selected?.neighborIds.flatMap(id => {
     const activity = byId.get(id);
     return activity ? [activity] : [];
   }) ?? [];
-  function SelectActivity(id: string, focusDetails = false) {
-    setSelectedId(id);
-    setFocusId(id);
-    if (focusDetails) detailsHeading.current?.focus();
-  }
 
   function HandleMarkerKey(event: KeyboardEvent<HTMLButtonElement>, id: string) {
     const next = GetDirectionalActivityId(activities, id, event.key);
@@ -94,7 +100,7 @@ function ActivityMapExplorer({ activities, categories }: {
   function HandleMarkerClick(event: MouseEvent<HTMLButtonElement>, id: string) {
     const target = event.detail === 0 ? id : FindPointerTarget(event.clientX, event.clientY);
     if (!target) return;
-    SelectActivity(target);
+    onSelect(target);
     markers.current.get(target)?.focus({ preventScroll: true });
   }
 
@@ -115,72 +121,55 @@ function ActivityMapExplorer({ activities, categories }: {
                   setEnabled(previous => checked ? [...previous, category.id] : previous.filter(id => id !== category.id));
                 }} />
               <CategorySymbol category={category} />
-              {category.label[locale]}
+              {category.label['zh-TW']}
             </label>
           ))}
         </div>
       </fieldset>
 
-      <div className={styles.workspace}>
-        <figure className={styles.figure}>
-          <p className={styles.hint} id="activity-map-instructions">{copy.keyboard}</p>
-          <div ref={plot} className={styles.plot} role="group" aria-label={copy.title} aria-describedby="activity-map-instructions activity-map-caption"
-            onPointerMove={HandlePlotPointer} onPointerLeave={() => setHoverId(null)}>
-            <svg className={styles.svg} aria-hidden="true" focusable="false">
-              <line className={styles.axes} x1={PlotCoordinate(0)} y1={PlotCoordinate(0)} x2={PlotCoordinate(0)} y2={PlotCoordinate(1)} />
-              <line className={styles.axes} x1={PlotCoordinate(0)} y1={PlotCoordinate(1)} x2={PlotCoordinate(1)} y2={PlotCoordinate(1)} />
-              {selected && neighbors.map(neighbor => (
-                <line className={styles.line} data-map-line="" key={neighbor.id}
-                  x1={PlotCoordinate(selected.point[0])} y1={PlotCoordinate(selected.point[1])}
-                  x2={PlotCoordinate(neighbor.point[0])} y2={PlotCoordinate(neighbor.point[1])} />
-              ))}
-              {activities.map(activity => (
-                <g key={activity.id} className={styles.dot} data-map-dot={activity.id} data-category={activity.category}
-                  data-dimmed={!enabled.includes(activity.category)} style={{
-                    ...byCategory.get(activity.category)?.style,
-                    transform: `translate(${PlotCoordinate(activity.point[0])}, ${PlotCoordinate(activity.point[1])})`,
-                  }}>
-                  <path d={categoryShapes[activity.category]} />
-                </g>
-              ))}
-              {activities.filter(({ id }) => id === selectedId || id === hoverId).map(({ id, point }) => (
-                <circle key={id} className={id === selectedId ? styles.selectedRing : styles.hoverRing} r="12"
-                  cx={PlotCoordinate(point[0])} cy={PlotCoordinate(point[1])} />
-              ))}
-            </svg>
-            {activities.map(({ id, point, title, category }) => (
-              <button type="button" key={id} data-map-marker={id} data-category={category}
-                className={styles.marker} aria-label={`${title[locale]} (${byCategory.get(category)?.label[locale] ?? ''})`}
-                aria-pressed={selectedId === id} tabIndex={focusId === id ? 0 : -1}
-                style={{ left: PlotCoordinate(point[0]), top: PlotCoordinate(point[1]), width: hitDiameter, height: hitDiameter }}
-                ref={button => { if (button) markers.current.set(id, button); else markers.current.delete(id); }}
-                onFocus={() => setFocusId(id)} onKeyDown={event => HandleMarkerKey(event, id)}
-                onClick={event => HandleMarkerClick(event, id)} />
+      <p className="sr-only" role="status">{selected?.title['zh-TW']}</p>
+      <figure className={styles.figure}>
+        <p className={styles.hint} id="activity-map-instructions">{copy.keyboard}</p>
+        <p className={styles.readout} data-map-readout="">
+          {readout && readoutCategory && <><CategorySymbol category={readoutCategory} /><span>{previewId === selectedId ? '已選：' : '預覽：'}{readout.title['zh-TW']}</span></>}
+        </p>
+        <div ref={plot} className={styles.plot} role="group" aria-label={copy.title} aria-describedby="activity-map-instructions activity-map-caption"
+          onPointerMove={HandlePlotPointer} onPointerLeave={() => setHoverId(null)}>
+          <svg className={styles.svg} aria-hidden="true" focusable="false">
+            <line className={styles.axes} x1={PlotCoordinate(0)} y1={PlotCoordinate(0)} x2={PlotCoordinate(0)} y2={PlotCoordinate(1)} />
+            <line className={styles.axes} x1={PlotCoordinate(0)} y1={PlotCoordinate(1)} x2={PlotCoordinate(1)} y2={PlotCoordinate(1)} />
+            {selected && neighbors.map(neighbor => (
+              <line className={styles.line} data-map-line="" key={neighbor.id}
+                x1={PlotCoordinate(selected.point[0])} y1={PlotCoordinate(selected.point[1])}
+                x2={PlotCoordinate(neighbor.point[0])} y2={PlotCoordinate(neighbor.point[1])} />
             ))}
-          </div>
-          <figcaption className={styles.caption} id="activity-map-caption">{copy.caption}</figcaption>
-        </figure>
-
-        <section className={styles.details} data-map-details={selected?.id} aria-labelledby="activity-map-details-title">
-          <h2 id="activity-map-details-title" ref={detailsHeading} tabIndex={-1}>{copy.details}</h2>
-          <p className="sr-only" role="status">{selected?.title[locale]}</p>
-          {selected ? (
-            <>
-              <h3>{selected.title[locale]}</h3>
-              {selectedCategory && <p className={styles.category}><CategorySymbol category={selectedCategory} />{selectedCategory.label[locale]}</p>}
-              <dl className={styles.tags}>
-                <dt>{copy.primaryTags}</dt>
-                <dd>{selected.primaryTags.length ? selected.primaryTags.map(label => label[locale]).join(copy.tagSeparator) : copy.none}</dd>
-              </dl>
-              <h3>{copy.neighbors}</h3>
-              {neighbors.length ? <ul className={styles.items} role="list">
-                {neighbors.map(({ id, title }) => <li key={id}><button type="button" data-map-neighbor={id}
-                  onClick={() => SelectActivity(id, true)}>{title[locale]}</button></li>)}
-              </ul> : <p>{copy.none}</p>}
-            </>
-          ) : <p>{copy.selectActivity}</p>}
-        </section>
-      </div>
+            {activities.map(activity => (
+              <g key={activity.id} className={styles.dot} data-map-dot={activity.id} data-category={activity.category}
+                data-dimmed={!enabled.includes(activity.category)} style={{
+                  ...byCategory.get(activity.category)?.style,
+                  transform: `translate(${PlotCoordinate(activity.point[0])}, ${PlotCoordinate(activity.point[1])})`,
+                }}>
+                <path d={categoryShapes[activity.category]} />
+              </g>
+            ))}
+            {activities.filter(({ id }) => id === selectedId || id === hoverId).map(({ id, point }) => (
+              <circle key={id} className={id === selectedId ? styles.selectedRing : styles.hoverRing} r="12"
+                cx={PlotCoordinate(point[0])} cy={PlotCoordinate(point[1])} />
+            ))}
+          </svg>
+          {activities.map(({ id, point, title, category }) => (
+            <button type="button" key={id} data-map-marker={id} data-category={category}
+              className={styles.marker} aria-label={`${title['zh-TW']} (${byCategory.get(category)?.label['zh-TW'] ?? ''})`}
+              aria-pressed={selectedId === id} tabIndex={tabStopId === id ? 0 : -1}
+              style={{ left: PlotCoordinate(point[0]), top: PlotCoordinate(point[1]), width: hitDiameter, height: hitDiameter }}
+              ref={button => { if (button) markers.current.set(id, button); else markers.current.delete(id); }}
+              onFocus={() => { setRovingId(id); setFocusedId(id); }} onBlur={() => setFocusedId(null)}
+              onKeyDown={event => HandleMarkerKey(event, id)}
+              onClick={event => HandleMarkerClick(event, id)} />
+          ))}
+        </div>
+        <figcaption className={styles.caption} id="activity-map-caption">{copy.caption}</figcaption>
+      </figure>
     </>
   );
 }

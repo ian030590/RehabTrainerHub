@@ -15,8 +15,16 @@ div.adminTabs {
   overflow-wrap: anywhere;
 }
 
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px var(--space-field);
+  margin-bottom: var(--space-group);
+}
+
 .picker {
-  max-width: 32rem;
+  flex: 0 1 32rem;
 }
 
 .picker select {
@@ -34,8 +42,10 @@ div.adminTabs {
 .status {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin: 12px 0 24px;
+  min-height: 44px;
+  margin: 0;
 }
 
 .status dt {
@@ -50,6 +60,7 @@ div.adminTabs {
 
 .columns {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-group);
 }
@@ -66,6 +77,45 @@ div.adminTabs {
 
 .review h3 {
   margin-bottom: 8px;
+}
+
+.disclosures details {
+  border-bottom: 1px solid var(--border);
+}
+
+.disclosures details:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.disclosures summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.disclosures summary:hover {
+  color: var(--primary);
+}
+
+.disclosures summary h3 {
+  display: inline;
+  color: inherit;
+  font-size: var(--type-body);
+}
+
+.disclosures summary span {
+  margin-inline-start: 8px;
+  color: var(--text-muted);
+  font-size: var(--type-label);
+}
+
+.disclosures details[open] {
+  padding-bottom: 16px;
+}
+
+.neighbors > .disclosures {
+  margin-top: var(--space-group);
 }
 
 .dimensions {
@@ -96,9 +146,26 @@ div.adminTabs {
   border-bottom: 1px solid var(--border);
 }
 
+.tags dd {
+  grid-column: 2;
+}
+
+.tags strong {
+  color: var(--heading);
+}
+
 .evidence {
   margin: 4px 0 0;
   color: var(--text);
+}
+
+.tags strong + .evidence {
+  margin-top: 0;
+  color: var(--text-muted);
+}
+
+.tags > div:last-child {
+  border-bottom: 0;
 }
 
 .setups {
@@ -173,5 +240,9 @@ div.adminTabs {
 
   .tags > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tags dd {
+    grid-column: 1;
   }
 }

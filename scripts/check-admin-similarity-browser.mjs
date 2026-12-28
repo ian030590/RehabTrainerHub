@@ -178,7 +178,7 @@ async function CheckLayout(width, height) {
   })()`);
   const layout = await Evaluate(`(() => {
     const panel = document.querySelector('${panelSelector}');
-    const controls = document.querySelectorAll('[role="tablist"] button, ${panelSelector} button, ${panelSelector} select');
+    const controls = document.querySelectorAll('[role="tablist"] button, ${panelSelector} button, ${panelSelector} select, ${panelSelector} summary');
     return { viewport: [innerWidth, innerHeight], pageWidth: document.documentElement.scrollWidth,
       wide: [panel, ...panel.querySelectorAll('*')].filter(element => {
         const rect = element.getBoundingClientRect();
@@ -234,32 +234,82 @@ async function Click(selector, touch) {
   }
 }
 
-async function CheckDetails(id) {
-  await WaitFor(`document.querySelector('${details}')?.dataset.mapDetails === ${JSON.stringify(id)}`);
-  assert.equal(await Evaluate(`document.querySelector('${details} a')`), null);
-  assert.equal(await Evaluate(`document.querySelectorAll('[data-map-neighbor]').length`), 3);
-  assert.equal(await Evaluate(`document.querySelectorAll('[data-map-line]').length`), 3);
-}
-
 const marker = '[data-map-marker]';
 const dot = '[data-map-dot]';
 const chip = 'input[data-map-filter]';
-const details = '[data-map-details]';
+const readout = '[data-map-readout]';
+const reviewDetails = `${panelSelector} details[data-review-details]`;
+const Summary = name => `${panelSelector} details[data-review-details="${name}"] > summary`;
+const picker = `document.querySelector('${pickerSelector}')`;
+
+function ActivityName(id) {
+  return Evaluate(`[...${picker}.options].find(option => option.value === ${JSON.stringify(id)}).text.replace('（草稿）', '').trim()`);
+}
+
+async function CheckReviewSync(id) {
+  await WaitFor(`${picker}.value === ${JSON.stringify(id)}`);
+  const status = gameFeatures[id].reviewStatus === 'confirmed' ? '已確認' : '草稿';
+  assert.ok(await Evaluate(`[...document.querySelectorAll('${panelSelector} dt')].some(label =>
+    label.textContent === '審閱狀態' && label.nextElementSibling.textContent === ${JSON.stringify(status)})`));
+  for (const [tag, level] of Object.entries(gameFeatures[id].functionTags)) {
+    if (level !== 2) continue;
+    assert.ok(await Evaluate(`document.querySelector('${panelSelector}').innerText.includes(${JSON.stringify(gameFeatures[id].evidence[tag])})`),
+      `The visible tag summary shows the evidence for ${id} ${tag}.`);
+  }
+}
+
+async function CheckMapSelection(id) {
+  await CheckReviewSync(id);
+  await WaitFor(`document.querySelector('${marker}[aria-pressed="true"]')?.dataset.mapMarker === ${JSON.stringify(id)}`);
+  assert.equal(await Evaluate(`document.querySelectorAll('${marker}[aria-pressed="true"]').length`), 1);
+  assert.equal(await Evaluate(`document.querySelectorAll('[data-map-line]').length`), 3);
+  const name = await ActivityName(id);
+  assert.ok(await Evaluate(`[...document.querySelectorAll('${panelSelector} [role="status"]')]
+    .some(node => node.textContent.includes(${JSON.stringify(name)}))`), 'The selected name is announced.');
+}
+
+async function CheckReviewDetails(width, height, mobile) {
+  assert.deepEqual(await Evaluate(`[...document.querySelectorAll('${reviewDetails}')].map(node => [node.dataset.reviewDetails, node.open])`),
+    [['tags', false], ['demands', false], ['setups', false], ['map', false]]);
+  assert.equal(await Evaluate(`document.querySelector('${marker}')`), null, 'The closed map is not mounted.');
+  for (const name of ['tags', 'demands', 'setups']) {
+    await Click(Summary(name), mobile);
+    await WaitFor(`document.querySelector('${panelSelector} details[data-review-details="${name}"]').open`);
+  }
+  await CheckLayout(width, height);
+}
+
+async function CheckColumns(mobile) {
+  const boxes = await Evaluate(`(() => {
+    const Heading = text => [...document.querySelectorAll('${panelSelector} h3')].find(node => node.textContent.trim() === text);
+    const Box = node => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
+    return { summary: Box(Heading('活動標籤').closest('section')), neighbors: Box(Heading('相似度最高的活動').parentElement),
+      setups: Box(document.querySelector('${panelSelector} details[data-review-details="setups"]')) };
+  })()`);
+  if (mobile) assert.ok(boxes.neighbors.top >= boxes.setups.bottom, 'The tag column comes first on phones.');
+  else assert.ok(boxes.neighbors.left >= boxes.summary.right, 'The neighbor column sits to the right on desktop.');
+}
 
 async function CheckActivityMap(width, height, mobile) {
+  const current = await Evaluate(`${picker}.value`);
+  await Click(Summary('map'), mobile);
+  await WaitFor(`!!document.querySelector('${marker}')`);
+  assert.ok(await Evaluate(`!!document.querySelector('${panelSelector} button[data-game-id]')`), 'The neighbor list stays visible.');
+  assert.equal(await Evaluate(`document.querySelector('[data-map-details], [data-map-neighbor], [data-map-list-item]')`), null);
+  await CheckMapSelection(current);
+  await CheckLayout(width, height);
+
   const layout = await Evaluate(`(() => {
     const markers = [...document.querySelectorAll('${marker}')];
     const shapes = [...document.querySelectorAll('${dot} path')];
     const drawingById = new Map(shapes.map(shape => [shape.parentElement.dataset.mapDot, shape.parentElement.getScreenCTM()]));
-    const main = document.querySelector('[aria-labelledby="activity-map-title"]');
-    const mainStyle = getComputedStyle(main);
-    return { width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth,
-      first: markers[0].dataset.mapMarker, last: markers.at(-1).dataset.mapMarker,
+    const section = shapes[0].closest('section');
+    const sectionStyle = getComputedStyle(section);
+    return { first: markers[0].dataset.mapMarker, last: markers.at(-1).dataset.mapMarker,
       ids: markers.map(button => button.dataset.mapMarker).sort(),
-      initiallySelected: markers.some(button => button.getAttribute('aria-pressed') === 'true') || !!document.querySelector('${details}'),
-      introGap: main.querySelector('fieldset legend').getBoundingClientRect().top - main.querySelector('header p').getBoundingClientRect().bottom,
-      contentWidth: main.clientWidth - parseFloat(mainStyle.paddingLeft) - parseFloat(mainStyle.paddingRight),
+      contentWidth: section.clientWidth - parseFloat(sectionStyle.paddingLeft) - parseFloat(sectionStyle.paddingRight),
       svgWidth: shapes[0].ownerSVGElement.getBoundingClientRect().width,
+      readoutHeight: document.querySelector('${readout}').getBoundingClientRect().height,
       smallestGlyph: Math.min(...shapes.map(shape => {
         const { width, height } = shape.getBoundingClientRect();
         return Math.min(width, height);
@@ -272,25 +322,27 @@ async function CheckActivityMap(width, height, mobile) {
       targets: markers.every(button => {
         const { width, height } = button.getBoundingClientRect();
         return width >= 44 && height >= 44 && button.getAttribute('aria-label');
-      }), tabStops: markers.filter(button => button.tabIndex === 0).length };
+      }), tabStops: markers.filter(button => button.tabIndex === 0).map(button => button.dataset.mapMarker) };
   })()`);
-  assert.deepEqual([layout.width, layout.height], [width, height]);
-  assert.ok(layout.scrollWidth <= width, `Page scroll width ${layout.scrollWidth} exceeds ${width}px.`);
   assert.ok(layout.ids.length > 0 && layout.targets);
   assert.deepEqual(layout.ids, gameIds);
-  assert.equal(await Evaluate('document.querySelector("[data-map-list-item]")'), null);
   assert.ok(layout.aligned, 'SVG marker centers must match their hit targets.');
-  assert.equal(layout.tabStops, 1);
-  assert.equal(layout.initiallySelected, false, 'The details panel starts with a prompt and no selected activity.');
-  assert.ok(layout.introGap <= 32, `Intro-to-filter gap is ${layout.introGap}px.`);
+  assert.deepEqual(layout.tabStops, [current], 'The roving tab stop starts on the selected activity.');
   if (mobile) {
     assert.ok(Math.abs(layout.svgWidth - layout.contentWidth) <= 1, `SVG width ${layout.svgWidth}px does not fill ${layout.contentWidth}px of content.`);
     assert.ok(layout.smallestGlyph >= 12, `Smallest marker glyph is ${layout.smallestGlyph}px.`);
   }
+  const CheckReadout = async (id, selectedId) => {
+    const text = `${id === selectedId ? '已選' : '預覽'}：${await ActivityName(id)}`;
+    await WaitFor(`document.querySelector('${readout}').textContent.trim() === ${JSON.stringify(text)}`);
+    const height = await Evaluate(`document.querySelector('${readout}').getBoundingClientRect().height`);
+    assert.equal(height, layout.readoutHeight, 'The readout keeps one fixed height.');
+  };
+  await CheckReadout(current, current);
 
   await Evaluate(`Array.from(document.querySelectorAll('${chip}')).at(-1).focus()`);
   await Key('Tab');
-  assert.equal(await Evaluate('document.activeElement.dataset.mapMarker'), layout.first);
+  assert.equal(await Evaluate('document.activeElement.dataset.mapMarker'), current);
   assert.ok(await Evaluate(`document.activeElement.matches(':focus-visible') && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`));
   await Key('End');
   assert.equal(await Evaluate('document.activeElement.dataset.mapMarker'), layout.last);
@@ -302,12 +354,16 @@ async function CheckActivityMap(width, height, mobile) {
   await Key(arrow);
   const selected = await Evaluate('document.activeElement.dataset.mapMarker');
   assert.ok(selected && selected !== layout.first, 'An arrow key moves focus to a different marker.');
+  assert.equal(await Evaluate(`${picker}.value`), current, 'Moving focus does not change the selection.');
+  await CheckReadout(selected, current);
   await Key('Enter');
-  await CheckDetails(selected);
+  await CheckMapSelection(selected);
+  await CheckReadout(selected, selected);
+  assert.equal(await Evaluate('document.activeElement.dataset.mapMarker'), selected, 'Focus stays on the marker.');
 
   if (mobile) {
     await Click(`${marker}[data-map-marker="${layout.first}"]`, true);
-    await CheckDetails(layout.first);
+    await CheckMapSelection(layout.first);
   }
 
   const filter = await Evaluate(`document.querySelector('${chip}').dataset.mapFilter`);
@@ -315,9 +371,39 @@ async function CheckActivityMap(width, height, mobile) {
   await Click(filterSelector, mobile);
   await WaitFor(`!document.querySelector('${filterSelector}').checked &&
     [...document.querySelectorAll('${dot}[data-category="${filter}"]')].every(node => node.dataset.dimmed === 'true')`);
-  const neighbor = await Evaluate("document.querySelector('[data-map-neighbor]').dataset.mapNeighbor");
-  await Click(`[data-map-neighbor="${neighbor}"]`, mobile);
-  await CheckDetails(neighbor);
+
+  // A selection made in the picker reaches the map.
+  await Evaluate(`(() => {
+    const select = ${picker};
+    select.value = ${JSON.stringify(current)};
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await CheckMapSelection(current);
+  assert.ok(await Evaluate(`[...document.querySelectorAll('${reviewDetails}')].every(node => node.open)`),
+    'Expanded details stay open when the activity changes.');
+  await CheckLayout(width, height);
+
+  await Click(Summary('map'), mobile);
+  await WaitFor(`!document.querySelector('${marker}')`);
+}
+
+async function CheckDraftButton(mobile) {
+  const button = '[data-review-next-draft]';
+  const order = await Evaluate(`[...${picker}.options].map(option => option.value)`);
+  const drafts = order.filter(id => gameFeatures[id].reviewStatus === 'draft');
+  const current = await Evaluate(`${picker}.value`);
+  if (!drafts.some(id => id !== current)) {
+    assert.equal(await Evaluate(`document.querySelector('${button}')`), null);
+    return;
+  }
+  const index = drafts.indexOf(current);
+  const label = at => at < 0 ? `查看待確認草稿（${drafts.length}）` : `下一項草稿（目前第 ${at + 1}／${drafts.length} 項）`;
+  assert.equal(await Evaluate(`document.querySelector('${button}').textContent.trim()`), label(index));
+  await Click(button, mobile);
+  const next = (index + 1) % drafts.length;
+  await WaitFor(`${picker}.value === ${JSON.stringify(drafts[next])} && document.activeElement === ${picker}`);
+  assert.equal(await Evaluate(`document.querySelector('${button}')?.textContent.trim() ?? null`),
+    drafts.length > 1 ? label(next) : null);
 }
 
 async function CheckViewport({ width, height, mobile }) {
@@ -335,7 +421,6 @@ async function CheckViewport({ width, height, mobile }) {
   await CheckFocus('admin-tab-similarity');
   await CheckLayout(width, height);
 
-  const picker = `document.querySelector('${pickerSelector}')`;
   const options = await Evaluate(`[...${picker}.options].map(option => option.value)`);
   assert.deepEqual(options.toSorted(), gameIds);
   assert.equal(await Evaluate(`${picker}.labels[0].querySelector('span').textContent`), '選擇活動');
@@ -366,6 +451,14 @@ async function CheckViewport({ width, height, mobile }) {
   assert.ok(await Evaluate(`[...document.querySelectorAll('${panelSelector} dt')].some(label =>
     label.textContent === '審閱狀態' && label.nextElementSibling.textContent === ${JSON.stringify(status)})`));
   await CheckLayout(width, height);
+  await CheckColumns(mobile);
+  await CheckReviewDetails(width, height, mobile);
+  await Evaluate(`${picker}.focus()`);
+  for (const name of ['tags', 'demands', 'setups']) {
+    await Key('Tab');
+    assert.ok(await Evaluate(`document.activeElement.matches('${panelSelector} details[data-review-details="${name}"] > summary')`),
+      `Keyboard order reaches the ${name} details.`);
+  }
   await Key('Tab');
   assert.ok(await Evaluate(`document.activeElement.matches('${panelSelector} button[data-game-id]')`));
   const keyboardNeighbor = await Evaluate('document.activeElement.dataset.gameId');
@@ -375,6 +468,7 @@ async function CheckViewport({ width, height, mobile }) {
   assert.equal(await Evaluate('document.documentElement.dataset.input'), 'keyboard');
   await CheckFocus('admin-similarity-game');
   await CheckActivityMap(width, height, mobile);
+  await CheckDraftButton(mobile);
 }
 
 async function Screenshot(name) {

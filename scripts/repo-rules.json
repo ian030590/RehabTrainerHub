@@ -958,7 +958,7 @@
       {"file":"scripts/check-recommendation-pipeline.test.mjs","name":"pipeline checks every generated activity map coordinate and rejects tampering"},
       {"file":"scripts/check-recommendation-features.test.mjs","name":"activity map keyboard moves to the nearest point in the chosen direction with catalog-order ties"},
       {"file":"scripts/check-recommendation-features.test.mjs","name":"the similarity tab and its panel are available only to administrators"},
-      {"file":"scripts/check-recommendation-features.test.mjs","name":"admin activity map renders every catalog marker without a directory and has a bilingual caption"},
+      {"file":"scripts/check-recommendation-features.test.mjs","name":"admin activity map renders every catalog marker without a directory and has a fixed Traditional Chinese caption"},
       {"file":"scripts/check-recommendation-features.test.mjs","name":"retired activities and map routes are absent from the sitemap and public pages"}
     ]
   }

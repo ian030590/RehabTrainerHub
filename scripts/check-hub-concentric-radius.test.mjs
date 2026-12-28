@@ -65,14 +65,9 @@ test('nested Hub and shared controls derive their corner radii from their contai
     [columns + ' > :first-child', 'top-right'], [columns + ' > :last-child', 'bottom-left'],
     ['.developer-flow > :first-child', 'bottom-left'], ['.developer-flow > :last-child', 'top-right'],
   ]) assert.equal(read(hub, selector, 'border-' + corner + '-radius'), 'var(--cell-radius)');
+  // The activity map shares the page selection, so it has no nested details list of its own.
   const map = 'apps/rehabtrainerhub/app/admin/ActivityMap.module.css';
-  const mapPadding = read(map, '.details', 'padding');
-  assert.equal(read(map, '.details', 'border-radius'), 'var(--radius-lg)');
-  assert.equal(mapPadding, 'clamp(12px, 2vw, 24px)');
-  for (const corner of ['left', 'right']) {
-    assert.equal(read(map, '.items li:last-child button', 'border-bottom-' + corner + '-radius'),
-      'max(calc(var(--radius-lg) - ' + mapPadding + ' - 1px), calc(var(--radius-lg) / 2))');
-  }
+  assert.doesNotMatch(readFileSync(new URL('../' + map, import.meta.url), 'utf8'), /\.(details|items)\b/);
   const form = readFileSync(new URL('../packages/ui/src/components/GameSettingsForm.tsx', import.meta.url), 'utf8');
   for (const [element, utility] of [['header', 'rounded-t'], ['footer', 'rounded-b'], ['footer', 'first:rounded-t']]) {
     const classes = form.match(new RegExp('<' + element + ' className="([^"]+)"'))[1].split(' ');
