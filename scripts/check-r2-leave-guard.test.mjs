@@ -71,8 +71,8 @@ class LaunchTrigger {
 }
 
 async function CreateOverlay(context, { sessionGate, trigger = null, initialize = true, ...options } = {}) {
-  const outbound = [], initialized = [], channels = [], records = [], requests = [];
-  const control = { saveGate: null, failSave: false };
+  const outbound = [], initialized = [], channels = [], records = [], requests = [], playEvents = [];
+  const control = { saveGate: null, failSave: false, guestFinishes: 0, asks: false, promptDue: false };
   let sequence = 0, closed = 0;
   const storage = new Map();
   const page = Object.assign(new EventTarget(), {
@@ -106,6 +106,10 @@ async function CreateOverlay(context, { sessionGate, trigger = null, initialize 
     '../i18n': { GetHubUiCopy: () => ({ practicePlans: {} }) },
     '../lobbyActivityHistory.js': activityHistory,
     '../playContext.js': playContext,
+    '../playEvents.js': { SendPlayEvent: (token, event) => playEvents.push([token, { ...event }]),
+      ShouldAskFeedback: () => control.asks, MarkFeedbackAsked() { control.asks = false; } },
+    '../signInPrompt.js': { signInPrompt: { NoteGuestFinish() { control.guestFinishes++; }, IsDue: () => control.promptDue } },
+    '../PlayFeedback': { PlayFeedback: 'play-feedback' },
     '../practicePlans.css': {}, '../GuestHistoryNotice': { GuestHistoryNotice: 'guest-notice' },
   };
   for (const name of ['handTrackingBroker.js', 'handTrackingInput', 'eyeTrackingBroker.js', 'eyeTrackingInput',
@@ -154,7 +158,7 @@ async function CreateOverlay(context, { sessionGate, trigger = null, initialize 
       sessionNonce: init.sessionNonce, sequence: sequence++, type, payload, ...overrides } });
     await renderer.Flush();
   };
-  return { renderer, page, control, records, requests, outbound, initialized, Send, Initialize, Closed: () => closed,
+  return { renderer, page, control, playEvents, records, requests, outbound, initialized, Send, Initialize, Closed: () => closed,
     Result: () => Send('result', { config: {}, score: { schema: 'rehab-trainer.game-score/v1', gameId, summary: { total: 7 }, rounds: [] } }),
   };
 }
@@ -414,6 +418,50 @@ test('a package exit or an unmount cancels the Hub Escape deadline', async conte
     await overlay.renderer.Flush();
     assert.equal(overlay.Closed(), action === 'exit' ? 1 : 0);
   }
+});
+
+test('a session is reported once when it starts and once when it is left unfinished', async context => {
+  const left = await CreateOverlay(context);
+  assert.deepEqual(left.playEvents, [], 'Settings and tutorial are not a started session.');
+  await left.Send('active'); await left.Send('active');
+  assert.deepEqual(left.playEvents, [['session-token', { event: 'started' }]]);
+  left.page.dispatchEvent(new Event('pagehide'));
+  assert.equal(left.playEvents.at(-1)[1].event, 'left', 'Closing the tab is reported too.');
+  left.renderer.Unmount();
+  assert.equal(left.playEvents.length, 3);
+  assert.equal(Number.isInteger(left.playEvents.at(-1)[1].activeMs), true);
+
+  const finished = await CreateOverlay(context);
+  await finished.Send('active'); await finished.Result();
+  finished.page.dispatchEvent(new Event('pagehide'));
+  const Questions = () => finished.renderer.Find(node => node.type === 'play-feedback');
+  assert.equal(Questions(), undefined, 'The result keeps the whole window.');
+  finished.control.asks = true;
+  await finished.Send('exit');
+  assert.equal(finished.Closed(), 0, 'The questions come between the result and the lobby.');
+  assert.equal(finished.renderer.Find(node => node.type === 'iframe'), undefined);
+  Questions().props.onAnswer({ difficulty: 'right' });
+  Questions().props.onDone(); await finished.renderer.Flush();
+  assert.equal(finished.Closed(), 1);
+  finished.renderer.Unmount();
+  assert.deepEqual(finished.playEvents.map(([, event]) => event), [{ event: 'started' }, { event: 'finished' }, { event: 'feedback', difficulty: 'right' }]);
+  assert.equal(finished.control.guestFinishes, 1);
+
+  const firstTime = await CreateOverlay(context);
+  Object.assign(firstTime.control, { asks: true, promptDue: true });
+  await firstTime.Send('active'); await firstTime.Result(); await firstTime.Send('exit');
+  assert.equal(firstTime.Closed(), 1, 'The sign-in window comes alone, without the questions before it.');
+  assert.equal(firstTime.control.asks, true, 'Questions that were not shown do not count as asked.');
+
+  const member = await CreateOverlay(context, { token: 'member' });
+  Object.assign(member.control, { asks: true, promptDue: true });
+  await member.Send('active'); await member.Result();
+  assert.equal(member.control.guestFinishes, 0);
+  await member.Send('exit');
+  assert.equal(member.Closed(), 0, 'Members still get the questions.');
+  const capture = await CreateOverlay(context, { captureSettings() {} });
+  await capture.Send('active');
+  assert.deepEqual(capture.playEvents, [], 'Choosing settings for a plan is not play.');
 });
 
 test('UX-889 the container tells only guests where a session is kept, and only after it is saved', async context => {

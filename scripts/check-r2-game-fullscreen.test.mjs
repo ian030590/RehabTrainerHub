@@ -241,7 +241,7 @@ test('Hub closes every R2 game only after fullscreen and camera cleanup', async 
     sensorRef: { current: { Stop: () => actions.push('stop-sensors') } },
     rawRecorder: { current: { Reset: () => actions.push('reset-raw') } },
     rawSaved: { current: { clear: () => actions.push('clear-raw-saves') } },
-    sessionRef: { current: {} },
+    sessionRef: { current: {} }, resultRef: { current: null }, identity: { token: null }, signInPrompt: { IsDue: () => false },
     ExitFullscreenIfActive: () => { actions.push('exit-fullscreen'); return fullscreen.promise; },
     onClose: () => actions.push('close'),
   });

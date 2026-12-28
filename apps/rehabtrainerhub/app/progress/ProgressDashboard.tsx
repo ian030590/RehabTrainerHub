@@ -346,7 +346,8 @@ export function ProgressDashboard() {
       {isGuest && (
         <section className="progress-notice" aria-labelledby="guest-progress-title">
           <p>{copy.guestBody}</p>
-          <div>
+          <div className="progress-sign-in">
+            <h2>{copy.guestSignInTitle}</h2>
             <p>{copy.guestSignIn}</p>
             <button className="admin-button admin-button-secondary" type="button" onClick={openAccount}>{copy.signInAction}</button>
           </div>

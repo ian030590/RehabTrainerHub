@@ -41,6 +41,9 @@ import similarityScores from '../recommendation/generated/lobbySimilarity.json';
 import { OrderLobbyGames } from './lobbyRecommendations.js';
 import { useLobbyActivityHistory } from './useLobbyActivityHistory';
 import { useNewDay } from './useNewDay';
+import { useHubAuth } from './HubNavigation';
+import { SignInPromptDialog } from './SignInPromptDialog';
+import { signInPrompt } from './signInPrompt.js';
 
 const prefetchedTrainingUrls = new Set<string>();
 
@@ -124,6 +127,17 @@ export function TrainingLobby() {
   const knownIds = useMemo(() => new Set(games.map(game => game.id)), [games]);
   const { isGuest, playCounts } = useLobbyActivityHistory(knownIds);
   const hasHistory = playCounts.length > 0;
+  const { sessionState, openAccount } = useHubAuth();
+  const [isSignInPromptOpen, setIsSignInPromptOpen] = useState(false);
+  const closeSignInPrompt = useCallback(() => setIsSignInPromptOpen(false), []);
+  const focusResults = useCallback(() => resultTitleRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    // A failed session check can hide a member, who must not be asked to sign up.
+    if (activeGame || !isGuest || sessionState !== 'known') return;
+    // The game window finishes closing first.
+    const timer = window.setTimeout(() => { if (signInPrompt.Take()) setIsSignInPromptOpen(true); }, 500);
+    return () => window.clearTimeout(timer);
+  }, [activeGame, isGuest, sessionState]);
   const [, setDayChanges] = useState(0);
   useNewDay(hasHistory ? new Intl.DateTimeFormat('sv-SE').format(new Date()) : undefined, undefined,
     () => setDayChanges(value => value + 1));
@@ -618,6 +632,8 @@ export function TrainingLobby() {
       </section>
     </main>
     <ActivitySourceDialog game={sourceGame} onClose={closeSource} />
+    <SignInPromptDialog open={isSignInPromptOpen && isGuest} onClose={closeSignInPrompt} onFocusLost={focusResults}
+      onSignIn={openAccount} />
     </>
   );
 }

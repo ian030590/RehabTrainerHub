@@ -34,6 +34,8 @@ interface AuthPanelProps {
   onAuthChange?: (user: AuthUser | null) => void;
   /** Called when a session check ends. Only 'answered' says whether someone is signed in. */
   onSessionChecked?: (outcome: SessionCheckOutcome) => void;
+  /** Each new number opens the sign-in window from outside the panel. */
+  signInRequest?: number;
   turnstileSiteKey?: string;
 }
 
@@ -54,7 +56,7 @@ const text = {
     privacyItems: [
       '蒐集者是居家訓練網。資料只用來提供帳號與紀錄功能，以及改善網站（包含查看成績是否隨練習改變），不用於研究。',
       '帳號資料（名稱、email、登入服務代號）用來登入與辨識同一位使用者。',
-      '訓練紀錄包含活動、設定、時間、成績，以及裝置類型、操作方式、介面語言和遊玩時長。',
+      '訓練紀錄包含活動、設定、時間、成績、有沒有玩完、裝置類型、操作方式、介面語言和遊玩時長，以及你對難度和想不想再玩的回答。',
       '年齡層和性別可以不填。本站不收病史、抽菸、喝酒或國籍。',
       '管理員和負責你帳號的授權人員看得到你的名稱、email 與訓練紀錄。',
       '每回合明細，以及相機活動的座標，會以隨機代號存成檔案。影像不會保存。',
@@ -119,7 +121,7 @@ const text = {
     privacyItems: [
       'Rehab Trainer Hub collects this data. It is used only to provide accounts and records and to improve the site, including checking whether results change with practice, not for research.',
       'Account data (name, email and sign-in service identifier) is used to sign you in and recognize the same user.',
-      'Training records include the activity, settings, time and results, plus device type, input method, interface language and play time.',
+      'Training records include the activity, settings, time, results, whether you finished, device type, input method, interface language and play time, plus your answers about difficulty and playing again.',
       'Age group and gender are optional. The site does not collect medical history, smoking, alcohol or nationality.',
       'Administrators and authorized staff assigned to your account can see your name, email and training records.',
       'Round-by-round details and coordinates from camera activities are saved as files under a random identifier. Images are not stored.',
@@ -232,6 +234,7 @@ export function AuthPanel({
   privacyHref,
   onAuthChange,
   onSessionChecked,
+  signInRequest = 0,
   turnstileSiteKey,
 }: AuthPanelProps) {
   const labels = text[ToTextKey(locale)];
@@ -260,6 +263,7 @@ export function AuthPanel({
   const panelRef = useRef<HTMLElement>(null);
   const profileErrorRef = useRef<HTMLParagraphElement>(null);
   const accountCheckRef = useRef(false);
+  const handledSignInRequest = useRef(signInRequest);
   const authOrigin = useMemo(() => GetAuthApiOrigin(apiBase), [apiBase]);
   const resolvedPrivacyHref = useMemo(() => {
     if (privacyHref) return privacyHref;
@@ -400,6 +404,13 @@ export function AuthPanel({
     setIsCheckingSession(true);
     await loadUser();
   };
+
+  useEffect(() => {
+    // The panel mounts again after a training page, when an old request must not count.
+    if (signInRequest === handledSignInRequest.current) return;
+    handledSignInRequest.current = signInRequest;
+    void openAccountDialog();
+  }, [signInRequest]);
 
   const startGoogleLogin = () => {
     if (!privacyAccepted) {

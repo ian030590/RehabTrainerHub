@@ -6,6 +6,12 @@ export function CreatePlayClock(page, now = () => performance.now()) {
     visibleSince = running && page.visibilityState !== 'hidden' ? now() : null;
   };
   return {
+    /** Visible milliseconds so far. The clock keeps running. */
+    Read() {
+      if (!running) return null;
+      Update();
+      return Math.round(total);
+    },
     Start() {
       if (running) return;
       total = 0; running = true;

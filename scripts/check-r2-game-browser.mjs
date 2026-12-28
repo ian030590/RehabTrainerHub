@@ -86,6 +86,7 @@ assert.ok(!pwaCache || standalone, '--pwa-cache requires --standalone.');
 assert.ok(!pwaCache || (!remote && handGame), '--pwa-cache uses a local gesture-battler or motor-cortex-rehab fixture.');
 const sessionFailure = process.argv.includes('--session-failure');
 const signedIn = process.argv.includes('--signed-in');
+const localGuest = lobby && !remote && !signedIn;
 const english = process.argv.includes('--english');
 // --light and --dark show the run as a device set to that mode, in the page and in the sandboxed game frame.
 const scheme = ['light', 'dark'].find(value => process.argv.includes('--' + value));
@@ -336,6 +337,12 @@ try {
             responseHeaders: [{ name: 'Content-Type', value: 'image/jpeg' }], body: fixture.toString('base64') }, message.sessionId);
           return;
         }
+        if (localGuest && path.pathname.startsWith('/api/auth/')) {
+          await send('Fetch.fulfillRequest', { requestId: message.params.requestId, responseCode: 401,
+            responseHeaders: [{ name: 'Access-Control-Allow-Origin', value: hubOrigin }, { name: 'Access-Control-Allow-Credentials', value: 'true' }],
+            body: '' }, message.sessionId);
+          return;
+        }
         const response = await fetch(hubOrigin + path.pathname + path.search, { method: request.method,
           headers: request.headers, ...(request.postData ? { body: request.postData } : {}) });
         await send('Fetch.fulfillRequest', { requestId: message.params.requestId, responseCode: response.status,
@@ -407,8 +414,10 @@ try {
   if (['driving-rehab', 'reading-training', 'gabor-patching', 'asteroid-shield', 'moving-card', 'oculomotor-training'].includes(gameId)) await send('Page.addScriptToEvaluateOnNewDocument', {
     source: gameId === 'oculomotor-training' && process.argv.includes('--gaze') ? eyeProbe : pixiProbe,
   }, session);
-  if (remote || (handGame && !pwaCache) || (gameId === 'oculomotor-training' && process.argv.includes('--gaze'))) await send('Fetch.enable', { patterns: [
+  if (remote || localGuest || (handGame && !pwaCache) || (gameId === 'oculomotor-training' && process.argv.includes('--gaze'))) await send('Fetch.enable', { patterns: [
     ...(remote ? [{ urlPattern: productionHub ? 'https://trainerhub.cc/api/*' : 'https://trainerhub.cc/*', requestStage: 'Request' }] : []),
+    // The local page asks the production origin who is signed in. Answer here instead.
+    ...(localGuest ? [{ urlPattern: 'https://trainerhub.cc/api/auth/*', requestStage: 'Request' }] : []),
     ...(handGame ? [{ urlPattern: '*/__hand-test/*', requestStage: 'Request' }] : []),
     ...(gameId === 'oculomotor-training' && process.argv.includes('--gaze') ? [{urlPattern:'*/__eye-test/*',requestStage:'Request'}] : []),
   ] }, session);
@@ -473,7 +482,7 @@ try {
     const title = gameCatalog.copy[english ? 'en' : 'zh-TW'].title;
     await evaluate(`(() => {const input=document.querySelector('.module-search input');input.focus();input.select();})()`);
     await send('Input.insertText', { text: title }, session);
-    await until(() => evaluate(`(() => {const card=document.querySelector('.module-card[data-runtime-id=${gameId}]');return card && !card.querySelector('button').disabled && card.querySelector('img')?.src.includes('/games/${gameId}/${manifest.version}/package/preview.webp');})()`), 'search finds the approved game in the paginated lobby');
+    await until(() => evaluate(`(() => {const card=document.querySelector('.module-card[data-runtime-id=${gameId}]');return card && !card.querySelector('button').disabled && /\\/(?:games\\/${gameId}\\/${manifest.version}\\/package|assets\\/game-previews\\/${gameId})\\/preview\\.webp$/.test(card.querySelector('img')?.src);})()`), 'search finds the approved game in the paginated lobby');
   };
   if (lobby && !standalone) {
     await selectLobbyGame();
@@ -482,8 +491,8 @@ try {
     await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}]").scrollIntoView()`);
     await until(() => evaluate(`(() => { const image = document.querySelector(".module-card[data-runtime-id=${gameId}] img"); return image?.complete && image.naturalWidth > 0; })()`), 'game-owned preview loaded');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.module-card[data-runtime-id=${gameId}] img')).objectFit`), 'contain', 'The Hub shows the entire gameplay screenshot, including edge controls.');
-    assert.equal(new URL(await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}] img").src`)).pathname,
-      `/games/${gameId}/${manifest.version}/package/preview.webp`);
+    assert.ok([`/assets/game-previews/${gameId}/preview.webp`, `/games/${gameId}/${manifest.version}/package/preview.webp`]
+      .includes(new URL(await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}] img").src`)).pathname));
     if (gameId === 'moving-card') {
       const screenshot = await send('Page.captureScreenshot', { format: 'png' }, session);
       await writeFile(resolve(movingCardScreenshots, 'lobby.png'), Buffer.from(screenshot.data, 'base64'));
@@ -581,7 +590,7 @@ try {
     await wait(500);
     if (lobby && !standalone) {
       await selectLobbyGame(catalogRequestsBeforeReload + 1);
-      await until(() => evaluate(`(() => {const button=document.querySelector('.module-card[data-runtime-id=${gameId}] button');const image=document.querySelector('.module-card[data-runtime-id=${gameId}] img');return button && !button.disabled && image?.src.includes('/games/${gameId}/${manifest.version}/package/preview.webp');})()`), 'approved lobby card after reload');
+      await until(() => evaluate(`(() => {const button=document.querySelector('.module-card[data-runtime-id=${gameId}] button');const image=document.querySelector('.module-card[data-runtime-id=${gameId}] img');return button && !button.disabled && /\\/(?:games\\/${gameId}\\/${manifest.version}\\/package|assets\\/game-previews\\/${gameId})\\/preview\\.webp$/.test(image?.src);})()`), 'approved lobby card after reload');
       await evaluate(`document.querySelector(".module-card[data-runtime-id=${gameId}] button").click()`);
     }
     await findGameSettings();
@@ -879,8 +888,50 @@ try {
   assert.equal(sessionAttempts, sessionFailure ? 2 : 1, 'Saving and retry must keep the session selected before current changed.');
   assert.equal(requests.some(url => /drawing-defense.*(?:settings|score)\.json/.test(url)), false);
   assert.equal(errors.length, 0, errors.join('\n'));
+  const playSession = () => sqlite.prepare('SELECT game_id,finished_at IS NOT NULL AS finished,difficulty,play_again FROM play_sessions').get();
+  assert.deepEqual({ ...playSession() }, { game_id: gameId, finished: 1, difficulty: null, play_again: null }, 'One started and finished session is recorded.');
+  const pressFeedback = index => evaluate(`document.querySelectorAll('.play-feedback button')[${index}].click()`);
+  // On the tablet the guest has already seen the sign-in window this week, so the questions come instead.
+  const isReturningGuest = lobby && !signedIn && viewportMode === 'tablet';
+  const isFirstGuest = lobby && !signedIn && !isReturningGuest;
+  if (isReturningGuest) await evaluate(`localStorage.setItem('rehabtrainerhub.sign-in-prompt.shown-at', String(Date.now()))`);
   await game('document.querySelector(".score-return-button").click()');
+  if (!isFirstGuest) {
+  await until(() => evaluate(`!document.fullscreenElement&&document.activeElement.id==='play-feedback-question'`), 'the questions replace the closed game');
+  await captureResults('play-feedback');
+  assert.ok(await evaluate(`[...document.querySelectorAll('.play-feedback button')].every(button=>{const box=button.getBoundingClientRect();return box.height>=44&&button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))&&box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight;})`), 'Every answer is visible and can be pressed.');
+  const hard = await evaluate(`(()=>{const box=document.querySelectorAll('.play-feedback button')[2].getBoundingClientRect();return{x:box.x+12,y:box.y+box.height/2};})()`);
+  // The second press lands on an answer of the next question and must not count.
+  for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...hard, button: 'left', clickCount }, session);
+  await until(() => evaluate(`document.querySelectorAll('.play-feedback button').length===3`), 'the second question');
+  assert.ok(await evaluate(`document.elementFromPoint(${hard.x},${hard.y}).matches('.play-feedback button')`), 'The double press covers an answer.');
+  assert.equal(await evaluate(`Boolean(document.querySelector('.practice-dialog[open]'))`), false, 'The sign-in window waits for the lobby.');
+  await pressFeedback(0);
+  await until(async () => playSession().difficulty === 'hard' && playSession().play_again === 'yes', 'both answers saved');
+  }
   await until(() => evaluate('!document.querySelector("dialog.training-overlay")'), 'return to lobby');
+  if (isFirstGuest) {
+    assert.equal(playSession().difficulty, null, 'The first session goes straight to the sign-in window.');
+    await until(() => evaluate(`Boolean(document.querySelector('.practice-dialog[open] #sign-in-prompt-title'))`), 'sign-in window after a finished guest session');
+    await new Promise(resolve => setTimeout(resolve, 700));
+    await captureResults('sign-in-prompt');
+    if (english) {
+      await evaluate(`document.querySelector('.practice-dialog[open] .admin-button-secondary').click()`);
+      await until(() => evaluate(`!document.querySelector('.practice-dialog[open]')`), 'Not now closes the window');
+    } else {
+    // Signing in moves to the account button in the header, so the old scroll position no longer applies.
+    lobbyScrollState = undefined;
+    await evaluate(`document.querySelector('.practice-dialog[open] .admin-button-primary').click()`);
+    await until(() => evaluate(`Boolean(document.querySelector('.auth-account-dialog:modal'))&&!document.querySelector('.practice-dialog[open]')`), 'sign-in opens from the window');
+    await until(() => evaluate(`document.querySelector('.auth-account-dialog').contains(document.activeElement)`), 'focus is inside sign-in');
+    await evaluate(`document.querySelector('.auth-account-dialog .auth-dialog-close').click()`);
+    await until(() => evaluate(`!document.querySelector('.auth-account-dialog:modal')`), 'sign-in closes');
+    }
+    assert.notEqual(await evaluate('getComputedStyle(document.body).overflowY'), 'hidden', 'The page scrolls again after both windows.');
+  } else if (lobby) {
+    await new Promise(resolve => setTimeout(resolve, 900));
+    assert.equal(await evaluate(`Boolean(document.querySelector('.practice-dialog[open]'))`), false, 'Members and guests asked this week do not see the sign-in window.');
+  }
   assert.equal(await evaluate('document.fullscreenElement'), null, 'Returning to Hub exits fullscreen.');
   console.log(`Brave R2 game passed: settings → tutorial → Pixi (${viewport[0]}×${viewport[1]}) → results → failed save → retry → one SQL row → lobby.`);
   }

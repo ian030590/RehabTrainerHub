@@ -52,8 +52,8 @@ test('UX-968 the contact form asks for little, keeps text on failure and is link
 
 test('UX-969 a guest is told before the first session that the result is sent to the site', () => {
   assert.match(read('apps/rehabtrainerhub/app/GuestHistoryNotice.tsx'), /copy\.beforeStart\}.*href="\/privacy\/"/);
-  assert.match(read('apps/rehabtrainerhub/app/i18n/zh-TW.ts'), /beforeStart: '完成後，成績與每回合明細會以隨機代號傳到本站/);
-  assert.match(read('apps/rehabtrainerhub/app/i18n/en.ts'), /beforeStart: 'When you finish, the result and round-by-round details are sent to this site under a random identifier/);
+  assert.match(read('apps/rehabtrainerhub/app/i18n/zh-TW.ts'), /beforeStart: '開始後，遊玩情形、成績與每回合明細會以隨機代號傳到本站/);
+  assert.match(read('apps/rehabtrainerhub/app/i18n/en.ts'), /beforeStart: 'Once you start, how you play, the result and round-by-round details are sent to this site under a random identifier/);
 });
 
 test('a gaze download 404 removes its control and explains archival without losing the summary', () => {

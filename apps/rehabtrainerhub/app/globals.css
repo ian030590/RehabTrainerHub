@@ -1646,6 +1646,45 @@ html:has(dialog.package-game-overlay[open]) {
   outline-offset: 3px;
 }
 
+/* Takes the place of the game after it closes. */
+.play-feedback {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  align-content: safe center;
+  justify-items: center;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--background);
+  text-align: center;
+}
+
+.play-feedback h2 { margin: 0 0 var(--space-group); }
+.play-feedback > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-button); margin-bottom: var(--space-field); }
+.play-feedback .admin-button { min-width: 96px; }
+
+.play-feedback-skip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  color: var(--text-muted);
+  background: none;
+  font: inherit;
+  font-size: var(--type-label);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.play-feedback-skip:is(:hover, :active) { color: var(--primary); }
+
+:where(:root:not([data-input="pointer"])) .play-feedback :is(h2, button):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 /* Sits below the game frame, so results and their buttons keep their place. */
 .guest-history-bar {
   flex: 0 0 auto;
@@ -2388,12 +2427,18 @@ html:has(dialog.package-game-overlay[open]) {
   gap: var(--space-button);
 }
 
-.progress-notice > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-button) var(--space-group);
+.progress-sign-in {
+  display: grid;
+  justify-items: start;
+  margin-top: var(--space-button);
+  padding: var(--space-group);
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--surface);
 }
+
+.progress-sign-in h2 { margin: 0 0 var(--space-heading-caption); font-size: var(--type-body); }
+.progress-notice .progress-sign-in p { margin: 0 0 var(--space-group); }
 
 :where(:root:not([data-input="pointer"])) .progress-state:focus-visible {
   outline: 3px solid var(--focus);
@@ -3807,6 +3852,7 @@ html:has(dialog.package-game-overlay[open]) {
   }
   /* A short notice needs no half or full detent. */
   .practice-dialog[data-bottom-sheet]:modal:has(.line-browser-hint) { height: auto; max-height: calc(100dvh - var(--sheet-safe-top) - 10px); }
+  .practice-dialog[data-bottom-sheet]:modal:has(#sign-in-prompt-title) { height: auto; max-height: calc(100dvh - var(--sheet-safe-top) - 10px); }
   /* Half open, the last lines fade so the text never looks finished at the edge. */
   .activity-source-dialog[data-sheet-detent="medium"] .activity-source-content { mask-image: linear-gradient(var(--text) calc(100% - 40px), transparent); }
 }

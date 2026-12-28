@@ -5,7 +5,10 @@ import releases from '@rehab-trainer/ui/officialGameReleases.json';
 import { AcceptGameMessage, CreateGameEscapeControl, IsGameSettings, ReadSavedGameSettings, SensorAllowed, WriteSavedGameSettings } from '@rehab-trainer/ui/selfContainedGame.js';
 import { GetAuthToken, GetAuthUserIdFromToken, SaveRemoteTrainingRecord } from '@rehab-trainer/ui/auth/authClient';
 import { GuestHistoryNotice, type PracticePhase } from '../GuestHistoryNotice';
+import { PlayFeedback } from '../PlayFeedback';
 import { CreatePlayClock, DescribePlayDevice } from '../playContext.js';
+import { MarkFeedbackAsked, SendPlayEvent, ShouldAskFeedback } from '../playEvents.js';
+import { signInPrompt } from '../signInPrompt.js';
 import { PublishLobbyActivity } from '../lobbyActivityHistory.js';
 import { GetOrCreateSubjectIdForUser, IsSubjectId, SetAccountSubjectId } from '@rehab-trainer/ui/storage/subjectId';
 import type { TrainingCatalogModule } from '@rehab-trainer/hub-modules/catalog';
@@ -71,6 +74,10 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
   const captured = useRef(false);
   const [playClock] = useState(() => CreatePlayClock(document));
   const activeMs = useRef<number | null>(null);
+  // The session that started and has no result yet.
+  const unfinishedToken = useRef<string | null>(null);
+  const hasAsked = useRef(false);
+  const [isAsking, setIsAsking] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const saving = useRef<Promise<void> | null>(null);
   const saved = useRef(false);
@@ -113,8 +120,17 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     sensorRef.current?.Stop();
     rawRecorder.current?.Reset(); rawSaved.current.clear(); sessionRef.current = null;
     await ExitFullscreenIfActive();
+    // A guest sees one request at a time: the questions give way when the sign-in window is about to open.
+    const isSignInNext = !identity.token && signInPrompt.IsDue();
+    if (resultRef.current && !captureSettings && !isSignInNext && !hasAsked.current && ShouldAskFeedback(window, module.runtimeId)) {
+      hasAsked.current = true;
+      MarkFeedbackAsked(window, module.runtimeId);
+      closing.current = false;
+      setIsAsking(true);
+      return;
+    }
     onClose();
-  }, [onClose]);
+  }, [onClose, captureSettings, identity.token, module.runtimeId]);
 
   const acknowledge = useCallback((state: string) => portRef.current?.postMessage({ schema: 'trainerhub.game/v1', sessionNonce: nonce, type: 'saved', state }), [nonce]);
   const persistResult = useCallback(async () => {
@@ -155,7 +171,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
       if (persisted) PublishLobbyActivity(window, module.runtimeId, playedAt, !identity.token && !GetAuthToken());
       if (sessionRef.current !== selected || portRef.current !== port) return;
       saved.current = true;
-      if (persisted && !identity.token) setGuestSavedAt(playedAt);
+      if (persisted && !identity.token) { setGuestSavedAt(playedAt); signInPrompt.NoteGuestFinish(); }
       setLeaveGuard(false);
       acknowledge('saved');
       onSaved?.();
@@ -209,8 +225,22 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
       setSession(selected);
     }).catch(() => { if (!controller.signal.aborted) setError(true); })
       .finally(() => clearTimeout(timeout));
-    return () => { controller.abort(); clearTimeout(timeout); sessionRef.current = null; playClock.Stop(); };
+    return () => { controller.abort(); clearTimeout(timeout); sessionRef.current = null;
+      const playedMs = playClock.Stop();
+      if (unfinishedToken.current && playedMs !== null) SendPlayEvent(unfinishedToken.current, { event: 'left', activeMs: playedMs });
+      unfinishedToken.current = null;
+    };
   }, [identity, module.runtimeId, generation, planLaunch?.planItemId]);
+
+  useEffect(() => {
+    // Closing the tab never unmounts the page. A page that comes back can still finish.
+    const pageHide = () => {
+      const playedMs = playClock.Read();
+      if (unfinishedToken.current && playedMs !== null) SendPlayEvent(unfinishedToken.current, { event: 'left', activeMs: playedMs });
+    };
+    window.addEventListener('pagehide', pageHide);
+    return () => window.removeEventListener('pagehide', pageHide);
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -250,6 +280,8 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
           await ExitFullscreenIfActive();
           escapeRef.current?.Cancel();
           portRef.current?.close();
+          // The player did not choose to leave.
+          playClock.Stop();
           setUnavailable(true); setReady(false); setError(true);
         }
       } catch { /* A network failure keeps the current session available. */ }
@@ -337,8 +369,17 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         return;
       }
       if (!planLaunch && message.type === 'settings') WriteSavedGameSettings(settingsStorage, module.runtimeId, message.payload);
-      if (message.type === 'active') { playClock.Start(); setPhase('active'); setLeaveGuard(true); }
-      if (message.type === 'result') { activeMs.current = playClock.Stop(); setPhase('result'); inputRef.current?.Stop(); sensorRef.current?.Stop(); resultRef.current = message.payload; void save(); }
+      if (message.type === 'active') {
+        if (!unfinishedToken.current && !resultRef.current) {
+          unfinishedToken.current = session.token;
+          SendPlayEvent(session.token, { event: 'started' });
+        }
+        playClock.Start(); setPhase('active'); setLeaveGuard(true);
+      }
+      if (message.type === 'result') {
+        // Sent apart from the record, so a failed save does not look like leaving early.
+        if (unfinishedToken.current) SendPlayEvent(unfinishedToken.current, { event: 'finished' });
+        unfinishedToken.current = null; activeMs.current = playClock.Stop(); setPhase('result'); inputRef.current?.Stop(); sensorRef.current?.Stop(); resultRef.current = message.payload; void save(); }
       if (message.type === 'retry') void save();
       if (message.type === 'exit') void close();
       if (message.type === 'input-start' && !sensorRef.current?.Handle(message)) void inputRef.current?.Start(message.payload.hand);
@@ -378,7 +419,7 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
     consentPreviousFocus.current?.focus();
   };
   const requestEscape = () => {
-    if (ready && !error && !unavailable && escapeRef.current) escapeRef.current.Request();
+    if (!isAsking && ready && !error && !unavailable && escapeRef.current) escapeRef.current.Request();
     else void close();
   };
   return <dialog className="training-overlay training-overlay-runtime" ref={dialogRef}
@@ -400,9 +441,11 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         <p role={error ? 'alert' : 'status'}>{error ? (language === 'en' ? 'Game could not be loaded' : '無法載入遊戲') : (language === 'en' ? 'Loading game…' : '正在載入遊戲…')}</p>
         {(error || !captureSettings) && <button className="admin-button admin-button-secondary" type="button"
           onClick={() => void close()}>{language === 'en' ? 'Back to lobby' : '返回大廳'}</button>}
-        {error && <button className="admin-button admin-button-secondary" type="button" onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setPhase('before'); setGuestSavedAt(null); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button>}
+        {error && <button className="admin-button admin-button-secondary" type="button" onClick={() => { inputRef.current?.Stop(); sensorRef.current?.Stop(); rawRecorder.current?.Reset(); rawSaved.current.clear(); void ExitFullscreenIfActive(); portRef.current?.close(); portRef.current = null; sessionRef.current = null; resultRef.current = null; csvRef.current = null; csvFileRef.current = null; resultFilesRef.current.clear(); csvSaved.current = false; saving.current = null; saved.current = false; setLeaveGuard(false); setIsAsking(false); setPhase('before'); setGuestSavedAt(null); setSession(null); setUnavailable(false); setReady(false); setError(false); setGeneration(value => value + 1); }}>{language === 'en' ? 'Try again' : '重新載入'}</button>}
       </div>}
-      {!unavailable && source && <iframe key={generation} ref={frameRef} src={source} title={release.name} onLoad={initialize}
+      {isAsking && session && <PlayFeedback onDone={() => void close()}
+        onAnswer={answer => SendPlayEvent(session.token, { event: 'feedback', ...answer })} />}
+      {!unavailable && !isAsking && source && <iframe key={generation} ref={frameRef} src={source} title={release.name} onLoad={initialize}
         sandbox="allow-scripts" allow={`autoplay; fullscreen${session?.capabilities?.includes('gamepad') ? '; gamepad *' : ''}`} allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
       {cameraConsent && <div className="training-overlay-camera-consent" role="dialog" aria-modal="true" aria-labelledby="hand-input-consent-title"
         onKeyDown={event => {
@@ -421,6 +464,6 @@ export function R2GameOverlay({ module, onClose, planLaunch, captureSettings, on
         </section>
       </div>}
     </div>
-    {!identity.token && !captureSettings && <GuestHistoryNotice gameId={module.runtimeId} phase={phase} savedAt={guestSavedAt} />}
+    {!identity.token && !captureSettings && !isAsking && <GuestHistoryNotice gameId={module.runtimeId} phase={phase} savedAt={guestSavedAt} />}
   </dialog>;
 }

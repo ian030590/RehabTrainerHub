@@ -266,7 +266,8 @@ test('lobby cards keep their personal order and launch action during search and 
     './lobbyResults.js': lobbyResults,
     './lobbyRecommendations.js': await ranking(),
     './useLobbyActivityHistory': { useLobbyActivityHistory: () => ({ playCounts, isGuest: false }) },
-    './useNewDay': { useNewDay() {} },
+    './useNewDay': { useNewDay() {} }, './HubNavigation': { useHubAuth: () => ({ sessionState: 'checking', openAccount() {} }) },
+    './SignInPromptDialog': { SignInPromptDialog: 'sign-in-prompt' }, './signInPrompt.js': { signInPrompt: { Take: () => false } },
     './hubMotion': { TransitionGameSurface: (_element, update) => update() },
     '../recommendation/generated/lobbySimilarity.json': { a: { b: 0.9, c: 0.8 } },
   };

@@ -57,6 +57,7 @@ interface HubAuthContextValue {
   user: AuthUser | null;
   /** Without a user, only 'known' means a guest. A failed check can hide a member. */
   sessionState: SessionState;
+  /** Opens the account menu, and the sign-in window for a guest. */
   openAccount: () => void;
 }
 
@@ -84,8 +85,10 @@ function HubShellContent({ children }: { children: ReactNode }) {
   const handleSessionChecked = useCallback((outcome: SessionCheckOutcome) => {
     setSessionState(current => NextSessionState(current, outcome));
   }, []);
+  const [signInRequest, setSignInRequest] = useState(0);
   const openAccount = useCallback(() => {
     setIsAccountOpen(true);
+    setSignInRequest(count => count + 1);
     accountButtonRef.current?.focus();
   }, []);
   const [identityEpoch, setIdentityEpoch] = useState(0);
@@ -283,6 +286,7 @@ function HubShellContent({ children }: { children: ReactNode }) {
                     onAuthChange={handleAuthChange}
                     onSessionChecked={handleSessionChecked}
                     privacyHref={`${siteUrls.hub}/privacy/`}
+                    signInRequest={signInRequest}
                     turnstileSiteKey={
                       process.env.NEXT_PUBLIC_TURNSTILE_AUTH_REQUIRED === '1'
                         ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY

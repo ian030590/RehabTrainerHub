@@ -6,6 +6,7 @@ import { onRequestPost as createSession } from '../apps/rehabtrainerhub/function
 import { onRequestPost as saveRecord } from '../apps/rehabtrainerhub/functions/api/records.js';
 import { onRequestPost as saveCsv } from '../apps/rehabtrainerhub/functions/api/oculomotor-data.js';
 import { onRequestPost as uploadRaw } from '../apps/rehabtrainerhub/functions/api/raw-data.js';
+import { onRequestPost as savePlayEvent } from '../apps/rehabtrainerhub/functions/api/play-events.js';
 import { RawDataKey } from '../apps/rehabtrainerhub/functions/_lib/rawData.js';
 
 export const browserApiHandlers = {
@@ -13,6 +14,7 @@ export const browserApiHandlers = {
   '/api/records': saveRecord,
   '/api/oculomotor-data': saveCsv,
   '/api/raw-data': uploadRaw,
+  '/api/play-events': savePlayEvent,
 };
 
 // The lobby clears the login when either of these answers 401.

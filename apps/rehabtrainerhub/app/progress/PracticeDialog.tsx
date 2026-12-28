@@ -13,8 +13,10 @@ export interface PracticeDialogProps {
 }
 
 /** A sheet on phones and a centred window on desktops, with the frame of the activity explanation. */
-export function PracticeDialog({ children, onClose, onFocusLost, open, title, titleId }: PracticeDialogProps & {
+export function PracticeDialog({ children, onClose, onClosed, onFocusLost, open, title, titleId }: PracticeDialogProps & {
   children: ReactNode; title: string; titleId: string;
+  /** Runs after the closing motion, when the page can scroll again. */
+  onClosed?: () => void;
 }) {
   const { language } = useHubLanguage();
   const copy = GetHubUiCopy(language).practiceTools;
@@ -38,6 +40,7 @@ export function PracticeDialog({ children, onClose, onFocusLost, open, title, ti
         const focused = document.activeElement;
         // At this point the hidden heading can still count as focused.
         if (!dialog.open && (!focused || focused === document.body || dialog.contains(focused))) onFocusLost();
+        if (!dialog.open) onClosed?.();
       }}
       ref={dialogRef}
     >

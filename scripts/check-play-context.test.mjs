@@ -14,8 +14,10 @@ test('play time counts only visible time between the first start and the result'
   const Show = state => { page.visibilityState = state; listeners.forEach(listener => listener()); };
   const clock = CreatePlayClock(page, () => now);
   assert.equal(clock.Stop(), null, 'A result without a start has no play time.');
+  assert.equal(clock.Read(), null);
   clock.Start(); now += 5000.4; clock.Start();
-  Show('hidden'); now += 60000; Show('visible'); now += 2000;
+  Show('hidden'); now += 60000; Show('visible'); now += 1000;
+  assert.equal(clock.Read(), 6000, 'Reading does not stop the clock.'); now += 1000;
   assert.equal(clock.Stop(), 7000);
   assert.equal(listeners.size, 0);
   now += 9000; clock.Start(); now += 100;
