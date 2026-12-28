@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import test from 'node:test';
 
@@ -17,12 +17,25 @@ test('naming check ignores generated R2 release and compiled Worker bundles', (c
   assert.match(result.stdout, /Identifier naming check passed/);
 });
 
+test('naming check ignores local session records and their dangling links', (context) => {
+  const fixtureRoot = CreateFixture(context, {
+    'production/session-state/tools/snap.mjs': 'const S = 1;',
+    'apps/game/src/main.ts': 'export const score = 1;',
+  });
+  symlinkSync('missing-target', resolve(fixtureRoot, 'production/session-state/RunningChromeVersion'));
+  const result = RunChecker(fixtureRoot);
+
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('naming check still rejects authored source violations', (context) => {
   const sourceFiles = [
     'apps/game/src/main.ts',
     'apps/game/src/View.tsx',
     'apps/game/assets/helper.js',
     '.source/helper.mjs',
+    'production/helper.mjs',
+    'apps/session-state/helper.mjs',
   ];
   const invalidSource = 'function invalidFunction(BadParameter) { const BadVariable = BadParameter; return BadVariable; }';
   const fixtureRoot = CreateFixture(context, Object.fromEntries(sourceFiles.map((fileName) => [fileName, invalidSource])));

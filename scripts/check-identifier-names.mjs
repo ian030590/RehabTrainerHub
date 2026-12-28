@@ -5,6 +5,8 @@ import ts from 'typescript';
 
 const repoRoot = resolve(import.meta.dirname, '..');
 const ignoredDirectories = new Set(['.dist-releases', '.git', '.next', '.tmp', '.worker', '.wrangler', 'coverage', 'dist', 'node_modules', 'out', 'public']);
+// Local work records, never committed. They can hold old builds and dangling links.
+const ignoredPaths = new Set([resolve(repoRoot, 'production/session-state')]);
 const sourceExtensions = new Set(['.js', '.mjs', '.ts', '.tsx']);
 const frameworkFunctionNames = new Set([
   'generateMetadata',
@@ -30,6 +32,7 @@ function CollectSourceFiles(directory) {
   for (const entry of readdirSync(directory)) {
     if (ignoredDirectories.has(entry)) continue;
     const fileName = resolve(directory, entry);
+    if (ignoredPaths.has(fileName)) continue;
     const stats = statSync(fileName);
     if (stats.isDirectory()) {
       files.push(...CollectSourceFiles(fileName));
