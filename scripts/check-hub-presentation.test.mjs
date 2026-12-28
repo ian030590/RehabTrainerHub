@@ -1442,10 +1442,11 @@ test('UX-919 long reading pages keep each line to 40 Chinese characters', async 
   assert.match(css, /\.qa-page \.page-heading h1 \{ margin-bottom: var\(--space-heading-caption\); \}\s*\.qa-page \.education-articles-source \{ margin-top: 0; \}/);
   assert.match(css, /\.qa-page p,\s*\.policy-page p,\s*\.policy-page li \{ max-width: 40em; \}/);
   assert.doesNotMatch(css, /\.(?:qa|policy)-page[^{}]*\{[^}]*max-width:\s*46rem/);
-  // From 1024px the About and Education cards share the page width in two columns, in reading order.
-  const two = css.match(/@media \(min-width: 1024px\) \{\s*\.qa-page \{[\s\S]*?\n\}/)?.[0] ?? '';
+  // From 1024px the About cards share the page width in two columns, in reading order. Education stacks its cards.
+  const two = css.match(/@media \(min-width: 1024px\) \{\s*\.about-page \{[\s\S]*?\n\}/)?.[0] ?? '';
   assert.match(two, /display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(two, /\.qa-page > \* \{ grid-column: 1 \/ -1; \}/);
-  assert.match(two, /\.qa-page > \.about-site-section \{ grid-column: auto; \}/);
+  assert.match(two, /\.about-page > \* \{ grid-column: 1 \/ -1; \}/);
+  assert.match(two, /\.about-page > \.about-site-section \{ grid-column: auto; \}/);
+  assert.doesNotMatch(css, /\.qa-page(?: > [^{}]*)? \{[^}]*grid/);
   assert.doesNotMatch(two, /policy-page|order:|dense/);
 });
