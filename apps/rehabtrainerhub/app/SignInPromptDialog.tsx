@@ -18,7 +18,7 @@ export function SignInPromptDialog({ open, onClose, onSignIn, onFocusLost }: {
       if (wantsSignIn.current) onSignIn();
       wantsSignIn.current = false;
     }} onFocusLost={onFocusLost} open={open} title={copy.title} titleId="sign-in-prompt-title">
-      <p className="practice-dialog-intro">{copy.body}</p>
+      <p className="practice-dialog-intro">{copy.body}<br />{copy.limit}</p>
       <div className="practice-dialog-actions">
         <div>
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">{copy.later}</button>

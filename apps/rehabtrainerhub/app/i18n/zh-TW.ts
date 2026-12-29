@@ -251,10 +251,11 @@ export const zhTW = {
       failed: '訊息沒有送出，內容還在。請再試一次。',
     },
     signInPrompt: {
-      title: '想看到自己的進步嗎？',
-      body: '登入後，之後的紀錄會存進帳號，換手機或電腦也看得到。剛才這次不會補進帳號。不登入也可以繼續玩。',
+      title: '登入後，幫你記下每次練習',
+      body: '今天辛苦了。之後練了幾天、練了幾次，隨時都能回來看。',
+      limit: '剛才這次沒辦法補記，從下一次開始。',
       action: '登入或註冊',
-      later: '先不用',
+      later: '下次再說',
     },
     playFeedback: {
       difficulty: '這次難度如何？',
@@ -343,7 +344,7 @@ export const zhTW = {
       resize: '調整視窗高度',
       retry: '重新載入',
       shareOpen: '分享練習紀錄',
-      shareIntro: '下面是會送出的全部文字，可以傳給家人，或回診時拿出來看。活動名稱可能透露你的狀況，請確認要傳給誰。',
+      shareIntro: '下面是會送出的全部文字，可以傳給家人，或自己留著。活動名稱可能透露你的狀況，請確認要傳給誰。',
       shareSend: '分享',
       shareCopy: '複製文字',
       shareCopied: '已複製，可以貼到訊息或筆記。',

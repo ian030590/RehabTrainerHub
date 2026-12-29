@@ -32,12 +32,25 @@ test('UX-970 the sign-in window waits for a finished guest session and then rest
   blocked.NoteGuestFinish(); assert.equal(blocked.Take(1), false, 'Blocked storage must not make it open after every game.');
 });
 
-test('the sign-in window needs a known guest, says old results stay out and offers both answers', () => {
+test('the sign-in window needs a known guest and offers both answers', () => {
   const lobby = read('TrainingLobby.tsx');
   assert.match(lobby, /activeGame \|\| !isGuest \|\| sessionState !== 'known'/);
   const dialog = read('SignInPromptDialog.tsx');
+  assert.match(dialog, /\{copy\.body\}<br \/>\{copy\.limit\}/);
   assert.match(dialog, /copy\.action\}/); assert.match(dialog, /copy\.later\}/);
-  for (const [language, phrase] of [['zh-TW', /剛才這次不會補進帳號/], ['en', /will not be added/]]) assert.match(read(`i18n/${language}.ts`), phrase);
+});
+
+test('UX-973 the sign-in title says what signing in does and the text promises only what the site shows', () => {
+  for (const [language, purpose, kept, limit, progress] of [
+    ['zh-TW', /^登入後，.*記下每次練習$/, /辛苦了.*練了幾天/, /剛才這次.*下一次/, /進步|改善|恢復/],
+    ['en', /^Sign in to keep .*every practice$/, /Well done.*how many days/, /just finished.*next one/, /progress|improve|recover/i],
+  ]) {
+    const block = read(`i18n/${language}.ts`).match(/signInPrompt: \{([\s\S]*?)\n {4}\}/)[1];
+    const Text = key => block.match(new RegExp(`${key}: '([^']+)'`))[1];
+    assert.match(Text('title'), purpose); assert.match(Text('body'), kept); assert.match(Text('limit'), limit);
+    assert.doesNotMatch(block, progress, 'The progress page counts days and sessions; it shows no change in results.');
+    assert.doesNotMatch(read(`i18n/${language}.ts`), /回診|看診|就診|門診|appointment|next visit/i, 'The site never ties practice records to medical visits.');
+  }
 });
 
 test('the questions after a result rest for seven days in each activity', () => {
