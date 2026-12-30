@@ -22,7 +22,6 @@ const hubNavigationSource = readFileSync(resolve(root, 'apps/rehabtrainerhub/app
 const hubStyleSource = readFileSync(resolve(root, 'apps/rehabtrainerhub/app/globals.css'), 'utf8');
 const gameSettingsFormSource = readFileSync(resolve(root, 'packages/ui/src/components/GameSettingsForm.tsx'), 'utf8');
 const trainingOverlaySource = readFileSync(resolve(root, 'apps/rehabtrainerhub/app/train/TrainingOverlay.tsx'), 'utf8');
-const packageGameOverlaySource = readFileSync(resolve(root, 'apps/rehabtrainerhub/app/train/PackageGameOverlay.tsx'), 'utf8');
 const trainingScoreSource = readFileSync(resolve(root, 'packages/ui/src/components/TrainingScore.tsx'), 'utf8');
 const trainingScoreStyles = readFileSync(resolve(root, 'packages/ui/src/components/TrainingScore.css'), 'utf8');
 if (!hubNavigationSource.includes('key={pathname}')) {
@@ -40,7 +39,6 @@ for (const required of [
 }
 for (const required of [
   '.training-overlay-config::backdrop',
-  '.package-game-overlay.package-game-overlay-config::backdrop',
   'backdrop-filter: blur(12px)',
   '.game-settings-form {',
 ]) {
@@ -90,7 +88,6 @@ for (const required of [
 }
 for (const [label, source] of [
   ['built-in overlay', trainingOverlaySource],
-  ['developer-game overlay', packageGameOverlaySource],
 ]) {
   for (const required of ['GetTrainerCategoryTheme', 'BuildTrainingThemeStyle']) {
     if (!source.includes(required)) failures.push(`${label} is missing ${required}`);

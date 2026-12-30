@@ -242,7 +242,7 @@ export function ProgressDashboard() {
     return () => controller.abort();
   }, [hasRecent, catalogRefresh]);
   const recentModules = trainingCatalog.filter(module => recentIds.includes(module.runtimeId));
-  // Account records only cover official activities, so a submission with the same name is a different activity.
+  // Only official releases can match an account record.
   const recentReleases = publishedGames.filter(game => game.release.presentation === 'game' && recentIds.includes(game.slug));
   const recentGames = BuildHubGameCatalog(recentModules, recentReleases, locale)
     .sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id));

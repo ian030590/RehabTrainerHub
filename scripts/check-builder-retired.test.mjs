@@ -8,10 +8,6 @@ const repoRoot = resolve(import.meta.dirname, '..');
 const hubApp = join(repoRoot, 'apps/rehabtrainerhub');
 const publicSources = [
   'apps/rehabtrainerhub/app/HubNavigation.tsx',
-  'apps/rehabtrainerhub/app/developer/developerCopy.ts',
-  'apps/rehabtrainerhub/app/developer/DeveloperGuide.tsx',
-  'apps/rehabtrainerhub/app/developer/DeveloperPortal.tsx',
-  'docs/developer-game-packages.md',
   'README.md',
   'AGENTS.md',
 ];
@@ -36,10 +32,4 @@ test('Hub Functions no longer expose the Builder handoff or read its shared secr
     .filter((path) => path.endsWith('.js') && /BUILDER_CLIENT_SECRET|BUILDER_ORIGIN/.test(readFileSync(path, 'utf8')))
     .map((path) => relative(repoRoot, path).replaceAll('\\', '/'));
   assert.deepEqual(readers, []);
-});
-
-test('native HTML packages stay a supported submission contract', () => {
-  const portal = readFileSync(join(hubApp, 'app/developer/DeveloperPortal.tsx'), 'utf8');
-  assert.match(portal, /<option value="none">/);
-  assert.match(portal, /jsPsychVersion: nativePackage \? 'none'/);
 });

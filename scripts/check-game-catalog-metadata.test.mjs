@@ -51,7 +51,7 @@ for (const mediaPermission of ['none', 'camera', 'camera-optional', 'camera-or-m
   });
 }
 
-test('developer cards derive camera and microphone requirements from approved release capabilities', async () => {
+test('official release cards derive camera and microphone requirements from approved capabilities', async () => {
   const build = await HubCatalog();
   const cameraCapabilities = ['hand-tracking', 'eye-tracking', 'pose-tracking', 'tongue-tracking', 'head-tracking'];
   const cases = [[[], 'none'], [['pointer', 'keyboard'], 'none'], [['microphone-level'], 'microphone'],
@@ -59,11 +59,12 @@ test('developer cards derive camera and microphone requirements from approved re
       [[capability], 'camera'], [[capability, 'microphone-level'], 'camera-and-microphone'],
     ])];
   for (const [capabilities, expected] of cases) {
-    const release = { slug: 'developer-activity', title: 'Activity', summary: 'Practice', category: 'attention',
-      release: { capabilities, installUrl: '/install/', version: '1.0.0' } };
+    const text = { title: 'Activity', description: 'Practice' };
+    const release = { slug: 'new-activity', category: 'attention', copy: { en: text, 'zh-TW': text },
+      release: { presentation: 'game', capabilities, installUrl: '/install/', version: '1.0.0' } };
     const [game] = build([], [release], 'en');
     assert.equal(game.requirement, expected, `Capabilities ${capabilities.join(', ')} must describe the required equipment.`);
-    assert.equal(game.launch.contract, 'package-v1');
+    assert.equal(game.launch.contract, 'official-r2');
   }
 });
 

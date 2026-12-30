@@ -6,7 +6,6 @@ import ts from 'typescript';
 const helperUrl = new URL('../packages/ui/src/auth/identityGuard.ts', import.meta.url);
 const adminPath = 'apps/rehabtrainerhub/app/admin/AdminDashboard.tsx';
 const progressPath = 'apps/rehabtrainerhub/app/progress/ProgressDashboard.tsx';
-const releasePath = 'apps/rehabtrainerhub/app/admin/GameReleaseManager.tsx';
 const authPath = 'packages/ui/src/auth/authClient.ts';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -139,19 +138,6 @@ for (const interruption of ['account switch', 'unmount']) {
   });
 }
 
-test('quarantine artifact finishing after logout is never downloaded', async () => {
-  const fixture = PrivateActionFixture();
-  const action = LoadAction(releasePath, 'downloadArtifact', {
-    ...fixture.dependencies,
-    DownloadAdminGameReleaseArtifact: async () => {
-      fixture.Logout();
-      return { blob: new Blob(['fake-private-package']), filename: 'fake.zip' };
-    },
-  });
-  await action({ id: 'fake-release' });
-  assert.equal(fixture.changes.length, 0, 'A late quarantine package must not reach the next account.');
-});
-
 test('Hub keys route children by the account epoch while retaining pathname transitions', () => {
   const source = read('apps/rehabtrainerhub/app/HubNavigation.tsx');
   assert.ok(/const previousUserId = identityIdRef.current;/.test(source)
@@ -179,19 +165,6 @@ test('gaze pagination and blob downloads guard their sinks and abort on identity
   assert.ok(/if \(!isCurrentIdentity\(\)\) return;\s*setGazeFiles\(\(current\)/.test(source), 'Gaze pagination needs a check after JSON parsing.');
   assert.ok(/await response.blob\(\);\s*if \(!isCurrentIdentity\(\)\) return;/.test(source), 'Gaze downloads need a check after reading the response body.');
   assert.ok(/signal: controller.signal/.test(source) && /return \(\) => controller.abort\(\)/.test(source));
-});
-
-test('quarantine downloads guard the sink and forward an abort signal to AdminFetch', () => {
-  const source = read(releasePath);
-  assert.ok(/if \(!isCurrentIdentity\(\)\) return;\s*DownloadFile\(artifact/.test(source), 'Quarantine downloads need an identity check immediately before download.');
-  const api = read('apps/rehabtrainerhub/app/admin/adminApi.ts').split('export async function DownloadAdminGameReleaseArtifact')[1];
-  assert.ok(/signal\?: AbortSignal/.test(api) && /\{ signal \}/.test(api), 'Quarantine artifact requests must be abortable.');
-});
-
-test('developer submission refuses a draft under a different stored identity', () => {
-  const source = read('apps/rehabtrainerhub/app/developer/DeveloperPortal.tsx');
-  assert.ok(/GetAuthUserIdFromToken\(GetAuthToken\(\)\) !== user\?\.id/.test(source), 'A developer draft must be bound to the displayed account before submission.');
-  assert.ok(/if \(!isCurrentIdentity\(\)\) return;\s*setMessage\(response/.test(source), 'Late developer submission results must be discarded.');
 });
 
 test('profile drafts reload on cross-tab token changes and carry their owner to save', () => {

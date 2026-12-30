@@ -33,7 +33,7 @@
 
 40 款遊戲維持現有靜態／R2 發布方式，不各自新增 Worker。Workers 名稱更動不代表要更名 app 目錄、npm workspace、D1 或 bucket。
 
-相關依據：[Hub 設定](../apps/rehabtrainerhub/wrangler.toml)、[Runner 設定](../apps/usergamerunner/wrangler.toml)、[Next.js 設定](../apps/rehabtrainerhub/next.config.mjs)、[遊戲平台部署規範](game-platform-deployment.md)、[審核排程規範](hub-game-review-rollout.md)、[倉庫指引](../AGENTS.md)。
+相關依據：[Hub 設定](../apps/rehabtrainerhub/wrangler.toml)、[Runner 設定](../apps/usergamerunner/wrangler.toml)、[Next.js 設定](../apps/rehabtrainerhub/next.config.mjs)、[遊戲平台部署規範](game-platform-deployment.md)、[倉庫指引](../AGENTS.md)。
 
 ## 2. 部署數量與安全邊界
 

@@ -61,46 +61,6 @@ export interface AdminRecordFilters {
   dateTo: string;
 }
 
-export type GameReleaseReviewStatus = 'blocked' | 'pending_review' | 'publishing' | 'approved' | 'rejected' | 'revoked';
-
-export interface AdminGameScanFinding {
-  severity: 'block' | 'review';
-  code: string;
-  filePath: string | null;
-  message: string;
-}
-
-export interface AdminGameRelease {
-  id: string;
-  gameId: string;
-  slug: string;
-  title: string;
-  summary: string;
-  trainer: string;
-  category: string;
-  developerName: string;
-  owner: { id: string; displayName: string };
-  version: string;
-  artifactType: 'html' | 'zip';
-  entryPath: string;
-  status: GameReleaseReviewStatus;
-  contentSha256: string;
-  reviewDigest: string | null;
-  changeNotes: string;
-  reviewIssue: { status: 'pending' | 'ready' | 'legacy'; number: number | null; url: string | null };
-  canReview: boolean;
-  packageBytes: number;
-  uncompressedBytes: number;
-  fileCount: number;
-  jsPsychVersion: string;
-  capabilities: string[];
-  scan: { blockCount?: number; reviewCount?: number };
-  findings: AdminGameScanFinding[];
-  reviewNote: string | null;
-  submittedAt: string;
-  reviewedAt: string | null;
-}
-
 export class AdminApiError extends Error {
   status: number;
 
@@ -247,43 +207,4 @@ export async function FetchAdminRecordsCsv(
     rowLimit: Number(response.headers.get('X-Export-Row-Limit')) || 5000,
     truncated: response.headers.get('X-Export-Truncated') === 'true',
   };
-}
-
-export async function FetchAdminGameReleases(
-  status?: GameReleaseReviewStatus,
-  signal?: AbortSignal,
-  releaseId?: string,
-): Promise<AdminGameRelease[]> {
-  const payload = await ReadJson<{ releases: AdminGameRelease[] }>(
-    await AdminFetch('/api/admin/game-releases', { signal }, { status, release: releaseId }),
-  );
-  return payload.releases;
-}
-
-export async function ReviewAdminGameRelease(
-  releaseId: string,
-  decision: 'approve' | 'reject' | 'revoke',
-  note: string,
-  evidence: { sourceReviewed: boolean; playTested: boolean; metadataReviewed: boolean },
-  expectedReviewDigest: string | null,
-): Promise<void> {
-  await AdminFetch(`/api/admin/game-releases/${encodeURIComponent(releaseId)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ decision, note, expectedReviewDigest, ...evidence }),
-  });
-}
-
-export async function DownloadAdminGameReleaseArtifact(
-  releaseId: string,
-  signal?: AbortSignal,
-): Promise<{ blob: Blob; filename: string }> {
-  const response = await AdminFetch(
-    `/api/admin/game-releases/${encodeURIComponent(releaseId)}/artifact`,
-    { signal },
-  );
-  const disposition = response.headers.get('Content-Disposition') ?? '';
-  const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1]
-    ?? `game-release-${releaseId}.zip`;
-  return { blob: await response.blob(), filename };
 }

@@ -40,8 +40,7 @@ export async function onRequestDelete({ request, env }) {
   // These rows either block the deletion or belong to published work that other people rely on.
   const account = await db.prepare(`
     SELECT role, subject_id,
-      EXISTS (SELECT 1 FROM developer_games WHERE owner_user_id = app_users.id)
-      OR EXISTS (SELECT 1 FROM education_articles WHERE author_user_id = app_users.id)
+      EXISTS (SELECT 1 FROM education_articles WHERE author_user_id = app_users.id)
       OR EXISTS (SELECT 1 FROM admin_audit_events WHERE actor_user_id = app_users.id) AS retained
     FROM app_users
     WHERE id = ?
@@ -54,8 +53,6 @@ export async function onRequestDelete({ request, env }) {
   try {
     await DeletePrivateFiles(env, db, session.sub, account.subject_id);
     await db.batch([
-      // game_runs would only lose user_id, leaving the results behind.
-      db.prepare('DELETE FROM game_runs WHERE user_id = ?').bind(session.sub),
       db.prepare('DELETE FROM builder_auth_codes WHERE user_id = ?').bind(session.sub),
       db.prepare('DELETE FROM app_users WHERE id = ?').bind(session.sub),
     ]);

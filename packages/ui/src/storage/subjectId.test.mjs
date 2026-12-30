@@ -156,42 +156,6 @@ test('auth responses cache the server account subject and logout keeps only the 
   assert.equal(subject.GetOrCreateSubjectId(), guestId);
 });
 
-test('package sessions cache the server subject and use it for the result save', async (context) => {
-  SetWindow(CreateStorage());
-  const subject = await FreshSubjectModule();
-  const source = await readFile(new URL('../../../../apps/rehabtrainerhub/app/train/PackageGameOverlay.tsx', import.meta.url), 'utf8');
-  const ast = ts.createSourceFile('PackageGameOverlay.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const functions = ast.statements.filter(node => ts.isFunctionDeclaration(node)
-    && ['CreateGameRunSession', 'IsGameRunSessionResponse', 'SaveGameResult'].includes(node.name?.text));
-  const code = ts.transpileModule(functions.map(node => node.getText(ast)).join('\n'), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  let token = 'account-token';
-  const globals = {
-    BuildApiUrl: (_, path) => `https://trainerhub.cc${path}`,
-    GetAuthToken: () => token,
-    GetAuthUserIdFromToken: () => 'account-1',
-    CreateRemoteTrainingRecordVerificationToken: async () => undefined,
-    ...subject,
-  };
-  const overlay = new Function(...Object.keys(globals), `${code}\nreturn { CreateGameRunSession, SaveGameResult };`)(...Object.values(globals));
-  const originalFetch = globalThis.fetch;
-  context.after(() => { globalThis.fetch = originalFetch; });
-  const subjectId = crypto.randomUUID();
-  const response = { subjectId, runSession: { token: 'a'.repeat(64), expiresAt: '2026-12-01T00:00:00.000Z' } };
-  globalThis.fetch = async () => Response.json(response);
-  const session = await overlay.CreateGameRunSession('release-test', 'client-run');
-  assert.equal(session.subjectId, subjectId);
-  assert.equal(subject.GetOrCreateAuthenticatedSubjectId('account-1'), subjectId);
-  let savedBody;
-  globalThis.fetch = async (_, options) => { savedBody = JSON.parse(options.body); return Response.json({ ok: true }); };
-  await overlay.SaveGameResult('release-test', 'client-run', session, { status: 'completed' });
-  assert.equal(savedBody.subjectId, subjectId);
-  assert.equal(savedBody.runSessionToken, response.runSession.token);
-  globalThis.fetch = async () => { token = 'another-account'; return Response.json(response); };
-  await assert.rejects(() => overlay.CreateGameRunSession('release-test', 'client-run'));
-});
-
 function CreateStorage(entries = []) {
   const values = new Map(entries);
   return {

@@ -13,8 +13,6 @@ export const PublicActivityName = id => (Object.hasOwn(publicActivityNames, id) 
 
 export const ActivityIdFromName = name => activityIds.get(name) ?? name;
 
-export const IsPublicActivityName = name => activityIds.has(name);
-
 export function BuildHubTrainingHref({ catalogId }) {
   // A catalog ID is trainer:code. Addresses carry only the activity.
   return `/train/?activity=${encodeURIComponent(PublicActivityName(catalogId.slice(catalogId.lastIndexOf(':') + 1)))}`;

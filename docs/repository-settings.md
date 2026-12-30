@@ -21,7 +21,7 @@ GitHub Actions 的部署 workflow 以 `verify` job 呼叫共用 `ci.yml`，與 `
 | Project | Role | Output |
 | --- | --- | --- |
 | `rehabtrainerhub` | Hub、API、各自獨立的同源官方遊戲 | `apps/rehabtrainerhub/out` |
-| `trainerhub-user-games` | 無 auth／D1 的第三方遊戲隔離執行器 | `apps/usergamerunner/dist` |
+| `trainerhub-user-games` | 無 auth／D1 的遊戲隔離執行器 | `apps/usergamerunner/dist` |
 
 `apps/rehabtrainerhub/games/{gameId}` 是每款官方遊戲的來源根目錄。Hub build
 輸出到 `/games/{gameId}/`；每款遊戲有自己的 settings、manifest、service worker

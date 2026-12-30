@@ -22,7 +22,7 @@ export async function CheckMotorCortex({ game, evaluate, send, gameContext, sess
   if (!standalone) {
     assert.ok(await evaluate(`(() => {
       const active = document.activeElement;
-      return active.tagName !== 'IFRAME' && Boolean(active.closest('dialog.training-overlay[open], dialog.package-game-overlay[open]'));
+      return active.tagName !== 'IFRAME' && Boolean(active.closest('dialog.training-overlay[open]'));
     })()`), 'Lobby settings keep initial keyboard focus in the open Hub dialog.');
   }
   assert.equal(await game('document.querySelectorAll(".motor-enemy").length'), 1, 'The game presents one enemy.');

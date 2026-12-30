@@ -304,7 +304,7 @@ test('deleting the account takes a second confirmation and then signs out', asyn
   assert.ok(fixture.Find(node => node.props?.role === 'status' && /Account deleted/.test(Text(node))), 'Success is said, not only implied.');
   assert.ok(fixture.Button('Sign up / sign in'), 'The deleted account is signed out here.');
   fixture.Unmount();
-  for (const [deleteStatus, message] of [[409, /manages|submitted/], [503, /Some files may already be gone/]]) {
+  for (const [deleteStatus, message] of [[409, /staff access or published articles/], [503, /Some files may already be gone/]]) {
     const blocked = AuthFixture(true, { deleteStatus }); await blocked.Profile();
     blocked.Button('Delete account').props.onClick(); await blocked.Flush();
     await blocked.Button('Delete permanently').props.onClick(); await blocked.Flush();

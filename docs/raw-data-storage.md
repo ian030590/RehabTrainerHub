@@ -12,7 +12,7 @@
 
 舊版視覺 API 的 gaze_samples、webgazer_data 不再寫入新 D1 紀錄；保留數量與省略標記。其他舊版原始陣列清空；`results` 的單一摘要只保留明列的摘要欄位，多筆 trial collection 不保存。沒有已簽署官方 session 的舊版逐次資料不另外匯出。`includeRounds=1`、`includeGazeSamples=1` 保持可用，讀取實際儲存的內容；歷史紀錄仍可有原始列。
 
-第三方 `game_runs.result_json` 先照原規則驗證並投影 score.json，然後清空 `detailRows` 與 `scoreProjection.rounds`，保留摘要、其他原有純量及 `scoreRoundCount`。**本次採擁有者允許的較小範圍：第三方逐次列不保存，也不匯出 R2。** 管理端與匿名分析只有讀取與集合統計，沒有另一條原始紀錄寫入路徑。
+第三方遊戲與 `game_runs` 寫入已於 2026-12-30 移除，見 [移除紀錄](third-party-submissions-removal.md)。管理端與匿名分析只有讀取與集合統計，沒有另一條原始紀錄寫入路徑。
 
 ## Bucket 與路徑
 
@@ -100,7 +100,6 @@ node --check apps/rehabtrainerhub/functions/_lib/rawDataSync.js
 node --check apps/rehabtrainerhub/functions/api/raw-data.js
 node --check apps/rehabtrainerhub/functions/api/records.js
 node --check apps/rehabtrainerhub/functions/api/oculomotor-data.js
-node --check apps/rehabtrainerhub/functions/api/game-runs.js
 ```
 
 runner 首輪 4 項 esbuild bundling 檢查被本機 sandbox 的祖先目錄存取限制擋下，允許本機測試程序讀取後 78/78 通過；沒有修改測試的 bundling 檢查。既有帳號眼動替身補上真正的條件式 R2 行為與新 record ID；全螢幕測試補上新增清理參照，仍驗證先退出全螢幕再關閉。
@@ -121,7 +120,7 @@ antislop 檢查紀錄：
 | 後端 helper | `apps/rehabtrainerhub/functions/_lib/officialGames.js`、`rawData.js`、`rawDataSync.js` |
 | 後端路由 | `apps/rehabtrainerhub/functions/api/records.js`、`raw-data.js`、`oculomotor-data.js`、`game-runs.js` |
 | 後端 helper 測試 | `apps/rehabtrainerhub/functions/_lib/rawData.test.mjs`、`rawDataSync.test.mjs`、`rawDataTestFixtures.mjs` |
-| 後端路由測試 | `apps/rehabtrainerhub/functions/api/raw-data.test.mjs`、`records.raw-data.test.mjs`、`records.security.test.mjs`、`oculomotor-data.test.mjs`、`official-game-sessions.test.mjs`、`game-run-sessions.test.mjs`、`game-submissions.native.test.mjs`、`account-subjects.migration.test.mjs` |
+| 後端路由測試 | `apps/rehabtrainerhub/functions/api/raw-data.test.mjs`、`records.raw-data.test.mjs`、`records.security.test.mjs`、`oculomotor-data.test.mjs`、`official-game-sessions.test.mjs`、`account-subjects.migration.test.mjs` |
 | Hub | `apps/rehabtrainerhub/app/train/R2GameOverlay.tsx`、`app/progress/ProgressDashboard.tsx`、`app/privacy/PrivacyContent.tsx`、`app/i18n/en.ts`、`app/i18n/zh-TW.ts` |
 | 錄製與上傳 | `packages/ui/src/rawCoordinateRecorder.js`、`rawCoordinateRecorder.d.ts`、`rawCoordinateRecorder.test.mjs`、`saveRawCoordinateCsv.ts`、`saveRawCoordinateCsv.test.mjs` |
 | Binding | `apps/rehabtrainerhub/wrangler.workers.jsonc`、`wrangler.toml` |

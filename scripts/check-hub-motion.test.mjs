@@ -42,7 +42,7 @@ function CssRules(source) {
   }));
 }
 
-test('open game overlays release the stable lobby gutter and lock root scrolling', async context => {
+test('open game overlays release the stable lobby gutter and lock root scrolling', async () => {
   const [motionCss, globalsCss] = await Promise.all([
     readFile(new URL('hubMotion.css', appRoot), 'utf8'),
     readFile(new URL('globals.css', appRoot), 'utf8'),
@@ -51,21 +51,16 @@ test('open game overlays release the stable lobby gutter and lock root scrolling
   const globalRules = CssRules(globalsCss);
   assert.ok(motionRules.some(rule => rule.selectors.includes('html')
     && rule.declarations['scrollbar-gutter'] === 'stable'), 'The lobby keeps its stable gutter when no game overlay is open.');
-  for (const overlayClass of ['training-overlay', 'package-game-overlay']) {
-    await context.test(overlayClass, () => {
-      const selector = `html:has(dialog.${overlayClass}[open])`;
-      const rule = globalRules.find(candidate => candidate.selectors.includes(selector));
-      assert.ok(rule, `${overlayClass} needs a root scroll-lock rule while open.`);
-      assert.equal(rule.declarations.overflow, 'hidden', `${overlayClass} must hide the lobby scrollbar.`);
-      assert.equal(rule.declarations['scrollbar-gutter'], 'auto', `${overlayClass} must release the reserved gutter to fill the visible viewport.`);
-    });
-  }
+  const rule = globalRules.find(candidate => candidate.selectors.includes('html:has(dialog.training-overlay[open])'));
+  assert.ok(rule, 'An open game needs a root scroll-lock rule.');
+  assert.equal(rule.declarations.overflow, 'hidden', 'An open game must hide the lobby scrollbar.');
+  assert.equal(rule.declarations['scrollbar-gutter'], 'auto', 'An open game must release the reserved gutter to fill the visible viewport.');
 });
 
 test('horizontal scroll fades indicate hidden content and leave inactive or focused rows unmasked', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   const rules = CssRules(css);
-  const selectors = ['.admin-tabs', '.admin-table-wrap', '.developer-flow', '.developer-docs-sidebar'];
+  const selectors = ['.admin-tabs', '.admin-table-wrap'];
   for (const selector of selectors) {
     const scrollRules = rules.filter(rule => rule.selectors.includes(selector) && rule.declarations['overflow-x'] === 'auto');
     assert.equal(scrollRules.length, 1, `${selector} must have a horizontal scrollport.`);
@@ -92,11 +87,10 @@ test('horizontal scroll fades indicate hidden content and leave inactive or focu
   }
 
   const scrollingRows = supportedCss.match(/([^{}]+)\{\s*animation:\s*horizontal-edge-fade auto linear both;\s*animation-timeline:\s*scroll\(self inline\);\s*\}/g) ?? [];
-  assert.equal(scrollingRows.length, 2, 'The animation shorthand must precede both timeline declarations.');
+  assert.equal(scrollingRows.length, 1, 'The animation shorthand must precede the timeline declaration.');
   for (const selector of selectors) {
     assert.ok(scrollingRows.some(rule => rule.includes(`${selector}:not(:focus-visible, :has(:focus-visible))`)), `${selector} must leave keyboard focus unmasked.`);
   }
-  assert.match(supportedCss, /@media \(max-width: 920px\) \{\s*\.developer-docs-sidebar:not\(/);
 });
 
 test('the mobile navigation icon transitions its fill when the current page changes', async () => {

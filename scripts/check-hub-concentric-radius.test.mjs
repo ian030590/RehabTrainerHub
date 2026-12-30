@@ -28,7 +28,6 @@ test('nested Hub and shared controls derive their corner radii from their contai
   const pairs = [
     [hub, '.module-card', '.module-card-visual', 'border-top-left-radius', 0, '--radius-xl'],
     [hub, '.module-card', '.module-card-visual', 'border-top-right-radius', 0, '--radius-xl'],
-    [hub, '.developer-prompt-output', '.developer-prompt-output button', 'border-radius', 9, '--prompt-radius'],
     [hub, '.catalog-load-notice', '.catalog-load-notice button', 'border-radius', 14, '--radius'],
     [hub, '.admin-tabs', '.admin-tabs button', 'border-radius', 6, '--radius-lg'],
     [score, '.training-score', '.training-score-toolbar', 'border-top-left-radius', 0, '--radius'],
@@ -51,20 +50,6 @@ test('nested Hub and shared controls derive their corner radii from their contai
     const inset = terms[2].split(' - ').slice(1).reduce((sum, term) => sum + parseFloat(term), 0);
     assert.equal(Math.max(Number(terms[1]) - inset, Number(terms[3]) / Number(terms[4])), expected, innerSelector);
   }
-  const grids = ['.developer-route-grid', '.developer-environment-grid', '.developer-research-grid'];
-  const columns = ':is(' + grids.join(', ') + ')';
-  const all = ':is(' + [...grids, '.developer-flow'].join(', ') + ')';
-  assert.equal(read(hub, all, '--cell-radius'), 'max(calc(var(--grid-radius) - 1px), calc(var(--grid-radius) / 2))');
-  for (const outer of [...grids, '.developer-flow']) {
-    assert.equal(read(hub, outer, 'border-radius'), 'var(--grid-radius)');
-    assert.match(read(hub, outer, 'border'), /^1px solid /);
-  }
-  for (const [selector, corner] of [
-    [all + ' > :first-child', 'top-left'], [all + ' > :last-child', 'bottom-right'],
-    [columns + ' > :nth-child(2)', 'top-right'], [columns + ' > :nth-last-child(2)', 'bottom-left'],
-    [columns + ' > :first-child', 'top-right'], [columns + ' > :last-child', 'bottom-left'],
-    ['.developer-flow > :first-child', 'bottom-left'], ['.developer-flow > :last-child', 'top-right'],
-  ]) assert.equal(read(hub, selector, 'border-' + corner + '-radius'), 'var(--cell-radius)');
   // The activity map shares the page selection, so it has no nested details list of its own.
   const map = 'apps/rehabtrainerhub/app/admin/ActivityMap.module.css';
   assert.doesNotMatch(readFileSync(new URL('../' + map, import.meta.url), 'utf8'), /\.(details|items)\b/);

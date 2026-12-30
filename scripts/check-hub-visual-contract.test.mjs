@@ -75,8 +75,8 @@ test('Hub styles exclude pure white surfaces', () => {
   }
 });
 
-test('standalone guide and prompt-copy buttons offer at least a 44px touch height', () => {
-  for (const selector of ['.lobby-guide-link', '.developer-prompt-output button']) {
+test('standalone guide links and sign-in buttons offer at least a 44px touch height', () => {
+  for (const selector of ['.lobby-guide-link']) {
     const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(([, selectors]) => selectors.split(',').some(value => value.trim() === selector))
       .map(([, , declarations]) => declarations).join('\n');
@@ -88,15 +88,6 @@ test('standalone guide and prompt-copy buttons offer at least a 44px touch heigh
     const declarations = authCss.match(new RegExp(selector.replaceAll('.', '\\.') + '\\s*\\{([^}]+)\\}'))?.[1] || '';
     assert.match(declarations, /min-height:\s*44px;/, `${selector} is a standalone touch action`);
   }
-});
-
-test('Chinese developer headings use readable multi-line leading and moderate tracking', () => {
-  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, selector]) => selector.trim() === '.developer-hero h1:lang(zh)')
-    .map(([, , declarations]) => declarations).join('\n');
-  assert.ok(rules, 'Chinese headings need their own metrics instead of compressed Latin display type.');
-  assert.match(rules, /line-height:\s*1\.(?:[2-9]\d*|1[5-9]\d*);/);
-  assert.match(rules, /letter-spacing:\s*(?:0|-(?:0\.)?0(?:0\d*|1[0-5]?))em;/);
 });
 
 function ToSrgb(lightness, chroma, hue) {

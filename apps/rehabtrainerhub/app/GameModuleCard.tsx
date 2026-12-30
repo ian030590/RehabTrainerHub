@@ -77,16 +77,12 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
   const sourceLabel = source && sourceCopy.cardLabel.replace('{template}', source.template[locale]);
   const platformCopy = language === 'en'
     ? {
-        author: 'Author',
         requiresInternet: 'Requires internet',
         summaryFallback: 'A home-practice activity.',
-        version: 'Version',
       }
     : {
-        author: '作者',
         requiresInternet: '需要網路',
         summaryFallback: '居家練習活動。',
-        version: '版本',
       };
   return (
     <article
@@ -129,10 +125,6 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
           </p>
         )}
         <p>{game.summary || platformCopy.summaryFallback}</p>
-        {game.launch.contract === 'package-v1' && <dl className="community-game-details">
-          <div><dt>{platformCopy.author}</dt><dd>{game.author}</dd></div>
-          {game.version && <div><dt>{platformCopy.version}</dt><dd>{game.version}</dd></div>}
-        </dl>}
         {game.requirement !== 'none' && <p className="module-card-requirement">
           {game.requirement.includes('camera') && (
             <span aria-hidden="true" className="material-symbols-outlined module-card-requirement-icon">videocam</span>
@@ -144,9 +136,9 @@ export function GameModuleCard({ game, language, children, onShowSource, lastPla
         </p>}
         <div className="module-card-footer official-game-actions">
           {children}
-          {game.launch.contract !== 'package-v1' && <ShareActivityButton compact id={game.id} title={game.title} />}
+          <ShareActivityButton compact id={game.id} title={game.title} />
         </div>
-        {game.launch.contract !== 'package-v1' && sourceLabel && onShowSource && <div className="module-card-more">
+        {sourceLabel && onShowSource && <div className="module-card-more">
           <button
             aria-haspopup="dialog"
             className="module-card-source"

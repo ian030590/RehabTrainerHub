@@ -14,8 +14,7 @@ export interface PublishedGameRelease {
   approvedAt: string;
   launchUrl: string;
   installUrl: string;
-  settingsUrl?: string;
-  presentation?: 'game';
+  presentation: 'game';
 }
 
 export interface PublishedGame {
@@ -27,7 +26,7 @@ export interface PublishedGame {
   category: string;
   developerName: string;
   updatedAt: string;
-  copy?: TrainingCatalogModule['copy'];
+  copy: TrainingCatalogModule['copy'];
   previewUrl?: string;
   offline?: true;
   release: PublishedGameRelease;
@@ -51,7 +50,7 @@ function IsPublishedGame(value: unknown): value is PublishedGame {
     && typeof game.slug === 'string'
     && typeof game.title === 'string'
     && typeof game.summary === 'string'
-    && (game.offline === undefined || (game.offline === true && game.release?.presentation === 'game'))
+    && (game.offline === undefined || game.offline === true)
     && IsTrainerCategoryId(game.trainer)
     && typeof game.category === 'string'
     && typeof game.developerName === 'string'
@@ -61,9 +60,8 @@ function IsPublishedGame(value: unknown): value is PublishedGame {
     && Array.isArray(game.release.capabilities)
     && IsIsolatedRunnerUrl(game.release.launchUrl)
     && IsIsolatedRunnerUrl(game.release.installUrl)
-    && (game.release.presentation === 'game'
-      ? IsSelfContainedPublishedGame(game as PublishedGame)
-      : game.release.presentation === undefined && IsIsolatedRunnerUrl(game.release.settingsUrl));
+    && game.release.presentation === 'game'
+    && IsSelfContainedPublishedGame(game as PublishedGame);
 }
 
 function IsSelfContainedPublishedGame(game: PublishedGame): boolean {

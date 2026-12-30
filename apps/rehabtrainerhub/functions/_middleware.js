@@ -11,6 +11,7 @@ export function onRequest({ request, next }) {
     return Response.redirect(`${canonicalOrigin}/`, 301);
   }
   if (/^\/activities(?:\/|$)/.test(url.pathname)) return Response.redirect(new URL('/', url), 301);
+  if (/^\/developer(?:\/|$)/.test(url.pathname)) return Response.redirect(new URL('/about/#contact', url), 301);
   if (/^\/activity-map(?:\/|$)/.test(url.pathname)) return Response.redirect(new URL('/admin/', url), 301);
   // Pages can retain deleted assets for a week; stop migrated assets before next() reads that cache.
   const gameAsset = url.pathname.match(/^\/games\/([^/]+)\/(.+)$/);

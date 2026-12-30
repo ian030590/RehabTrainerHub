@@ -141,14 +141,6 @@ test("UX-713 Hub styles .professional-website-link margin-top", () => {
   CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".professional-website-link", "margin-top", "16px");
 });
 
-test("UX-714 Hub styles .developer-hero align-items", () => {
-  CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".developer-hero", "align-items", "start");
-});
-
-test("UX-716 Hub styles .developer-hero > div > p:last-child font-size", () => {
-  CheckStyle("apps/rehabtrainerhub/app/globals.css", "", ".developer-hero > div > p:last-child", "font-size", "var(--type-body)");
-});
-
 test("UX-718 TrainingScore .training-score-header gap", () => {
   CheckStyle("packages/ui/src/components/TrainingScore.css", "", ".training-score-header", "gap", "1.25rem");
 });
@@ -256,12 +248,6 @@ test("UX-839 Use a 2m wide and 4.5m long player vehicle footprint", () => {
   const driving = readFileSync(new URL('../apps/rehabtrainerhub/games/driving-rehab/three-driving-rehab.ts', import.meta.url), 'utf8');
   assert.match(driving, /readonly vehicleHalfWidth = 1\.0;/);
   assert.match(driving, /readonly vehicleHalfLength = 2\.25;/);
-});
-
-test("UX-840 Show the versioned game bridge in the HTML package example", () => {
-  const guide = readFileSync(new URL('../apps/rehabtrainerhub/app/developer/DeveloperGuide.tsx', import.meta.url), 'utf8');
-  assert.ok(guide.includes('/runtime/trainerhub-game-bridge-1.0.0.js'));
-  assert.ok(!guide.includes('/runtime/trainerhub-game-sdk-0.1.0.js'));
 });
 
 test('UX-841 link previews show a wide picture of real activities and the logo stays square', () => {

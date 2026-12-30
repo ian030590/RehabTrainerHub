@@ -26,13 +26,6 @@ bucket_name = "oculomotor-data"
 binding = "RAW_DATA"
 bucket_name = "rehab-raw-data"
 
-# Developer uploads remain private until both automated scanning and an admin
-# review approve the exact content digest. The isolated runner never receives
-# this binding.
-[[r2_buckets]]
-binding = "GAME_QUARANTINE_BUCKET"
-bucket_name = "rehab-game-quarantine"
-
 # Only immutable, approved game releases are copied here. The isolated runner
 # receives read-only access by convention and has no auth or D1 bindings.
 [[r2_buckets]]

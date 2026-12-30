@@ -166,7 +166,7 @@ export const hubApplicationJsonLd = {
     priceCurrency: 'TWD',
   },
   featureList: [
-    '內建與經審核的開發者居家練習遊戲',
+    '官方居家練習遊戲',
     '平台遊玩與單一遊戲 PWA 安裝',
     '每日任務與當次紀錄',
   ],
@@ -187,7 +187,6 @@ export const homepageFaqJsonLd = {
     [homepageFaqCopy.recordsTitle, homepageFaqCopy.recordsBody],
     [homepageFaqCopy.privacyTitle, homepageFaqCopy.privacyBody],
     [homepageFaqCopy.limitsTitle, homepageFaqCopy.limitsBody],
-    [homepageFaqCopy.reviewTitle, homepageFaqCopy.reviewBody],
   ].map(([name, text]) => ({
     '@type': 'Question',
     name,

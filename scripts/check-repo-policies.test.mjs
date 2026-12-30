@@ -49,10 +49,8 @@ test('Hub package iframes use the exact allow-scripts sandbox', () => {
     'sandbox="allow-scripts" {...props}']) {
     assert.throws(() => CheckSandbox('fixture.tsx', `<iframe ${attrs} />`), /sandbox/);
   }
-  for (const overlay of ['R2GameOverlay', 'PackageGameOverlay']) {
-    const path = `${hub}/app/train/${overlay}.tsx`;
-    CheckSandbox(path, read(path));
-  }
+  const path = `${hub}/app/train/R2GameOverlay.tsx`;
+  CheckSandbox(path, read(path));
 });
 
 async function CheckRunnerMethods(handle) {

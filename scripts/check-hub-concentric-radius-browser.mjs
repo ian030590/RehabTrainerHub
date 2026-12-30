@@ -88,7 +88,7 @@ export async function AuditRadius({ navigate, evaluate, click, waitFor, authenti
       console.log('Training settings form unavailable in the local Hub fixture', width, theme);
     }
     await authenticate(true);
-    for (const page of ['/progress/', '/download/', '/developer/', '/admin/']) {
+    for (const page of ['/progress/', '/download/', '/admin/']) {
       await navigate(page, width);
       if (page === '/admin/') {
         await waitFor("!!document.querySelector('#admin-tab-overview')");

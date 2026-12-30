@@ -53,18 +53,6 @@ test('catalog and game roots retain one exact settings definition per official g
   assert.deepEqual([...fieldTypes], []);
 });
 
-test('the developer guide describes built-in games as self-contained R2 packages', async () => {
-  for (const file of ['app/developer/DeveloperGuide.tsx', 'app/developer/developerCopy.ts']) {
-    const source = await ReadHub(file);
-    // settings.json and score.json now belong to third-party packages only.
-    for (const stale of [/OfficialGameShell/, /必須同時擁有 settings\.json/, /owns both settings\.json/, /兩條開發路徑都需要/, /Both development paths use settings\.json/,
-      /原生與內建遊戲/, /native and built-in results/, /Native submissions and built-in games use score\.json/, /Built-in games only/, /共用 Hub 結果畫面/, /shared Hub result view/]) {
-      assert.doesNotMatch(source, stale, `${file} still describes built-in games with the legacy files: ${stale}`);
-    }
-    assert.match(source, /public\/game\.json/, `${file} names the catalog file a built-in game owns`);
-  }
-});
-
 test('the settings scaffold cannot put a settings.json back into an R2 game', async () => {
   // Every official game is on R2, so running the old scaffold must write nothing.
   const scaffold = await readFile(resolve(repositoryRoot, 'scripts/scaffold-official-game-settings.mjs'), 'utf8');
@@ -407,9 +395,8 @@ test('legacy game pages head the settings form with the catalog name in the page
   assert.match(await ReadUi('components/OfficialGameShell.tsx'), /title=\{t\(titleKey\)\}/);
 });
 
-test('both official and developer overlays configure before mounting their iframe', async () => {
+test('the official overlay configures before mounting its iframe', async () => {
   const officialOverlay = await ReadHub('app/train/TrainingOverlay.tsx');
-  const packageOverlay = await ReadHub('app/train/PackageGameOverlay.tsx');
 
   assert.equal((officialOverlay.match(/<iframe\b/g) ?? []).length, 1);
   assert.match(officialOverlay, /fetch\(BuildTrainingModuleSettingsHref\(module\)/);
@@ -428,17 +415,6 @@ test('both official and developer overlays configure before mounting their ifram
   const form = await ReadUi('components/GameSettingsForm.tsx');
   assert.match(form, /role="alert"/);
   assert.match(officialOverlay, /new URL\(BuildTrainingModuleHref\(module\), window\.location\.origin\)/);
-
-  assert.equal((packageOverlay.match(/<iframe\b/g) ?? []).length, 1);
-  assert.match(packageOverlay, /const settingsUrl = game\.release\.settingsUrl/);
-  assert.match(packageOverlay, /if \(!settingsUrl\)[\s\S]*?setSettingsError\(true\)/);
-  assert.match(packageOverlay, /fetch\(settingsUrl/);
-  assert.match(packageOverlay, /ParseGameSettingsDefinition\(await response\.json\(\), game\.slug\)/);
-  assert.match(packageOverlay, /\{!configuredSettings && definition && \([\s\S]*?<GameSettingsForm/);
-  assert.match(packageOverlay, /\{configuredSettings && <>[\s\S]*?<iframe/);
-  assert.match(packageOverlay, /CreateGamePlatformRunnerSettingsMessage\([\s\S]*configuredSettings/);
-  assert.match(packageOverlay, /sandbox="allow-scripts"/);
-  assert.doesNotMatch(GetIframeOpeningTag(packageOverlay), /allow-same-origin|allow-top-navigation/);
 });
 
 test('all official games install the verified settings receiver', async () => {

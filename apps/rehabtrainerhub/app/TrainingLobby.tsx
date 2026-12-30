@@ -622,7 +622,7 @@ export function TrainingLobby() {
           <p>{copy.guide.definition}</p>
         </header>
         <div className="lobby-guide-details">
-          {(['choose', 'prepare', 'limits', 'records', 'privacy', 'review'] as const).map(topic => (
+          {(['choose', 'prepare', 'limits', 'records', 'privacy'] as const).map(topic => (
             <details key={topic}>
               <summary><h3>{copy.guide[`${topic}Title`]}</h3></summary>
               <p>{copy.guide[`${topic}Body`]}</p>

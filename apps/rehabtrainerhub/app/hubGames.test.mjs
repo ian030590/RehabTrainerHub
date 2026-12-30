@@ -162,7 +162,7 @@ test('an old drawing-defense publication cannot replace the R2 current session e
     installUrl: '/games/drawing-defense/', launch: { contract: 'catalog-v1', module: { runtimeId: 'drawing-defense' } } };
   const oldRelease = { id: 'drawing-defense', title: 'Obsolete settings shell', version: '1.0.0',
     installUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/drawing-defense/1.0.0/',
-    launch: { contract: 'package-v1', game: { release: { version: '1.0.0' } } } };
+    launch: { contract: 'official-r2', module: { runtimeId: 'drawing-defense' } } };
   const [game] = MergeHubGames([current], [oldRelease]);
   assert.equal(game, current);
   assert.equal(game.launch.contract, 'catalog-v1');
@@ -184,7 +184,7 @@ test(`${runtimeId} current metadata preserves its session entry despite a same-s
   assert.equal(game.launch.module.runtimeId, runtimeId);
   assert.equal(game.imageSrc, published.previewUrl);
   assert.equal(game.purpose, purpose);
-  assert.deepEqual(MergeHubGames([game], [{ id: runtimeId, launch: { contract: 'package-v1' } }]), [game]);
+  assert.deepEqual(MergeHubGames([game], [{ id: runtimeId, launch: { contract: 'official-r2' } }]), [game]);
 });
 }
 
@@ -214,9 +214,6 @@ const visionCurrent = {
   copy: digitSearch.copy, trainer: digitSearch.trainer, category: digitSearch.category,
 };
 const visionSeed = { catalogId: 'vision:digit-search', runtimeId: digitSearch.gameId, copy: digitSearch.copy };
-const sameSlugPackage = { ...visionCurrent, id: 'submission', release: { ...visionCurrent.release,
-  presentation: undefined, settingsUrl: visionCurrent.release.launchUrl + 'package/settings.json' } };
-const otherPackage = { ...sameSlugPackage, slug: 'other-package' };
 
 test('a post-freeze seed is hidden until the official current is available', async () => {
   const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
@@ -226,24 +223,16 @@ test('a post-freeze seed is hidden until the official current is available', asy
   assert.equal(entry.version, visionCurrent.release.version);
 });
 
-test('a same-slug package cannot occupy a seeded official entry, including after withdrawal', async context => {
+test('only official releases reach the Hub catalog', async context => {
   const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
   const { FetchPublishedGames } = await ImportHubModule('./publishedGames.ts');
-  let games;
-  context.mock.method(globalThis, 'fetch', async () => Response.json({ games }));
-  for (games of [[sameSlugPackage, visionCurrent], [visionCurrent, sameSlugPackage]]) {
-    const entries = BuildHubGameCatalog([visionSeed], await FetchPublishedGames(), 'en');
-    assert.deepEqual(entries.map(game => [game.id, game.launch.contract]), [['digit-search', 'official-r2']]);
-  }
-  games = [sameSlugPackage, otherPackage];
-  const remaining = BuildHubGameCatalog([visionSeed], await FetchPublishedGames(), 'en');
-  assert.deepEqual(remaining.map(game => [game.id, game.launch.contract]), [['other-package', 'package-v1']]);
-});
-
-test('an unseeded official current owns its slug in either API response order', async () => {
-  const { BuildHubGameCatalog } = await ImportHubModule('./gameCatalog.ts');
-  for (const releases of [[sameSlugPackage, visionCurrent], [visionCurrent, sameSlugPackage]]) {
-    assert.deepEqual(BuildHubGameCatalog([], releases, 'en').map(game => game.launch.contract), ['official-r2']);
+  const unofficial = { ...visionCurrent, slug: 'unofficial', release: { ...visionCurrent.release, presentation: undefined } };
+  context.mock.method(globalThis, 'fetch', async () => Response.json({ games: [unofficial, visionCurrent] }));
+  const fetched = await FetchPublishedGames();
+  assert.deepEqual(fetched.map(game => game.slug), [visionCurrent.slug]);
+  for (const releases of [fetched, [unofficial, visionCurrent]]) {
+    assert.deepEqual(BuildHubGameCatalog([], releases, 'en').map(game => [game.id, game.launch.contract]),
+      [[visionCurrent.slug, 'official-r2']]);
   }
 });
 

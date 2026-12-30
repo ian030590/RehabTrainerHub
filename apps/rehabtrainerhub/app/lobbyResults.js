@@ -3,8 +3,7 @@ export const lobbyPageSize = 12;
 export function FilterLobbyGames(games, query, locale) {
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   return games.filter(game => {
-    const author = game.launch.contract === 'package-v1' ? game.author : '';
-    return [game.title, game.summary, game.categoryLabel, game.subcategoryLabel, author].filter(Boolean).join(' ')
+    return [game.title, game.summary, game.categoryLabel, game.subcategoryLabel].filter(Boolean).join(' ')
       .toLocaleLowerCase(locale).includes(normalizedQuery);
   });
 }

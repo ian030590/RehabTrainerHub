@@ -280,7 +280,7 @@
   },
   {
     "id": "AG-ARCH-09",
-    "summary": "Hub 維持統一目錄、分類、搜尋、卡片與啟動入口。投稿的同名 slug 不得覆蓋官方遊戲的啟動契約。",
+    "summary": "Hub 維持統一目錄、分類、搜尋、卡片與啟動入口。同名 slug 不得覆蓋官方遊戲的啟動契約。",
     "enforcement": "ci",
     "tests": [
       {"file":"apps/rehabtrainerhub/app/hubGames.test.mjs","name":"one catalog includes existing games and reviewed releases without replacing their launch contracts"},
@@ -293,7 +293,7 @@
     "summary": "訓練載入 overlay 或單遊戲 PWA，設定階段保留背景；保留 deep link。結果依來源只顯示一個返回按鈕。",
     "enforcement": "ci",
     "tests": [
-      {"file":"scripts/check-game-directory-architecture.test.mjs","name":"both official and developer overlays configure before mounting their iframe"},
+      {"file":"scripts/check-game-directory-architecture.test.mjs","name":"the official overlay configures before mounting its iframe"},
       {"file":"scripts/check-game-chrome-contract.test.mjs","name":"R2 results offer one return button with a label for the launch source"},
       {"file":"scripts/check-embedded-training-message.test.mjs","name":"standalone games reopen their own configuration without browser history"}
     ]
@@ -310,12 +310,11 @@
   },
   {
     "id": "AG-ARCH-12",
-    "summary": "R2 設定由容器在每台裝置按遊戲保存，須有 capability 且由遊戲驗證。第三方由容器驗證 `settings.json` 並保存最後提交值。",
+    "summary": "R2 設定由容器在每台裝置按遊戲保存，須有 capability 且由遊戲驗證。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-r2-settings-memory.test.mjs","name":"settings messages are accepted only for games that declare settings storage, with bounded primitive values"},
-      {"file":"scripts/check-r2-settings-memory.test.mjs","name":"Hub hands saved settings to games that declare storage and keeps what the game confirms"},
-      {"file":"scripts/check-package-settings-memory.test.mjs","name":"only the third-party overlay remembers settings; unmigrated official games are unchanged"}
+      {"file":"scripts/check-r2-settings-memory.test.mjs","name":"Hub hands saved settings to games that declare storage and keeps what the game confirms"}
     ]
   },
   {
@@ -345,6 +344,18 @@
     "reason": "遷移完成須核對實際發布、正式 API 與瀏覽器證據。"
   },
   {
+    "id": "AG-ARCH-16",
+    "summary": "Hub 只有官方遊戲，目錄只讀官方 R2 current。不提供遊戲投稿、上傳、第三方審核或其成果 API，舊開發者網址轉到聯絡表單。",
+    "enforcement": "ci",
+    "tests": [
+      {"file":"apps/rehabtrainerhub/functions/api/official-games-only.test.mjs","name":"no Function reads or writes the retired submission tables or bucket"},
+      {"file":"apps/rehabtrainerhub/functions/api/official-games-only.test.mjs","name":"submission, review and package result endpoints no longer exist"},
+      {"file":"apps/rehabtrainerhub/functions/api/official-games-only.test.mjs","name":"sign-in, catalog, official results, analysis and account deletion work without the submission tables"},
+      {"file":"apps/rehabtrainerhub/functions/api/official-games-only.test.mjs","name":"the retired developer page leads to the contact form"},
+      {"file":"apps/rehabtrainerhub/app/hubGames.test.mjs","name":"only official releases reach the Hub catalog"}
+    ]
+  },
+  {
     "id": "AG-SANDBOX-01",
     "summary": "Hub 與 runner 位於不同 origin。Runner 的部署及相容設定只綁 `rehab-game-releases`，禁止 D1、KV、認證及私人資料。",
     "enforcement": "ci",
@@ -365,7 +376,7 @@
   },
   {
     "id": "AG-SANDBOX-03",
-    "summary": "官方 R2／第三方及 runner 的 package iframe 只用 `sandbox=\"allow-scripts\"`，禁止 `allow-same-origin`、任何 `allow-top-navigation` 與 `allow-downloads`。",
+    "summary": "官方 R2 及 runner 的 package iframe 只用 `sandbox=\"allow-scripts\"`，禁止 `allow-same-origin`、任何 `allow-top-navigation` 與 `allow-downloads`。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-repo-policies.test.mjs","name":"Hub package iframes use the exact allow-scripts sandbox"},
@@ -386,7 +397,7 @@
   },
   {
     "id": "AG-SANDBOX-05",
-    "summary": "R2 與第三方以私有 MessageChannel 驗指定窗口、origin、nonce、單調 sequence 及成果 schema。僅核准 capability 可使用全螢幕或 gamepad。",
+    "summary": "R2 以私有 MessageChannel 驗指定窗口、origin、nonce、單調 sequence 及成果 schema。僅核准 capability 可使用全螢幕或 gamepad。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-self-contained-game.test.mjs","name":"private game channel rejects invalid identity, replay, and unsafe result fields"},
@@ -397,12 +408,10 @@
   },
   {
     "id": "AG-SANDBOX-06",
-    "summary": "第三方使用 runner 的版本化 bridge。一次性 token 存雜湊並經 `/api/game-runs` 入庫，拒絕未宣告與識別資料欄位。",
+    "summary": "Runner 的舊版 bridge 與 SDK 只為已發布版本保留，路徑與內容固定，不供新遊戲使用。",
     "enforcement": "ci",
     "tests": [
-      {"file":"scripts/check-game-platform.test.mjs","name":"pins uploaded games to runner-owned, versioned runtime URLs"},
-      {"file":"apps/rehabtrainerhub/functions/api/game-platform.security.test.mjs","name":"game results reject identifying metric keys before persistence"},
-      {"file":"apps/rehabtrainerhub/functions/api/game-run-sessions.test.mjs","name":"a player can save a pinned approved release after a new version becomes current"}
+      {"file":"scripts/check-game-platform.test.mjs","name":"pins uploaded games to runner-owned, versioned runtime URLs"}
     ]
   },
   {
@@ -415,42 +424,10 @@
     ]
   },
   {
-    "id": "AG-SANDBOX-08",
-    "summary": "投稿掃描危險 API、HTML／CSS、路徑、體積、單行、跳脫密度及 ZIP 膨脹率。掃描規則數以 `blockedSourcePatterns` 為準。",
-    "enforcement": "ci",
-    "tests": [
-      {"file":"apps/rehabtrainerhub/functions/_lib/gamePackages.test.mjs","name":"blocks outbound APIs and credential access"},
-      {"file":"apps/rehabtrainerhub/functions/_lib/gamePackages.test.mjs","name":"rejects ZIP traversal before extraction"},
-      {"file":"apps/rehabtrainerhub/functions/_lib/gamePackages.test.mjs","name":"rejects directory payloads that expand beyond the package budget"},
-      {"file":"scripts/check-antislop.test.mjs","name":"Hub copy states the scanner and credential facts that the code and AGENTS.md support"}
-    ]
-  },
-  {
-    "id": "AG-SANDBOX-09",
-    "summary": "新投稿保存私有 R2，D1 同時記錄版本雜湊與 Issue 工作。Issue 不含原始碼、掃描細節或帳號資料，標籤與關閉不得核准發布。",
-    "enforcement": "ci",
-    "tests": [
-      {"file":"apps/rehabtrainerhub/functions/_lib/gameReviewIssues.test.mjs","name":"a submission creates a durable version ticket while the code remains private"},
-      {"file":"apps/rehabtrainerhub/functions/_lib/gameReviewIssues.test.mjs","name":"editing or closing the linked Issue does not authorize a release"},
-      {"file":"apps/rehabtrainerhub/functions/_lib/gameReview.test.mjs","name":"the Issue is a review ticket with a protected link and no private files, identities, or scanner excerpts"}
-    ]
-  },
-  {
-    "id": "AG-SANDBOX-10",
-    "summary": "第三方核准限指定的 admin 擁有者，驗 Issue、檔案雜湊及三項審查紀錄，用 Lease 發布。官方 slug 禁止借第三方流程發布或撤回。",
-    "enforcement": "ci",
-    "tests": [
-      {"file":"apps/rehabtrainerhub/functions/api/game-platform.security.test.mjs","name":"approval requires source, public metadata, and isolated play-test evidence"},
-      {"file":"apps/rehabtrainerhub/functions/api/game-platform.security.test.mjs","name":"third-party reviews cannot publish or revoke a reserved official slug submitted before migration"},
-      {"file":"apps/rehabtrainerhub/functions/api/game-platform.security.test.mjs","name":"an expired publication lease cannot claim another reviewer's database approval"},
-      {"file":"apps/rehabtrainerhub/functions/_lib/gameReviewIssues.test.mjs","name":"the review endpoint refuses another administrator, missing owner configuration, stale content, and an unbound Issue"}
-    ]
-  },
-  {
     "id": "AG-SANDBOX-11",
-    "summary": "審查者在無敏感憑證的隔離環境核對來源、試玩及公開描述。成果是用戶端回報，文案不宣稱防作弊或伺服器重算。",
+    "summary": "成果是用戶端回報，文案不宣稱防作弊或伺服器重算。",
     "enforcement": "process",
-    "reason": "實際審核內容、試玩環境及文案語意須由人工判斷。"
+    "reason": "文案語意須由人工判斷。"
   },
   {
     "id": "AG-SANDBOX-12",
@@ -636,7 +613,7 @@
     "tests": [
       {"file":"scripts/check-repo-policies.test.mjs","name":"public Hub strings use practice wording and keep private resumes out of copy"},
       {"file":"scripts/check-repo-policies.test.mjs","name":"Hub metadata draws from its canonical origin and brand and keeps the FAQ out of ProfilePage schema"},
-      {"file":"scripts/check-antislop.test.mjs","name":"Hub copy states the scanner and credential facts that the code and AGENTS.md support"}
+      {"file":"scripts/check-antislop.test.mjs","name":"Hub copy states only verified credentials"}
     ]
   },
   {
@@ -871,7 +848,7 @@
   },
   {
     "id": "AG-DEPLOY-04",
-    "summary": "部署 Hub 前確認私人原始資料 bucket。Issue 與 pCloud Cron Worker 另行部署，執行期 secrets 只給需要的 Worker。",
+    "summary": "部署 Hub 前確認私人原始資料 bucket。pCloud Cron Worker 另行部署，執行期 secrets 只給需要的 Worker。",
     "enforcement": "ci",
     "tests": [
       {"file":"scripts/check-cloudflare-workers.test.mjs","name":"raw CSV sync is a separate hourly cron with only its two private R2 buckets"},
@@ -887,7 +864,7 @@
   },
   {
     "id": "AG-PUBLISH-02",
-    "summary": "先部署相容 runner，再發布。首次發布須核對 slug 未被第三方占用，核准精確版本與雜湊後才切 current。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。",
+    "summary": "先部署相容 runner，再發布。首次發布須核對 slug 未被占用，核准精確版本與雜湊後才切 current。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。",
     "enforcement": "ci",
     "tests": [{"file":"scripts/publish-official-game.test.mjs","name":"first publication rejects an occupied slug before any object write"}],
     "reason": "順序、正式遠端狀態與收據依實際環境確認。"

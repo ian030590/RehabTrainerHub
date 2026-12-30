@@ -95,45 +95,12 @@ test('fixed width checkboxes in flex labels retain their width', async () => {
     return [parent, `${parent} label`].some(label => StyleRules(css, label)
       .some(rule => /(?:^|;)\s*display:\s*(?:inline-)?flex\s*;/.test(rule)));
   });
-  for (const selector of ['.admin-game-evidence input', '.filter-option input',
-    '.developer-capabilities input', '.developer-confirmation input']) {
-    assert.ok(candidates.some(candidate => candidate.selector === selector), `Missing ${selector}`);
-  }
+  assert.ok(candidates.some(candidate => candidate.selector === '.filter-option input'), 'Missing .filter-option input');
   assert.deepEqual(candidates.filter(({ body }) => !/(?:^|;)\s*(?:flex:\s*none|flex-shrink:\s*0)\s*;/.test(body))
     .map(({ selector }) => selector), [], 'Fixed width checkbox and radio inputs must not shrink in flex labels.');
 });
 
-test('admin release sections and findings use dividers instead of nested boxes', async () => {
-  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const selectors = ['.admin-game-release details', '.admin-game-public-metadata', '.admin-game-findings li'];
-  const failures = [];
-  for (const selector of selectors) {
-    const rules = StyleRules(css, selector);
-    assert.ok(rules.length, `Missing ${selector}`);
-    for (const body of rules) {
-      for (const [, property, value] of body.matchAll(/(?:^|(?<=;))\s*([\w-]+)\s*:\s*([^;]+);/g)) {
-        if (/^(?:background(?:-.+)?|border-radius|border)$/.test(property)
-          || (property.startsWith('border-') && (property !== 'border-top' || value.trim() !== '1px solid var(--border)'))) {
-          failures.push(`${selector}: ${property}: ${value.trim()}`);
-        }
-      }
-    }
-  }
-  assert.deepEqual(failures, [], 'Release sections and finding rows must not render as boxes.');
-  for (const selector of selectors.slice(0, 2)) {
-    const body = StyleRules(css, selector).join('\n');
-    assert.match(body, /padding-top:\s*16px;/, selector);
-    assert.match(body, /border-top:\s*1px solid var\(--border\);/, selector);
-    assert.doesNotMatch(body, /(?:^|;)\s*padding\s*:/, selector);
-  }
-  assert.match(StyleRules(css, '.admin-game-findings').join('\n'), /gap:\s*0;/);
-  assert.match(StyleRules(css, '.admin-game-findings li').join('\n'), /padding:\s*10px 0;/);
-  assert.match(StyleRules(css, '.admin-game-findings li + li').join('\n'), /border-top:\s*1px solid var\(--border\);/);
-  assert.match(StyleRules(css, '.admin-game-findings li strong').join('\n'), /color:\s*var\(--error\);/);
-  assert.match(StyleRules(css, '.admin-game-release').join('\n'), /border:\s*1px solid var\(--border\);/);
-});
-
-test('monospace is reserved for actual code while numbered developer labels use body type', async () => {
+test('monospace is reserved for actual code', async () => {
   const failures = [];
   for (const file of siteStylesheets) {
     for (const { selector, body } of SiteRules(await readFile(file, 'utf8'))) {
@@ -141,13 +108,6 @@ test('monospace is reserved for actual code while numbered developer labels use 
     }
   }
   assert.deepEqual(failures, []);
-  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  for (const selector of ['.developer-docs-sidebar a span', '.developer-route-number', '.developer-step-list li > span',
-    '.developer-flow span', '.developer-number-list li::before']) {
-    const rule = StyleRules(css, selector).join('\n');
-    assert.match(rule, /font-family:\s*inherit;/, selector);
-    assert.match(rule, /font-variant-numeric:\s*tabular-nums;/, selector);
-  }
 });
 
 test('progress and install cards rest flat while achieved status remains visible in text', async () => {
@@ -190,8 +150,6 @@ test('removed heading labels leave no unused copy keys', async () => {
   }
   const progress = await readFile(new URL('progress/ProgressDashboard.tsx', appRoot), 'utf8');
   assert.match(progress, /<h2 id="recent-modules-title">\{copy\.recentlyPlayed\}<\/h2>/);
-  const developer = await readFile(new URL('developer/developerCopy.ts', appRoot), 'utf8');
-  assert.doesNotMatch(developer, /\b(?:eyebrow|kicker|releasesEyebrow):/);
 });
 
 test('the progress H1 matches its navigation label and keeps the daily tasks feature name in both languages', async () => {
@@ -210,28 +168,6 @@ test('the progress H1 matches its navigation label and keeps the daily tasks fea
     assert.deepEqual(labels.toSorted((a, b) => tour.indexOf(a) - tour.indexOf(b)), labels);
     assert.ok(labels.every(label => tour.includes(label)));
     assert.equal(copy.progress.dailyTasks, language === 'en' ? 'Daily tasks' : '每日任務', language);
-  }
-});
-
-test('developer headings use their topics without sidebar label prefixes in both languages', async () => {
-  const developerModule = { exports: {} };
-  new Function('exports', ts.transpileModule(await readFile(new URL('developer/developerCopy.ts', appRoot), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-  }).outputText)(developerModule.exports);
-  for (const language of ['zh', 'en']) {
-    const developer = developerModule.exports.GetDeveloperCopy(language);
-    const isEnglish = language === 'en';
-    assert.deepEqual([
-      developer.quickStart.title, developer.research.title, developer.accessibility.title,
-      developer.submission.signedOutTitle, developer.submission.uploadTitle,
-    ], isEnglish ? [
-      'Game submission flow', 'Define the activity before the score', 'Provide equivalent ways to operate',
-      'Sign in to submit a game', 'Upload a new version',
-    ] : [
-      '遊戲投稿流程', '先定義活動，再定義分數', '讓操作方式可被替代', '登入後投稿遊戲', '上傳新版本',
-    ], language);
-    assert.equal(developer.header.title, isEnglish ? 'Guide to building a home-practice game' : '居家練習遊戲開發指南');
-    assert.equal(developer.security.title, isEnglish ? 'Behavior blocked by automated security checks' : '安全檢查會自動阻擋的行為');
   }
 });
 
@@ -265,10 +201,8 @@ test('the author section separates its topic heading from the name and preserves
   assert.match(source, /<a href=\{personalWebsiteUrl\} rel="me">/);
 });
 
-test('version identifiers follow their headings and the missing page starts directly with its H1', async () => {
-  const portal = await readFile(new URL('developer/DeveloperPortal.tsx', appRoot), 'utf8');
+test('the missing page starts directly with its H1', async () => {
   const missing = await readFile(new URL('not-found.tsx', appRoot), 'utf8');
-  assert.match(portal, /<h4>\{game\.title\}<\/h4>\s*<p>\{game\.slug\}<\/p>/);
   assert.match(missing, /<main\b[^>]*>\s*<h1>找不到頁面<\/h1>/);
   assert.doesNotMatch(missing, /<p>404<\/p>/);
 });
@@ -290,7 +224,7 @@ test('the Hub header and fixed mobile navigation use theme shadows', async () =>
 });
 
 test('shared elevation shadows only mark floating layers and the phone filter sheet', async () => {
-  const allowed = new Set(['.hub-header', '.account-popover', '.embedded-training-bar', '.package-game-toolbar', '.hub-language-toggle img']);
+  const allowed = new Set(['.hub-header', '.account-popover', '.embedded-training-bar', '.hub-language-toggle img']);
   const failures = [];
   for (const file of siteStylesheets) {
     const css = await readFile(file, 'utf8');
@@ -363,31 +297,6 @@ test('display type is reserved for page H1s at every width', async () => {
   const failures = SiteRules(css).filter(({ selector, body }) => /font-size:\s*[^;]*var\(--type-display\)/.test(body)
     && !/(?:^|[\s>+~])h1(?::lang\([^)]*\))?$/.test(selector));
   assert.deepEqual(failures.map(({ selector }) => selector), []);
-});
-
-test('developer section headings, running text and the link arrow retain their semantic type roles', async () => {
-  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  for (const [selector, role] of [
-    ['.developer-doc-section > header h2', 'headline'],
-    ['.developer-hero > div > p:last-child', 'body'],
-    ['.developer-section-link span', 'title'],
-  ]) {
-    const sizes = StyleRules(css, selector).flatMap(body => [...body.matchAll(/font-size:\s*([^;]+);/g)].map(([, value]) => value));
-    assert.ok(sizes.length > 0, selector);
-    assert.ok(sizes.every(value => value === `var(--type-${role})`), `${selector}: ${sizes.join(', ')}`);
-  }
-});
-
-test('phone developer grids can shrink below long paths and route descriptions wrap those paths', async () => {
-  const css = await readFile(new URL('globals.css', appRoot), 'utf8');
-  const phone = css.slice(css.indexOf('@media (max-width: 640px)', css.indexOf('.developer-page {')));
-  const selectors = ['.developer-route-grid', '.developer-research-grid', '.developer-environment-grid',
-    '.developer-prompt-builder form', '.developer-definition-list > div'];
-  const sharedRules = [...phone.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, header]) => selectors.every(selector => header.split(',').map(value => value.trim()).includes(selector)));
-  assert.equal(sharedRules.length, 1);
-  assert.match(sharedRules[0][2], /grid-template-columns:\s*minmax\(0, 1fr\);/);
-  assert.match(StyleRules(css, '.developer-route-grid p').join('\n'), /overflow-wrap:\s*anywhere;/);
 });
 
 test('site colors use shared tokens outside the two root palettes', async () => {
@@ -494,9 +403,6 @@ test('Hub descriptions and guide content can use their available column width', 
     '.lobby-guide', '.lobby-guide p', '.lobby-guide > header', '.lobby-guide-details p',
     '.about-site-section p:last-child', '.about-page .page-heading > p:last-child',
     '.education-article-summary',
-    '.developer-hero h1', '.developer-hero > div > p:last-child',
-    '.developer-doc-section > header', '.developer-doc-section > header h2',
-    '.developer-docs-lead', '.developer-check-list',
   ]) {
     for (const rule of StyleRules(css, selector)) {
       assert.doesNotMatch(rule, /max-width:\s*[\d.]+(?:px|ch|rem)/,
@@ -508,7 +414,7 @@ test('Hub descriptions and guide content can use their available column width', 
 test('Hub headings wrap at the available edge instead of balancing into short lines', async () => {
   const css = await readFile(new URL('globals.css', appRoot), 'utf8');
   assert.match(StyleRules(css, 'h1').join('\n'), /text-wrap:\s*wrap;/);
-  for (const selector of ['h1', 'h2', 'h3', '.developer-hero h1', '.developer-doc-section > header h2']) {
+  for (const selector of ['h1', 'h2', 'h3']) {
     assert.doesNotMatch(StyleRules(css, selector).join('\n'), /text-wrap:\s*balance;/, selector);
   }
 });
@@ -863,18 +769,18 @@ for (const [language, loading, unavailable, retryLabel] of [
     elements.find(node => node.props?.id === 'result-title').props.ref.current = { focus: options => headingFocus.push(options) };
     assert.equal(requests.length, 1);
     const notice = elements.find(node => node.props?.className === 'catalog-load-notice');
-    assert.ok(notice, 'A pending developer catalog needs a visible loading line.');
+    assert.ok(notice, 'A pending catalog needs a visible loading line.');
     assert.equal(notice.props.role, 'status');
     assert.ok(Text(notice).includes(loading));
     assert.ok(!Elements(notice).some(node => node.type === 'button'));
     assert.ok(elements.indexOf(notice) > elements.findIndex(node => node.props?.className === 'result-header'));
     assert.ok(elements.indexOf(notice) > elements.findIndex(node => node.props?.className === 'module-grid'));
     assert.equal(elements.filter(node => node.type === 'article').length, 1);
-    const developer = { ...games[1], title: 'Developer activity', launch: { contract: 'package-v1', game: {} },
-      release: { launchUrl: 'https://runner.example/games/developer/1.0.0/' } };
-    requests[0].resolve([developer]); await Settle(); elements = render();
+    const added = { ...games[1], title: 'Newly released activity',
+      release: { launchUrl: 'https://runner.example/games/new/1.0.0/' } };
+    requests[0].resolve([added]); await Settle(); elements = render();
     assert.ok(!elements.some(node => node.props?.className === 'catalog-load-notice'));
-    assert.ok(elements.some(node => node.type === 'h3' && Text(node) === developer.title));
+    assert.ok(elements.some(node => node.type === 'h3' && Text(node) === added.title));
     assert.deepEqual(headingFocus, [], 'The initial catalog response must not move focus.');
   });
 
@@ -911,7 +817,7 @@ for (const [language, loading, unavailable, retryLabel] of [
   });
 }
 
-test('unmount aborts the pending developer catalog request', async () => {
+test('unmount aborts the pending catalog request', async () => {
   const { render, requests, unmount } = await Lobby('en', [games[0]], { fetchCatalog: true });
   render();
   assert.equal(requests[0].signal.aborted, false);
@@ -947,7 +853,7 @@ test('catalog notices sit a grid gap below the cards and keep loading to one qui
   assert.match(StyleRules(css, '.catalog-load-notice p').join('\n'), /margin:\s*0;/);
 });
 
-test('the developer catalog notice follows every grid card and precedes pagination inside the results section', async () => {
+test('the catalog notice follows every grid card and precedes pagination inside the results section', async () => {
   const { render } = await Lobby();
   const elements = render();
   const section = elements.find(node => node.props?.className === 'module-results');
@@ -1023,7 +929,7 @@ for (const [language, noneYet] of [
     assert.equal(Object.hasOwn(copy.lobby, 'beforeStarting'), false);
   });
 
-  test(`${language} cards show equipment and keep developer attribution only on developer cards`, async () => {
+  test(`${language} cards show equipment without author or version`, async () => {
     const requirements = [
       ['none', '不需攝影機', 'No camera needed', []],
       ['camera', '需要攝影機', 'Camera required', ['videocam']],
@@ -1034,11 +940,10 @@ for (const [language, noneYet] of [
     ];
     for (const [requirement, zh, en, expectedSymbols] of requirements) {
       const official = { ...games[0], requirement };
-      const developer = { ...games[1], requirement, launch: { contract: 'package-v1', game: {} } };
-      const { render } = await Lobby(language, [official, developer]);
+      const { render } = await Lobby(language, [official]);
       const cards = render().filter(node => node.type === 'article');
-      assert.equal(cards.length, 2);
-      for (const [index, card] of cards.entries()) {
+      assert.equal(cards.length, 1);
+      for (const card of cards) {
         assert.doesNotMatch(Text(card), /\p{Extended_Pictographic}/u);
         const content = Elements(card);
         const equipment = content.find(node => node.props?.className === 'module-card-requirement');
@@ -1053,18 +958,11 @@ for (const [language, noneYet] of [
           assert.ok(!elements.some(node => node.type === 'svg'));
           assert.ok(content.indexOf(equipment) < content.findIndex(node => node.props?.className?.includes('module-card-footer')));
         }
-        const details = content.find(node => node.type === 'dl');
-        if (index === 0) assert.equal(details, undefined, 'Official cards must omit author and version.');
-        else {
-          assert.ok(Text(details).includes(language === 'en' ? 'Author' : '作者'));
-          assert.ok(Text(details).includes(language === 'en' ? 'Version' : '版本'));
-          assert.ok(Text(details).includes(developer.author));
-          assert.ok(Text(details).includes(developer.version));
-        }
+        assert.equal(content.some(node => node.type === 'dl'), false, 'Cards must omit author and version.');
         assert.equal(content.some(node => node.type === 'a'), false);
-        assert.equal(content.filter(node => node.type === 'share-activity').length, index === 0 ? 1 : 0);
+        assert.equal(content.filter(node => node.type === 'share-activity').length, 1);
         const preview = content.find(node => node.type === 'img' && node.props.src === '/preview.webp');
-        assert.equal(preview.props.alt, `${[official, developer][index].title} ${language === 'en' ? 'activity screen' : '活動畫面'}`);
+        assert.equal(preview.props.alt, `${official.title} ${language === 'en' ? 'activity screen' : '活動畫面'}`);
         assert.ok(!preview.props.alt.includes(official.summary));
         assert.ok(content.filter(node => node.type === 'img' && node.props.src === '/logo.svg').every(node => node.props.alt === ''));
       }
@@ -1105,9 +1003,10 @@ for (const [language, noneYet] of [
   });
 }
 
-test('search facets match descriptions and visible developer authors as well as titles', async () => {
-  const { render } = await Lobby('en', [games[0], { ...games[4], summary: 'Balance practice', author: 'Contributor', launch: { contract: 'package-v1', game: {} } }]);
-  for (const query of ['balance', 'contributor']) {
+test('search facets match descriptions as well as titles', async () => {
+  const { render } = await Lobby('en', [games[0], { ...games[4], summary: 'Balance practice' }]);
+  {
+    const query = 'balance';
     let elements = render();
     elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: query } });
     elements = render();
@@ -1118,12 +1017,12 @@ test('search facets match descriptions and visible developer authors as well as 
   }
 });
 
-test('lobby search excludes hidden official authors while developer authors still update results and facets', async () => {
+test('lobby search excludes hidden authors while titles still update results and facets', async () => {
   const { render } = await Lobby('en', [
     { ...games[0], author: '居家訓練網' },
-    { ...games[4], author: 'Ada Lab', launch: { contract: 'package-v1', game: {} } },
+    games[4],
   ]);
-  for (const [query, count, memoryCount] of [['居家訓練網', 0, 'None yet'], [' ada ', 1, '1']]) {
+  for (const [query, count, memoryCount] of [['居家訓練網', 0, 'None yet'], [` ${games[4].title.toUpperCase()} `, 1, '1']]) {
     let elements = render();
     elements.find(node => node.type === 'input' && node.props.type === 'search').props.onChange({ target: { value: query } });
     elements = render();
@@ -1146,15 +1045,11 @@ test('search counts exclude nonmatching activities while ignoring the selected p
   assert.equal(Text(Elements(category).find(node => node.type === 'small')), '1');
 });
 
-test('official cards omit author and version while developer cards retain both', async () => {
-  const { render } = await Lobby('en', [games[0], { ...games[1], launch: { contract: 'package-v1', game: {} } }]);
+test('official cards omit author and version', async () => {
+  const { render } = await Lobby('en', [games[0], games[1]]);
   const cards = render().filter(node => node.type === 'article');
-  assert.equal(Elements(cards[0]).some(node => node.type === 'dl'), false);
-  const details = Elements(cards[1]).find(node => node.type === 'dl');
-  assert.ok(Text(details).includes('Author'));
-  assert.ok(Text(details).includes('Version'));
-  assert.ok(Text(details).includes(games[1].author));
-  assert.ok(Text(details).includes(games[1].version));
+  assert.equal(cards.length, 2);
+  assert.ok(cards.every(card => !Elements(card).some(node => node.type === 'dl')));
 });
 
 test('preview alternatives identify the activity without repeating its description', async () => {
@@ -1331,12 +1226,12 @@ for (const language of ['zh-TW', 'en']) {
       'The default guide must fit a short read.');
   });
 
-  test(`${language} guide keeps login, privacy and review answers in native disclosures without duplicate links`, async () => {
+  test(`${language} guide keeps login and privacy answers in native disclosures without duplicate links`, async () => {
     const { render, copy } = await Lobby(language);
     const guide = Elements(render().find(node => node.props?.id === 'lobby-guide'));
     const disclosures = guide.filter(node => node.type === 'details');
-    assert.equal(disclosures.length, 6);
-    for (const [index, key] of ['choose', 'prepare', 'limits', 'records', 'privacy', 'review'].entries()) {
+    assert.equal(disclosures.length, 5);
+    for (const [index, key] of ['choose', 'prepare', 'limits', 'records', 'privacy'].entries()) {
       const disclosure = disclosures[index];
       assert.ok(!disclosure.props.open, 'Extra details are initially collapsed.');
       const content = Elements(disclosure);
@@ -1347,7 +1242,7 @@ for (const language of ['zh-TW', 'en']) {
     assert.deepEqual(guide.filter(node => node.type === 'a').map(node => node.props.href),
       []);
     assert.doesNotMatch(Text(guide), /5000|5%|escape-character|iframe|Worker/,
-      'Developer implementation details do not belong in the lobby guide.');
+      'Implementation details do not belong in the lobby guide.');
   });
 }
 
@@ -1364,7 +1259,7 @@ test('homepage FAQ structured data matches every rendered guide heading and answ
   };
   new Function('exports', 'require', compiled)(loaded.exports, name => dependencies[name]);
   const questions = loaded.exports.homepageFaqJsonLd.mainEntity;
-  assert.equal(questions.length, 7);
+  assert.equal(questions.length, 6);
   for (const question of questions) {
     assert.ok(guide.some(node => ['h2', 'h3'].includes(node.type) && Text(node) === question.name), question.name);
     assert.ok(guide.some(node => node.type === 'p' && Text(node) === question.acceptedAnswer.text),
@@ -1373,8 +1268,7 @@ test('homepage FAQ structured data matches every rendered guide heading and answ
 });
 
 test('lobby cards omit retired activity detail links', async () => {
-  const submitted = { ...games[1], launch: { contract: 'package-v1', game: {} } };
-  const { render } = await Lobby('en', [games[0], submitted]);
+  const { render } = await Lobby('en', [games[0], games[1]]);
   const cards = render().filter(node => node.type === 'article');
   assert.deepEqual(cards.flatMap(card => Elements(card).filter(node => node.type === 'a'
     && node.props.href.startsWith('/activities/')).map(node => node.props.href)), []);

@@ -37,7 +37,7 @@ export function ShareRecordDialog({ record, ...dialog }: PracticeDialogProps & {
   }, [open, games, attempt]);
 
   const ids = new Set(record?.playCounts.map(activity => activity.gameId));
-  // The record only covers official activities, so a submission with the same name is a different activity.
+  // Only official releases can match a record.
   const releases = (games ?? []).filter(game => game.release.presentation === 'game' && ids.has(game.slug));
   const names = new Map(BuildHubGameCatalog(trainingCatalog.filter(module => ids.has(module.runtimeId)), releases, locale)
     .map(game => [game.id, game.title]));

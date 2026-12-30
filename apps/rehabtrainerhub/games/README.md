@@ -19,5 +19,3 @@
 5. 執行 `npm run test:game-architecture`、`npm run test:entrypoints` 與
    `npm --prefix apps/rehabtrainerhub/games/<game-id> run build`。
 6. 擁有者核准精確的 version／contentSha256 後才發布 R2，發布完成再 push 登記變更（見 `AGENTS.md`）。
-
-第三方開發者的 ZIP 契約與隔離執行規範請見 `docs/developer-game-packages.md`。

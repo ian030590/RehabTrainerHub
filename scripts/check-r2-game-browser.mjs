@@ -229,18 +229,9 @@ try {
         return;
       }
       if (url.pathname.startsWith('/api/')) {
-        const oldGame = { id: (visionGame || gameId === 'motor-cortex-rehab') ? `official-${gameId}` : 'old-drawing-defense', slug: gameId, title: 'Obsolete settings shell',
-          summary: 'Legacy publication', trainer: brainPurpose ? specTrainer : tongueGame ? 'mouth' : visionGame ? 'vision' : 'motor', category: brainPurpose ?? (tongueGame ? 'oral' : (visionGame || gameId === 'motor-cortex-rehab') ? 'general' : 'upper-limb'), developerName: 'Sample author', updatedAt: '2026-10-08',
-          release: { id: 'old-release', version: '1.0.0', contentSha256: 'a'.repeat(64), capabilities: ['pointer'],
-            approvedAt: '2026-10-08', launchUrl: `${runnerOrigin}/games/${gameId}/1.0.0/`,
-            installUrl: `${runnerOrigin}/games/${gameId}/1.0.0/`,
-            settingsUrl: `${runnerOrigin}/games/${gameId}/1.0.0/package/settings.json` } };
         const currentGames = url.pathname === '/api/games' && (lobby || visionFixture)
           ? (await (await listGames({ request: new Request('https://trainerhub.cc/api/games'), env: environment })).json()).games : [];
-        const body = url.pathname === '/api/games' ? { games: lobby ? [oldGame,
-          { ...oldGame, id: 'reviewed-browser-game', slug: 'reviewed-browser-game', title: 'Reviewed game' },
-          ...currentGames,
-        ] : currentGames } : { records: [], error: 'Unauthorized' };
+        const body = url.pathname === '/api/games' ? { games: currentGames } : { records: [], error: 'Unauthorized' };
         response.writeHead(url.pathname === '/api/games' ? 200 : 401, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
         return;
       }

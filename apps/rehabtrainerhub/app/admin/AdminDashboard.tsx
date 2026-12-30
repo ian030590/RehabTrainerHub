@@ -12,7 +12,6 @@ import { GetAuthToken } from '@rehab-trainer/ui/auth/authClient';
 import { CreateIdentityGuard } from '@rehab-trainer/ui/auth/identityGuard';
 import { DownloadFile } from '@rehab-trainer/ui/downloadFile';
 import { useHubAuth } from '../HubNavigation';
-import { GameReleaseManager } from './GameReleaseManager';
 import { GameSimilarityReview } from './GameSimilarityReview';
 import similarityStyles from './GameSimilarityReview.module.css';
 import { PracticePlanManager } from './PracticePlanManager';
@@ -28,14 +27,13 @@ import {
   type AdminRecordsResponse,
 } from './adminApi';
 
-type AdminTab = 'overview' | 'records' | 'games' | 'plans' | 'similarity';
+type AdminTab = 'overview' | 'records' | 'plans' | 'similarity';
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 type StaffRole = 'therapist' | 'admin';
 
 const tabItems: readonly { id: AdminTab; label: string; icon: string; adminOnly?: boolean }[] = [
   { id: 'overview', label: '數據總覽', icon: 'monitoring' },
   { id: 'records', label: '訓練紀錄', icon: 'table_view' },
-  { id: 'games', label: '遊戲審核', icon: 'extension', adminOnly: true },
   { id: 'similarity', label: '相近活動', icon: 'explore', adminOnly: true },
 ];
 
@@ -163,9 +161,6 @@ export function AdminDashboard() {
     }).catch(() => { if (isCurrentIdentity()) setPlansProbe({ userId: user?.id, status: 'error' }); });
     return () => controller.abort();
   }, [isStaff, user?.id, plansProbeKey]);
-  useEffect(() => {
-    if (role === 'admin' && new URLSearchParams(window.location.search).has('release')) setActiveTab('games');
-  }, [role]);
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
   const [overviewStatus, setOverviewStatus] = useState<LoadStatus>('idle');
   const [overviewError, setOverviewError] = useState('');
@@ -697,18 +692,6 @@ export function AdminDashboard() {
         )}
       </section>
 
-      {role === 'admin' && (
-        <section
-          aria-labelledby="admin-tab-games"
-          className="admin-tab-panel"
-          hidden={visibleTab !== 'games'}
-          id="admin-panel-games"
-          role="tabpanel"
-          tabIndex={0}
-        >
-          <GameReleaseManager />
-        </section>
-      )}
       {role === 'admin' && (
         <section
           aria-labelledby="admin-tab-similarity"

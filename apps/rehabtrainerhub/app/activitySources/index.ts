@@ -26,7 +26,7 @@ export type ActivityDetails = {
 const summaries = summary as Record<string, ActivitySummary>;
 
 export function GetActivitySummary(game: HubGame): ActivitySummary | null {
-  if (game.launch.contract === 'package-v1' || !Object.hasOwn(summaries, game.id)) return null;
+  if (!Object.hasOwn(summaries, game.id)) return null;
   return summaries[game.id];
 }
 

@@ -53,7 +53,6 @@ test('Workers use the owner-confirmed names and reuse every Pages binding unchan
     ['ASSET_BUCKET', 'rehab-storage'],
     ['OCULOMOTOR_DATA', 'oculomotor-data'],
     ['RAW_DATA', 'rehab-raw-data'],
-    ['GAME_QUARANTINE_BUCKET', 'rehab-game-quarantine'],
     ['GAME_RELEASE_BUCKET', 'rehab-game-releases'],
   ]);
   assert.notEqual(hub.config.assets.binding, 'ASSET_BUCKET');
@@ -245,7 +244,6 @@ test('Hub Worker secrets are an explicit runtime allowlist that keeps runner ori
     TURNSTILE_RECORDS_REQUIRED: '1',
     ANONYMOUS_RECORDS_ENABLED: '1',
     TRAINING_PLANS_ENABLED: '1',
-    GAME_RELEASE_OWNER_USER_ID: 'owner-id',
     CLOUDFLARE_API_TOKEN: 'deploy-token',
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: 'site-key',
     VITE_AI_ASSET_BASE_URL: 'https://assets.example',
@@ -256,7 +254,7 @@ test('Hub Worker secrets are an explicit runtime allowlist that keeps runner ori
   const secrets = CreateHubWorkerSecrets(environment, movedApps);
   assert.deepEqual(Object.keys(secrets).sort(), [
     'ADMIN_ALLOW_BEARER', 'ANONYMOUS_RECORDS_ENABLED', 'AUTH_ALLOWED_ORIGINS', 'AUTH_ALLOW_LOCAL_ORIGINS',
-    'AUTH_BASE_URL', 'AUTH_SESSION_SECRET', 'AUTH_STATE_SECRET', 'CONTACT_TO_EMAIL', 'GAME_RELEASE_OWNER_USER_ID', 'GAME_RUNNER_ORIGIN',
+    'AUTH_BASE_URL', 'AUTH_SESSION_SECRET', 'AUTH_STATE_SECRET', 'CONTACT_TO_EMAIL', 'GAME_RUNNER_ORIGIN',
     'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'RESEND_API_KEY', 'TRAINING_PLANS_ENABLED', 'TURNSTILE_RECORDS_REQUIRED', 'TURNSTILE_REQUIRED',
     'TURNSTILE_SECRET_KEY', 'TURNSTILE_SKIP_HOSTNAME_CHECK',
   ]);
@@ -267,10 +265,9 @@ test('Hub Worker secrets are an explicit runtime allowlist that keeps runner ori
   for (const name of ['ADMIN_ALLOW_BEARER', 'AUTH_ALLOW_LOCAL_ORIGINS', 'TURNSTILE_SKIP_HOSTNAME_CHECK']) assert.equal(secrets[name], '0');
 
   const withoutOptional = CreateHubWorkerSecrets({ ...environment, TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '',
-    TURNSTILE_REQUIRED: '0', TURNSTILE_RECORDS_REQUIRED: '0', ANONYMOUS_RECORDS_ENABLED: '0', TRAINING_PLANS_ENABLED: '', GAME_RELEASE_OWNER_USER_ID: '' }, movedApps);
+    TURNSTILE_REQUIRED: '0', TURNSTILE_RECORDS_REQUIRED: '0', ANONYMOUS_RECORDS_ENABLED: '0', TRAINING_PLANS_ENABLED: '' }, movedApps);
   assert.equal('TURNSTILE_SECRET_KEY' in withoutOptional, false, 'empty values are not uploaded as secrets');
   assert.equal(withoutOptional.TRAINING_PLANS_ENABLED, '0', 'practice lists stay off unless the repository variable is 1');
-  assert.equal(withoutOptional.GAME_RELEASE_OWNER_USER_ID, 'none');
 
   for (const blocked of [newOrigin, 'https://trainerhub-user-games.pages.dev']) {
     assert.throws(() => CreateHubWorkerSecrets({ ...environment, AUTH_ALLOWED_ORIGINS: blocked }, movedApps), /must not include game runner origin/);
@@ -281,24 +278,6 @@ test('Hub Worker secrets are an explicit runtime allowlist that keeps runner ori
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, AUTH_SESSION_SECRET: '' }, movedApps), /AUTH_SESSION_SECRET/);
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, TURNSTILE_RECORDS_REQUIRED: '0' }, movedApps), /ANONYMOUS_RECORDS_ENABLED=1 requires/);
   assert.throws(() => CreateHubWorkerSecrets({ ...environment, TRAINING_PLANS_ENABLED: 'yes' }, movedApps), /TRAINING_PLANS_ENABLED must be 0 or 1/);
-});
-
-test('clearing the release owner overwrites the previous Worker secret with a disabled sentinel', () => {
-  const { apps } = LoadApps();
-  const environment = {
-    AUTH_SESSION_SECRET: 'fake-session-secret',
-    AUTH_STATE_SECRET: 'fake-state-secret',
-    GOOGLE_CLIENT_ID: 'fake-google-id',
-    GOOGLE_CLIENT_SECRET: 'fake-google-secret',
-  };
-  for (const ownerId of [undefined, '', '   ']) {
-    const desiredSecrets = CreateHubWorkerSecrets({ ...environment, GAME_RELEASE_OWNER_USER_ID: ownerId }, apps);
-    assert.equal(desiredSecrets.GAME_RELEASE_OWNER_USER_ID, 'none');
-    const deployedSecrets = { GAME_RELEASE_OWNER_USER_ID: 'previous-owner', ...desiredSecrets };
-    assert.equal(deployedSecrets.GAME_RELEASE_OWNER_USER_ID, 'none');
-  }
-  const configuredSecrets = CreateHubWorkerSecrets({ ...environment, GAME_RELEASE_OWNER_USER_ID: ' owner-id ' }, apps);
-  assert.equal(configuredSecrets.GAME_RELEASE_OWNER_USER_ID, 'owner-id');
 });
 
 test('asset responses keep Pages defaults while Function responses stay untouched', async () => {
@@ -394,7 +373,6 @@ test('deploy dry-run migrates D1, deploys the runner before the Hub, and hands s
     AUTH_STATE_SECRET: 'state-secret-value',
     GOOGLE_CLIENT_ID: 'google-id-value',
     GOOGLE_CLIENT_SECRET: 'google-secret-value',
-    GAME_RELEASE_OWNER_USER_ID: 'private-owner-id',
   };
   const result = spawnSync(process.execPath, [join(fixture, 'scripts/deploy-cloudflare-workers.mjs'), '--dry-run'],
     { cwd: fixture, encoding: 'utf8', env: environment });
@@ -532,7 +510,7 @@ test('the deploy workflow supports only Workers and retains the Hub runtime envi
   assert.doesNotMatch(workersStep, /^        if:/m);
   assert.match(workersStep, /run: node scripts\/deploy-cloudflare-workers\.mjs --skip-functions-build\n/);
   for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'AUTH_SESSION_SECRET', 'AUTH_STATE_SECRET',
-    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'TURNSTILE_SECRET_KEY', 'GAME_RELEASE_OWNER_USER_ID',
+    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'TURNSTILE_SECRET_KEY',
     'ANONYMOUS_RECORDS_ENABLED', 'TRAINING_PLANS_ENABLED', 'RESEND_API_KEY', 'CONTACT_TO_EMAIL']) {
     assert.match(workersStep, new RegExp(`${name}: \\$\\{\\{ (?:secrets|vars)\\.${name} \\}\\}`), name);
   }
@@ -610,7 +588,7 @@ test('deployment caches build intermediates with dependency, source and public c
   for (const name of ['TURNSTILE_SITE_KEY', 'TURNSTILE_REQUIRED', 'TURNSTILE_RECORDS_REQUIRED', 'CF_WEB_ANALYTICS_TOKEN', 'AI_ASSET_BASE_URL']) {
     assert.ok(fingerprint.includes(`toJSON(vars.${name})`), `${name} affects the build cache`);
   }
-  assert.doesNotMatch(fingerprint, /toJSON\(vars\)|secrets\.|GAME_RELEASE_OWNER_USER_ID|TRAINING_PLANS_ENABLED/);
+  assert.doesNotMatch(fingerprint, /toJSON\(vars\)|secrets\.|TRAINING_PLANS_ENABLED/);
   assert.match(fingerprint, /git.*ls-files/);
   const build = StepBlock(deploy, 'Build all apps');
   assert.match(build, /run: npm run build:cloudflare:only/);

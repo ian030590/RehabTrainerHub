@@ -25,7 +25,7 @@ test('UX-862 Hub pages use responsive inset and semantic spacing tokens', () => 
   assert.equal(Value(styles, ':root', '--page-gutter'), 'var(--space-inset)');
   for (const [selector, property, role] of [
     ['.page-heading', 'margin-bottom', 'group'], ['.about-site-section h2', 'margin-bottom', 'heading-caption'],
-    ['.admin-field', 'gap', 'label-input'], ['.developer-prompt-builder form', 'gap', 'field'],
+    ['.admin-field', 'gap', 'label-input'],
     ['.admin-filter-actions', 'gap', 'button'], ['.hub-footer-inner', 'gap', 'group'],
     ['.filter-category-groups', 'gap', 'group']
   ]) assert.equal(Value(styles, selector, property), 'var(--space-' + role + ')', selector);
@@ -73,9 +73,9 @@ test('UX-885 cards in one row share their row heights so the Start buttons line 
   for (const selector of ['.module-grid .module-card', '.module-grid .module-card-content']) {
     assert.equal(Value(styles, selector, 'grid-template-rows', wide), 'subgrid', selector);
   }
-  const rows = ['.module-card-meta', 'h3', '.module-card-last-played', 'p', '.community-game-details', '.module-card-requirement',
+  const rows = ['.module-card-meta', 'h3', '.module-card-last-played', 'p', '.module-card-requirement',
     '.module-card-footer', '.module-card-more'].map(name => Value(styles, '.module-grid .module-card-content > ' + name, 'grid-row', wide));
-  assert.deepEqual(rows, ['1', '2', '3', '4', '5', '6', '7', '8']);
+  assert.deepEqual(rows, ['1', '2', '3', '4', '5', '6', '7']);
 });
 
 test('UX-886 the category tint covers the whole row, including the category name', () => {

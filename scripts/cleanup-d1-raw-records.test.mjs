@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { CleanTrainingRecord, TransformTrainingRow, TransformGameRunRow, BuildUpdateSql, CleanupD1Records, ParseWranglerJson } from './cleanup-d1-raw-records.mjs';
+import { CleanTrainingRecord, TransformTrainingRow, BuildUpdateSql, CleanupD1Records, ParseWranglerJson } from './cleanup-d1-raw-records.mjs';
 
 function TrainingRow(record, summary = record) {
   return { id: 'row-1', updated_at: '2026-10-29', payload_json: JSON.stringify(record), summary_json: summary === null ? null : JSON.stringify(summary) };
@@ -40,24 +40,10 @@ test('training transforms both JSON columns, preserves null and formatting, and 
   assert.equal(TransformTrainingRow(current).status, 'unchanged');
 });
 
-test('game runs remove only the two current API trial arrays and prefer projection count', () => {
-  const row = { id: 'game-1', created_at: 'date', result_json: JSON.stringify({ status: 'completed', details: { total: 1 },
-    detailRows: [1, 2], scoreProjection: { summary: { total: 1 }, rounds: [1] } }) };
-  const result = TransformGameRunRow(row);
-  const value = JSON.parse(result.values.result_json);
-  assert.deepEqual(value, { status: 'completed', details: { total: 1 }, detailRows: [], scoreProjection: { summary: { total: 1 }, rounds: [] }, scoreRoundCount: 1 });
-  assert.equal(TransformGameRunRow({ ...row, result_json: result.values.result_json }).status, 'unchanged');
-  assert.equal(JSON.parse(TransformGameRunRow({ ...row,
-    result_json: JSON.stringify({ ...JSON.parse(row.result_json), scoreRoundCount: 99 }) }).values.result_json).scoreRoundCount, 1);
-  assert.equal(JSON.parse(TransformGameRunRow({ ...row, result_json: '{"detailRows":[1,2]}' }).values.result_json).scoreRoundCount, 2);
-  assert.equal(JSON.parse(TransformGameRunRow({ ...row, result_json: '{"detailRows":[1],"scoreProjection":{"rounds":[]}}' }).values.result_json).scoreRoundCount, 0);
-  assert.equal(TransformGameRunRow({ ...row, result_json: '{' }).status, 'unparseable');
-});
-
 test('SQL round trips quotes, backslashes and Unicode and rejects concurrent changes', () => {
   const db = new DatabaseSync(':memory:');
   try {
-    db.exec('CREATE TABLE training_records (id TEXT PRIMARY KEY, updated_at TEXT, payload_json TEXT, summary_json TEXT); CREATE TABLE game_runs (id TEXT PRIMARY KEY, created_at TEXT, result_json TEXT);');
+    db.exec('CREATE TABLE training_records (id TEXT PRIMARY KEY, updated_at TEXT, payload_json TEXT, summary_json TEXT);');
     const row = { ...TrainingRow({ label: "引號 ' \\ 😀", score: { rounds: [1] } }), id: "測試'\\😀" };
     db.prepare('INSERT INTO training_records VALUES (?,?,?,?)').run(row.id, row.updated_at, row.payload_json, row.summary_json);
     const transformed = TransformTrainingRow(row);
@@ -67,14 +53,6 @@ test('SQL round trips quotes, backslashes and Unicode and rejects concurrent cha
     db.exec("UPDATE training_records SET updated_at='new', payload_json='concurrent';");
     db.exec(sql);
     assert.equal(db.prepare('SELECT payload_json FROM training_records').get().payload_json, 'concurrent');
-    const gameRow = { id: 'fake', created_at: 'date', result_json: '{"label":"😀","detailRows":[1]}' };
-    db.prepare('INSERT INTO game_runs VALUES (?,?,?)').run(gameRow.id, gameRow.created_at, gameRow.result_json);
-    const gameSql = BuildUpdateSql('game_runs', gameRow, TransformGameRunRow(gameRow).values);
-    db.exec(gameSql);
-    assert.equal(JSON.parse(db.prepare('SELECT result_json FROM game_runs').get().result_json).scoreRoundCount, 1);
-    db.exec("UPDATE game_runs SET result_json='concurrent';");
-    db.exec(gameSql);
-    assert.equal(db.prepare('SELECT result_json FROM game_runs').get().result_json, 'concurrent');
   } finally { db.close(); }
 });
 
@@ -90,7 +68,6 @@ function WranglerFixture() {
       return [{ success: true, results: [], meta: { changes: 50 } }];
     }
     const sql = args[args.indexOf('--command') + 1];
-    if (sql.includes('FROM game_runs')) return [{ success: true, results: [] }];
     page += 1;
     return [{ success: true, results: page === 1 ? Array.from({ length: 100 }, (_, i) => ({ ...TrainingRow({ score: { rounds: [{ responseTime: 150, score: 1 }, { responseTime: 250, score: 1 }] } }), id: `row-${String(i).padStart(3, '0')}` }))
       : page === 2 ? [{ ...TrainingRow({}), id: 'row-101' }, { ...TrainingRow({}), id: 'row-102', payload_json: '{' }] : [] }];

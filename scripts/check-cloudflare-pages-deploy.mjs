@@ -37,7 +37,6 @@ for (const app of pagesApps) {
     assert.match(pagesEnvironment.stdout, new RegExp(`^${prefix}${app.urlEnvName}=${EscapeRegExp(app.siteUrl)}$`, 'm'));
   }
 }
-assert.doesNotMatch(pagesEnvironment.stdout, /NEXT_PUBLIC_GAME_RELEASE_OWNER|VITE_GAME_RELEASE_OWNER|private-owner-id/);
 
 const sanitizedGamehostEnvironment = CreateGamehostBuildEnvironment({
   PATH: 'safe-path',
@@ -48,7 +47,6 @@ const sanitizedGamehostEnvironment = CreateGamehostBuildEnvironment({
   TURNSTILE_SECRET_KEY: 'secret',
   CLOUDFLARE_API_TOKEN: 'secret',
   SOME_PRIVATE_TOKEN: 'secret',
-  GAME_RELEASE_OWNER_USER_ID: 'private-owner-id',
 });
 assert.deepEqual(sanitizedGamehostEnvironment, { PATH: 'safe-path', CF_PAGES: '1' });
 
@@ -59,7 +57,6 @@ const sanitizedDeploymentEnvironment = CreateCloudflareDeploymentEnvironment({
   AUTH_SESSION_SECRET: 'auth-secret',
   GOOGLE_CLIENT_SECRET: 'oauth-secret',
   SOME_PRIVATE_TOKEN: 'unrelated-secret',
-  GAME_RELEASE_OWNER_USER_ID: 'private-owner-id',
 });
 assert.deepEqual(sanitizedDeploymentEnvironment, {
   PATH: 'safe-path',

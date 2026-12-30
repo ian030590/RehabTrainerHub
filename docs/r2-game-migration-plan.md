@@ -394,7 +394,7 @@ npm run publish:game -- drawing-defense
 4. 目標版本已存在時，只允許相同 bytes 的重試；不同內容升版，不覆寫。上傳、回讀所有 SHA-256；release.json 最後寫入並驗證，完成後才更新 current／歷史並回讀。任何上傳或核對失敗不切換；回退也驗證實際 bytes。
 5. 收據先在 `.tmp/official-game-releases/{id}/{version}/`；公開後將不含憑證的 version、摘要、檔案清單、擁有者核准、current／歷史、部署、驗收及回退目標保存到 `docs/releases/`。dry-run 收據不得當成已公開證據。
 
-開發者投稿仍使用私有 quarantine R2、每版 repo Issue 與指定 owner 的審核 API；不得借用官方 CLI 繞過該流程。官方 CLI 尚未接入統一 Issue／審核 API，本節的人工核准是目前操作門檻，不能宣稱官方也已自動送審或自動阻擋未核准發布。
+Hub 不再接受投稿，官方 CLI 是唯一的發布途徑。本節的人工核准是目前的操作門檻，CLI 不會自動阻擋未核准的發布。
 
 ### 步驟 F：部署後的正式站驗收
 

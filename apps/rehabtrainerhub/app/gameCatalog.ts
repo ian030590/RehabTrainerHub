@@ -26,12 +26,11 @@ export interface HubGame {
   theme: TrainingVisualTheme;
   imageSrc?: string;
   installUrl: string;
-  launch: { contract: 'catalog-v1'; module: TrainingCatalogModule } | { contract: 'official-r2'; module: Pick<TrainingCatalogModule, 'runtimeId' | 'copy'> } | { contract: 'package-v1'; game: PublishedGame };
+  launch: { contract: 'catalog-v1'; module: TrainingCatalogModule } | { contract: 'official-r2'; module: Pick<TrainingCatalogModule, 'runtimeId' | 'copy'> };
 }
 
 export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], releases: readonly PublishedGame[], locale: HubLocale): HubGame[] {
   const currents = new Map(releases.filter(game => game.release.presentation === 'game').map(game => [game.slug, game]));
-  const seededIds = new Set(modules.map(module => module.runtimeId));
   const frozenModules = modules.filter(module => Object.hasOwn(officialGameReleases, module.runtimeId));
   const catalogGames: HubGame[] = frozenModules.map(module => {
     const approved = currents.get(module.runtimeId);
@@ -58,22 +57,20 @@ export function BuildHubGameCatalog(modules: readonly TrainingCatalogModule[], r
     };
   });
   function PublishedEntry(game: PublishedGame): HubGame {
-    const copy = game.release.presentation === 'game' ? game.copy : undefined;
+    const { copy } = game;
     return {
-      id: game.slug, title: copy?.[locale].title ?? game.title, summary: copy?.[locale].description ?? game.summary, author: game.developerName,
+      id: game.slug, title: copy[locale].title, summary: copy[locale].description, author: game.developerName,
       version: game.release.version, purpose: GetTrainingThemeId(game.category),
       offline: game.offline,
       requirement: GetPackageRequirement(game.release.capabilities),
       categoryLabel: GetPublishedGameCategoryLabel(game.category, locale),
       subcategoryLabel: GetPublishedGameSubcategoryLabel(game.category, locale),
       theme: GetTrainingModuleTheme(game.category), installUrl: game.release.installUrl,
-      imageSrc: copy ? game.previewUrl : undefined,
-      launch: copy ? { contract: 'official-r2', module: { runtimeId: game.slug, copy } } : { contract: 'package-v1', game },
+      imageSrc: game.previewUrl,
+      launch: { contract: 'official-r2', module: { runtimeId: game.slug, copy } },
     };
   }
-  const available = releases.filter(game => game.release.presentation === 'game'
-    || (!seededIds.has(game.slug) && !currents.has(game.slug)));
-  return MergeHubGames(catalogGames, available.map(PublishedEntry));
+  return MergeHubGames(catalogGames, [...currents.values()].map(PublishedEntry));
 }
 
 export function GetPackageRequirement(capabilities: readonly string[]): HubGame['requirement'] {

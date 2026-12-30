@@ -126,7 +126,7 @@ test('AG-COPY-09 activity titles do not borrow brand names', () => {
   }
 });
 
-test('UX-869 official cards name only the template in one quiet line and exclude same-slug submissions', () => {
+test('UX-869 official cards name only the template in one quiet line', () => {
   const zh = Load('i18n/zh-TW.ts', {}).zhTW.hubUi.activitySource;
   assert.equal(zh.kinds['task-origin'], '研究方法來源');
   assert.equal(zh.kinds.observational, '實驗或觀察研究');
@@ -148,7 +148,6 @@ test('UX-869 official cards name only the template in one quiet line and exclude
     assert.equal(Text(Nodes(button).find(node => node.props.className === 'module-card-source-label')), 'Modelled on: Example task');
     button.props.onClick({ currentTarget: { focus() {} } });
     assert.equal(selected, game);
-    assert.equal(Button({ ...game, launch: { contract: 'package-v1' } }), undefined);
     assert.equal(Button({ ...game, id: 'missing' }), undefined);
   }
 });
@@ -405,7 +404,7 @@ const Run = (file, dependencies, globals = {}) => {
 const External = () => Run('openExternally.ts', {});
 const Element = (type, props) => ({ type, props });
 
-test('UX-905 official cards offer one Share at the end of the actions, and submissions do not', () => {
+test('UX-905 official cards offer one Share at the end of the actions', () => {
   const { GameModuleCard } = Load('GameModuleCard.tsx', Fixture('task'));
   const start = { type: 'button', props: { id: 'start' } };
   const Card = item => Nodes(GameModuleCard({ game: item, language: 'en', children: start, onShowSource() {} }));
@@ -415,9 +414,6 @@ test('UX-905 official cards offer one Share at the end of the actions, and submi
   assert.deepEqual([share.type, share.props.id, share.props.title, share.props.compact], ['share-activity', game.id, game.title, true]);
   assert.equal(Card(game).filter(node => node.type === 'share-activity').length, 1);
   assert.equal(Card(game).some(node => node.type === 'a'), false, 'Cards no longer link to an install page.');
-  const submitted = { ...game, id: 'missing', launch: { contract: 'package-v1' } };
-  assert.deepEqual(Actions(submitted).props.children.filter(Boolean), [start]);
-  assert.equal(Card(submitted).some(node => node.props.className === 'module-card-more'), false);
 });
 
 test('UX-913 Start and Share sit in one wrapping row, with the requirement below it', () => {

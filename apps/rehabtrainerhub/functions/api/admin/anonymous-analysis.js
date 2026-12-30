@@ -16,7 +16,7 @@ import {
   WriteAdminAuditEvent,
 } from '../../_lib/authorization.js';
 
-const runtimeIds = new Set(['hub', 'motor', 'vision', 'brain', 'mouth', 'game-runner']);
+const runtimeIds = new Set(['hub', 'motor', 'vision', 'brain', 'mouth']);
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const minimumSubjects = 10;
 const anonymousRecordsCte = `
@@ -31,16 +31,6 @@ const anonymousRecordsCte = `
     FROM training_records
     WHERE user_id IS NULL
       AND app_id = 'rehabtrainerhub'
-    UNION ALL
-    SELECT
-      'game_run' AS source,
-      'game-runner' AS runtime_id,
-      COALESCE(game_id, 'unknown') AS module_id,
-      substr(created_at, 1, 10) AS recorded_date,
-      created_at AS recorded_at,
-      subject_id
-    FROM game_runs
-    WHERE user_id IS NULL
   )
 `;
 

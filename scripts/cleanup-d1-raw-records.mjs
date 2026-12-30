@@ -22,16 +22,6 @@ export function CleanTrainingRecord(record) {
   return cleaned;
 }
 
-function CleanGameResult(result) {
-  const rounds = result.scoreProjection?.rounds;
-  const details = result.detailRows;
-  if (!(Array.isArray(rounds) && rounds.length) && !(Array.isArray(details) && details.length)) return result;
-  return { ...result, detailRows: [],
-    scoreRoundCount: Array.isArray(rounds) ? rounds.length : details.length,
-    ...(result.scoreProjection ? { scoreProjection: { ...result.scoreProjection, rounds: [] } } : {}),
-  };
-}
-
 function TransformJsonColumns(row, columns, clean) {
   const values = {};
   let bytesSaved = 0;
@@ -52,10 +42,6 @@ export function TransformTrainingRow(row) {
   return TransformJsonColumns(row, ['payload_json', 'summary_json'], CleanTrainingRecord);
 }
 
-export function TransformGameRunRow(row) {
-  return TransformJsonColumns(row, ['result_json'], CleanGameResult);
-}
-
 function SqlString(value) {
   return value === null ? 'NULL' : `'${String(value).replaceAll("'", "''")}'`;
 }
@@ -63,10 +49,6 @@ function SqlString(value) {
 export function BuildUpdateSql(table, row, values) {
   if (table === 'training_records') {
     return `UPDATE training_records SET payload_json = ${SqlString(values.payload_json)}, summary_json = ${SqlString(values.summary_json)} WHERE id = ${SqlString(row.id)} AND updated_at = ${SqlString(row.updated_at)};`;
-  }
-  if (table === 'game_runs') {
-    // Runs are insert-only; creation time and original character length guard against replacement without embedding trial data in SQL.
-    return `UPDATE game_runs SET result_json = ${SqlString(values.result_json)} WHERE id = ${SqlString(row.id)} AND created_at = ${SqlString(row.created_at)} AND length(result_json) = ${Array.from(row.result_json).length};`;
   }
   throw new Error('Unsupported cleanup table.');
 }
@@ -102,7 +84,7 @@ function WranglerResults(value) {
 export async function CleanupD1Records({ apply = false, runWrangler = RunWrangler, log = console.log } = {}) {
   if (apply) log(`Before applying, note a restore point with: ${restorePointCommand}`);
   const stats = {};
-  for (const table of ['training_records', 'game_runs']) {
+  for (const table of ['training_records']) {
     const counts = { scanned: 0, wouldChange: 0, unchanged: 0, unparseable: 0, submitted: 0, bytesSaved: 0 };
     stats[table] = counts;
     let lastId = '';
@@ -124,7 +106,7 @@ export async function CleanupD1Records({ apply = false, runWrangler = RunWrangle
     };
     try {
       while (true) {
-        const columns = table === 'training_records' ? 'id, updated_at, payload_json, summary_json' : 'id, created_at, result_json';
+        const columns = 'id, updated_at, payload_json, summary_json';
         // Hex keeps row identifiers out of Windows cmd quoting and preserves SQLite's text ordering.
         const cursor = `CAST(X'${Buffer.from(lastId).toString('hex')}' AS TEXT)`;
         const sql = `SELECT ${columns} FROM ${table} WHERE id > ${cursor} ORDER BY id LIMIT 100;`;
@@ -135,7 +117,7 @@ export async function CleanupD1Records({ apply = false, runWrangler = RunWrangle
           if (typeof row.id !== 'string' || Buffer.compare(Buffer.from(row.id), Buffer.from(lastId)) <= 0) throw new Error('D1 paging did not advance.');
           lastId = row.id;
           counts.scanned += 1;
-          const result = table === 'training_records' ? TransformTrainingRow(row) : TransformGameRunRow(row);
+          const result = TransformTrainingRow(row);
           if (result.status === 'unparseable') {
             counts.unparseable += 1;
             log(`${table}: unparseable row id=${JSON.stringify(row.id)}`);

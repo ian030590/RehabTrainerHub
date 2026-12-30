@@ -40,23 +40,8 @@ function Fixture(gameId = 'drawing-defense', version = '2.0.3', catalogFields = 
     [`releases/${gameId}/${version}/release.json`, Buffer.from(JSON.stringify(manifest))],
     [`releases/${gameId}/${version}/files/game.json`, bytes],
   ]);
-  const old = { id: 'old-game', slug: gameId, title: 'Obsolete title', summary: 'Old shell',
-    trainer: 'brain', category: 'higher-cognition', developer_display_name: 'Old author',
-    release_id: 'old-release', version: '1.0.0', capabilities_json: '[]' };
-  if (gameId === 'hart-chart') Object.assign(old, { id: 'official-hart-chart', title: '哈特圖訓練', trainer: 'vision', category: 'general',
-    release_id: 'rel-hart-chart-1.0.0', content_sha256: '1761ad2a1b1de91bf24501cc39e2a1f2388fcc00014ed58921fbad120763d53c',
-    capabilities_json: '["audio","fullscreen","keyboard","pointer"]' });
-  if (gameId === 'moving-card') Object.assign(old, { id: 'official-moving-card', title: '移動卡片訓練',
-    trainer: 'vision', category: 'general', release_id: 'rel-moving-card-1.0.0',
-    content_sha256: '35083a8dfe0b9297cf642cd8066e9123237d48e2cf1eae3f68b763e2f27bf246' });
-  if (gameId === 'motor-cortex-rehab') Object.assign(old, { id: 'official-motor-cortex-rehab',
-    title: '手部目標追蹤練習', trainer: 'motor', category: 'general',
-    release_id: 'rel-motor-cortex-rehab-1.0.0',
-    content_sha256: '636a44cd63c03476890ee127096dbfb38ed084af9985d97544ba1170b22f315d',
-    capabilities_json: '["audio","fullscreen","keyboard","pointer"]' });
-  const env = { REHAB_DB: { prepare: () => ({ all: async () => ({ results: [old,
-    { ...old, id: 'another-game', slug: 'another-game', title: 'Another game' },
-  ] }) }) }, GAME_RELEASE_BUCKET: { get: async key => {
+  // The catalog comes from R2 only; reading the database fails the test.
+  const env = { REHAB_DB: { prepare: () => assert.fail('The catalog must not read D1.') }, GAME_RELEASE_BUCKET: { get: async key => {
     const source = objects.get(key);
     return source ? { size: source.length, text: async () => source.toString('utf8'),
       arrayBuffer: async () => source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) } : null;
@@ -97,7 +82,6 @@ test('public catalog reads preview and tags from the approved game bytes instead
   assert.deepEqual(game.copy, fixture.metadata.copy);
   assert.equal(game.previewUrl, 'https://trainerhubgames.rainbowh9490.workers.dev/games/drawing-defense/2.0.3/package/preview.webp');
   assert.equal(games.filter(value => value.slug === 'drawing-defense').length, 1);
-  assert.ok(games.some(value => value.slug === 'another-game'));
 });
 
 test('asteroid current metadata replaces its historical shell and rejects absent or corrupted declarations', async () => {
@@ -147,8 +131,7 @@ test('a revoked release, forged metadata or missing preview never enters the pub
     fixture.objects.set('releases/drawing-defense/2.0.3/release.json', Buffer.from(JSON.stringify(fixture.manifest)));
     const games = await List(fixture);
     assert.equal(games.some(value => value.slug === 'drawing-defense'), false, failure);
-    assert.ok(games.some(value => value.slug === 'another-game'));
-  }
+    }
 });
 
 test('an older approved self-contained version keeps game-owned fallback tags without using the old shell', async () => {
@@ -216,33 +199,21 @@ test('Driving current replaces its same-slug old shell and fails closed for inva
   assert.equal((await List(fixture)).some(game => game.slug === 'driving-rehab'), false);
 });
 
-test('official catalog reads start while the third-party listing is pending', async () => {
-  const fixture = Fixture();
-  const pending = Promise.withResolvers();
-  let reads = 0;
-  fixture.env.REHAB_DB.prepare = () => ({ all: () => pending.promise });
-  fixture.env.GAME_RELEASE_BUCKET.get = async () => { reads++; return null; };
-  const result = List(fixture);
-  const started = reads;
-  pending.resolve({ results: [] });
-  assert.deepEqual(await result, []);
-  assert.ok(started > 0);
-});
-
-test('invalid origin skips reads and a failed D1 read returns 500 with R2 failures handled', async t => {
+test('invalid or trainerhub.cc runner origins skip reads and failed R2 reads are handled', async t => {
   const { env } = Fixture();
   let reads = 0;
-  env.REHAB_DB.prepare = () => ({ all: async () => { reads++; throw Error('D1 offline'); } });
   env.GAME_RELEASE_BUCKET.get = async () => { reads++; throw Error('R2 offline'); };
   t.mock.method(console, 'error', () => {});
   const request = new Request('https://trainerhub.cc/api/games');
-  env.GAME_RUNNER_ORIGIN = 'https://trainerhub.cc';
-  assert.equal((await onRequestGet({ request, env })).status, 503);
+  for (const origin of ['https://trainerhub.cc', 'https://games.trainerhub.cc']) {
+    env.GAME_RUNNER_ORIGIN = origin;
+    assert.equal((await onRequestGet({ request, env })).status, 503, origin);
+  }
   assert.equal(reads, 0);
   delete env.GAME_RUNNER_ORIGIN;
   const failed = await onRequestGet({ request, env });
-  assert.equal(failed.status, 500);
-  assert.equal(failed.headers.has('Server-Timing'), false);
+  assert.equal(failed.status, 200);
+  assert.deepEqual(await failed.json(), { games: [] });
   assert.ok(reads > 1);
 });
 
@@ -255,15 +226,14 @@ function CachedFixture(t) {
   };
   Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: cache } });
   t.after(() => { delete globalThis.caches; });
-  const db = t.mock.method(fixture.env.REHAB_DB, 'prepare');
   const bucket = t.mock.method(fixture.env.GAME_RELEASE_BUCKET, 'get');
   const get = (headers, query = '', waitUntil) => onRequestGet({ env: fixture.env, waitUntil,
     request: new Request('https://trainerhub.cc/api/games' + query, { headers }) });
-  return { ...fixture, entries, cache, db, bucket, get };
+  return { ...fixture, entries, cache, bucket, get };
 }
 
 test('catalog hits share only the body across authorized callers for the remaining lifetime', async t => {
-  const { env, entries, cache, db, bucket, get } = CachedFixture(t);
+  const { env, entries, cache, bucket, get } = CachedFixture(t);
   let now = Date.now();
   t.mock.method(Date, 'now', () => now);
   env.AUTH_ALLOWED_ORIGINS = 'https://other.example';
@@ -277,7 +247,6 @@ test('catalog hits share only the body across authorized callers for the remaini
   assert.equal(stored.headers.has('Access-Control-Allow-Origin'), false);
   assert.equal(stored.headers.has('Access-Control-Allow-Credentials'), false);
   assert.equal(first.headers.get('Access-Control-Allow-Origin'), 'https://trainerhub.cc');
-  db.mock.resetCalls();
   bucket.mock.resetCalls();
   now += 10501;
   const hit = await get({ Origin: 'https://other.example' }, '?second');
@@ -285,7 +254,6 @@ test('catalog hits share only the body across authorized callers for the remaini
   assert.equal(hit.headers.get('Access-Control-Allow-Origin'), env.AUTH_ALLOWED_ORIGINS);
   assert.equal(hit.headers.get('Vary'), 'Origin');
   assert.equal(hit.headers.get('Cache-Control'), 'public, max-age=49, stale-while-revalidate=300');
-  assert.equal(db.mock.callCount(), 0);
   assert.equal(bucket.mock.callCount(), 0);
   cache.match.mock.resetCalls();
   assert.equal((await get({ Origin: 'https://denied.example' })).status, 403);
@@ -293,15 +261,17 @@ test('catalog hits share only the body across authorized callers for the remaini
   assert.equal((await get()).status, 503);
   assert.equal(cache.match.mock.callCount(), 0);
   delete env.GAME_RUNNER_ORIGIN;
+  const ReadsSources = async () => {
+    bucket.mock.resetCalls();
+    await get();
+    assert.ok(bucket.mock.callCount() > 0);
+  };
   now += 50000;
-  await get();
-  assert.equal(db.mock.callCount(), 1);
+  await ReadsSources();
   now -= 100;
-  await get();
-  assert.equal(db.mock.callCount(), 2);
+  await ReadsSources();
   entries.set(key, new Response('{'));
-  await get();
-  assert.equal(db.mock.callCount(), 3);
+  await ReadsSources();
   officialGameReleases['test-registry-change'] = {};
   try { await get(); } finally { delete officialGameReleases['test-registry-change']; }
   assert.equal(entries.size, 2);
@@ -311,13 +281,11 @@ test('catalog hits share only the body across authorized callers for the remaini
 });
 
 test('catalog cache fails open and excludes partial results and errors', async t => {
-  const { get, db, bucket, cache, entries, env } = CachedFixture(t);
+  const { get, bucket, cache, entries, env } = CachedFixture(t);
   t.mock.method(console, 'error', () => {});
   bucket.mock.mockImplementationOnce(() => { throw Error('R2 offline'); });
   assert.equal((await get()).status, 200);
   assert.equal(entries.size, 0);
-  db.mock.mockImplementationOnce(() => { throw Error('D1 offline'); });
-  assert.equal((await get()).status, 500);
   env.GAME_RUNNER_ORIGIN = 'invalid';
   assert.equal((await get()).status, 503);
   delete env.GAME_RUNNER_ORIGIN;
@@ -343,8 +311,7 @@ test('withdrawal refuses official session and versioned launcher while catalog r
   const game = listed.games.find(value => value.id === 'drawing-defense');
   env.ANONYMOUS_RECORDS_ENABLED = '1';
   env.AUTH_SESSION_SECRET = 'local-catalog-session-test-secret';
-  const prepare = env.REHAB_DB.prepare;
-  env.REHAB_DB.prepare = sql => ({ ...prepare(sql), bind() { return this; }, run() {}, first() { return { count: 1 }; } });
+  env.REHAB_DB.prepare = () => ({ bind() { return this; }, run() {}, first() { return { count: 1 }; } });
   const session = () => onRequestPost({ env, request: new Request('https://trainerhub.cc/api/official-game-sessions', {
     method: 'POST', body: JSON.stringify({ gameId: game.id, version: game.release.version, subjectId: crypto.randomUUID() }),
   }) });
@@ -383,7 +350,7 @@ test('registered catalog matches source response bytes with one get and one list
   const bucket = fixture.env.GAME_RELEASE_BUCKET;
   const response = async () => (await onRequestGet({ env: fixture.env, request: new Request('https://trainerhub.cc/api/games') })).text();
   const expected = await response();
-  assert.equal(JSON.parse(expected).games.length, Object.keys(officialGameReleases).length + 1);
+  assert.equal(JSON.parse(expected).games.length, Object.keys(officialGameReleases).length);
   bucket.list = t.mock.fn(() => ({ objects: fixture.listed, truncated: false }));
   const get = t.mock.method(bucket, 'get');
   assert.equal(await response(), expected);
@@ -566,12 +533,10 @@ test('a complete listing discovers a new official game without an aggregate', as
   assert.ok((await List(fixture)).some(game => game.slug === 'brand-new-game'));
 });
 
-test('brand-new-game publishes, lists, opens and saves before revocation while its slug stays reserved', async t => {
+test('brand-new-game publishes, lists, opens and saves before revocation', async t => {
   const { PublishRelease } = await import('../../../../scripts/publish-official-game.mjs');
   const { CreateRawDataEnvironment } = await import('../_lib/rawDataTestFixtures.mjs');
-  const { authCookieName, CreateSessionForUser } = await import('../_lib/auth.js');
   const { onRequestPost: save } = await import('./records.js');
-  const { onRequestPost: submit } = await import('./game-submissions.js');
   const gameId = 'brand-new-game';
   const { env, sqlite } = CreateRawDataEnvironment();
   t.after(() => sqlite.close());
@@ -621,23 +586,7 @@ test('brand-new-game publishes, lists, opens and saves before revocation while i
   objects.set(`releases/${gameId}/${manifest.version}/release.json`, Buffer.from(JSON.stringify(manifest)));
   assert.equal((await launch()).status, 503);
   assert.equal((await record(payload)).status, 400);
-  sqlite.prepare('INSERT INTO app_users (id, created_at, updated_at) VALUES (?, ?, ?)').run('owner', 'now', 'now');
-  const token = await CreateSessionForUser(env, { id: 'owner' });
-  env.GAME_QUARANTINE_BUCKET = { put: assert.fail };
-  const submission = (slug = gameId) => {
-    const form = new FormData();
-    for (const [key, value] of Object.entries({ slug, version: '1.0.0', title: 'Game', developerName: 'Owner',
-      trainer: 'brain', category: 'attention', jsPsychVersion: 'none' })) form.set(key, value);
-    return submit({ env, request: new Request('https://trainerhub.cc/api/game-submissions', { method: 'POST', body: form,
-      headers: { Origin: 'https://trainerhub.cc', Cookie: authCookieName + '=' + token, 'Content-Length': '1024' } }) });
-  };
-  assert.equal((await submission()).status, 409);
-  // Public activity names are reserved too, without a lookup in storage.
-  for (const name of ['peripheral-vision', 'four-in-a-row', 'sequence-memory', 'target-click', 'light-switch-puzzle']) {
-    assert.equal((await submission(name)).status, 409, name);
-  }
   env.GAME_RELEASE_BUCKET = { head: async () => { throw Error('offline'); } };
-  assert.equal((await submission()).status, 503);
   assert.equal((await launch()).status, 503);
   assert.equal((await record(payload)).status, 503);
   assert.deepEqual(row.get(session.recordId), original);
@@ -671,13 +620,11 @@ test('catalog timing measures overlapping backend reads and cache body access', 
   const { env, entries, cache, get } = CachedFixture(t);
   let now = 0;
   t.mock.method(Date, 'now', () => now);
-  const query = Promise.withResolvers();
   const aggregate = Promise.withResolvers();
   const body = Promise.withResolvers();
   const page = Promise.withResolvers();
   const listingStarted = Promise.withResolvers();
   cache.match.mock.mockImplementationOnce(() => { now = 2; });
-  env.REHAB_DB.prepare = () => ({ all: () => query.promise });
   env.GAME_RELEASE_BUCKET.get = () => aggregate.promise;
   env.GAME_RELEASE_BUCKET.list = ({ cursor }) => {
     if (cursor) return page.promise;
@@ -695,16 +642,14 @@ test('catalog timing measures overlapping backend reads and cache body access', 
   now = 15;
   page.resolve({ objects: [], truncated: false });
   await new Promise(resolve => setImmediate(resolve));
-  now = 21;
-  query.resolve({ results: [], meta: { duration: 1.5, served_by_region: 'APAC' } });
   const miss = await result;
   assert.deepEqual(miss.headers.get('Server-Timing')?.split(/, */).sort(), [
     'match;dur=2', 'r2get;dur=3', 'r2text;dur=4', 'r2list;dur=13;desc="2"',
-    'games;dur=13', 'total;dur=21', 'd1;dur=19', 'd1sql;dur=1.5;desc="APAC"',
+    'games;dur=13', 'total;dur=15',
   ].sort());
   assert.equal(await miss.text(), '{"games":[]}');
   const stored = [...entries.values()][0];
-  assert.equal(await stored.clone().text(), '{"builtAt":21,"games":[]}');
+  assert.equal(await stored.clone().text(), '{"builtAt":15,"games":[]}');
   assert.equal(stored.headers.has('Server-Timing'), false);
   cache.match.mock.mockImplementationOnce(() => ({ status: 200, json() { now += 7; return stored.json(); } }));
   const hit = await get();
@@ -712,17 +657,11 @@ test('catalog timing measures overlapping backend reads and cache body access', 
   assert.equal(await hit.text(), '{"games":[]}');
 });
 
-test('catalog timing omits failed reads and filters D1 metadata', async t => {
+test('catalog timing omits failed reads', async t => {
   const { env } = Fixture();
   t.mock.method(Date, 'now', () => 10);
   env.GAME_RELEASE_BUCKET.get = async key => { if (key === aggregateKey) throw Error('private'); return null; };
   env.GAME_RELEASE_BUCKET.list = async () => { throw Error('private'); };
-  for (const meta of [undefined, null, { duration: Infinity }, { duration: -1 }, { duration: '9' },
-    { duration: 0, served_by_region: 'US", private' }, { duration: 0, served_by_region: ['US'] }]) {
-    env.REHAB_DB.prepare = () => ({ all: async () => ({ results: [], meta }) });
-    const response = await onRequestGet({ env, request: new Request('https://trainerhub.cc/api/games') });
-    const expected = ['games;dur=0', 'd1;dur=0', 'total;dur=0'];
-    if (meta?.duration === 0) expected.push('d1sql;dur=0');
-    assert.deepEqual(response.headers.get('Server-Timing')?.split(/, */).sort(), expected.sort());
-  }
+  const response = await onRequestGet({ env, request: new Request('https://trainerhub.cc/api/games') });
+  assert.deepEqual(response.headers.get('Server-Timing')?.split(/, */).sort(), ['games;dur=0', 'total;dur=0']);
 });

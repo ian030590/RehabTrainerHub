@@ -258,16 +258,6 @@ function HubShellContent({ children }: { children: ReactNode }) {
                   id="hub-account-panel"
                 >
                   {user && <p className="account-name">{user.displayName}</p>}
-                  {user && (
-                    <Link
-                      aria-current={pathname.startsWith('/developer/') ? 'page' : undefined}
-                      className="account-admin-link"
-                      href="/developer/"
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">extension</span>
-                      {copy.developer}
-                    </Link>
-                  )}
                   {isStaff && (
                     <Link
                       aria-current={pathname.startsWith('/admin/') ? 'page' : undefined}
@@ -312,7 +302,6 @@ function HubShellContent({ children }: { children: ReactNode }) {
             aboutHref="/about/"
             appName="Rehab Trainer Hub"
             className="hub-footer"
-            developerHref="/developer/"
             downloadHref="/download/"
             innerClassName="hub-footer-inner"
             privacyHref="/privacy/"
@@ -320,7 +309,6 @@ function HubShellContent({ children }: { children: ReactNode }) {
             labels={{
               about: language === 'en' ? 'About' : '關於本站',
               hub: copy.footer.hub,
-              developer: copy.footer.developer,
               download: copy.footer.download,
               privacy: copy.footer.privacy,
               repo: 'GitHub',

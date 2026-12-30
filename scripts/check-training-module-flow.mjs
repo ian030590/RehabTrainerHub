@@ -104,8 +104,6 @@ const cardSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/Game
 const progressSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/progress/ProgressDashboard.tsx'), 'utf8');
 const themeStyleSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/trainingThemeStyle.ts'), 'utf8');
 const lobbyCssSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/globals.css'), 'utf8');
-const developerPortalSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/app/developer/DeveloperPortal.tsx'), 'utf8');
-const developerGamesApiSource = readFileSync(resolve(repoRoot, 'apps/rehabtrainerhub/functions/api/developer/games.js'), 'utf8');
 for (const [label, source] of [['lobby', lobbySource], ['progress', progressSource]]) {
   assert.ok(source.includes('<GameModuleCard') && source.includes('BuildHubGameCatalog'));
   assert.ok(hubGameCatalogSource.includes('GetTrainingModuleTheme'), `${label} cards must resolve their appearance from the theme registry.`);
@@ -118,11 +116,6 @@ assert.ok(lobbySource.includes('BuildHubGameCatalog'), 'Lobby cards must consume
 assert.ok(hubGameCatalogSource.includes('GetTrainingThemeId(game.category)'), 'Published-game filters and counts must resolve registry aliases.');
 assert.ok(cardSource.includes('TrainingThemeIcon decorative'), 'Published-game cards must render their registry-owned theme icon.');
 assert.ok(cardSource.includes('<TrainingThemeBadge'), 'Theme badges must have a shared lobby consumer.');
-assert.ok(developerPortalSource.includes('categoryOptions = trainingPurposes.map'), 'Developer category options must derive from the theme registry.');
-assert.ok(developerPortalSource.includes('trainerCategoryTags.map'), 'Developer uploads must require a registry-owned major category tag.');
-assert.ok(developerPortalSource.includes('.filter((option) => option.trainer === trainer)'), 'Developer filter tags must stay compatible with the selected major category.');
-assert.ok(!developerPortalSource.includes("['general', '一般活動']"), 'Developer categories must not keep a parallel label registry.');
-assert.ok(developerGamesApiSource.includes('IsGameTagPair(trainer, category)'), 'The upload API must validate both registry-owned game tags.');
 for (const trainerId of ['motor', 'mouth', 'brain', 'vision']) {
   assert.ok(gameTagsSource.includes(`id: '${trainerId}'`), `The shared tag registry is missing ${trainerId}.`);
 }

@@ -151,15 +151,15 @@ test('Brave phone and tablet filters resize, dismiss, preserve values and restor
   assert.equal(touch.exitCode, 0, `Native mouse grabber and touch scroll: ${touch.stdout}\n${touch.stderr}`);
 });
 
-test('Brave presents reviewed releases and all existing games in one grid on desktop and mobile', async context => {
+test('Brave lists only official games in one grid on desktop and mobile', async context => {
   assert.ok(bravePath, 'Brave is required for local Hub UI browser checks.');
   const officialCount = Object.keys(JSON.parse(await readFile(resolve(repositoryRoot, 'packages/ui/src/officialGameReleases.json'), 'utf8'))).length;
-  const game = { id: 'reviewed-game', slug: 'reviewed-game', title: 'Reviewed game', summary: 'A practice activity.',
+  const game = { id: 'unofficial-game', slug: 'unofficial-game', title: 'Unofficial game', summary: 'A practice activity.',
     trainer: 'brain', category: 'attention', developerName: 'Sample studio', updatedAt: '2026-10-08',
-    release: { id: 'reviewed-release', version: '1.0.0', contentSha256: 'a'.repeat(64), capabilities: ['keyboard'],
-      approvedAt: '2026-10-08', launchUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/reviewed-game/1.0.0/',
-      installUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/reviewed-game/1.0.0/',
-      settingsUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/reviewed-game/1.0.0/package/settings.json' } };
+    release: { id: 'unofficial-release', version: '1.0.0', contentSha256: 'a'.repeat(64), capabilities: ['keyboard'],
+      approvedAt: '2026-10-08', launchUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/unofficial-game/1.0.0/',
+      installUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/unofficial-game/1.0.0/',
+      settingsUrl: 'https://trainerhubgames.rainbowh9490.workers.dev/games/unofficial-game/1.0.0/package/settings.json' } };
   const server = createServer((request, response) => {
     if (request.url === '/api/games') {
       response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ games: [game,
@@ -183,7 +183,7 @@ test('Brave presents reviewed releases and all existing games in one grid on des
         const preview = drawing?.querySelector('img');
         const catalogIntact = document.querySelectorAll('.module-grid').length === 1
         && document.querySelectorAll('.module-grid .module-card').length === 12
-        && document.querySelector('.result-header p').textContent.includes('${officialCount + 1}')
+        && document.querySelector('.result-header p').textContent.includes('${officialCount}')
         && !!document.querySelector('.module-card[data-runtime-id="asteroid-shield"]')
         && !document.querySelector('.module-card[data-runtime-id="moving-card"]').textContent.includes('Collision sample')
         && !document.querySelector('.module-card[data-runtime-id="drawing-defense"]').textContent.includes('Obsolete settings shell')
@@ -193,15 +193,10 @@ test('Brave presents reviewed releases and all existing games in one grid on des
         && document.documentElement.scrollWidth <= innerWidth + 1;
         if (!catalogIntact) throw new Error('Official previews, collision protection, counts or paginated layout changed.');
         const search = document.querySelector('.module-search input');
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'Reviewed game');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'Unofficial game');
         search.dispatchEvent(new Event('input', { bubbles: true }));
         await new Promise(resolveWait => setTimeout(resolveWait, 300));
-        const reviewed = document.querySelector('.module-card[data-runtime-id="reviewed-game"]');
-        if (!reviewed || document.querySelectorAll('.module-card').length !== 1
-          || reviewed.querySelectorAll('.official-game-actions button').length !== 1
-          || reviewed.querySelector('.official-game-actions a, .module-card-share')) {
-          throw new Error('Reviewed games remain searchable with Start as their only action.');
-        }
+        if (document.querySelector('.module-card')) throw new Error('A release that is not official must never be listed.');
         document.querySelector('.module-search-clear').click();
         await new Promise(resolveWait => setTimeout(resolveWait, 300));
         return document.querySelectorAll('.module-card').length === 12 && document.activeElement === search;

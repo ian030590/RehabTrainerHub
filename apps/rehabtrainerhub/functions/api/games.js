@@ -3,7 +3,6 @@ import {
   JsonResponse,
   OptionsResponse,
   RejectDisallowedOrigin,
-  RequireDatabase,
 } from '../_lib/auth.js';
 import { officialGameReleases } from '../_lib/officialGames.js';
 import { AddCatalogTiming, ReadOfficialCatalogEntry, ReadOfficialCatalogIndex } from '../_lib/gameCatalog.js';
@@ -49,70 +48,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
         // Cache access is optional. Read the catalog from its sources on failure.
       }
     }
-    const d1Started = Date.now();
-    const publishedGames = RequireDatabase(env)
-      .prepare(`
-        SELECT
-          developer_games.id,
-          developer_games.slug,
-          developer_games.title,
-          developer_games.summary,
-          developer_games.trainer,
-          developer_games.category,
-          developer_games.updated_at,
-          developer_games.developer_display_name,
-          game_releases.id AS release_id,
-          game_releases.version,
-          game_releases.content_sha256,
-          game_releases.capabilities_json,
-          game_releases.reviewed_at
-        FROM developer_games
-        INNER JOIN game_releases
-          ON game_releases.id = developer_games.active_release_id
-         AND game_releases.game_id = developer_games.id
-         AND game_releases.status = 'approved'
-        WHERE developer_games.status = 'published'
-        ORDER BY developer_games.updated_at DESC, developer_games.slug
-        LIMIT 500
-      `)
-      .all();
-    const query = Promise.resolve(publishedGames).then(result => {
-      AddCatalogTiming(timings, 'd1', Date.now() - d1Started);
-      return result;
-    });
-    const officialGames = ReadOfficialGames(env.GAME_RELEASE_BUCKET, runnerOrigin, timings);
-    const [result, { results: currentGames, ids, cacheable }] = await Promise.all([query, officialGames]);
-    try {
-      const { duration, served_by_region: region } = result.meta ?? {};
-      if (Number.isFinite(duration) && duration >= 0) {
-        AddCatalogTiming(timings, 'd1sql', duration, typeof region === 'string' && /^[A-Z]{2,8}$/.test(region) ? region : undefined);
-      }
-    } catch {
-      // D1 metadata is optional.
-    }
-    const games = (result.results || []).filter(row => !ids.has(row.slug)).map((row) => {
-      const releasePath = `/games/${encodeURIComponent(row.slug)}/${encodeURIComponent(row.version)}/`;
-      return {
-        id: row.id,
-        slug: row.slug,
-        title: row.title,
-        summary: row.summary,
-        trainer: row.trainer,
-        category: row.category,
-        developerName: row.developer_display_name,
-        updatedAt: row.updated_at,
-        release: {
-          id: row.release_id,
-          version: row.version,
-          contentSha256: row.content_sha256,
-          capabilities: SafeJson(row.capabilities_json, []),
-          approvedAt: row.reviewed_at,
-          launchUrl: `${runnerOrigin}${releasePath}`,
-          installUrl: `${runnerOrigin}${releasePath}`,
-          settingsUrl: `${runnerOrigin}${releasePath}package/settings.json`,
-        },
-      };
-    });
+    const { results: currentGames, cacheable } = await ReadOfficialGames(env.GAME_RELEASE_BUCKET, runnerOrigin, timings);
+    const games = [];
     for (const current of currentGames) {
       if (current.status === 'fulfilled' && current.value) games.push(current.value);
       if (current.status === 'rejected') console.error('Unable to load an approved game catalog.', current.reason);
@@ -166,7 +103,7 @@ async function ReadOfficialGames(bucket, runnerOrigin, timings) {
     results.push(...await Promise.allSettled(selected.slice(i, i + 8).map(ReadEntry)));
   }
   AddCatalogTiming(timings, 'games', Date.now() - started);
-  return { results, ids, cacheable: !bucket?.list || Boolean(index?.etags) };
+  return { results, cacheable: !bucket?.list || Boolean(index?.etags) };
 }
 
 function CatalogResponse(request, env, games, maxAge, timings, started) {
@@ -198,13 +135,5 @@ function GetGameRunnerOrigin(env) {
     return url.origin;
   } catch {
     return null;
-  }
-}
-
-function SafeJson(value, fallback) {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return fallback;
   }
 }

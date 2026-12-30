@@ -54,19 +54,8 @@ function CreateFixture(t) {
       VALUES ('a@example.test', '${userId}', 'hash', 'A', 'c', 'u');
     INSERT INTO provider_accounts (provider, provider_user_id, user_id, linked_at, updated_at) VALUES ('google', '1', '${userId}', 'c', 'u');
     INSERT INTO builder_auth_codes (code_hash, user_id, code_challenge, expires_at) VALUES ('code', '${userId}', 'x', 1);
-    INSERT INTO developer_games (id, slug, owner_user_id, developer_display_name, title, created_at, updated_at)
-      VALUES ('game', 'fixture-game', 'other', 'Other', 'Fixture', 'c', 'u');
   `);
   return fixture;
-}
-
-function SeedGameRun(sqlite) {
-  sqlite.exec(`INSERT INTO game_releases (id, game_id, version, submitted_developer_name, submitted_title, artifact_type,
-    status, content_sha256, package_bytes, uncompressed_bytes, file_count, jspsych_version, files_json, scan_summary_json,
-    submitted_at, created_at, updated_at) VALUES ('release', 'game', '1.0.0', 'd', 't', 'zip', 'approved', 'x', 1, 1, 1,
-    'none', '[]', '{}', 'c', 'c', 'u')`);
-  sqlite.exec(`INSERT INTO game_runs (id, game_id, release_id, subject_id, user_id, client_run_id, result_json, created_at)
-    VALUES ('run', 'game', 'release', '${subjectId}', '${userId}', 'client-run', '{}', 'c')`);
 }
 
 async function Delete(fixture, { body = '{"confirm":"delete"}', headers = {}, token } = {}) {
@@ -82,11 +71,10 @@ async function Delete(fixture, { body = '{"confirm":"delete"}', headers = {}, to
 const Count = (fixture, table, column = 'user_id') =>
   fixture.sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?`).get(userId).n;
 const Snapshot = fixture => ({ raw: [...fixture.env.RAW_DATA.objects].sort(), eye: [...fixture.env.OCULOMOTOR_DATA.objects].sort(),
-  users: Count(fixture, 'app_users', 'id'), records: Count(fixture, 'training_records'), runs: Count(fixture, 'game_runs') });
+  users: Count(fixture, 'app_users', 'id'), records: Count(fixture, 'training_records') });
 
 test('account deletion removes its files and rows, leaves others, and ends the session', async t => {
   const fixture = CreateFixture(t);
-  SeedGameRun(fixture.sqlite);
   const token = await CreateSessionForUser(fixture.env, { id: userId });
   const response = await Delete(fixture, { token });
   assert.equal(response.status, 200);
@@ -95,10 +83,9 @@ test('account deletion removes its files and rows, leaves others, and ends the s
   assert.deepEqual([...fixture.env.RAW_DATA.objects].sort(), Variants(otherRounds).sort());
   assert.deepEqual([...fixture.env.OCULOMOTOR_DATA.objects], [`users/${userId}-other/a.csv`]);
   assert.equal(Count(fixture, 'app_users', 'id'), 0);
-  for (const table of ['training_records', 'game_runs', 'password_accounts', 'provider_accounts', 'builder_auth_codes']) {
+  for (const table of ['training_records', 'password_accounts', 'provider_accounts', 'builder_auth_codes']) {
     assert.equal(Count(fixture, table), 0, table);
   }
-  assert.equal(fixture.sqlite.prepare('SELECT COUNT(*) AS n FROM game_runs').get().n, 0);
   assert.equal(fixture.sqlite.prepare("SELECT COUNT(*) AS n FROM training_records WHERE user_id = 'other'").get().n, 1);
   assert.equal(await RequireSession(new Request(origin, { headers: { Authorization: `Bearer ${token}` } }), fixture.env), null);
   assert.equal((await Delete(fixture, { token })).status, 401);
@@ -125,7 +112,6 @@ test('account deletion is rate limited', async t => {
 for (const [name, sql] of [
   ['a therapist', `UPDATE app_users SET role = 'therapist' WHERE id = '${userId}'`],
   ['an admin', `UPDATE app_users SET role = 'admin' WHERE id = '${userId}'`],
-  ['a game owner', `UPDATE developer_games SET owner_user_id = '${userId}'`],
   ['an article author', `INSERT INTO education_articles (id, slug, title, content, author_user_id, created_at, updated_at)
     VALUES ('article', 'a', 't', 'c', '${userId}', 'c', 'u')`],
   ['an audit actor', `INSERT INTO admin_audit_events (id, actor_user_id, action, created_at) VALUES ('event', '${userId}', 'x', 'c')`],

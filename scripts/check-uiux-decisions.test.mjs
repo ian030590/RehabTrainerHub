@@ -28,10 +28,10 @@ test('UX-940 Progress presents days in total and this week before the streak and
   assert.match(articles[3][1], /totalSessions/);
 });
 
-test('UX-003 Lobby ends with six initially closed native guide disclosures', () => {
+test('UX-003 Lobby ends with five initially closed native guide disclosures', () => {
   const lobby = ReadApp('TrainingLobby.tsx');
   const guide = lobby.split('id="lobby-guide"')[1];
-  assert.match(guide, /\['choose', 'prepare', 'limits', 'records', 'privacy', 'review'\]/);
+  assert.match(guide, /\['choose', 'prepare', 'limits', 'records', 'privacy'\]/);
   assert.match(guide, /<details key=\{topic\}>\s*<summary><h3>[^<]+<\/h3><\/summary>\s*<p>[^<]+<\/p>\s*<\/details>/);
   assert.match(guide, /<\/div>\s*<\/section>\s*<\/main>/);
 });

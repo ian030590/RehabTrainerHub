@@ -3,7 +3,7 @@
 npm workspace 與 Turborepo monorepo。Hub 位於 `apps/rehabtrainerhub`，runner 位於 `apps/usergamerunner`，兩者部署為 Cloudflare Workers。
 Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker。部署設定以各 app 的 `wrangler.workers.jsonc` 為準。
 遊戲各在 `apps/rehabtrainerhub/games/<gameId>/`。Runner 提供核准 R2 資產、版本化 PWA、通訊 bridge 與可信輸入代理。
-開發者遊戲契約見 [投稿規格](docs/developer-game-packages.md)，官方 R2 流程見 [遷移計畫](docs/r2-game-migration-plan.md)。
+官方 R2 流程見 [遷移計畫](docs/r2-game-migration-plan.md)，投稿功能的移除與待辦見 [移除紀錄](docs/third-party-submissions-removal.md)。
 版本、回退與正式驗收見 [發布收據](docs/releases/)，歷史敘述見 [原指引存檔](docs/history/agents-log.md)。
 
 ## 測試與 CI 規則
@@ -51,27 +51,25 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-ARCH-06] R2 不建立 `settings.json`／`score.json`。Hub 建置只留 R2 PWA 連結，已遷移舊資產回 410。
 - [AG-ARCH-07] 保留舊官方遊戲的同源 JSON／`OfficialGameShell` 契約與既有依賴。舊流程 `reason` 使用固定代碼及 Hub 自有提示。
 - [AG-ARCH-08] R2 目錄文案、分類、預覽圖由遊戲 `public/game.json` 宣告並隨版本 SHA-256 驗證。舊版回退以遊戲自有資料為準。
-- [AG-ARCH-09] Hub 維持統一目錄、分類、搜尋、卡片與啟動入口。投稿的同名 slug 不得覆蓋官方遊戲的啟動契約。
+- [AG-ARCH-09] Hub 維持統一目錄、分類、搜尋、卡片與啟動入口。同名 slug 不得覆蓋官方遊戲的啟動契約。
 - [AG-ARCH-10] 訓練載入 overlay 或單遊戲 PWA，設定階段保留背景；保留 deep link。結果依來源只顯示一個返回按鈕。
 - [AG-ARCH-11] 大廳 SSO 與資料留在 Hub。R2 穩定 PWA 入口以不可快取的 302 選 current，版本化 PWA 固定原版。退役 trainer 網域及 `/runtimes/*` 不復用。
-- [AG-ARCH-12] R2 設定由容器在每台裝置按遊戲保存，須有 capability 且由遊戲驗證。第三方由容器驗證 `settings.json` 並保存最後提交值。
+- [AG-ARCH-12] R2 設定由容器在每台裝置按遊戲保存，須有 capability 且由遊戲驗證。
 - [AG-ARCH-13] 只允許可信 UFOV 用 `result-files` 暫存三個固定格式、最多 4 MiB 的檔案。成果後由容器下載，關閉即清除。
 - [AG-ARCH-14] R2 版本化 PWA 的 Manifest／Service Worker 只能快取該版本及平台 runtime。偵測撤回須關閉並清除該版快取。
 - [AG-ARCH-15] R2 遷移先記錄原功能、分類、預覽圖摘要。依 `docs/r2-game-migration-plan.md` 第 7、11 節驗收並留正式收據。
+- [AG-ARCH-16] Hub 只有官方遊戲，目錄只讀官方 R2 current。不提供遊戲投稿、上傳、第三方審核或其成果 API，舊開發者網址轉到聯絡表單。
 
 ## 遊戲平台與沙盒執行規範
 
 - [AG-SANDBOX-01] Hub 與 runner 位於不同 origin。Runner 的部署及相容設定只綁 `rehab-game-releases`，禁止 D1、KV、認證及私人資料。
 - [AG-SANDBOX-02] Runner Functions 只接受 GET／HEAD，release bucket 只可查讀。
-- [AG-SANDBOX-03] 官方 R2／第三方及 runner 的 package iframe 只用 `sandbox="allow-scripts"`，禁止 `allow-same-origin`、任何 `allow-top-navigation` 與 `allow-downloads`。
+- [AG-SANDBOX-03] 官方 R2 及 runner 的 package iframe 只用 `sandbox="allow-scripts"`，禁止 `allow-same-origin`、任何 `allow-top-navigation` 與 `allow-downloads`。
 - [AG-SANDBOX-04] Package CSP 以 runner `functions/[[path]].js` 的 `packageContentSecurityPolicy` 為準。封鎖外連、Worker、WebRTC 和 eval，launcher 權限不得轉交。
-- [AG-SANDBOX-05] R2 與第三方以私有 MessageChannel 驗指定窗口、origin、nonce、單調 sequence 及成果 schema。僅核准 capability 可使用全螢幕或 gamepad。
-- [AG-SANDBOX-06] 第三方使用 runner 的版本化 bridge。一次性 token 存雜湊並經 `/api/game-runs` 入庫，拒絕未宣告與識別資料欄位。
+- [AG-SANDBOX-05] R2 以私有 MessageChannel 驗指定窗口、origin、nonce、單調 sequence 及成果 schema。僅核准 capability 可使用全螢幕或 gamepad。
+- [AG-SANDBOX-06] Runner 的舊版 bridge 與 SDK 只為已發布版本保留，路徑與內容固定，不供新遊戲使用。
 - [AG-SANDBOX-07] 官方成果使用 24 小時 HMAC token 綁版本、recordId、帳號、Subject ID，經 `/api/records` 冪等保存。撤回或雜湊不符一律拒絕。
-- [AG-SANDBOX-08] 投稿掃描危險 API、HTML／CSS、路徑、體積、單行、跳脫密度及 ZIP 膨脹率。掃描規則數以 `blockedSourcePatterns` 為準。
-- [AG-SANDBOX-09] 新投稿保存私有 R2，D1 同時記錄版本雜湊與 Issue 工作。Issue 不含原始碼、掃描細節或帳號資料，標籤與關閉不得核准發布。
-- [AG-SANDBOX-10] 第三方核准限指定的 admin 擁有者，驗 Issue、檔案雜湊及三項審查紀錄，用 Lease 發布。官方 slug 禁止借第三方流程發布或撤回。
-- [AG-SANDBOX-11] 審查者在無敏感憑證的隔離環境核對來源、試玩及公開描述。成果是用戶端回報，文案不宣稱防作弊或伺服器重算。
+- [AG-SANDBOX-11] 成果是用戶端回報，文案不宣稱防作弊或伺服器重算。
 - [AG-SANDBOX-12] 手部、眼動、姿勢、音量、舌頭與頭部只用可信官方 capability 及固定版本代理。容器取得同意，遊戲只收契約數值，不收影音或身份。
 - [AG-SANDBOX-13] 容器顯示相機預覽並管全螢幕，完成、退出、取消、撤回及斷線清理裝置、模型與排程。僅舌頭代理接受固定校正標籤。
 - [AG-SANDBOX-14] 前端不得放 secret。OAuth、登入與 session 憑證留在後端執行期，runner 不收 Hub secrets。
@@ -135,9 +133,9 @@ Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker�
 - [AG-DEPLOY-01] `main` push 只部署 Workers。Build、verify、deployment_scope 並行，deploy 須等三者成功且需部署，從 artifact 部署。
 - [AG-DEPLOY-02] 純文件及僅有已遷移遊戲內容／版號的變更跳過平台部署。手動執行、無法確認差異或平台、依賴與舊遊戲變更依部署範圍執行。
 - [AG-DEPLOY-03] CI 只快取 Hub `.next/cache`。部署 artifact 帶隱藏檔，缺 Worker entry／`.assetsignore`、Hub routes 或 runner origin 不符時拒絕。
-- [AG-DEPLOY-04] 部署 Hub 前確認私人原始資料 bucket。Issue 與 pCloud Cron Worker 另行部署，執行期 secrets 只給需要的 Worker。
+- [AG-DEPLOY-04] 部署 Hub 前確認私人原始資料 bucket。pCloud Cron Worker 另行部署，執行期 secrets 只給需要的 Worker。
 - [AG-PUBLISH-01] 官方發布前須驗證並取得精確 version／contentSha256 核准。未核准只跑 dry run。同一遊戲發布與回退不得並行；自動模式由擁有者執行正式發布。
-- [AG-PUBLISH-02] 先部署相容 runner，再發布。首次發布須核對 slug 未被第三方占用，核准精確版本與雜湊後才切 current。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。
+- [AG-PUBLISH-02] 先部署相容 runner，再發布。首次發布須核對 slug 未被占用，核准精確版本與雜湊後才切 current。發布後核對正式 bytes、API、session 及 Hub／PWA，留收據。
 - [AG-PUBLISH-03] Publisher 讀各遊戲 dist，版本取 package.json，逐檔回讀雜湊再切 current。同版不可覆寫。回退核對核准歷史，首次來源限已追蹤收據。
 - [AG-PUBLISH-04] 官方總目錄只供顯示。Hub 比對 current ETag，不符時回讀來源。撤回 release 後執行 --rebuild-catalog，啟動與工作階段立即拒絕撤回版本。
 
@@ -186,4 +184,4 @@ node scripts/publish-official-game.mjs --rebuild-catalog --dry-run
 
 本機驗收命令與限制見 [規則登記](scripts/repo-rules.json)。R2 Brave 常用 `--mobile`、`--tablet`、`--signed-in --english`、
 `--session-failure`、`--revoke` 及 `--standalone`；`--remote`／`--production-hub` 屬於正式站讀取流程。
-Worker 回退見 [Workers 遷移報告](docs/workers-migration-report.md)，Issue Worker 前置條件見 [審核部署指引](docs/hub-game-review-rollout.md)。
+Worker 回退見 [Workers 遷移報告](docs/workers-migration-report.md)。

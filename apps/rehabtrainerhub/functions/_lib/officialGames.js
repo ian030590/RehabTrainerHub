@@ -1,5 +1,4 @@
 import releases from '../../../../packages/ui/src/officialGameReleases.json' with { type: 'json' };
-import { IsPublicActivityName } from '../../games/publicActivity.js';
 import { GetSessionSecret, VerifySignedValue } from './auth.js';
 import { OfficialGameCatalogKey, ReadOfficialGameRelease } from '../../../usergamerunner/functions/_lib/officialCatalog.js';
 import { IsValidGameId } from '../../../usergamerunner/functions/_lib/release.js';
@@ -10,11 +9,6 @@ export async function IsOfficialGameId(env, id) {
   const bucket = env.GAME_RELEASE_BUCKET;
   const key = OfficialGameCatalogKey(id);
   return Boolean(bucket.head ? await bucket.head(key) : await bucket.get(key));
-}
-
-/** A submission may take neither an official code nor the public name of an official activity. */
-export async function IsReservedGameSlug(env, slug) {
-  return IsPublicActivityName(slug) || IsOfficialGameId(env, slug);
 }
 
 export { releases as officialGameReleases };

@@ -11,11 +11,10 @@ import { GetCloudflareCredentials } from './cloudflare-credentials.mjs';
 import { ResolveDecoderDock } from '../apps/rehabtrainerhub/games/hart-chart/runtime/decoderDock.ts';
 import { GetAllowedOrigins, RequireDatabase } from '../apps/rehabtrainerhub/functions/_lib/auth.js';
 import { GetSheetDetents } from '../packages/ui/src/bottomSheetMotion.ts';
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
 import { ProcessRawDataSync } from '../apps/rehabtrainerhub/functions/_lib/rawDataSync.js';
-import { ProcessGameReviewIssueJobs } from '../apps/rehabtrainerhub/functions/_lib/gameReviewIssues.js';
 import { onRequestGet } from '../apps/rehabtrainerhub/functions/api/education-feed.js';
 import * as platform from '../packages/ui/src/gamePlatform.ts';
 import { StartTour } from '../apps/rehabtrainerhub/games/asteroid-shield/runtime/tour.ts';
@@ -193,8 +192,7 @@ test('P02 5be9be6c guest and account archives have separate destinations', () =>
     assert.ok(paths.some(path => path.includes('/eye/')));
   }));
 
-test('P06 1407dcfb 9868baa5 Issue jobs and education feeds reject manual redirects', async t => {
-  const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+test('P06 1407dcfb 9868baa5 education feeds reject manual redirects', async t => {
   t.mock.method(console, 'warn', () => {});
   for (const status of [301, 302, 303, 307, 308]) {
     const redirects = [];
@@ -206,17 +204,7 @@ test('P06 1407dcfb 9868baa5 Issue jobs and education feeds reject manual redirec
     const response = await onRequestGet({ request: new Request('https://trainerhub.cc/api/education-feed'), env: { BLOGGER_API_KEY: 'fixture' } });
     mock.mock.restore();
     assert.equal(response.status, 502);
-    let job = { id: 'job', release_id: 'fixture', kind: 'create_issue', attempts: 1 };
-    let retried = false;
-    const db = { batch: statements => statements.map(() => ({ meta: { changes: 1 } })),
-      prepare: sql => ({ bind() { return this; }, first() {
-        if (sql.includes('RETURNING')) { const result = job; job = null; return result; }
-        return { id: 'fixture', slug: 'fixture', version: '1.0.0' };
-      }, run() { retried = sql.includes('last_error'); } }) };
-    await ProcessGameReviewIssueJobs({ REHAB_DB: db, GITHUB_APP_ID: '1', GITHUB_APP_INSTALLATION_ID: '2',
-      GITHUB_REVIEW_REPOSITORY_ID: '3', GITHUB_APP_PRIVATE_KEY: key }, { fetch: upstream });
-    assert.equal(retried, true);
-    assert.deepEqual(redirects, ['manual', 'manual']);
+    assert.deepEqual(redirects, ['manual']);
   }
 });
 

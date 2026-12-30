@@ -10,12 +10,12 @@ function LoadHelper() {
 
 const searchableGames = [
   { title: 'Quiet focus', summary: 'Follow the moving target', author: '居家訓練網', launch: { contract: 'catalog-v1' } },
-  { title: 'Pattern game', summary: 'Remember a sequence', author: 'Ada Lab', launch: { contract: 'package-v1' } },
+  { title: 'Pattern game', summary: 'Remember a sequence', author: '居家訓練網', launch: { contract: 'official-r2' } },
 ];
 
-test('search ignores hidden authors for official and other non-package activities', async () => {
+test('search ignores hidden authors for every official launch contract', async () => {
   const { FilterLobbyGames } = await LoadHelper();
-  for (const contract of ['catalog-v1', 'legacy-v0']) {
+  for (const contract of ['catalog-v1', 'official-r2']) {
     const official = { ...searchableGames[0], launch: { contract } };
     assert.deepEqual(FilterLobbyGames([official], '居家訓練網', 'zh-TW'), []);
   }
@@ -26,11 +26,6 @@ test('official activity search still matches visible titles and summaries with l
   for (const query of ['  FOCUS ', ' moving ']) assert.deepEqual(FilterLobbyGames(searchableGames, query, 'en'), [searchableGames[0]]);
   const turkish = { ...searchableGames[0], title: 'İleri' };
   assert.deepEqual(FilterLobbyGames([turkish], 'ileri', 'tr'), [turkish]);
-});
-
-test('developer activity search matches its visible author case-insensitively', async () => {
-  const { FilterLobbyGames } = await LoadHelper();
-  assert.deepEqual(FilterLobbyGames(searchableGames, ' ada ', 'en'), [searchableGames[1]]);
 });
 
 test('activity search matches the visible category and subcategory in both languages', async () => {

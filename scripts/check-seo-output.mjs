@@ -90,11 +90,11 @@ function ValidateAppSeo(app, appFailures) {
     if (indexHtml !== null) {
       const guide = indexHtml.match(/<section\b[^>]*id="lobby-guide"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? '';
       const answers = guide.match(/<details><summary><h3>[^<]+<\/h3><\/summary><p>[^<]+<\/p><\/details>/g);
-      if (answers?.length !== 6) appFailures.push(`${indexPath}: expected six collapsed guide questions with prerendered answers.`);
+      if (answers?.length !== 5) appFailures.push(`${indexPath}: expected five collapsed guide questions with prerendered answers.`);
     }
     const llms = ReadUtf8File(llmsPath, 'Hub llms.txt', appFailures);
     if (llms !== null) ValidateLlmsTxt(llms, llmsPath, siteUrl, appFailures);
-    for (const route of ['activities', 'activity-map']) {
+    for (const route of ['activities', 'activity-map', 'developer']) {
       if (existsSync(join(outputDir, route))) appFailures.push(`${route}: retired public route is present in the build.`);
     }
     ValidateHubAbout(join(outputDir, 'about', 'index.html'), appFailures);
@@ -172,7 +172,7 @@ function ValidateRobots(source, file, siteUrl, role, appFailures) {
     if (apiDisallows.length !== 1) {
       appFailures.push(`${file}: Hub robots.txt must disallow only the non-page /api/ prefix once.`);
     }
-    for (const route of ['/admin/', '/developer/', '/progress/', '/train/']) {
+    for (const route of ['/admin/', '/progress/', '/train/']) {
       if (directives.some((directive) => directive.name === 'disallow' && directive.value === route)) {
         appFailures.push(`${file}: ${route} must remain crawlable so its noindex directive can be read.`);
       }
@@ -590,7 +590,7 @@ function GetReferenceIds(value) {
 }
 
 function ValidateHubPrivatePages(outputDir, sitemapUrls, appFailures) {
-  for (const route of ['admin/', 'developer/', 'progress/', 'train/']) {
+  for (const route of ['admin/', 'progress/', 'train/']) {
     const publicUrlSuffix = `/${route}`;
     if (sitemapUrls.some((value) => new URL(value).pathname === publicUrlSuffix)) {
       appFailures.push(`${join(outputDir, 'sitemap.xml')}: private route ${publicUrlSuffix} must not be listed.`);

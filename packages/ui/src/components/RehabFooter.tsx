@@ -2,7 +2,6 @@ export interface RehabFooterProps {
   aboutHref?: string;
   appName?: string;
   className?: string;
-  developerHref?: string;
   downloadHref?: string;
   hubHref?: string;
   innerClassName?: string;
@@ -12,7 +11,6 @@ export interface RehabFooterProps {
   labels?: {
     about?: string;
     hub?: string;
-    developer?: string;
     download?: string;
     privacy?: string;
     repo?: string;
@@ -26,7 +24,6 @@ export function GetTrainerFooterLabels(language: 'zh' | 'en') {
   return language === 'en'
     ? {
         hub: 'Hub',
-        developer: 'Developer options',
         download: 'Download app',
         privacy: 'Privacy',
         repo: 'GitHub',
@@ -35,7 +32,6 @@ export function GetTrainerFooterLabels(language: 'zh' | 'en') {
       }
     : {
         hub: 'Hub',
-        developer: '開發者選項',
         download: '下載程式',
         privacy: '隱私權政策',
         repo: 'GitHub',
@@ -52,7 +48,6 @@ export function RehabFooter({
   aboutHref,
   appName = 'Rehab Trainer Hub',
   className,
-  developerHref,
   downloadHref,
   hubHref = '/',
   innerClassName,
@@ -70,7 +65,6 @@ export function RehabFooter({
           <nav aria-label={labels?.navigation ?? 'Footer navigation'}>
             <a href={hubHref}>{labels?.hub ?? 'Hub'}</a>
             {aboutHref && <a href={aboutHref}>{labels?.about ?? 'About'}</a>}
-            {developerHref && <a href={developerHref}>{labels?.developer ?? 'Developer options'}</a>}
             {downloadHref && <a href={downloadHref}>{labels?.download ?? 'Download app'}</a>}
             {privacyHref && <a href={privacyHref}>{labels?.privacy ?? 'Privacy'}</a>}{' '}
             <a href={repoHref} target="_blank" rel="noopener noreferrer">{labels?.repo ?? 'GitHub'}</a>

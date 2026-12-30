@@ -409,13 +409,11 @@ async function RunUiChecks() {
       return box.width >= 44 && y + 22 <= search.top
         && [-21.9, 21.9].every(offset => document.elementFromPoint(x, y + offset) === button);
     })()`));
-    await navigate('/developer/');
-    assert.ok(await evaluate(`document.querySelector('.developer-prompt-output button').getBoundingClientRect().height>=44`));
   });
   await check('non-training routes share the lobby frame and heading origin', async () => {
     for (const width of [390, 768, 1024, 1440]) {
       let expected;
-      for (const path of ['/', '/progress/', '/qa/', '/about/', '/privacy/', '/download/', '/developer/', '/admin/', '/404.html']) {
+      for (const path of ['/', '/progress/', '/qa/', '/about/', '/privacy/', '/download/', '/admin/', '/404.html']) {
         await navigate(path, width, 900);
         const frame = await evaluate(`(() => {
           const main = document.querySelector('main#main-content');
@@ -488,16 +486,6 @@ async function RunUiChecks() {
       }
       await send('Emulation.setEmulatedMedia', { features: [] });
     }
-  });
-  await check('Chinese developer title has no single-character final line at phone widths', async () => {
-    for (const width of [320, 390]) {
-      await navigate('/developer/', width);
-      const lines = await evaluate(`(()=>{const title=document.querySelector('.developer-hero h1');const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT);const lines=new Map();while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){if(!n.data[i].trim())continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const y=Math.round(r.getBoundingClientRect().y);lines.set(y,(lines.get(y)||'')+n.data[i]);}}return [...lines.values()];})()`);
-      const metrics = await evaluate(`(()=>{const e=document.querySelector('.developer-hero h1'),s=getComputedStyle(e);return{fontSize:s.fontSize,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing,lang:document.documentElement.lang,innerWidth};})()`);
-      assert.ok(lines.length === 1 || lines.at(-1).length > 1, `${width}px: ${lines.join(' / ')} ${JSON.stringify(metrics)}`);
-      assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));
-    }
-    await writeFile(resolve(artifacts, 'developer-phone-success.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   });
   if (!process.argv.includes('--visual-only')) {
     await check('pending sign-in is announced, deduplicated and cancelled without reopening', async () => {

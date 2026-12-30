@@ -517,7 +517,8 @@ test('each sitemap page carries its own content date and unknown dates are omitt
   const aboutDate = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
   assert.equal(Dates()['/about/'], aboutDate, 'The About date matches the one readers see on that page.');
   assert.equal(Dates()['/qa/'], '2026-12-24', 'The Education page changed its title and order that day.');
-  for (const path of ['/privacy/', '/download/']) assert.equal(Dates()[path], undefined, path);
+  assert.equal(Dates()['/privacy/'], '2026-12-30', 'The privacy page dropped its submission items that day.');
+  assert.equal(Dates()['/download/'], undefined);
   assert.ok(sitemap.default().filter(entry => !entry.lastModified).every(entry => !Object.hasOwn(entry, 'lastModified')));
   sitemap.pageLastModified['/'] = '2030-01-02';
   assert.equal(Dates()['/'], '2030-01-02');

@@ -16,23 +16,23 @@
 
 ## 中文
 
-居家訓練網是居家練習工具與衛教資訊的整合入口，同時提供 Steam 式遊戲平台，供經審核的開發者上傳 HTML/ZIP 居家練習遊戲：
+居家訓練網是居家練習工具與衛教資訊的整合入口，所有活動都是官方遊戲：
 
 - 動作練習：上肢、下肢與動作協調活動
 - 視覺練習：移動卡片、眼動、蓋伯斑塊、閱讀、哈特圖與駕駛注意力模擬活動
 - 認知練習：注意、記憶與思考活動
 - 口腔練習：口說、理解與口腔動作活動
-- 遊戲平台：開發者可上傳原生 HTML/ZIP 或相容 jsPsych 8 的居家練習遊戲，經人工審核後在隔離域名安全執行，並支援單一遊戲 PWA 安裝
+- 遊戲執行：每款官方遊戲在隔離域名執行，並支援單一遊戲 PWA 安裝
 
 ## English
 
-Rehab Trainer Hub brings together home-practice tools, educational information, and a Steam-like game platform where approved developers can upload jsPsych 8 HTML/ZIP practice games:
+Rehab Trainer Hub brings together home-practice tools and educational information. Every activity is an official game:
 
 - Movement Practice: upper-limb, lower-limb, and movement-coordination activities
 - Visual Practice: moving-card, eye-movement, Gabor-patch, reading, Hart-chart, and driving-attention activities
 - Cognitive Practice: attention, memory, and thinking activities
 - Oral Practice: speech, comprehension, and oral-movement activities
-- Game Platform: developers upload native HTML/ZIP or legacy jsPsych 8 games; after human review, games run in an isolated domain with per-game PWA install support
+- Game runner: each official game runs in an isolated domain with per-game PWA install support
 
 ## 資料夾結構 / Folder Structure
 
@@ -47,9 +47,8 @@ Rehab Trainer Hub brings together home-practice tools, educational information, 
 |   `-- usergamerunner/    # 隔離遊戲執行環境 / Isolated game runner (trainerhubgames.rainbowh9490.workers.dev)
 |-- packages/
 |   |-- ui/                # 共用介面、auth、storage、設定與導覽 / Shared UI, auth, storage, settings, navigation
-|   `-- game-settings/     # 第三方 settings.json schema 與驗證器 / Third-party settings.json schema and validator
+|   `-- game-settings/     # 既有版本的 settings.json schema 與驗證器 / settings.json schema and validator for existing releases
 |-- workers/
-|   |-- game-review-issues/ # 投稿審核 Issue Worker / Submission review Issue Worker
 |   `-- raw-data-sync/     # 原始資料同步至 pCloud 的 Cron Worker / Raw data to pCloud Cron Worker
 |-- design/                # 遊戲設計文件 GDD / Game design documents
 |-- docs/                  # 文件與發布收據 / Documentation and release receipts
@@ -100,7 +99,7 @@ GitHub Actions runs all eight gates in ten matrix jobs on Node 26 in `.github/wo
 | `npm run test:entrypoints` | 驗證入口流程、白畫面防護、訓練流程、jsPsych 生命週期與 i18n 字典完整性 |
 | `npm run test:hub-functions` | 驗證 Hub Cloudflare Functions 後端 API 與安全防護測試 |
 | `npm run test:gamerunner` | 驗證隔離遊戲執行器路由、沙盒隔離與安全性標頭 |
-| `npm run test:game-platform` | 驗證第三方遊戲套件安全掃描器與平台通訊契約 |
+| `npm run test:game-platform` | 驗證平台通訊契約 |
 | `npm run test:game-architecture` | 驗證逐遊戲 workspace、`game.json`、設定 UI、iframe 與 MessageChannel 架構契約 |
 | `npm run test:game-architecture:built` | 驗證 Hub 建置產物只有獨立 `/games/{gameId}/`，且沒有 `/runtimes/*` |
 | `npm run test:game-architecture:browser` | 使用本機 Brave 驗證大廳與遊戲設定流程 |
@@ -114,30 +113,30 @@ GitHub Actions runs all eight gates in ten matrix jobs on Node 26 in `.github/wo
 ## 使用方式
 
 1. 進入居家訓練網主畫面。
-2. 選擇內建練習模組（動作練習、視覺練習、認知練習、口腔練習）或「遊戲庫」中經核准的開發者遊戲。
+2. 選擇內建練習模組（動作練習、視覺練習、認知練習、口腔練習）。
 3. 依需求調整網頁設定，例如語言、字體大小、色彩模式與音效。
 4. 選擇訓練分類與訓練模組或遊戲。
-5. 在訓練前設定畫面確認參數後開始，或於遊戲平台直接以沙盒執行。
-6. 完成訓練後，可在成績結算畫面下載 CSV、重新開始或返回主畫面；開發者遊戲亦可透過 PWA 單獨安裝於裝置。
+5. 在訓練前設定畫面確認參數後開始。
+6. 完成訓練後，可在成績結算畫面下載 CSV、重新開始或返回主畫面；每款遊戲也可透過 PWA 單獨安裝於裝置。
 
 ## How To Use
 
 1. Open the Rehab Trainer Hub home screen.
-2. Choose a built-in practice module (Movement, Visual, Cognitive, or Oral Practice) or an approved developer game from the Game Library.
+2. Choose a built-in practice module (Movement, Visual, Cognitive, or Oral Practice).
 3. Adjust page settings as needed, such as language, font size, color mode, and sound.
 4. Select a training category and module or game.
-5. Confirm pre-training settings and start, or run in sandbox mode via the game platform.
-6. After training, view results, download CSV, restart, or return to the home screen; individual developer games can also be installed as standalone PWAs.
+5. Confirm pre-training settings and start.
+6. After training, view results, download CSV, restart, or return to the home screen; individual games can also be installed as standalone PWAs.
 
 ## 遊戲平台與安全機制 / Game Platform & Security Architecture
 
-居家訓練網提供 Steam 式的自主居家練習遊戲平台，開放開發者投稿 HTML 或包含資源的 ZIP 檔案，並實施五重安全防護：
+居家訓練網只提供官方遊戲，不接受投稿。有建議或問題請用關於頁的[聯絡表單](https://trainerhub.cc/about/#contact)。官方遊戲以下列方式隔離執行：
 
 1. **物理隔離（Separate Domain）**：遊戲檔案完全部署在獨立網域（`trainerhubgames.rainbowh9490.workers.dev`），與主平台（`trainerhub.cc`）徹底分開，受同源政策（SOP）強制隔離，無法存取主平台的 Cookie 或登入憑證。
 2. **沙盒機制（Strict Iframe Sandbox）**：主平台以 `<iframe sandbox="allow-scripts">` 嵌入遊戲，禁止 `allow-same-origin` 與 `allow-top-navigation`。
 3. **阻斷外連（Restrictive CSP）**：執行環境施加 `connect-src 'none'`、`worker-src 'none'`、`form-action 'none'`，禁止遊戲向外連線竊取資料。
-4. **安全通訊橋樑（postMessage & MessageChannel）**：遊戲透過隔離執行站提供的版本化通訊橋樑與外層通訊，使用 session nonce 與 sequence 防止重放攻擊，僅回傳非敏感的彙總指標。投稿仍須經掃描與人工審核。
-5. **自動掃描與人工審核**：上傳時依 `blockedSourcePatterns` 自動阻擋危險 API 與 HTML／CSS 用法（fetch、XHR、WebSocket、cookie、location、外部網址等）及混淆程式碼；管理員於隔離環境試玩並查核原始碼，經 3 項查核勾選後始可核准上架。
+4. **安全通訊橋樑（postMessage & MessageChannel）**：遊戲透過隔離執行站提供的版本化通訊橋樑與外層通訊，使用 session nonce 與 sequence 防止重放攻擊，僅回傳非敏感的彙總指標。
+5. **核准後發布**：發布前核對精確版本與 SHA-256，撤回或雜湊不符的版本不能啟動。
 
 ## 注意事項 / Notice
 
@@ -150,11 +149,10 @@ This project provides general information and self-practice tools. It is not a m
 - [Auth and D1 setup](docs/auth-d1-setup.md)
 - [管理後台與 Cloudflare 擴充設定](docs/admin-cloudflare-setup.md)
 - [遊戲平台部署指引 / Game Platform Deployment](docs/game-platform-deployment.md)
-- [開發者遊戲套件規格與指引 / Developer Game Packages](docs/developer-game-packages.md)
 - [官方遊戲 R2 遷移計畫 / R2 Game Migration Plan](docs/r2-game-migration-plan.md)
 - [發布收據 / Release Receipts](docs/releases/)
 - [Workers 遷移報告 / Workers Migration Report](docs/workers-migration-report.md)
-- [投稿審核部署指引 / Game Review Rollout](docs/hub-game-review-rollout.md)
+- [投稿功能移除紀錄 / Submission Removal](docs/third-party-submissions-removal.md)
 
 ### Cloudflare 資源清單 / Cloudflare Resources
 
@@ -162,9 +160,9 @@ This project provides general information and self-practice tools. It is not a m
 | --- | --- | --- |
 | Worker | `trainerhub` (`trainerhub.cc`) | Hub 主平台與 API |
 | Worker | `trainerhubgames` (`trainerhubgames.rainbowh9490.workers.dev`) | 隔離遊戲執行環境與靜態 Runtime |
-| D1 Database | `rehab_db` (`REHAB_DB`) | 使用者、紀錄、審核與遊戲發布資料庫 |
+| D1 Database | `rehab_db` (`REHAB_DB`) | 使用者與紀錄資料庫 |
 | R2 Bucket | `rehab-storage` (`ASSET_BUCKET`) | 一般後台靜態資產 |
-| R2 Bucket | `rehab-game-quarantine` (`GAME_QUARANTINE_BUCKET`) | 開發者上傳待審遊戲隔離暫存區 |
+| R2 Bucket | `rehab-game-quarantine` | 已停用的投稿暫存區，沒有檔案，待刪除 |
 | R2 Bucket | `rehab-game-releases` (`GAME_RELEASE_BUCKET`) | 已核准遊戲不可變發布版本 |
 | R2 Bucket | `rehab-raw-data` (`RAW_DATA`) | 私人逐回合原始資料，匿名鍵且不可覆寫 |
 | R2 Bucket | `oculomotor-data` (`OCULOMOTOR_DATA`) | 私人眼動感測資料 |

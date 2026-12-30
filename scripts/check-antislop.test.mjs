@@ -156,18 +156,7 @@ test('lobby card actions move to their own line when the labels do not fit side 
   }
 });
 
-test('Hub copy states the scanner and credential facts that the code and AGENTS.md support', () => {
-  const ruleCount = (read('apps/rehabtrainerhub/functions/_lib/gamePackages.js')
-    .match(/const blockedSourcePatterns = \[([\s\S]*?)\n\];/)?.[1].match(/^\s*\['[a-z-]+',/gm) ?? []).length;
-  assert.ok(ruleCount > 0);
-  for (const [path, pattern] of [
-    ['apps/rehabtrainerhub/app/i18n/zh-TW.ts', /(\d+)\s*種危險/],
-    ['apps/rehabtrainerhub/app/i18n/en.ts', /(\d+)\s+dangerous APIs/],
-    ['README.md', /(\d+)\s*種危險/],
-  ]) {
-    const claimed = read(path).match(pattern)?.[1];
-    if (claimed !== undefined) assert.equal(Number(claimed), ruleCount, `${path} claims ${claimed} rules`);
-  }
+test('Hub copy states only verified credentials', () => {
   const en = read('apps/rehabtrainerhub/app/i18n/en.ts');
   assert.doesNotMatch(en, /Board-Certified/, 'Board certification is not a verified credential.');
   assert.match(en, /passed the Taiwan occupational therapist licensing examination/i);
