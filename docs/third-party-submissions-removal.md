@@ -20,10 +20,20 @@
 1. 確認 Hub Worker 的線上版本已是第一階段的提交，而且沒有進行中的部署。連續 push 會取消前一次部署。再確認正式站的 `/api/games`、新帳號登入、官方遊戲成績保存都正常。
 2. 刪除 Worker `rehab-game-review-issues`，它的 Cron 每分鐘讀取 `game_review_*`。再撤銷它使用的 GitHub App 金鑰。
 3. 重新確認 `game_runs` 與 `game_run_sessions` 是 0 筆，並記下 D1 Time Travel 還原點。
-4. 以獨立的提交新增下一個編號的 migration，依外鍵順序刪除：`game_review_issue_jobs`、`game_review_issues`、`game_scan_findings`、`game_release_files`、`game_runs`、`game_run_sessions`、`game_releases`、`developer_games`。既有 migration 不修改。
+4. 以獨立的提交推送 `0020_drop_game_submissions.sql`，依外鍵順序刪除資料表。既有 migration 不修改。
 5. 從 Hub Worker 與 GitHub 儲存庫移除不再使用的 `GAME_RELEASE_OWNER_USER_ID`，並刪掉 `scripts/gamehost-environment.mjs` 對它的過濾。
 6. 最後才刪除 R2 bucket `rehab-game-quarantine`。刪除後，仍綁定它的舊 Worker 版本可能無法回退。
 
+### 執行紀錄
+
+- 2026-12-30：第一階段 `8000d65f` 已部署。`/api/games` 回 66 款官方遊戲，投稿 API 回 404，`/developer/` 以 301 轉到聯絡表單，官方工作階段回 201。
+- 2026-12-30：已刪除 Worker `rehab-game-review-issues`。它沒有設定任何 secret，因此沒有 GitHub App 金鑰需要從 Worker 撤銷。
+- 2026-12-30：GitHub 儲存庫沒有 `GAME_RELEASE_OWNER_USER_ID` 變數，只剩 Hub Worker 上的 secret。
+- 2026-12-30：正式 D1 另有 9 張早期投稿流程留下的空資料表，不在現有 migration 內：`game_submissions`、`game_submission_files`、`game_scan_runs`、`game_scan_reports`、`game_validation_findings`、`game_validation_overrides`、`game_review_requests`、`game_platform_notifications`、`game_platform_reports`。它們與原定的 8 張表互相參照，`0020` 一併處理。
+- 2027-01-01：在正式站以訪客玩完一場 `schulte-grid`，`/api/records` 回 201，D1 多一筆成績，`game_runs` 與 `game_run_sessions` 仍是 0 筆。擁有者略過登入後的正式站測試，並核准刪除全部 17 張表。刪除前的還原點：`00000874-00000002-00005153-427ea36053c6c783a76f7510447296d3`。
+
 ## 回退
 
-第二階段之前，回退 Hub Worker 版本即可恢復舊功能。資料表刪除後，須先用 D1 Time Travel 還原，再回退 Worker。
+- **資料表刪除前：** 回退 Hub Worker 版本即可恢復舊功能。
+- **資料表刪除後：** Hub 回退到第一階段或更新的版本。第一階段 `8000d65f` 對應 Worker 版本 `16a21d69-0d4b-41e7-b35e-ff5c3279de62`，不使用這些資料表，不需要還原 D1。單款官方遊戲的問題用 R2 歷史版本回退，同樣不需要還原 D1。
+- **不要為了回退程式而還原整個 D1。** Time Travel 會還原整個資料庫：還原點之後的新成績會消失，已刪除的帳號可能重新出現。只有發生資料損毀，且擁有者另外核准時才使用。

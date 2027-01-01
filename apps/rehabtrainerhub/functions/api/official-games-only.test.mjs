@@ -12,7 +12,6 @@ import { onRequestPost as createSession } from './official-game-sessions.js';
 import { onRequestPost as saveRecord } from './records.js';
 
 const origin = 'https://trainerhub.cc';
-// Children first, so foreign keys never block the drop.
 const submissionTables = ['game_review_issue_jobs', 'game_review_issues', 'game_scan_findings', 'game_release_files',
   'game_runs', 'game_run_sessions', 'game_releases', 'developer_games'];
 
@@ -35,7 +34,8 @@ test('sign-in, catalog, official results, analysis and account deletion work wit
   const { env, sqlite } = CreateRawDataEnvironment('drawing-defense', ['pointer']);
   t.after(() => sqlite.close());
   sqlite.exec('PRAGMA foreign_keys = ON');
-  for (const table of submissionTables) sqlite.exec(`DROP TABLE ${table}`);
+  const tables = sqlite.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all().map(row => row.name);
+  assert.deepEqual(submissionTables.filter(name => tables.includes(name)), [], 'Migrations must leave no submission table.');
   const insertUser = sqlite.prepare("INSERT INTO app_users (id, role, created_at, updated_at) VALUES (?, ?, 'c', 'u')");
   insertUser.run('member', 'patient');
   insertUser.run('owner', 'admin');
