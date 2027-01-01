@@ -3,7 +3,7 @@
 npm workspace 與 Turborepo monorepo。Hub 位於 `apps/rehabtrainerhub`，runner 位於 `apps/usergamerunner`，兩者部署為 Cloudflare Workers。
 Hub 的 Next.js App Router 位於 `app/`，後端 `functions/` 編譯進 Worker。部署設定以各 app 的 `wrangler.workers.jsonc` 為準。
 遊戲各在 `apps/rehabtrainerhub/games/<gameId>/`。Runner 提供核准 R2 資產、版本化 PWA、通訊 bridge 與可信輸入代理。
-官方 R2 流程見 [遷移計畫](docs/r2-game-migration-plan.md)，投稿功能的移除與待辦見 [移除紀錄](docs/third-party-submissions-removal.md)。
+官方 R2 流程見 [遷移計畫](docs/r2-game-migration-plan.md)，投稿功能的移除與回退見 [移除紀錄](docs/third-party-submissions-removal.md)。
 版本、回退與正式驗收見 [發布收據](docs/releases/)，歷史敘述見 [原指引存檔](docs/history/agents-log.md)。
 
 ## 測試與 CI 規則

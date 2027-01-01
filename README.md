@@ -162,7 +162,6 @@ This project provides general information and self-practice tools. It is not a m
 | Worker | `trainerhubgames` (`trainerhubgames.rainbowh9490.workers.dev`) | 隔離遊戲執行環境與靜態 Runtime |
 | D1 Database | `rehab_db` (`REHAB_DB`) | 使用者與紀錄資料庫 |
 | R2 Bucket | `rehab-storage` (`ASSET_BUCKET`) | 一般後台靜態資產 |
-| R2 Bucket | `rehab-game-quarantine` | 已停用的投稿暫存區，沒有檔案，待刪除 |
 | R2 Bucket | `rehab-game-releases` (`GAME_RELEASE_BUCKET`) | 已核准遊戲不可變發布版本 |
 | R2 Bucket | `rehab-raw-data` (`RAW_DATA`) | 私人逐回合原始資料，匿名鍵且不可覆寫 |
 | R2 Bucket | `oculomotor-data` (`OCULOMOTOR_DATA`) | 私人眼動感測資料 |

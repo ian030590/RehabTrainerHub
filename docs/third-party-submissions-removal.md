@@ -31,6 +31,8 @@
 - 2026-12-30：GitHub 儲存庫沒有 `GAME_RELEASE_OWNER_USER_ID` 變數，只剩 Hub Worker 上的 secret。
 - 2026-12-30：正式 D1 另有 9 張早期投稿流程留下的空資料表，不在現有 migration 內：`game_submissions`、`game_submission_files`、`game_scan_runs`、`game_scan_reports`、`game_validation_findings`、`game_validation_overrides`、`game_review_requests`、`game_platform_notifications`、`game_platform_reports`。它們與原定的 8 張表互相參照，`0020` 一併處理。
 - 2027-01-01：在正式站以訪客玩完一場 `schulte-grid`，`/api/records` 回 201，D1 多一筆成績，`game_runs` 與 `game_run_sessions` 仍是 0 筆。擁有者略過登入後的正式站測試，並核准刪除全部 17 張表。刪除前的還原點：`00000874-00000002-00005153-427ea36053c6c783a76f7510447296d3`。
+- 2027-01-01：`0020` 隨提交 `923cabe7` 部署，17 張表都已刪除。5 個帳號與 254 筆成績不變，外鍵檢查沒有問題。
+- 2027-01-01：已刪除 Hub Worker 的 secret `GAME_RELEASE_OWNER_USER_ID` 與空的 R2 bucket `rehab-game-quarantine`。移除工作全部完成。
 
 ## 回退
 
